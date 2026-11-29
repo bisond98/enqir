@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Eye, Clock, CheckCircle, AlertTriangle, Star, MessageSquare, Image as ImageIcon, Crown, X, ArrowUpDown, ArrowUp, ArrowDown, ChevronDown, Filter, Phone, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, Clock, Check, CheckCircle, AlertTriangle, Star, MessageSquare, Image as ImageIcon, Crown, X, ArrowUpDown, ArrowUp, ArrowDown, ChevronDown, Filter, Phone, FileText, type LucideIcon } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import CallNumberPopup from "../components/CallNumberPopup";
 import ScamAlertOverlay from "@/components/ScamAlertOverlay";
@@ -19,6 +19,48 @@ import { PaymentPlan, PAYMENT_PLANS } from "@/config/paymentPlans";
 import { LoadingAnimation } from "@/components/LoadingAnimation";
 import { withTimeout } from "@/lib/firestoreSafe";
 import { isDocumentUrl, attachmentFileName, downloadAttachment } from "@/lib/attachmentUrl";
+
+// Sort popovers: one calm white tile with a hairline edge, and each option a
+// rounded row — icon in a soft disc, label in tabular-weight text, a check on
+// the row that is currently applied.
+const SORT_MENU_CLASS =
+  "w-[calc(100vw-2rem)] sm:w-60 bg-white border border-slate-200 rounded-2xl shadow-[0_20px_45px_-25px_rgba(15,23,42,0.45)] p-1.5";
+
+const SortMenuItem = ({
+  icon: Icon,
+  label,
+  active,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}) => (
+  <DropdownMenuItem
+    onClick={onClick}
+    className={`cursor-pointer rounded-xl px-2 py-2 outline-none transition-colors duration-150 ${
+      active
+        ? "bg-slate-900 text-white data-[highlighted]:bg-slate-800"
+        : "text-slate-700 data-[highlighted]:bg-slate-100"
+    }`}
+  >
+    <span className="flex w-full items-center gap-2.5">
+      <span
+        className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full ${
+          active ? "bg-white/15 text-white" : "bg-slate-100 text-slate-600"
+        }`}
+      >
+        <Icon className="h-3.5 w-3.5" strokeWidth={2.25} />
+      </span>
+      <span className="text-[12.5px] font-semibold tracking-tight">{label}</span>
+      <Check
+        className={`ml-auto h-3.5 w-3.5 flex-shrink-0 transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
+        strokeWidth={3}
+      />
+    </span>
+  </DropdownMenuItem>
+);
 
 interface Enquiry {
   id: string;
@@ -579,39 +621,25 @@ const EnquiryResponsesPage = () => {
                   <ArrowUpDown className="h-5 w-5 sm:h-6 sm:w-6 text-white relative z-10" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-[calc(100vw-2rem)] sm:w-56 bg-white border-4 border-black rounded-lg shadow-xl">
-                <DropdownMenuItem
+              <DropdownMenuContent align="end" sideOffset={8} className={SORT_MENU_CLASS}>
+                <SortMenuItem
+                  icon={ArrowDown}
+                  label="Highest to Lowest"
+                  active={sortBy === 'price-high'}
                   onClick={() => {
                     console.log('🔍 Price high sort clicked');
                     setSortBy('price-high');
                   }}
-                  className={`cursor-pointer px-4 py-2.5 ${
-                    sortBy === 'price-high' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <ArrowDown className={`h-4 w-4 ${sortBy === 'price-high' ? 'text-white' : 'text-black'}`} />
-                    <span className={`font-bold text-sm ${sortBy === 'price-high' ? 'text-white' : 'text-black'}`}>
-                      Highest to Lowest
-                    </span>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem
+                />
+                <SortMenuItem
+                  icon={ArrowUp}
+                  label="Lowest to Highest"
+                  active={sortBy === 'price-low'}
                   onClick={() => {
                     console.log('🔍 Price low sort clicked');
                     setSortBy('price-low');
                   }}
-                  className={`cursor-pointer px-4 py-2.5 ${
-                    sortBy === 'price-low' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <ArrowUp className={`h-4 w-4 ${sortBy === 'price-low' ? 'text-white' : 'text-black'}`} />
-                    <span className={`font-bold text-sm ${sortBy === 'price-low' ? 'text-white' : 'text-black'}`}>
-                      Lowest to Highest
-                    </span>
-                  </div>
-                </DropdownMenuItem>
+                />
               </DropdownMenuContent>
             </DropdownMenu>
             
@@ -627,39 +655,25 @@ const EnquiryResponsesPage = () => {
                   <Clock className="h-5 w-5 sm:h-6 sm:w-6 text-white relative z-10" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-[calc(100vw-2rem)] sm:w-56 bg-white border-4 border-black rounded-lg shadow-xl">
-                <DropdownMenuItem
+              <DropdownMenuContent align="end" sideOffset={8} className={SORT_MENU_CLASS}>
+                <SortMenuItem
+                  icon={Clock}
+                  label="Newest First"
+                  active={sortBy === 'newest'}
                   onClick={() => {
                     console.log('🔍 Newest sort clicked');
                     setSortBy('newest');
                   }}
-                  className={`cursor-pointer px-4 py-2.5 ${
-                    sortBy === 'newest' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Clock className={`h-4 w-4 ${sortBy === 'newest' ? 'text-white' : 'text-black'}`} />
-                    <span className={`font-bold text-sm ${sortBy === 'newest' ? 'text-white' : 'text-black'}`}>
-                      Newest First
-                    </span>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem
+                />
+                <SortMenuItem
+                  icon={Clock}
+                  label="Oldest First"
+                  active={sortBy === 'oldest'}
                   onClick={() => {
                     console.log('🔍 Oldest sort clicked');
                     setSortBy('oldest');
                   }}
-                  className={`cursor-pointer px-4 py-2.5 ${
-                    sortBy === 'oldest' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Clock className={`h-4 w-4 ${sortBy === 'oldest' ? 'text-white' : 'text-black'}`} />
-                    <span className={`font-bold text-sm ${sortBy === 'oldest' ? 'text-white' : 'text-black'}`}>
-                      Oldest First
-                    </span>
-                  </div>
-                </DropdownMenuItem>
+                />
               </DropdownMenuContent>
             </DropdownMenu>
             

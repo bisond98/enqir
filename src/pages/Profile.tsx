@@ -1255,18 +1255,20 @@ const Profile = () => {
         </div>
 
         {/* Trust Badge Section - SIMPLE & CLEAN */}
-        <Card className="mt-8 sm:mt-10 border-[1.5px] border-black rounded-3xl sm:rounded-2xl bg-white lg:min-h-[200px] transition-all duration-200 hover:-translate-y-[2px] !shadow-none hover:!shadow-none">
-          {/* Card Header - White Background */}
-          <div className="bg-white px-4 sm:px-4 py-4 sm:py-5 lg:px-5 lg:py-6 rounded-t-3xl sm:rounded-t-2xl">
-            <div className="flex flex-col items-center justify-center gap-2">
-              <Shield className="h-14 w-14 sm:h-16 sm:w-16 text-blue-600 fill-blue-600" />
-              <p className="text-[10px] sm:text-xs text-gray-700 font-medium text-center">
+        <Card className="mt-8 sm:mt-10 overflow-hidden rounded-3xl border border-black bg-white lg:min-h-[200px] shadow-[0_20px_44px_-30px_rgba(15,23,42,0.35)]">
+          {/* Card Header — one calm line: the mark, then what the badge covers. */}
+          <div className="border-b border-slate-200 bg-white px-4 py-4 sm:px-5 sm:py-5">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+                <Shield className="h-5 w-5" strokeWidth={2.25} />
+              </span>
+              <p className="pt-1 text-[11px] sm:text-xs font-medium leading-relaxed text-slate-600">
                 Verification badge for all the enquires, responses, listings etc.
               </p>
             </div>
           </div>
-          {/* Card Content - Enhanced White Background */}
-          <CardContent className="p-4 sm:p-5 lg:p-5 lg:pt-10 space-y-8 sm:space-y-10 lg:space-y-8 relative">
+          {/* Card Content */}
+          <CardContent className="p-4 sm:p-5 space-y-5 sm:space-y-6 relative">
             
             {/* Loading Animation - Distorted Blue Tick Forming */}
             {verifyingId && (
@@ -1358,7 +1360,7 @@ const Profile = () => {
                 {/* Countdown - Large Transparent Overlapping */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   <div 
-                    className="text-[120px] sm:text-[180px] lg:text-[220px] font-black text-white/20 tabular-nums animate-pulse select-none"
+                    className="text-[90px] sm:text-[130px] lg:text-[160px] font-black text-white/15 tabular-nums select-none"
                     style={{
                       WebkitTextStroke: '1px #000000'
                     } as React.CSSProperties}
@@ -1384,25 +1386,24 @@ const Profile = () => {
             
             {/* VERIFIED PROFILE - Show only success message */}
             {verificationStatus === 'approved' && (
-              <div className="bg-gradient-to-r from-blue-500 to-blue-600 border-[0.5px] border-blue-500 rounded-t-none rounded-b-xl text-center -m-4 sm:-m-5 lg:-m-5 lg:-mt-4 p-4 sm:p-5 lg:p-5 lg:pt-4">
-                <div className="mx-auto w-12 h-12 sm:w-16 sm:h-16 bg-blue-400 rounded-full flex items-center justify-center mb-3 sm:mb-4">
-                  <CheckCircle className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+              <div className="rounded-2xl border border-black/20 bg-blue-50 p-4 sm:p-5 text-center">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white ring-4 ring-blue-100">
+                  <CheckCircle className="h-6 w-6" strokeWidth={2.5} />
                 </div>
-                <h3 className="text-5xl sm:text-7xl lg:text-8xl xl:text-9xl font-black tracking-tighter leading-none font-heading drop-shadow-2xl text-white mb-2">Profile Verified!</h3>
-                <div className="mt-3 sm:mt-4">
-                  <Badge variant="secondary" className="bg-blue-400 text-white border-blue-300 text-xs sm:text-sm">
-                    <Shield className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                <h3 className="text-lg sm:text-xl font-bold tracking-tight text-blue-900">Profile Verified!</h3>
+                <div className="mt-2">
+                  <Badge variant="secondary" className="border border-blue-200 bg-white text-[11px] font-bold text-blue-700">
+                    <Shield className="h-3 w-3 mr-1.5" strokeWidth={2.5} />
                     Verified Profile
                   </Badge>
                 </div>
-                <div className="mt-4 sm:mt-5">
+                <div className="mt-3">
                   <Button
                     onClick={handleRemoveTrustBadgeClick}
                     variant="outline"
-                    className="h-7 sm:h-9 text-[10px] sm:text-xs px-2 sm:px-3 !bg-red-600 !text-white !border-red-800 hover:!bg-red-700"
-                    style={{ backgroundColor: '#dc2626' }}
+                    className="h-9 rounded-full border-red-200 bg-white px-3.5 text-[11px] font-bold text-red-600 hover:bg-red-50 hover:text-red-700"
                   >
-                    <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5 text-white" />
+                    <Trash2 className="h-3.5 w-3.5 mr-1.5" />
                     Remove Trust Badge
                   </Button>
                 </div>
@@ -1411,22 +1412,21 @@ const Profile = () => {
 
             {/* PENDING VERIFICATION */}
             {verificationStatus === 'pending' && (
-              <div className="bg-gradient-to-r from-yellow-50 to-amber-50 border border-yellow-200 rounded-xl p-4 sm:p-6 text-center">
-                <div className="mx-auto w-12 h-12 sm:w-16 sm:h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-3 sm:mb-4">
-                  <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-[20px] border-black border-t-transparent"></div>
+              <div className="rounded-2xl border border-black/20 bg-amber-50 p-4 sm:p-5 text-center">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-amber-600 border-t-transparent"></div>
                 </div>
-                <h3 className="text-base sm:text-xl font-semibold text-yellow-800 mb-2">Verification Pending</h3>
-                <p className="text-yellow-700 text-xs sm:text-sm">
+                <h3 className="text-base sm:text-lg font-bold tracking-tight text-amber-900">Verification Pending</h3>
+                <p className="mt-1 text-[11px] sm:text-xs leading-relaxed text-amber-800">
                   Your ID has been uploaded and is under admin review.
                 </p>
-                <div className="mt-4 sm:mt-5">
+                <div className="mt-3">
                   <Button
                     onClick={handleRemoveTrustBadgeClick}
                     variant="outline"
-                    className="h-7 sm:h-9 text-[10px] sm:text-xs px-2 sm:px-3 !bg-red-600 !text-white !border-red-800 hover:!bg-red-700"
-                    style={{ backgroundColor: '#dc2626' }}
+                    className="h-9 rounded-full border-red-200 bg-white px-3.5 text-[11px] font-bold text-red-600 hover:bg-red-50 hover:text-red-700"
                   >
-                    <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5 text-white" />
+                    <Trash2 className="h-3.5 w-3.5 mr-1.5" />
                     Remove Trust Badge
                   </Button>
                 </div>
@@ -1441,12 +1441,12 @@ const Profile = () => {
               idVerificationResult.error.toLowerCase().includes('blur') ||
               idVerificationResult.error.toLowerCase().includes('not clear') ||
               idVerificationResult.error.toLowerCase().includes('image quality')) && (
-              <div className="bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 rounded-xl p-4 sm:p-6 text-center">
-                <div className="mx-auto w-12 h-12 sm:w-16 sm:h-16 bg-red-100 rounded-full flex items-center justify-center mb-3 sm:mb-4">
-                  <XCircle className="h-6 w-6 sm:h-8 sm:w-8 text-red-600" />
+              <div className="rounded-2xl border border-black/20 bg-red-50 p-4 sm:p-5 text-center">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+                  <XCircle className="h-6 w-6" strokeWidth={2.5} />
                 </div>
-                <h3 className="text-base sm:text-xl font-semibold text-red-800 mb-2">Verification Rejected</h3>
-                <p className="text-red-700 text-xs sm:text-sm">
+                <h3 className="text-base sm:text-lg font-bold tracking-tight text-red-900">Verification Rejected</h3>
+                <p className="mt-1 text-[11px] sm:text-xs leading-relaxed text-red-800">
                   Your trust badge request was rejected. Please upload a clearer image and try again.
                 </p>
               </div>
@@ -1454,7 +1454,7 @@ const Profile = () => {
 
             {/* ID VERIFICATION SUCCESS - Deconstructed Blue Tick Animation */}
             {idVerificationResult && idVerificationResult.matches && !verifyingId && verificationStatus !== 'approved' && (
-              <div className="p-6 sm:p-8 bg-white rounded-lg flex flex-col items-center justify-center text-center overflow-visible mb-4 sm:mb-6">
+              <div className="mb-4 sm:mb-6 flex flex-col items-center justify-center overflow-visible rounded-2xl border border-black/20 bg-blue-50 p-5 sm:p-6 text-center">
                 <div 
                   className="w-24 h-24 sm:w-32 sm:h-32 bg-gradient-to-br from-blue-600 via-blue-500 to-blue-700 flex items-center justify-center mb-4 sm:mb-5 shadow-lg relative rounded-full"
                   style={{
@@ -1498,7 +1498,7 @@ const Profile = () => {
                     }}
                   />
                 </div>
-                <h3 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tighter leading-none font-heading text-black mb-2">
+                <h3 className="text-base sm:text-lg font-bold tracking-tight text-blue-900">
                   ID Verified Successfully!
                 </h3>
               </div>
@@ -1531,7 +1531,7 @@ const Profile = () => {
                       }
                     }}
                     placeholder="Enter your name"
-                    className="rounded-[12px] h-10 sm:h-12 min-h-[44px] w-full text-sm font-medium bg-white border-[1.5px] border-slate-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 pl-4 pr-4 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900 relative z-10"
+                    className="rounded-xl h-11 sm:h-12 min-h-[44px] w-full text-[13px] font-medium bg-white border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-black focus-visible:ring-0 focus-visible:shadow-none transition-colors duration-200 pl-4 pr-4 placeholder:text-slate-400 placeholder:font-normal placeholder:text-[12px] text-slate-900 relative z-10"
                     required
                   />
                 </div>
@@ -1547,7 +1547,7 @@ const Profile = () => {
                           }
                           setIdVerificationResult(null);
                         }} disabled={verifyingId || isUploading}>
-                      <SelectTrigger className="rounded-[12px] h-10 sm:h-12 min-h-[44px] w-full text-base font-medium bg-white border-[1.5px] border-slate-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 pl-4 pr-4 data-[placeholder]:text-gray-900 data-[placeholder]:font-semibold data-[placeholder]:text-[11px] text-slate-900 relative z-10" disabled={verifyingId || isUploading}>
+                      <SelectTrigger className="rounded-xl h-11 sm:h-12 min-h-[44px] w-full text-[13px] font-medium bg-white border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-black focus-visible:ring-0 focus-visible:shadow-none transition-colors duration-200 pl-4 pr-4 data-[placeholder]:text-slate-400 data-[placeholder]:font-normal data-[placeholder]:text-[12px] text-slate-900 relative z-10" disabled={verifyingId || isUploading}>
                         <SelectValue placeholder="Select ID type" />
                       </SelectTrigger>
                         <SelectContent>
@@ -1582,7 +1582,7 @@ const Profile = () => {
                         setIdVerificationResult(null);
                       }}
                       placeholder={idType === 'aadhaar' ? "Enter 12 digits (e.g., 1234 5678 9012)" : "Enter ID number"}
-                      className="rounded-[12px] h-10 sm:h-12 min-h-[44px] w-full text-sm font-medium bg-white border-[1.5px] border-slate-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 pl-4 pr-4 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900 relative z-10"
+                      className="rounded-xl h-11 sm:h-12 min-h-[44px] w-full text-[13px] font-medium bg-white border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-black focus-visible:ring-0 focus-visible:shadow-none transition-colors duration-200 pl-4 pr-4 placeholder:text-slate-400 placeholder:font-normal placeholder:text-[12px] text-slate-900 relative z-10"
                       disabled={verifyingId || isUploading}
                     />
                     {idErrors.idNumber && !idVerificationResult && (
@@ -1686,10 +1686,10 @@ const Profile = () => {
                     {/* Upload Button - Full Width */}
                     <label
                       htmlFor="idFront"
-                      className={`w-full h-12 sm:h-14 min-h-[48px] rounded-[12px] border-[1.5px] transition-all duration-200 flex items-center justify-center cursor-pointer touch-manipulation relative overflow-hidden shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] ${
+                      className={`w-full h-14 min-h-[48px] rounded-xl border-2 border-dashed transition-all duration-200 flex items-center justify-center cursor-pointer touch-manipulation relative overflow-hidden ${
                         verifyingId || isUploading || (idFront || idFrontUrl)
-                          ? 'border-slate-200 bg-slate-50 cursor-not-allowed opacity-50'
-                          : 'border-slate-200 bg-white hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] hover:border-black focus-within:border-black focus-within:ring-3 focus-within:ring-black/15 focus-within:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] active:scale-[0.98]'
+                          ? 'border-black/15 bg-slate-50 cursor-not-allowed opacity-60'
+                          : 'border-black/35 bg-slate-50 hover:border-black hover:bg-white focus-within:border-black focus-within:ring-2 focus-within:ring-slate-900/10 active:scale-[0.99]'
                       }`}
                       onClick={(e) => {
                         if (verifyingId || isUploading || (idFront || idFrontUrl)) {
@@ -1697,29 +1697,24 @@ const Profile = () => {
                         }
                       }}
                     >
-                      {/* Physical button depth effect */}
-                      <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent rounded-xl pointer-events-none z-0" />
                       <div className="flex items-center gap-2 relative z-10">
-                        <Upload className="h-5 w-5 text-slate-600" />
-                        <span className="text-sm text-slate-700 font-semibold">ID upload</span>
+                        <Upload className="h-4 w-4 text-slate-500" strokeWidth={2.25} />
+                        <span className="text-[12px] font-semibold text-slate-700">ID upload</span>
                       </div>
                     </label>
                   </div>
                   
                   {/* Image Upload Status - Text Only */}
                   {(idFront || idFrontUrl) && (
-                    <div className="w-full border-[0.5px] border-black rounded-xl p-2 sm:p-5 flex items-center justify-between shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.5)] hover:shadow-[0_8px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.5)] transition-all duration-300 bg-white relative overflow-hidden">
-                      {/* Physical button depth effect */}
-                      <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent rounded-xl pointer-events-none z-0" />
-                      <div className="flex items-center gap-1.5 sm:gap-4 flex-1 min-w-0 relative z-10">
-                        {/* Success Icon with Animation */}
-                        <div className="flex-shrink-0 w-6 h-6 sm:w-11 sm:h-11 rounded-full bg-blue-500 flex items-center justify-center shadow-md">
-                          <CheckCircle className="h-3.5 w-3.5 sm:h-6 sm:w-6 text-white animate-pulse" style={{ animationDuration: '2s' }} />
+                    <div className="w-full rounded-xl border border-black/15 bg-white p-2.5 sm:p-3 flex items-center justify-between transition-colors duration-200 relative overflow-hidden">
+                      <div className="flex items-center gap-2.5 flex-1 min-w-0 relative z-10">
+                        {/* Success icon */}
+                        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+                          <CheckCircle className="h-4 w-4 text-white" strokeWidth={2.5} />
                         </div>
-                        {/* Text Content */}
                         <div className="flex-1 min-w-0">
-                          <p className="text-[11px] sm:text-lg font-bold text-black truncate leading-tight">ID Image Uploaded</p>
-                          <p className="text-[8px] sm:text-sm text-gray-600 mt-0">Ready for verification</p>
+                          <p className="text-[12px] font-bold text-slate-900 truncate leading-tight">ID Image Uploaded</p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">Ready for verification</p>
                         </div>
                       </div>
                       {/* Remove Button - Sleek Design */}
@@ -1730,8 +1725,7 @@ const Profile = () => {
                           setIdFrontUrl("");
                           setIdVerificationResult(null);
                         }}
-                        className="rounded-lg p-1.5 sm:p-2 hover:opacity-90 active:opacity-80 transition-colors touch-manipulation shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center relative z-10"
-                        style={{ backgroundColor: '#800020', color: 'white', borderColor: '#6b0019' }}
+                        className="rounded-lg p-2 bg-red-50 text-red-600 hover:bg-red-100 active:bg-red-200 transition-colors touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center relative z-10"
                         disabled={verifyingId}
                         aria-label="Remove image"
                       >
@@ -1743,21 +1737,21 @@ const Profile = () => {
 
                 {/* Improved Progress Bar */}
                 {uploadProgress > 0 && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
+                  <div className="rounded-xl border border-black/15 bg-slate-50 p-3 sm:p-4">
                     <div className="mb-2">
-                      <div className="flex justify-between text-xs sm:text-sm text-blue-700 mb-1">
-                        <span className="font-bold">Uploading ID...</span>
-                        <span className="font-bold">{uploadProgress}%</span>
+                      <div className="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                        <span>Uploading ID...</span>
+                        <span className="tabular-nums">{uploadProgress}%</span>
                       </div>
-                      <div className="w-full bg-blue-200 rounded-full h-2 sm:h-3">
+                      <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
                         <div 
-                          className="bg-blue-600 h-2 sm:h-3 rounded-full transition-all duration-300 ease-out"
+                          className="bg-slate-900 h-1.5 rounded-full transition-all duration-300 ease-out"
                           style={{ width: `${uploadProgress}%` }}
                         ></div>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm text-blue-600">
-                      <div className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-[20px] border-black border-t-transparent"></div>
+                    <div className="flex items-center gap-1.5 text-[11px] text-slate-600">
+                      <div className="animate-spin rounded-full h-3 w-3 border-2 border-slate-900 border-t-transparent"></div>
                       <span className="font-bold">
                         {uploadProgress < 25 && "Preparing upload..."}
                         {uploadProgress >= 25 && uploadProgress < 75 && "Uploading ID..."}
@@ -1920,7 +1914,7 @@ const Profile = () => {
                     verifyingId ||
                     (idErrors.idNumber && idErrors.idNumber.length > 0)
                   }
-                  className="w-full h-8 sm:h-10 text-xs sm:text-sm bg-black hover:bg-gray-900 text-white font-black rounded-2xl border-0 shadow-none hover:shadow-none active:shadow-none transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed relative overflow-hidden"
+                  className="w-full h-12 rounded-full bg-slate-900 hover:bg-black text-white text-[12.5px] font-bold border-0 shadow-none hover:shadow-none active:shadow-none transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden"
                 >
                   {/* Physical button depth effect */}
                   <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent rounded-2xl pointer-events-none" />
@@ -1962,7 +1956,7 @@ const Profile = () => {
               <Button
                 onClick={handleIdUpload}
                 disabled={isUploading}
-                className="w-full h-8 sm:h-10 text-xs sm:text-sm mt-4 bg-black hover:bg-gray-900 text-white font-black rounded-2xl border-[0.5px] border-black shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-[0.98] relative overflow-hidden group"
+                className="w-full h-12 mt-4 rounded-full bg-slate-900 hover:bg-black text-white text-[12.5px] font-bold border-0 shadow-none transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden group"
               >
                 {/* Physical button depth effect */}
                 <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent rounded-2xl pointer-events-none" />
