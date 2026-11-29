@@ -147,6 +147,7 @@ export const REPAIR_SERVICE_TYPES = [
   'CCTV installation',
   'Chimney / hob repair',
   'Denting & painting (vehicle)',
+  'Driver',
   'Electrician',
   'EV charger installation',
   'False ceiling & gypsum work',

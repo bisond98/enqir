@@ -3442,7 +3442,7 @@ const DEADLINE_STEP = 5;
 
           {/* Main Form - Multi-step wizard (matching sell listing) */}
           {!isSubmitted && (
-            <Card className="enq-form relative -top-3 border border-slate-200/80 rounded-3xl bg-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] hover:shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] overflow-hidden">
+            <Card className="enq-form relative -top-3 border border-white rounded-3xl !bg-white shadow-[0_20px_44px_-30px_rgba(15,23,42,0.18)] hover:shadow-[0_20px_44px_-30px_rgba(15,23,42,0.18)] overflow-hidden">
 
                               {/* pt keeps the inputs exactly where they were when the progress
                     bar sat above them; the bar itself now lives under the card. */}
@@ -3467,7 +3467,7 @@ const DEADLINE_STEP = 5;
                   {step === 0 && (
                     <div className="relative space-y-3 max-w-xl mx-auto w-full">
                       <p className="flex items-center gap-2 text-[15px] sm:text-base font-semibold text-slate-900 text-left">
-                        <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-blue-600" />
+                        <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-red-600" />
                         Need
                       </p>
                       <div className="relative">
@@ -3934,7 +3934,7 @@ const DEADLINE_STEP = 5;
                               onChange={(e) => setRepairType(e.target.value)}
                               className={`w-full appearance-none rounded-full h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!repairType ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none'}`}
                             >
-                              <option value="">What needs fixing?</option>
+                              <option value="">Select</option>
                               {REPAIR_TYPES.map((t) => (
                                 <option key={t} value={t}>{t}</option>
                               ))}
