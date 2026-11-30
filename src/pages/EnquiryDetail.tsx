@@ -690,12 +690,15 @@ const EnquiryDetail = () => {
   };
 
   const formatBudget = (budget: number) => {
-    return new Intl.NumberFormat('en-IN', {
+    const formatted = new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(budget);
+    // Intl runs the rupee mark straight into the digits; a hair of air between
+    // the symbol and the amount reads better at display size.
+    return formatted.replace('₹', '₹ ');
   };
 
   // Job-category enquiries label the amount "Salary" instead of "Budget" (detail page only)
@@ -1155,8 +1158,8 @@ const EnquiryDetail = () => {
                         <IndianRupee className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
                         </span>
                       </div>
-                      <div className="absolute inset-y-0 left-[99px] right-5 flex items-center justify-start text-left">
-                        <p className={plainLayout ? 'font-read break-words text-[20px] font-extrabold leading-[1.15] tracking-[-0.02em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
+                      <div className="absolute inset-y-0 left-[108px] right-5 flex items-center justify-start pl-0 text-left">
+                        <p className={plainLayout ? 'font-jakarta break-words text-[20px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
                         </p>
                       </div>
@@ -1195,7 +1198,7 @@ const EnquiryDetail = () => {
                         <Calendar className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                         </span>
                       </div>
-                      <div className="absolute inset-y-0 left-[99px] right-5 flex items-center justify-start text-left">
+                      <div className="absolute inset-y-0 left-[108px] right-5 flex items-center justify-start text-left">
                         {enquiry.deadline ? (
                           <div className="flex flex-nowrap items-center justify-start gap-x-2.5">
                             {formatDeadlineReadable(enquiry.deadline) && (
@@ -1221,7 +1224,7 @@ const EnquiryDetail = () => {
                         <Clock className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                         </span>
                       </div>
-                      <div className="absolute inset-y-0 left-[99px] right-5 flex items-center justify-start text-left">
+                      <div className="absolute inset-y-0 left-[108px] right-5 flex items-center justify-start text-left">
                         <p className={plainLayout ? 'font-read break-words text-[13.5px] font-semibold leading-[1.6] tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'} title={enquiry.createdAt ? formatDate(enquiry.createdAt) : 'Recently'}>
                           <span className="font-bold text-black">Posted on</span> {enquiry.createdAt ? formatDate(enquiry.createdAt) : 'Recently'}
                         </p>
