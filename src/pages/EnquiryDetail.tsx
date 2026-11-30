@@ -1106,16 +1106,16 @@ const EnquiryDetail = () => {
                         <div className={`flex flex-wrap gap-2 ${plainLayout ? 'mb-4 mt-6 justify-center' : 'mb-1 mt-5 justify-center'}`}>
                           {chips.map((c: any) => (
                             c.subcategory ? (
-                              <span key={c.value} className={`inline-flex max-w-full items-center whitespace-normal break-words rounded-xl border-0 bg-white px-2.5 py-1 text-left font-bold font-chip text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)] ${plainLayout ? 'text-[11px] leading-relaxed' : 'text-[11px] leading-[1.45]'}`}>
+                              <span key={c.value} className={`inline-flex max-w-full items-center whitespace-normal break-words rounded-xl border-0 bg-neutral-100 px-2.5 py-1 text-left font-bold font-chip text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)] ${plainLayout ? 'text-[11px] leading-relaxed' : 'text-[11px] leading-[1.45]'}`}>
                                 {c.value}
                               </span>
                             ) : c.big ? (
-                              <span key={c.label || c.value} className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border-0 bg-white px-2.5 py-1 text-[11px] font-black font-chip uppercase text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
+                              <span key={c.label || c.value} className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border-0 bg-neutral-100 px-2.5 py-1 text-[11px] font-black font-chip uppercase text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
                                 {c.label ? <span className="text-[6px] font-semibold whitespace-nowrap rounded-[3px] border-0 bg-red-600 px-[3px] py-[1px] uppercase leading-none tracking-wide text-white">{c.label}:</span> : null}
                                 {c.value}
                               </span>
                             ) : (
-                              <span key={c.label || c.value} className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border-0 bg-white px-2.5 py-1 text-[11px] font-black font-chip leading-none text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
+                              <span key={c.label || c.value} className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border-0 bg-neutral-100 px-2.5 py-1 text-[11px] font-black font-chip leading-none text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
                                 <ChipIcon icon={c.icon} logoUrl={c.logoUrl} />
                                 {c.label ? <span className="text-[6px] font-semibold whitespace-nowrap rounded-[3px] border-0 bg-red-600 px-[3px] py-[1px] uppercase leading-none tracking-wide text-white">{c.label}:</span> : null}
                                 {c.value}
@@ -1158,7 +1158,10 @@ const EnquiryDetail = () => {
                         <IndianRupee className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
                         </span>
                       </div>
-                      <div className="absolute inset-y-0 left-[108px] right-5 flex items-center justify-start pl-0 text-left">
+                      <div className="absolute inset-y-0 left-[108px] right-5 flex items-center justify-start gap-2 pl-0 text-left">
+                        {plainLayout && (
+                          <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-neutral-100 px-2 py-[3px] font-chip text-[10px] font-black lowercase leading-none text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">{budgetLabel}</span>
+                        )}
                         <p className={plainLayout ? 'font-jakarta break-words text-[20px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
                         </p>
@@ -1236,21 +1239,21 @@ const EnquiryDetail = () => {
                   {enquiry.referenceImages && enquiry.referenceImages.length > 0 && (
                     plainLayout ? (
                       <div className={plainSectionCls}>
-                        <div className="flex items-start gap-5">
-                        <div className="flex flex-col items-start">
+                        <div className="flex items-center gap-5">
+                        <div className="flex flex-col items-center justify-center self-center">
                           <span className={discCls}>
                           <ImageIcon className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                           </span>
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex gap-2.5 overflow-x-auto pb-1">
+                          <div className="flex justify-center gap-2.5 overflow-x-auto pb-1">
                             {enquiry.referenceImages.map((imageUrl, index) => (
                               <button
                                 key={index}
                                 type="button"
                                 onClick={() => setLightboxImage(imageUrl)}
                                 aria-label={`View reference image ${index + 1} larger`}
-                                className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-[3px] border-black transition-all active:scale-[0.98] active:opacity-80"
+                                className="h-20 w-20 shrink-0 overflow-hidden rounded-xl transition-all active:scale-[0.98] active:opacity-80"
                               >
                                 <img src={imageUrl} alt={`Reference image ${index + 1}`} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                               </button>
@@ -1267,14 +1270,14 @@ const EnquiryDetail = () => {
                             Reference images ({enquiry.referenceImages.length})
                           </h2>
                         </div>
-                        <div className="flex gap-2.5 overflow-x-auto pb-1">
+                        <div className="flex justify-center gap-2.5 overflow-x-auto pb-1">
                           {enquiry.referenceImages.map((imageUrl, index) => (
                             <button
                               key={index}
                               type="button"
                               onClick={() => setLightboxImage(imageUrl)}
                               aria-label={`View reference image ${index + 1} larger`}
-                              className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-[3px] border-black transition-all active:scale-[0.98] active:opacity-80"
+                              className="h-20 w-20 shrink-0 overflow-hidden rounded-xl transition-all active:scale-[0.98] active:opacity-80"
                             >
                               <img src={imageUrl} alt={`Reference image ${index + 1}`} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                             </button>
