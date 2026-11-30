@@ -737,7 +737,7 @@ const EnquiryDetail = () => {
   // Divider between rows is an inset hairline (via ::before) so it stops short
   // of the card's left and right edges instead of running edge to edge.
   const plainShellCls = 'relative bg-white px-5 py-6 shadow-[-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10)] '
-    + 'before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-black/30 before:to-transparent before:content-[\'\'] '
+    + 'before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-black/40 before:to-transparent before:content-[\'\'] '
   const plainRowCls = `flex items-center gap-3.5 ${plainShellCls}`;
   // Detail sections stack their label chip above the icon + value row, so the
   // heading never collides with the icon on short rows.
@@ -889,7 +889,7 @@ const EnquiryDetail = () => {
         {/* Content - Inside Container */}
         {/* Lifted so the enquiry card overlaps the black band, exactly like the
             For Sale listing detail card sits on its header. */}
-        <div className="relative z-10 max-w-[95rem] mx-auto px-1 sm:px-6 lg:px-8 -mt-10 sm:-mt-14 pb-28 sm:pb-6">
+        <div className="relative z-10 max-w-[95rem] mx-auto px-1 sm:px-6 lg:px-8 -mt-14 sm:-mt-20 pb-28 sm:pb-6">
           <div className="space-y-4 sm:space-y-6">
               {/* Enquiry Details - Professional Design */}
               <Card className="relative overflow-hidden rounded-[20px] border-2 border-black bg-transparent shadow-none">
