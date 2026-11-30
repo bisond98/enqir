@@ -737,7 +737,7 @@ const EnquiryDetail = () => {
   // Divider between rows is an inset hairline (via ::before) so it stops short
   // of the card's left and right edges instead of running edge to edge.
   const plainShellCls = 'relative bg-white px-5 py-6 shadow-[-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10)] '
-    + 'before:absolute before:left-6 before:right-6 before:top-0 before:h-px before:bg-black/[0.09] before:content-[\'\']';
+    + 'before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-black/30 before:to-transparent before:content-[\'\'] '
   const plainRowCls = `flex items-center gap-3.5 ${plainShellCls}`;
   // Detail sections stack their label chip above the icon + value row, so the
   // heading never collides with the icon on short rows.
@@ -889,12 +889,12 @@ const EnquiryDetail = () => {
         {/* Content - Inside Container */}
         {/* Lifted so the enquiry card overlaps the black band, exactly like the
             For Sale listing detail card sits on its header. */}
-        <div className="relative z-10 max-w-[95rem] mx-auto px-1 sm:px-6 lg:px-8 -mt-10 sm:-mt-14 pb-5 sm:pb-6">
+        <div className="relative z-10 max-w-[95rem] mx-auto px-1 sm:px-6 lg:px-8 -mt-10 sm:-mt-14 pb-28 sm:pb-6">
           <div className="space-y-4 sm:space-y-6">
               {/* Enquiry Details - Professional Design */}
-              <Card className="border-0 bg-transparent shadow-none overflow-hidden relative">
+              <Card className="relative overflow-hidden rounded-[20px] border-2 border-black bg-transparent shadow-none">
                 {/* Card Content - Enhanced White Background */}
-                <CardContent className="relative z-10 p-1 sm:p-6 lg:p-7">
+                <CardContent className="relative z-10 p-0">
                   {/* Title block — LOOKING FOR pill, title, reference image, spec chips */}
                   <div className={`relative ${plainLayout ?                         'rounded-t-[18px] rounded-b-none bg-white px-5 pb-2 pt-5 shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_10px_14px_-8px_rgba(17,24,39,0.22)]' : 'rounded-[14px] border border-black/[0.08] bg-white p-4'}`}>
                     {/* More actions — plain black dots at the tile's top-right */}
@@ -1110,12 +1110,12 @@ const EnquiryDetail = () => {
                                 {c.value}
                               </span>
                             ) : c.big ? (
-                              <span key={c.label || c.value} className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border-0 bg-neutral-100 px-2.5 py-1 text-[11px] font-black font-chip uppercase text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
+                              <span key={c.label || c.value} className="inline-flex max-w-full items-center justify-center gap-1 whitespace-normal break-words rounded-xl border-0 bg-neutral-100 px-2.5 py-1 text-[11px] font-black font-chip uppercase text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
                                 {c.label ? <span className="text-[6px] font-semibold whitespace-nowrap rounded-[3px] border-0 bg-red-600 px-[3px] py-[1px] uppercase leading-none tracking-wide text-white">{c.label}:</span> : null}
                                 {c.value}
                               </span>
                             ) : (
-                              <span key={c.label || c.value} className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border-0 bg-neutral-100 px-2.5 py-1 text-[11px] font-black font-chip leading-none text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
+                              <span key={c.label || c.value} className="inline-flex max-w-full items-center gap-1 whitespace-normal break-words rounded-xl border-0 bg-neutral-100 px-2.5 py-1 text-[11px] font-black font-chip leading-none text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
                                 <ChipIcon icon={c.icon} logoUrl={c.logoUrl} />
                                 {c.label ? <span className="text-[6px] font-semibold whitespace-nowrap rounded-[3px] border-0 bg-red-600 px-[3px] py-[1px] uppercase leading-none tracking-wide text-white">{c.label}:</span> : null}
                                 {c.value}
@@ -1136,7 +1136,7 @@ const EnquiryDetail = () => {
                           <FileText className={`h-5 w-5 ${glyphCls}`} aria-hidden="true" />
                           </span>
                         </div>
-                        <p className="min-w-0 flex-1 pl-[43px] whitespace-pre-line break-words font-read text-[14px] font-semibold leading-[1.65] tracking-[-0.008em] text-black antialiased">{enquiry.description}</p>
+                        <p className="min-w-0 flex-1 pl-8 whitespace-pre-line break-words font-read text-[14px] font-semibold leading-[1.65] tracking-[-0.008em] text-black antialiased">{enquiry.description}</p>
                       </div>
                     </div>
                   ) : (
@@ -1152,17 +1152,17 @@ const EnquiryDetail = () => {
                   {/* Budget */}
                   <div className={plainLayout ? plainSectionCls : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
-                    <div className={plainLayout ? 'relative' : 'flex items-center gap-3'}>
+                    <div className={plainLayout ? 'flex items-center gap-5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
                         <span className={discCls}>
                         <IndianRupee className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
                         </span>
                       </div>
-                      <div className="absolute inset-y-0 left-[108px] right-5 flex items-center justify-start gap-2 pl-0 text-left">
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-start gap-2 pl-8 text-left">
                         {plainLayout && (
                           <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-neutral-100 px-2 py-[3px] font-chip text-[10px] font-black lowercase leading-none text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">{budgetLabel}</span>
                         )}
-                        <p className={plainLayout ? 'font-jakarta break-words text-[20px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
+                        <p className={plainLayout ? 'min-w-0 whitespace-nowrap font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
                         </p>
                       </div>
@@ -1185,8 +1185,8 @@ const EnquiryDetail = () => {
                         <MapPin className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                         </span>
                       </div>
-                      <div className="min-w-0 flex-1 pl-[43px] text-left">
-                        <p className={plainLayout ? 'font-read break-words text-[13.5px] font-semibold leading-[1.6] tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'}><span className="font-bold text-black">At</span> {enquiry.location}</p>
+                      <div className="min-w-0 flex-1 pl-8 text-left">
+                        <p className={plainLayout ? 'font-read min-w-0 break-words text-[13.5px] font-semibold leading-[1.6] tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'}><span className="font-bold text-black">At</span> {enquiry.location}</p>
                       </div>
                       <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" aria-hidden="true" strokeWidth={2} />
                     </div>
@@ -1195,21 +1195,21 @@ const EnquiryDetail = () => {
                   {/* Deadline + live countdown */}
                   <div className={plainLayout ? plainSectionCls : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>Deadline</p>}
-                    <div className={plainLayout ? 'relative' : 'flex items-center gap-3'}>
+                    <div className={plainLayout ? 'flex items-center gap-5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
                         <span className={discCls}>
                         <Calendar className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                         </span>
                       </div>
-                      <div className="absolute inset-y-0 left-[108px] right-5 flex items-center justify-start text-left">
+                      <div className="flex min-w-0 flex-1 items-center justify-start pl-8 text-left">
                         {enquiry.deadline ? (
-                          <div className="flex flex-nowrap items-center justify-start gap-x-2.5">
+                          <div className="flex min-w-0 flex-wrap items-center justify-start gap-x-2.5 gap-y-1">
                             {formatDeadlineReadable(enquiry.deadline) && (
-                              <p className={plainLayout ? 'font-read whitespace-nowrap text-[13.5px] font-bold leading-tight tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-1.5 whitespace-nowrap text-[13px] font-bold leading-tight text-black'}>
+                              <p className={plainLayout ? 'font-read min-w-0 whitespace-normal break-words text-[13.5px] font-bold leading-tight tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-1.5 whitespace-nowrap text-[13px] font-bold leading-tight text-black'}>
                                 <span className="font-read font-bold text-black">before</span> {formatDeadlineReadable(enquiry.deadline)}
                               </p>
                             )}
-                            <span className="shrink-0 border-l border-neutral-200 pl-2.5"><CountdownTimer deadline={enquiry.deadline} /></span>
+                            <span className="min-w-0 shrink-0 border-l border-neutral-200 pl-2.5"><CountdownTimer deadline={enquiry.deadline} /></span>
                           </div>
                         ) : (
                           <p className={plainLayout ? 'text-[13px] font-medium leading-tight text-neutral-500' : 'mt-2 text-[13px] font-medium leading-tight text-neutral-500'}>No deadline</p>
@@ -1221,14 +1221,14 @@ const EnquiryDetail = () => {
                   {/* Posted */}
                   <div className={plainLayout ? plainSectionCls : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>Posted</p>}
-                    <div className={plainLayout ? 'relative' : 'flex items-center gap-3'}>
+                    <div className={plainLayout ? 'flex items-center gap-5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
                         <span className={discCls}>
                         <Clock className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                         </span>
                       </div>
-                      <div className="absolute inset-y-0 left-[108px] right-5 flex items-center justify-start text-left">
-                        <p className={plainLayout ? 'font-read break-words text-[13.5px] font-semibold leading-[1.6] tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'} title={enquiry.createdAt ? formatDate(enquiry.createdAt) : 'Recently'}>
+                      <div className="flex min-w-0 flex-1 items-center justify-start pl-8 text-left">
+                        <p className={plainLayout ? 'min-w-0 font-read break-words text-[13.5px] font-semibold leading-[1.6] tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'} title={enquiry.createdAt ? formatDate(enquiry.createdAt) : 'Recently'}>
                           <span className="font-bold text-black">Posted on</span> {enquiry.createdAt ? formatDate(enquiry.createdAt) : 'Recently'}
                         </p>
                       </div>
@@ -1245,8 +1245,8 @@ const EnquiryDetail = () => {
                           <ImageIcon className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                           </span>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex justify-center gap-2.5 overflow-x-auto pb-1">
+                        <div className="min-w-0 flex-1 pl-8">
+                          <div className="mx-auto flex w-fit max-w-full gap-2.5 overflow-x-auto pb-1">
                             {enquiry.referenceImages.map((imageUrl, index) => (
                               <button
                                 key={index}
@@ -1297,15 +1297,15 @@ const EnquiryDetail = () => {
                           <MessageSquare className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                           </span>
                         </div>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 pl-8">
                           <p className={plainLayout ? 'break-words text-[13px] font-medium leading-[1.6] text-neutral-900' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'}>{enquiry.notes}</p>
                         </div>
                       </div>
                     </div>
                   )}
 
-                  {/* Posted by + share — last row of the card, under Additional notes */}
-                  <div className={`${plainRowCls} justify-between rounded-b-[18px] !shadow-[-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]`}>
+                  {/* Posted by + share — row of the card, above the Connect block */}
+                  <div className={`${plainRowCls} justify-between !shadow-[-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10)]`}>
                     <div className="flex min-w-0 flex-1 items-center gap-1.5 pr-2">
                       <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                         {posterProfile?.profilePicture ? (
@@ -1344,8 +1344,8 @@ const EnquiryDetail = () => {
                     />
                   )}
 
-                  {/* Connect — inside the card, below save/share */}
-                  <div className="mt-6">
+                  {/* Connect — closes the card, below save/share */}
+                  <div className={`${plainSectionCls} rounded-b-[18px] !shadow-[-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]`}>
                   <div className="space-y-4">
                     {user && enquiry.userId === user.uid ? (
                       <div className="space-y-3">
