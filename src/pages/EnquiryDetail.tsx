@@ -1532,7 +1532,7 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Connect — closes the card, below save/share */}
-                  <div className={`${plainSectionCls} mb-3`}>
+                  <div className={`${plainSectionCls} mb-3 overflow-hidden p-0 !ring-0`}>
                   <div className="space-y-4">
                     {user && enquiry.userId === user.uid ? (
                       <div className="space-y-3">
@@ -1601,7 +1601,7 @@ const EnquiryDetail = () => {
                             id="connect-buyer"
                             onClick={handleRespond}
                             disabled={responding || enquiry.status !== 'live' || isExpired}
-                            className="!w-full !h-14 !text-[16px] !font-bold !bg-gradient-to-b !from-[#2F7CF6] !to-[#1557D6] hover:!from-[#3B86F7] hover:!to-[#1B61E2] !text-white !rounded-2xl !border-0 !shadow-[0_12px_24px_-12px_rgba(47,124,246,0.95)] active:!shadow-[0_6px_14px_-8px_rgba(47,124,246,0.9)] !transition-all !duration-150 disabled:!opacity-50 disabled:!cursor-not-allowed !relative !overflow-hidden touch-manipulation select-none"
+                            className="!w-full !h-[72px] !rounded-none !text-[16px] !font-bold !bg-gradient-to-b !from-[#2F7CF6] !to-[#1557D6] hover:!from-[#3B86F7] hover:!to-[#1B61E2] !text-white !rounded-2xl !border-0 !shadow-[0_12px_24px_-12px_rgba(47,124,246,0.95)] active:!shadow-[0_6px_14px_-8px_rgba(47,124,246,0.9)] !transition-all !duration-150 disabled:!opacity-50 disabled:!cursor-not-allowed !relative !overflow-hidden touch-manipulation select-none"
                           >
                             {responding ? (
                               <div className="flex items-center justify-center space-x-2 relative z-10">
