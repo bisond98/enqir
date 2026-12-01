@@ -1386,8 +1386,8 @@ const EnquiryDetail = () => {
                     <div className="grid grid-cols-2 divide-x divide-black/[0.07]">
                       {/* Posted On */}
                       <div className="flex items-start gap-2 px-2 py-2">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_2px_7px_rgba(15,23,42,0.13)] ring-1 ring-black/[0.05]">
-                          <Calendar className="h-[17px] w-[17px] text-[#E11D2E]" aria-hidden="true" strokeWidth={2} />
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_4px_10px_-4px_rgba(225,29,46,0.7)]">
+                          <Calendar className="h-[17px] w-[17px] text-white" aria-hidden="true" strokeWidth={2} />
                         </span>
                         <div className="min-w-0">
                           <p className="text-[10.5px] font-medium leading-none tracking-[-0.005em] text-black/50">Posted On</p>
@@ -1399,8 +1399,8 @@ const EnquiryDetail = () => {
 
                       {/* Expires In — deadline date above the live countdown */}
                       <div className="flex items-start gap-2 px-2 py-2">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_2px_7px_rgba(15,23,42,0.13)] ring-1 ring-black/[0.05]">
-                          <Clock className="h-[17px] w-[17px] text-[#E11D2E]" aria-hidden="true" strokeWidth={2} />
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_4px_10px_-4px_rgba(225,29,46,0.7)]">
+                          <Clock className="h-[17px] w-[17px] text-white" aria-hidden="true" strokeWidth={2} />
                         </span>
                         <div className="min-w-0">
                           <p className="text-[10.5px] font-medium leading-none tracking-[-0.005em] text-black/50">Expires In</p>
