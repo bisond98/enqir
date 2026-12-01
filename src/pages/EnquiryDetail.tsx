@@ -943,6 +943,8 @@ const EnquiryDetail = () => {
   const mapLat = hasMapPoint ? (mapLatValue as number) : 0;
   const mapLng = hasMapPoint ? (mapLngValue as number) : 0;
   const locationLine = enquiryAddressText || enquiry.location || '';
+  // Same name the posted-by tile shows — used to personalise the Connect button.
+  const posterHandle = posterProfile?.username?.trim() || shortUserId(enquiry.userId);
   const locationMapsUrl = hasMapPoint
     ? `https://www.google.com/maps/search/?api=1&query=${mapLat},${mapLng}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enquiry.location || locationLine)}`;
@@ -1610,7 +1612,7 @@ const EnquiryDetail = () => {
                               </div>
                             ) : (
                               <div className="flex items-center justify-center space-x-2 relative z-10">
-                                <span className="text-white">{isExpired ? 'Enquiry Expired' : isBuyerCatEnquiry ? 'Connect Buyer' : 'Connect'}</span>
+                                <span className="max-w-[240px] truncate text-white">{isExpired ? 'Enquiry Expired' : `${isBuyerCatEnquiry ? 'Connect Buyer' : 'Connect'} ${posterHandle}`}</span>
                               </div>
                             )}
                           </Button>
