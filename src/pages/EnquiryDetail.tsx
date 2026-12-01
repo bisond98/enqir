@@ -1389,7 +1389,7 @@ const EnquiryDetail = () => {
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_4px_10px_-4px_rgba(225,29,46,0.7)]">
                           <Calendar className="h-[17px] w-[17px] text-white" aria-hidden="true" strokeWidth={2} />
                         </span>
-                        <div className="min-w-0">
+                        <div className="min-w-0 pt-[11px]">
                           <p className="text-[10.5px] font-medium leading-none tracking-[-0.005em] text-black/50">Posted On</p>
                           <p className="mt-1.5 whitespace-nowrap text-[11.5px] font-bold leading-[1.3] tracking-[-0.01em] text-black" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
                             {enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}
@@ -1402,7 +1402,7 @@ const EnquiryDetail = () => {
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_4px_10px_-4px_rgba(225,29,46,0.7)]">
                           <Clock className="h-[17px] w-[17px] text-white" aria-hidden="true" strokeWidth={2} />
                         </span>
-                        <div className="min-w-0">
+                        <div className="min-w-0 pt-[11px]">
                           <p className="text-[10.5px] font-medium leading-none tracking-[-0.005em] text-black/50">Expires In</p>
                           {enquiry.deadline ? (
                             <>
