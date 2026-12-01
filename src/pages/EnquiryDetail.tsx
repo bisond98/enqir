@@ -944,6 +944,8 @@ const EnquiryDetail = () => {
   const mapLng = hasMapPoint ? (mapLngValue as number) : 0;
   const locationLine = enquiryAddressText || enquiry.location || '';
   // Same name the posted-by tile shows — used to personalise the Connect button.
+  // Collapse runs of blank lines so long, pasted descriptions stay readable.
+  const descriptionText = String(enquiry.description ?? '').replace(/\n{3,}/g, '\n\n').trim();
   const posterHandle = posterProfile?.username?.trim() || shortUserId(enquiry.userId);
   const locationMapsUrl = hasMapPoint
     ? `https://www.google.com/maps/search/?api=1&query=${mapLat},${mapLng}`
@@ -1287,13 +1289,11 @@ const EnquiryDetail = () => {
                   {/* Description */}
                   {plainLayout ? (
                     <div className={`${plainSectionCls} !ring-0`}>
-                      <div className="flex items-start gap-5">
-                        <div className="flex flex-col items-start">
-                          <span className={discCls}>
-                          <FileText className={`h-5 w-5 ${glyphCls}`} aria-hidden="true" />
-                          </span>
-                        </div>
-                        <p className="min-w-0 flex-1 whitespace-pre-line break-words font-read text-[16px] font-medium leading-[1.7] tracking-[-0.008em] text-neutral-900 antialiased">{enquiry.description}</p>
+                      <div className="flex min-w-0 items-start gap-3.5">
+                        <span className="mt-[1px] flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
+                          <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
+                        </span>
+                        <p className="min-w-0 flex-1 whitespace-pre-line break-words font-read text-[15px] font-medium leading-[1.65] tracking-[-0.01em] text-neutral-900 [hyphens:auto] antialiased">{descriptionText}</p>
                       </div>
                     </div>
                   ) : (
