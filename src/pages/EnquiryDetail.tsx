@@ -807,10 +807,10 @@ const EnquiryDetail = () => {
   // step so they do not run to four or five lines.
   const heroTitleLength = String(enquiry?.title ?? '').trim().length;
   const heroTitleSizeCls = heroTitleLength > 52
-    ? 'text-[26px] leading-[1.14] tracking-[-1.1px] min-[412px]:text-[30px]'
+    ? 'text-[26px] leading-[34px] tracking-[-1.1px] min-[412px]:text-[30px] min-[412px]:leading-[39px]'
     : heroTitleLength > 34
-      ? 'text-[30px] leading-[1.1] tracking-[-1.2px] min-[412px]:text-[34px]'
-      : 'text-[36px] leading-[1.07] tracking-[-1.4px] min-[412px]:text-[40px]';
+      ? 'text-[30px] leading-[37px] tracking-[-1.2px] min-[412px]:text-[34px] min-[412px]:leading-[42px]'
+      : 'text-[36px] leading-[43px] tracking-[-1.4px] min-[412px]:text-[40px] min-[412px]:leading-[47px]';
   const plainLayout = true;
   // Divider between rows is an inset hairline (via ::before) so it stops short
   // of the card's left and right edges instead of running edge to edge.
