@@ -1601,6 +1601,7 @@ const EnquiryDetail = () => {
                         return (
                           <Button
                             id="connect-buyer"
+                            aria-label={isBuyerCatEnquiry ? 'Connect to the buyer' : 'Connect to the poster'}
                             onClick={handleRespond}
                             disabled={responding || enquiry.status !== 'live' || isExpired}
                             className="!w-full !h-[72px] !rounded-none !text-[16px] !font-bold !bg-gradient-to-b !from-[#2F7CF6] !to-[#1557D6] hover:!from-[#3B86F7] hover:!to-[#1B61E2] !text-white !rounded-2xl !border-0 !shadow-[0_12px_24px_-12px_rgba(47,124,246,0.95)] active:!shadow-[0_6px_14px_-8px_rgba(47,124,246,0.9)] !transition-all !duration-150 disabled:!opacity-50 disabled:!cursor-not-allowed !relative !overflow-hidden touch-manipulation select-none"
@@ -1612,7 +1613,7 @@ const EnquiryDetail = () => {
                               </div>
                             ) : (
                               <div className="flex items-center justify-center space-x-2 relative z-10">
-                                <span className="max-w-[240px] truncate text-white">{isExpired ? 'Enquiry Expired' : `${isBuyerCatEnquiry ? 'Connect Buyer' : 'Connect'} ${posterHandle}`}</span>
+                                <span className="max-w-[240px] truncate text-white">{isExpired ? 'Enquiry Expired' : `Connect ${posterHandle}`}</span>
                               </div>
                             )}
                           </Button>
