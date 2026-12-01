@@ -1293,7 +1293,7 @@ const EnquiryDetail = () => {
                         <span className="mt-[1px] flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
                         </span>
-                        <p className="min-w-0 flex-1 whitespace-pre-line break-words font-jakarta text-[15px] font-semibold leading-[1.6] tracking-[-0.012em] text-black [hyphens:auto] antialiased">{descriptionText}</p>
+                        <p className="min-w-0 flex-1 whitespace-pre-line break-words font-jakarta text-[15px] font-bold leading-[1.58] tracking-[-0.012em] text-black [hyphens:auto] antialiased">{descriptionText}</p>
                       </div>
                     </div>
                   ) : (
