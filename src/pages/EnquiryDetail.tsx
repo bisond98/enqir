@@ -1256,10 +1256,7 @@ const EnquiryDetail = () => {
                             >
                               <span className="relative z-10"><ChipIcon icon={c.icon} logoUrl={c.logoUrl} text={String(c.label ? c.label + ' ' : '') + String(c.value)} /></span>
                               <span className="relative z-10 flex min-w-0 flex-col">
-                                {c.label ? (
-                                  <span className="text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-white/55">{c.label}</span>
-                                ) : null}
-                                <span className={`min-w-0 break-words font-chip text-[12.5px] font-semibold leading-snug text-white ${c.label ? 'mt-1' : ''} ${c.big ? 'uppercase tracking-[0.02em]' : ''}`}>{c.value}</span>
+                                <span className={`min-w-0 break-words font-chip text-[12.5px] font-semibold leading-snug text-white ${c.big ? 'uppercase tracking-[0.02em]' : ''}`}>{c.value}</span>
                               </span>
                             </span>
                           ))}
