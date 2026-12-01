@@ -1491,8 +1491,8 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Posted by + share — row of the card, above the Connect block */}
-                  <div className={`${plainRowCls} justify-between`}>
-                    <div className="flex min-w-0 flex-1 items-center gap-1.5 pr-2">
+                  <div className="relative mx-3 mt-3 flex items-center justify-between gap-2">
+                    <div className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-white px-3 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/[0.22]">
                       <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                         {posterProfile?.profilePicture ? (
                           <img loading="lazy" decoding="async" src={posterProfile.profilePicture} alt="" className="h-full w-full object-cover" />
