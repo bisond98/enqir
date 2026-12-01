@@ -1295,9 +1295,9 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? 'relative mx-3 mt-3 flex items-center gap-4 rounded-full bg-[#EEF3FF] px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-[#2F7CF6]/10' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative mx-3 mt-3 flex items-center rounded-full bg-[#EEF3FF] px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-[#2F7CF6]/10' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
-                    <div className={plainLayout ? 'flex items-center gap-5' : 'flex items-center gap-3'}>
+                    <div className={plainLayout ? 'flex min-w-0 flex-1 items-center gap-4' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
                         <span className={discCls}>
                         <IndianRupee className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
