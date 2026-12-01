@@ -526,8 +526,11 @@ const EnquiryDetail = () => {
     };
   }, [moreMenuOpen]);
 
-  const openShareMenu = async () => {
+  const openShareMenu = async (anchor?: HTMLElement | null) => {
     if (!enquiry) return;
+    // The tile's share button anchors the same menu, so it opens under whichever
+    // button was tapped instead of jumping back to the header's icon.
+    if (anchor) shareBtnRef.current = anchor as HTMLButtonElement;
     // Keep the existing share-count behavior from the old direct-share flow
     try {
       await updateDoc(doc(db, 'enquiries', enquiry.id), { shares: increment(1) });
@@ -977,7 +980,7 @@ const EnquiryDetail = () => {
           <div className="absolute right-[21px] top-[16px] z-50 flex items-center gap-[12px]">
             <button
               ref={shareBtnRef}
-              onClick={openShareMenu}
+              onClick={() => openShareMenu()}
               aria-label="Share enquiry"
               title="Share"
               className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors hover:bg-[#132241] active:scale-95 touch-manipulation"
@@ -1503,6 +1506,15 @@ const EnquiryDetail = () => {
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {enquiry.status && enquiry.status !== 'live' && <span className="scale-90">{getStatusBadge(enquiry.status)}</span>}
+                      <button
+                        type="button"
+                        onClick={(e) => openShareMenu(e.currentTarget)}
+                        aria-label="Share enquiry"
+                        title="Share"
+                        className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-neutral-100 text-black transition-colors hover:bg-neutral-200 active:scale-95 touch-manipulation"
+                      >
+                        <Share2 className="h-[15px] w-[15px]" strokeWidth={2} />
+                      </button>
                     </div>
                   </div>
 
