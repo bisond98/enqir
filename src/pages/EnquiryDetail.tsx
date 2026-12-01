@@ -1341,7 +1341,7 @@ const EnquiryDetail = () => {
                           <MapPin className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2.2} />
                         </span>
                         <div className="min-w-0 flex-1 text-left">
-                          <p className="min-w-0 break-words font-read text-[13px] font-semibold leading-[1.55] tracking-[-0.006em] text-black antialiased">
+                          <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
                             <span className="font-bold">At</span> {locationLine}
                           </p>
                         </div>
