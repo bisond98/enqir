@@ -1541,7 +1541,7 @@ const EnquiryDetail = () => {
                         <p className="mb-3 text-[11px] leading-snug text-neutral-500">View responses and manage from dashboard</p>
                         <button
                           onClick={() => navigate('/dashboard', { state: { scrollToEnquiryId: enquiry.id } })}
-                          className="relative w-full h-14 overflow-hidden rounded-2xl border-0 bg-gradient-to-b from-[#2F7CF6] to-[#1557D6] font-bold text-[16px] text-white shadow-[0_12px_24px_-12px_rgba(47,124,246,0.95)] transition-all duration-150 hover:from-[#3B86F7] hover:to-[#1B61E2] active:shadow-[0_6px_14px_-8px_rgba(47,124,246,0.9)] touch-manipulation select-none"
+                          className="relative w-full h-14 overflow-hidden rounded-2xl border-0 bg-[#0B1B3A] font-bold text-[16px] text-white shadow-[0_12px_24px_-14px_rgba(11,27,58,0.9)] transition-colors duration-150 hover:bg-[#12294F] active:bg-[#09152C] touch-manipulation select-none"
                         >
                           <span className="relative z-10">Your Enquiry</span>
                         </button>
