@@ -1538,7 +1538,6 @@ const EnquiryDetail = () => {
                   <div className="space-y-4">
                     {user && enquiry.userId === user.uid ? (
                       <div className="space-y-3 p-4">
-                        <p className="mb-3 text-[11px] leading-snug text-neutral-500">View responses and manage from dashboard</p>
                         <button
                           onClick={() => navigate('/dashboard', { state: { scrollToEnquiryId: enquiry.id } })}
                           className="relative w-full h-14 overflow-hidden rounded-2xl border-0 bg-[#0B1B3A] font-bold text-[16px] text-white shadow-[0_12px_24px_-14px_rgba(11,27,58,0.9)] transition-colors duration-150 hover:bg-[#12294F] active:bg-[#09152C] touch-manipulation select-none"
