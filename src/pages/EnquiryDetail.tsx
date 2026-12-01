@@ -811,7 +811,7 @@ const EnquiryDetail = () => {
   const plainLayout = true;
   // Divider between rows is an inset hairline (via ::before) so it stops short
   // of the card's left and right edges instead of running edge to edge.
-  const plainShellCls = 'relative mx-3 mt-3 rounded-2xl bg-white px-4 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] '
+  const plainShellCls = 'relative mx-3 mt-3 rounded-2xl bg-white px-4 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/[0.13] '
   const plainRowCls = `flex items-center gap-3.5 ${plainShellCls}`;
   // Detail sections stack their label chip above the icon + value row, so the
   // heading never collides with the icon on short rows.
@@ -1328,7 +1328,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-3 mt-3 cursor-pointer rounded-[26px] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-inset ring-black/[0.06] transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50'}`}
+                    className={`${plainLayout ? 'mx-3 mt-3 cursor-pointer rounded-[26px] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-inset ring-black/[0.13] transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-start gap-3">
@@ -1377,7 +1377,7 @@ const EnquiryDetail = () => {
                   </div>
 
                   {/* Posted + expiry — one bar, two halves split by a hairline */}
-                  <div className={plainLayout ? "mx-3 mt-3 rounded-[24px] bg-white p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-inset ring-black/[0.06]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
+                  <div className={plainLayout ? "mx-3 mt-3 rounded-[24px] bg-white p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-inset ring-black/[0.13]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
                     <div className="grid grid-cols-2 divide-x divide-black/[0.07]">
                       {/* Posted On */}
                       <div className="flex items-start gap-2 px-2 py-2">
