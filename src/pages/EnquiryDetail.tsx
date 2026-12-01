@@ -1548,7 +1548,7 @@ const EnquiryDetail = () => {
                         </button>
                         <button
                           onClick={() => navigate('/dashboard')}
-                          className="w-full h-[50px] sm:h-[54px] !text-[15px] !rounded-2xl !border-0 relative overflow-hidden transition-colors !duration-150 !bg-gray-200 hover:!bg-gray-50 active:!bg-gray-300 !text-black !shadow-none font-black touch-manipulation select-none"
+                          className="relative w-full h-14 overflow-hidden rounded-2xl border-0 bg-gradient-to-b from-[#2F7CF6] to-[#1557D6] font-bold text-[16px] text-white shadow-[0_12px_24px_-12px_rgba(47,124,246,0.95)] transition-all duration-150 hover:from-[#3B86F7] hover:to-[#1B61E2] active:shadow-[0_6px_14px_-8px_rgba(47,124,246,0.9)] touch-manipulation select-none"
                         >
                           <span className="relative z-10">View Dashboard</span>
                         </button>
