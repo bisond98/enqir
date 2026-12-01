@@ -1511,9 +1511,9 @@ const EnquiryDetail = () => {
                         onClick={(e) => openShareMenu(e.currentTarget)}
                         aria-label="Share enquiry"
                         title="Share"
-                        className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-neutral-100 text-black transition-colors hover:bg-neutral-200 active:scale-95 touch-manipulation"
+                        className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#14532D] text-white transition-colors hover:bg-[#1A6B3A] active:scale-95 touch-manipulation"
                       >
-                        <Share2 className="h-[15px] w-[15px]" strokeWidth={2} />
+                        <Share2 className="h-[15px] w-[15px] text-white" strokeWidth={2} />
                       </button>
                     </div>
                   </div>
