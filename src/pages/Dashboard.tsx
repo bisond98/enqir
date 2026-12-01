@@ -235,6 +235,33 @@ const Dashboard = () => {
     }
   }, [location.state]);
 
+  // "Your Enquiry" on an enquiry page opens the dashboard with that tile in view.
+  const [scrollToEnquiryId, setScrollToEnquiryId] = useState<string | null>(null);
+  useEffect(() => {
+    const navState = location.state as any;
+    if (navState && typeof navState.scrollToEnquiryId === 'string') {
+      setScrollToEnquiryId(navState.scrollToEnquiryId);
+      setViewMode('buyer');
+    }
+  }, [location.state]);
+
+  useEffect(() => {
+    if (!scrollToEnquiryId) return;
+    // The buyer's list loads after mount, so poll briefly for the tile.
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts += 1;
+      const el = document.getElementById(`dash-enquiry-${scrollToEnquiryId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        clearInterval(timer);
+      } else if (attempts > 40) {
+        clearInterval(timer);
+      }
+    }, 250);
+    return () => clearInterval(timer);
+  }, [scrollToEnquiryId]);
+
   useEffect(() => {
     if (!highlightResponseEnquiryId || !responsesReady) return;
     const el = document.getElementById(`dash-response-${highlightResponseEnquiryId}`);
@@ -2244,6 +2271,7 @@ const Dashboard = () => {
                         return (
                           <motion.div
                             key={enquiry.id}
+                            id={`dash-enquiry-${enquiry.id}`}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.3 }}
