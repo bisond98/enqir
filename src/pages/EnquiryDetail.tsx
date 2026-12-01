@@ -1265,6 +1265,13 @@ const EnquiryDetail = () => {
         {/* Lifted so the enquiry card overlaps the black band, exactly like the
             For Sale listing detail card sits on its header. */}
         <div className="relative z-10 mx-auto -mt-10 max-w-[95rem] rounded-t-[40px] bg-white pb-28 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8">
+          {enquiry.status === 'live' && (
+            <span
+              title="Live"
+              aria-label="Live"
+              className="absolute left-4 top-4 z-20 h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(255,255,255,0.95)]"
+            />
+          )}
           <div className="space-y-4 pb-2 sm:space-y-6">
               {/* Enquiry Details - Professional Design */}
               <Card className="relative rounded-none border-0 bg-transparent shadow-none hover:shadow-none">
@@ -1482,13 +1489,6 @@ const EnquiryDetail = () => {
 
                   {/* Posted by + share — row of the card, above the Connect block */}
                   <div className={`${plainRowCls} justify-between`}>
-                    {enquiry.status === 'live' && (
-                      <span
-                        title="Live"
-                        aria-label="Live"
-                        className="absolute left-2 top-2 h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(255,255,255,0.95)]"
-                      />
-                    )}
                     <div className="flex min-w-0 flex-1 items-center gap-1.5 pr-2">
                       <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                         {posterProfile?.profilePicture ? (
