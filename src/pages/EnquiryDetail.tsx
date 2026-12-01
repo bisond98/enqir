@@ -1281,7 +1281,7 @@ const EnquiryDetail = () => {
                   <div className="relative z-10 px-1.5 pb-2 pt-3">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className={`${plainSectionCls}`}>
+                    <div className={`${plainSectionCls} !ring-0`}>
                       <div className="flex items-start gap-5">
                         <div className="flex flex-col items-start">
                           <span className={discCls}>
