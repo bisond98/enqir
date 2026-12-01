@@ -1269,7 +1269,7 @@ const EnquiryDetail = () => {
             <span
               title="Live"
               aria-label="Live"
-              className="absolute left-4 top-4 z-20 h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(255,255,255,0.95)]"
+              className="absolute right-4 top-4 z-20 h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(255,255,255,0.95)]"
             />
           )}
           <div className="space-y-4 pb-2 sm:space-y-6">
