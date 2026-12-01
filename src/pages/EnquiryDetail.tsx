@@ -1540,13 +1540,6 @@ const EnquiryDetail = () => {
                       <div className="space-y-3 p-4">
                         <p className="mb-3 text-[11px] leading-snug text-neutral-500">View responses and manage from dashboard</p>
                         <button
-                          disabled
-                          className="w-full h-[50px] sm:h-[54px] !text-[15px] !rounded-2xl !border-[1.5px] !border-black bg-black text-white cursor-not-allowed font-black flex items-center justify-center select-none opacity-90"
-                        >
-                          <MessageSquare className="h-4 w-4 mr-2" />
-                          Your Enquiry
-                        </button>
-                        <button
                           onClick={() => navigate('/dashboard')}
                           className="relative w-full h-14 overflow-hidden rounded-2xl border-0 bg-gradient-to-b from-[#2F7CF6] to-[#1557D6] font-bold text-[16px] text-white shadow-[0_12px_24px_-12px_rgba(47,124,246,0.95)] transition-all duration-150 hover:from-[#3B86F7] hover:to-[#1B61E2] active:shadow-[0_6px_14px_-8px_rgba(47,124,246,0.9)] touch-manipulation select-none"
                         >
