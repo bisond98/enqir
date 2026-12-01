@@ -1482,6 +1482,13 @@ const EnquiryDetail = () => {
 
                   {/* Posted by + share — row of the card, above the Connect block */}
                   <div className={`${plainRowCls} justify-between`}>
+                    {enquiry.status === 'live' && (
+                      <span
+                        title="Live"
+                        aria-label="Live"
+                        className="absolute left-2 top-2 h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(255,255,255,0.95)]"
+                      />
+                    )}
                     <div className="flex min-w-0 flex-1 items-center gap-1.5 pr-2">
                       <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                         {posterProfile?.profilePicture ? (
@@ -1495,10 +1502,7 @@ const EnquiryDetail = () => {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      {enquiry.category && (
-                        <span className="rounded-full bg-neutral-100 px-2 py-[3px] text-[10px] font-semibold uppercase tracking-[0.1em] text-neutral-500">{enquiry.category}</span>
-                      )}
-                      {enquiry.status === 'live' && <span className="scale-90">{getStatusBadge(enquiry.status)}</span>}
+                      {enquiry.status && enquiry.status !== 'live' && <span className="scale-90">{getStatusBadge(enquiry.status)}</span>}
                     </div>
                   </div>
 
