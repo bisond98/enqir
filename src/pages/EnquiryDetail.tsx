@@ -943,9 +943,9 @@ const EnquiryDetail = () => {
   const mapLat = hasMapPoint ? (mapLatValue as number) : 0;
   const mapLng = hasMapPoint ? (mapLngValue as number) : 0;
   const locationLine = enquiryAddressText || enquiry.location || '';
-  // Same name the posted-by tile shows — used to personalise the Connect button.
   // Collapse runs of blank lines so long, pasted descriptions stay readable.
   const descriptionText = String(enquiry.description ?? '').replace(/\n{3,}/g, '\n\n').trim();
+  // Same name the posted-by tile shows — used to personalise the Connect button.
   const posterHandle = posterProfile?.username?.trim() || shortUserId(enquiry.userId);
   const locationMapsUrl = hasMapPoint
     ? `https://www.google.com/maps/search/?api=1&query=${mapLat},${mapLng}`
@@ -1293,7 +1293,7 @@ const EnquiryDetail = () => {
                         <span className="mt-[1px] flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
                         </span>
-                        <p className="min-w-0 flex-1 whitespace-pre-line break-words font-read text-[15px] font-medium leading-[1.65] tracking-[-0.01em] text-neutral-900 [hyphens:auto] antialiased">{descriptionText}</p>
+                        <p className="min-w-0 flex-1 whitespace-pre-line break-words font-jakarta text-[15px] font-semibold leading-[1.6] tracking-[-0.012em] text-black [hyphens:auto] antialiased">{descriptionText}</p>
                       </div>
                     </div>
                   ) : (
