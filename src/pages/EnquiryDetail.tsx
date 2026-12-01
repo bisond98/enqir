@@ -1537,8 +1537,8 @@ const EnquiryDetail = () => {
                   <div className={`${plainSectionCls} mb-3 overflow-hidden p-0 !ring-0`}>
                   <div className="space-y-4">
                     {user && enquiry.userId === user.uid ? (
-                      <div className="space-y-3">
-                        <p className="text-xs sm:text-xs text-gray-600 mb-4 leading-relaxed">View responses and manage from dashboard</p>
+                      <div className="space-y-3 p-4">
+                        <p className="mb-3 text-[11px] leading-snug text-neutral-500">View responses and manage from dashboard</p>
                         <button
                           disabled
                           className="w-full h-[50px] sm:h-[54px] !text-[15px] !rounded-2xl !border-[1.5px] !border-black bg-black text-white cursor-not-allowed font-black flex items-center justify-center select-none opacity-90"
