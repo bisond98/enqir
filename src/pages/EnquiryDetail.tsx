@@ -33,6 +33,19 @@ import {
   MoreHorizontal,
   Check,
   Dog,
+  Home,
+  Users,
+  Ruler,
+  Briefcase,
+  GraduationCap,
+  PawPrint,
+  HardDrive,
+  Award,
+  Sparkles,
+  Settings2,
+  Building2,
+  Wifi,
+  Utensils,
 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { shortUserId } from '@/lib/userDisplayName';
@@ -48,6 +61,7 @@ import { getSneakerBrandLogoUrl } from '@/lib/sneakerBrandLogos';
 import { getAudioBrandLogoUrl } from '@/lib/audioBrandLogos';
 import PaymentPlanSelector from '@/components/PaymentPlanSelector';
 import ImageLightbox from '@/components/ImageLightbox';
+import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
 import { buildEnquiryShareText } from '@/lib/enquiryShare';
@@ -733,11 +747,51 @@ const EnquiryDetail = () => {
   // No reference image => editorial stacked layout (single card, hairline rows)
   // Both variants use the editorial stacked card; an enquiry with a reference
   // image simply keeps that image beside the title.
+  // Category wallpaper behind the enquiry hero: resolve every category the
+  // enquiry carries (plus aliases for the common free-text labels) against the
+  // shared category image set, and fall back to the neutral header photo.
+  const HERO_CATEGORY_ALIASES: Record<string, string> = {
+    property: 'real-estate',
+    properties: 'real-estate',
+    'real-estate-services': 'real-estate',
+    commercial: 'real-estate',
+    'commercial-space': 'real-estate',
+    'commercial-property': 'real-estate',
+    'shop-space': 'real-estate',
+    restaurant: 'food-beverage',
+    food: 'food-beverage',
+    hotels: 'travel-tourism',
+    hotel: 'travel-tourism',
+    'event-services': 'events-entertainment',
+    'home-services': 'service',
+    'corporate': 'business',
+    job: 'jobs',
+    'part-time': 'jobs',
+    'full-time': 'jobs',
+  };
+  const heroSlugs = [
+    enquiry?.category,
+    ...(enquiry?.categories || []),
+    (enquiry as any)?.details?.subcategory,
+    (enquiry as any)?.details?.propertyType,
+  ]
+    .map((c) => normalizeBuyerCategory(c))
+    .filter(Boolean)
+    .flatMap((slug) => [HERO_CATEGORY_ALIASES[slug] || slug, HERO_CATEGORY_ALIASES[slug]].filter(Boolean) as string[]);
+  const heroImage = heroSlugs.map((slug) => CATEGORY_TILE_IMAGES[slug]).find(Boolean)
+    || '/images/headers/property.jpg';
+  // Hero title scale: short titles keep the reference size, long ones drop a
+  // step so they do not run to four or five lines.
+  const heroTitleLength = String(enquiry?.title ?? '').trim().length;
+  const heroTitleSizeCls = heroTitleLength > 52
+    ? 'text-[30px] leading-[1.14] tracking-[-1.2px] min-[412px]:text-[34px]'
+    : heroTitleLength > 34
+      ? 'text-[34px] leading-[1.1] tracking-[-1.3px] min-[412px]:text-[38px]'
+      : 'text-[40px] leading-[1.07] tracking-[-1.5px] min-[412px]:text-[44px]';
   const plainLayout = true;
   // Divider between rows is an inset hairline (via ::before) so it stops short
   // of the card's left and right edges instead of running edge to edge.
-  const plainShellCls = 'relative bg-white px-5 py-6 shadow-[-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10)] '
-    + 'before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-black/40 before:to-transparent before:content-[\'\'] '
+  const plainShellCls = 'relative mx-3 mt-3 rounded-2xl bg-white px-4 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] '
   const plainRowCls = `flex items-center gap-3.5 ${plainShellCls}`;
   // Detail sections stack their label chip above the icon + value row, so the
   // heading never collides with the icon on short rows.
@@ -752,7 +806,7 @@ const EnquiryDetail = () => {
   // Nudged left of the text column, but kept off the card's left border.
   const plainLabelCls = sectionLabelCls;
   const pillLabelCls = sectionLabelCls;
-  const discCls = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600';
+  const discCls = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-600';
   const glyphCls = 'text-white';
 
   // Helper function to filter admin notes - hide technical details
@@ -830,7 +884,19 @@ const EnquiryDetail = () => {
       <div className="min-h-screen bg-[#F6F6F3]">
         {/* Header - Matching Profile Background - Full Width */}
         {/* Header — slim editorial meta strip; the enquiry title lives once, in the card below */}
-        <div className="relative bg-black text-white flex items-start min-h-[165px] sm:min-h-[176px]">
+        <div className="relative min-h-[300px] overflow-hidden rounded-b-[40px] bg-[#020307] pb-12 pt-[70px] text-white shadow-[0_20px_40px_-28px_rgba(0,0,0,0.65)]">
+          {/* Architectural wallpaper: image, navy illumination, blue edge curves and the curved bottom lip */}
+          {heroImage && (
+            <img
+              src={heroImage}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
+            />
+          )}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/60" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#020307_0%,#020307_46%,rgba(2,3,7,0.82)_62%,rgba(2,3,7,0.34)_78%,rgba(2,3,7,0)_92%)]" />
           {/* Back button pinned to the header's top-left corner, matching the
               sell/enquiry form headers. */}
           <Button
@@ -838,43 +904,75 @@ const EnquiryDetail = () => {
             type="button"
             onClick={() => navigate(-1)}
             aria-label="Go back"
-            className="absolute left-2 top-2 sm:left-4 sm:top-4 rounded-full p-2 hover:bg-white/10 transition-colors z-50"
+            className="absolute left-[21px] top-[16px] z-50 flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] transition-colors hover:bg-[#132241]"
           >
             <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
           </Button>
-          {/* LIVE badge pinned to the header's top-right corner, level with the back button. */}
-          {enquiry.status === 'live' && (
-            <div className="absolute right-2 top-2 z-50 sm:right-4 sm:top-4">{getStatusBadge(enquiry.status)}</div>
-          )}
-          {/* Meta row sits high: just under the corner controls, not centred. */}
-          <div className="mx-auto w-full max-w-4xl px-4 pb-4 pt-12 sm:px-6 sm:pb-5 sm:pt-14">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="inline-flex items-center rounded-md bg-red-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white">Need</span>
-              {enquiry.category && (
-                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">{enquiry.category}</span>
+          {/* Right action group — share, save, more. Same 38px circles as the back button. */}
+          <div className="absolute right-[21px] top-[16px] z-50 flex items-center gap-[12px]">
+            <button
+              ref={shareBtnRef}
+              onClick={openShareMenu}
+              aria-label="Share enquiry"
+              title="Share"
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors hover:bg-[#132241] active:scale-95 touch-manipulation"
+            >
+              <Share2 className="h-[20px] w-[20px]" strokeWidth={2} />
+            </button>
+            <button
+              onClick={handleSave}
+              aria-label={savedEnquiries.includes(enquiry.id) ? 'Remove from saved' : 'Save enquiry'}
+              title="Save"
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors hover:bg-[#132241] active:scale-95 touch-manipulation"
+            >
+              <Bookmark className={`h-[19px] w-[19px] ${savedEnquiries.includes(enquiry.id) ? 'fill-white' : ''}`} strokeWidth={2} />
+            </button>
+            <div className="relative">
+              <button
+                ref={moreBtnRef}
+                onClick={() => setMoreMenuOpen(o => !o)}
+                aria-label="More actions"
+                aria-expanded={moreMenuOpen}
+                title="More"
+                className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors hover:bg-[#132241] active:scale-95 touch-manipulation"
+              >
+                <MoreHorizontal className="h-[20px] w-[20px]" strokeWidth={2.2} />
+              </button>
+              {moreMenuOpen && (
+                <div ref={moreMenuRef} className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-white/10 bg-[#0D182D] py-1 shadow-xl">
+                  <button
+                    onClick={() => { handleSave(); setMoreMenuOpen(false); }}
+                    className="flex min-h-[44px] w-full items-center gap-2.5 border-b border-white/10 px-3.5 py-3 text-left text-xs font-semibold text-white transition-colors hover:bg-white/5"
+                  >
+                    <Bookmark className={`h-4 w-4 shrink-0 ${savedEnquiries.includes(enquiry.id) ? 'fill-white' : ''}`} />
+                    {savedEnquiries.includes(enquiry.id) ? 'Remove from saved' : 'Save enquiry'}
+                  </button>
+                  {user && enquiry.userId !== user.uid && (
+                    <button
+                      onClick={() => { setMoreMenuOpen(false); navigate(`/report-user/${enquiry.userId}?enquiryId=${enquiry.id}`); }}
+                      className="flex min-h-[44px] w-full items-center gap-2.5 px-3.5 py-3 text-left text-xs font-semibold text-white transition-colors hover:bg-white/5"
+                    >
+                      <Flag className="h-4 w-4 shrink-0 text-red-500" />
+                      Flag / Report
+                    </button>
+                  )}
+                </div>
               )}
+            </div>
+          </div>
+          {/* Meta row sits high: just under the corner controls, not centred. */}
+          <div className="relative z-10 mx-auto mt-0 w-full max-w-4xl px-[25px] pb-0 pt-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="inline-flex h-[23px] items-center rounded-full bg-[#F10D1B] px-3 text-[11.5px] font-semibold uppercase leading-[14px] tracking-[0.02em] text-white">Need</span>
               {enquiry.isUrgent && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/70">
                   <Clock className="h-3 w-3" aria-hidden="true" /> Urgent
                 </span>
               )}
-              {((userProfile?.isProfileVerified ||
-                 userProfile?.isVerified ||
-                 userProfile?.trustBadge ||
-                 userProfile?.isIdentityVerified) ||
-                enquiry.idFrontImage ||
-                enquiry.idBackImage ||
-                enquiry.isProfileVerified ||
-                enquiry.userProfileVerified ||
-                (enquiry as any).userVerified) && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/70">
-                  <CheckCircle className="h-3.5 w-3.5 text-blue-500" aria-hidden="true" />
-                </span>
-              )}
               {enquiry.deadline && (
                 <span className="ml-auto flex items-center gap-2">
                   {formatDeadlineReadable(enquiry.deadline) && (
-                    <span className="text-[10px] font-medium text-white/50">before {formatDeadlineReadable(enquiry.deadline)}</span>
+                    <span className="text-[10px] font-medium text-white">before {formatDeadlineReadable(enquiry.deadline)}</span>
                   )}
                   <CountdownTimer
                     deadline={enquiry.deadline}
@@ -885,65 +983,11 @@ const EnquiryDetail = () => {
               )}
             </div>
           </div>
-        </div>
-        {/* Content - Inside Container */}
-        {/* Lifted so the enquiry card overlaps the black band, exactly like the
-            For Sale listing detail card sits on its header. */}
-        <div className="relative z-10 max-w-[95rem] mx-auto px-1 sm:px-6 lg:px-8 -mt-14 sm:-mt-20 pb-28 sm:pb-6">
-          <div className="space-y-4 sm:space-y-6">
-              {/* Enquiry Details - Professional Design */}
-              <Card className="relative overflow-hidden rounded-[20px] border-2 border-black bg-transparent shadow-none">
-                {/* Card Content - Enhanced White Background */}
-                <CardContent className="relative z-10 p-0">
                   {/* Title block — LOOKING FOR pill, title, reference image, spec chips */}
-                  <div className={`relative ${plainLayout ?                         'rounded-t-[18px] rounded-b-none bg-white px-5 pb-2 pt-5 shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_10px_14px_-8px_rgba(17,24,39,0.22)]' : 'rounded-[14px] border border-black/[0.08] bg-white p-4'}`}>
-                    {/* More actions — plain black dots at the tile's top-right */}
-                    <div className="absolute right-3 top-3 z-20">
-                      <button
-                        ref={moreBtnRef}
-                        onClick={() => setMoreMenuOpen(o => !o)}
-                        aria-label="More actions"
-                        aria-expanded={moreMenuOpen}
-                        title="More"
-                        className="flex h-9 w-9 items-center justify-center rounded-full text-black transition-colors hover:bg-neutral-100 active:scale-95 touch-manipulation"
-                      >
-                        <MoreHorizontal className="h-[19px] w-[19px]" strokeWidth={2.2} />
-                      </button>
-                      {moreMenuOpen && (
-                        <div ref={moreMenuRef} className="absolute right-0 top-full z-30 mt-1 w-48 overflow-hidden rounded-xl border border-black/[0.08] bg-white py-1 shadow-lg">
-                          <button
-                            onClick={() => { handleSave(); setMoreMenuOpen(false); }}
-                            className="flex min-h-[44px] w-full items-center gap-2.5 border-b border-neutral-100 px-3.5 py-3 text-left text-xs font-semibold text-black transition-colors hover:bg-neutral-50"
-                          >
-                            <Bookmark className={`h-4 w-4 shrink-0 ${savedEnquiries.includes(enquiry.id) ? 'fill-black' : ''}`} />
-                            {savedEnquiries.includes(enquiry.id) ? 'Remove from saved' : 'Save enquiry'}
-                          </button>
-                          {user && enquiry.userId !== user.uid && (
-                            <button
-                              onClick={() => { setMoreMenuOpen(false); navigate(`/report-user/${enquiry.userId}?enquiryId=${enquiry.id}`); }}
-                              className="flex min-h-[44px] w-full items-center gap-2.5 px-3.5 py-3 text-left text-xs font-semibold text-black transition-colors hover:bg-neutral-50"
-                            >
-                              <Flag className="h-4 w-4 shrink-0 text-red-600" />
-                              Flag / Report
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex items-start gap-3 pr-10">
+                  <div className="relative z-10 w-full px-[25px]">
+                    <div className="relative z-10 flex items-start gap-3">
                       <div className="min-w-0 flex-1">
-                        {plainLayout ? (
-                          <span className="flex items-center gap-2">
-                            <span className="h-3.5 w-[3px] shrink-0 bg-red-600" aria-hidden="true" />
-                            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-500">Looking for</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-1 text-[9px] font-bold uppercase leading-none tracking-[0.06em] text-white">
-                            <Search className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                            Looking for
-                          </span>
-                        )}
-                        <h1 className={`break-words font-heading font-extrabold tracking-[-0.02em] text-neutral-900 ${plainLayout ? 'mt-2 text-[29px] leading-[1.08] [text-wrap:balance]' : 'mt-2 text-[25px] leading-[1.15]'}`}>
+                        <h1 className={`break-words font-heading font-bold text-white ${plainLayout ? `mt-[9px] ${heroTitleSizeCls} [text-wrap:balance]` : 'mt-2 text-[25px] leading-[1.15]'}`}>
                           {(() => {
                             const titleText = String(enquiry.title ?? '');
                             const lastSpace = titleText.lastIndexOf(' ');
@@ -984,12 +1028,12 @@ const EnquiryDetail = () => {
                           type="button"
                           onClick={() => setLightboxImage(enquiry.referenceImages![0])}
                           aria-label="View reference image larger"
-                          className="shrink-0 transition-all active:scale-[0.98] active:opacity-80"
+                          className="mb-9 shrink-0 self-end overflow-hidden rounded-2xl border border-white/25 transition-all active:scale-[0.98] active:opacity-80 shadow-[0_10px_20px_-14px_rgba(0,0,0,0.9)]"
                         >
                           <img decoding="async" src={enquiry.referenceImages[0]}
                             alt=""
                             loading="lazy"
-                            className="h-[112px] w-[112px] shrink-0 rounded-full border-[3px] border-black object-cover sm:h-36 sm:w-36"
+                            className="h-[76px] w-[76px] object-cover"
                           />
                         </button>
                       )}
@@ -1087,11 +1131,31 @@ const EnquiryDetail = () => {
                           <path d="M17 83 L83 17" stroke="#dc2626" strokeWidth="9" strokeLinecap="round" />
                         </svg>
                       );
-                      const ChipIcon = ({ icon, logoUrl }: { icon?: string; logoUrl?: string | null }) => {
+                      const pickChipGlyph = (raw: string) => {
+                        const t = String(raw || '').toLowerCase();
+                        if (/stay|accommodation|hostel|pg|room|flat|house|property/.test(t)) return Home;
+                        if (/gender|female|male|mixed|any/.test(t)) return Users;
+                        if (/area|land|plot|sq|size|dimension/.test(t)) return Ruler;
+                        if (/looking to|for rent|buy|lease|sale/.test(t)) return Tag;
+                        if (/job|work mode|job type|employment|hiring|status/.test(t)) return Briefcase;
+                        if (/education|stream|skill|course|qualification/.test(t)) return GraduationCap;
+                        if (/experience/.test(t)) return Award;
+                        if (/pet|dog|cat|animal/.test(t)) return PawPrint;
+                        if (/ram|memory|storage|processor|model/.test(t)) return HardDrive;
+                        if (/condition|owner|automatic|manual/.test(t)) return Settings2;
+                        if (/brand|maker/.test(t)) return Tag;
+                        if (/year|training|cleaning|service/.test(t)) return Calendar;
+                        if (/food|restaurant|kitchen|catering/.test(t)) return Utensils;
+                        if (/location|city|area|district/.test(t)) return MapPin;
+                        if (/wifi|network/.test(t)) return Wifi;
+                        if (/commercial|shop|office|building/.test(t)) return Building2;
+                        return Sparkles;
+                      };
+                      const ChipIcon = ({ icon, logoUrl, text }: { icon?: string; logoUrl?: string | null; text: string }) => {
                         const isLogo = (icon === 'brand' || icon === 'mobileBrand' || icon === 'sneakerBrand') && !!logoUrl;
                         // Logos keep their own aspect ratio so wide marks (Bentley,
                         // Land Rover) stay legible instead of shrinking into a square.
-                        if (isLogo) return <img decoding="async" src={logoUrl as string} alt="" className="h-6 w-auto max-w-[72px] shrink-0 object-contain" loading="lazy" />;
+                        if (isLogo) return <img decoding="async" src={logoUrl as string} alt="" className="h-5 w-auto max-w-[64px] shrink-0 object-contain brightness-0 invert" loading="lazy" />;
                         if (icon === 'dog') return <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-red-700 bg-red-700 text-white"><Dog className="h-[10px] w-[10px]" strokeWidth={2.4} /></span>;
                         if (icon === 'nopets') return <NoPetsIcon className="h-3.5 w-3.5 shrink-0" />;
                         const glyph = icon === 'gear' ? <GearShifterIcon className="h-[10px] w-[10px]" />
@@ -1099,44 +1163,60 @@ const EnquiryDetail = () => {
                           : icon === 'calendar' ? <Calendar className="h-[10px] w-[10px]" />
                           : icon === 'variant' ? <Tag className="h-[10px] w-[10px]" />
                           : null;
-                        if (!glyph) return null;
+                        if (!glyph) {
+                          // Every chip carries a glyph: match the label/value keywords
+                          // so things like stay type, gender, area and condition get an icon.
+                          const Icon = pickChipGlyph(text);
+                          return (
+                            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-white">
+                              <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
+                            </span>
+                          );
+                        }
                         return <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-red-700 bg-red-700 text-white">{glyph}</span>;
                       };
                       return (
-                        <div className={`flex flex-wrap gap-2 ${plainLayout ? 'mb-4 mt-6 justify-center' : 'mb-1 mt-5 justify-center'}`}>
+                        <div className={`relative z-10 flex flex-wrap gap-2 ${plainLayout ? 'mb-0 mt-4 justify-start' : 'mb-1 mt-5 justify-center'}`}>
                           {chips.map((c: any) => (
-                            c.subcategory ? (
-                              <span key={c.value} className={`inline-flex max-w-full items-center whitespace-normal break-words rounded-xl border-0 bg-neutral-100 px-2.5 py-1 text-left font-bold font-chip text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)] ${plainLayout ? 'text-[11px] leading-relaxed' : 'text-[11px] leading-[1.45]'}`}>
-                                {c.value}
+                            <span
+                              key={c.label || c.value}
+                              className="relative inline-flex max-w-full items-center gap-2.5 overflow-hidden rounded-full border border-white/15 bg-[linear-gradient(120deg,rgba(18,18,20,0.94)_0%,rgba(12,12,14,0.9)_46%,rgba(8,8,10,0.86)_100%)] px-3 py-[7px] text-left backdrop-blur-[6px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),inset_0_0_0_1px_rgba(255,255,255,0.05),0_10px_22px_-14px_rgba(0,0,0,0.9)] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1/2 before:bg-[linear-gradient(180deg,rgba(255,255,255,0.18)_0%,rgba(255,255,255,0.04)_55%,rgba(255,255,255,0)_100%)] before:content-[''] after:pointer-events-none after:absolute after:-right-6 after:-top-8 after:h-14 after:w-14 after:rounded-full after:bg-[radial-gradient(circle,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0)_70%)] after:content-['']"
+                            >
+                              <span className="relative z-10"><ChipIcon icon={c.icon} logoUrl={c.logoUrl} text={String(c.label ? c.label + ' ' : '') + String(c.value)} /></span>
+                              <span className="relative z-10 flex min-w-0 flex-col">
+                                {c.label ? (
+                                  <span className="text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-white/55">{c.label}</span>
+                                ) : null}
+                                <span className={`min-w-0 break-words font-chip text-[12.5px] font-semibold leading-snug text-white ${c.label ? 'mt-1' : ''} ${c.big ? 'uppercase tracking-[0.02em]' : ''}`}>{c.value}</span>
                               </span>
-                            ) : c.big ? (
-                              <span key={c.label || c.value} className="inline-flex max-w-full items-center justify-center gap-1 whitespace-normal break-words rounded-xl border-0 bg-neutral-100 px-2.5 py-1 text-[11px] font-black font-chip uppercase text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
-                                {c.label ? <span className="text-[6px] font-semibold whitespace-nowrap rounded-[3px] border-0 bg-red-600 px-[3px] py-[1px] uppercase leading-none tracking-wide text-white">{c.label}:</span> : null}
-                                {c.value}
-                              </span>
-                            ) : (
-                              <span key={c.label || c.value} className="inline-flex max-w-full items-center gap-1 whitespace-normal break-words rounded-xl border-0 bg-neutral-100 px-2.5 py-1 text-[11px] font-black font-chip leading-none text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
-                                <ChipIcon icon={c.icon} logoUrl={c.logoUrl} />
-                                {c.label ? <span className="text-[6px] font-semibold whitespace-nowrap rounded-[3px] border-0 bg-red-600 px-[3px] py-[1px] uppercase leading-none tracking-wide text-white">{c.label}:</span> : null}
-                                {c.value}
-                              </span>
-                            )
+                            </span>
                           ))}
                         </div>
                       );
                     })()}
                   </div>
-
+        </div>
+        {/* Content - Inside Container */}
+        {/* Lifted so the enquiry card overlaps the black band, exactly like the
+            For Sale listing detail card sits on its header. */}
+        <div className="relative z-10 mx-auto -mt-10 max-w-[95rem] rounded-t-[40px] bg-white pb-28 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8">
+          <div className="space-y-4 pb-2 sm:space-y-6">
+              {/* Enquiry Details - Professional Design */}
+              <Card className="relative rounded-none border-0 bg-transparent shadow-none hover:shadow-none">
+                {/* Card Content - Enhanced White Background */}
+                <CardContent className="relative z-10 p-0">
+                  {/* Details sheet — rides up over the dark hero */}
+                  <div className="relative z-10 px-1.5 pb-2 pt-3">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className={plainSectionCls}>
+                    <div className={`${plainSectionCls}`}>
                       <div className="flex items-start gap-5">
                         <div className="flex flex-col items-start">
                           <span className={discCls}>
                           <FileText className={`h-5 w-5 ${glyphCls}`} aria-hidden="true" />
                           </span>
                         </div>
-                        <p className="min-w-0 flex-1 pl-8 whitespace-pre-line break-words font-read text-[14px] font-semibold leading-[1.65] tracking-[-0.008em] text-black antialiased">{enquiry.description}</p>
+                        <p className="min-w-0 flex-1 whitespace-pre-line break-words font-read text-[16px] font-medium leading-[1.7] tracking-[-0.008em] text-neutral-900 antialiased">{enquiry.description}</p>
                       </div>
                     </div>
                   ) : (
@@ -1150,7 +1230,7 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? plainSectionCls : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative mx-3 mt-3 flex items-center gap-4 rounded-full bg-[#EEF3FF] px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-[#2F7CF6]/10' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
                     <div className={plainLayout ? 'flex items-center gap-5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
@@ -1158,9 +1238,9 @@ const EnquiryDetail = () => {
                         <IndianRupee className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
                         </span>
                       </div>
-                      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-start gap-2 pl-8 text-left">
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2 pl-1 text-left">
                         {plainLayout && (
-                          <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-neutral-100 px-2 py-[3px] font-chip text-[10px] font-black lowercase leading-none text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">{budgetLabel}</span>
+                          <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-transparent px-0 py-0 font-chip text-[8.5px] font-semibold uppercase leading-none tracking-[0.1em] text-black shadow-none">{budgetLabel}</span>
                         )}
                         <p className={plainLayout ? 'min-w-0 whitespace-nowrap font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
@@ -1185,7 +1265,7 @@ const EnquiryDetail = () => {
                         <MapPin className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                         </span>
                       </div>
-                      <div className="min-w-0 flex-1 pl-8 text-left">
+                      <div className="min-w-0 flex-1 pl-1 text-left">
                         <p className={plainLayout ? 'font-read min-w-0 break-words text-[13.5px] font-semibold leading-[1.6] tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'}><span className="font-bold text-black">At</span> {enquiry.location}</p>
                       </div>
                       <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" aria-hidden="true" strokeWidth={2} />
@@ -1201,7 +1281,7 @@ const EnquiryDetail = () => {
                         <Calendar className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                         </span>
                       </div>
-                      <div className="flex min-w-0 flex-1 items-center justify-start pl-8 text-left">
+                      <div className="flex min-w-0 flex-1 items-center justify-start pl-1 text-left">
                         {enquiry.deadline ? (
                           <div className="flex min-w-0 flex-wrap items-center justify-start gap-x-2.5 gap-y-1">
                             {formatDeadlineReadable(enquiry.deadline) && (
@@ -1227,7 +1307,7 @@ const EnquiryDetail = () => {
                         <Clock className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                         </span>
                       </div>
-                      <div className="flex min-w-0 flex-1 items-center justify-start pl-8 text-left">
+                      <div className="flex min-w-0 flex-1 items-center justify-start pl-1 text-left">
                         <p className={plainLayout ? 'min-w-0 font-read break-words text-[13.5px] font-semibold leading-[1.6] tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'} title={enquiry.createdAt ? formatDate(enquiry.createdAt) : 'Recently'}>
                           <span className="font-bold text-black">Posted on</span> {enquiry.createdAt ? formatDate(enquiry.createdAt) : 'Recently'}
                         </p>
@@ -1245,7 +1325,7 @@ const EnquiryDetail = () => {
                           <ImageIcon className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                           </span>
                         </div>
-                        <div className="min-w-0 flex-1 pl-8">
+                        <div className="min-w-0 flex-1 pl-1">
                           <div className="mx-auto flex w-fit max-w-full gap-2.5 overflow-x-auto pb-1">
                             {enquiry.referenceImages.map((imageUrl, index) => (
                               <button
@@ -1297,7 +1377,7 @@ const EnquiryDetail = () => {
                           <MessageSquare className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                           </span>
                         </div>
-                        <div className="min-w-0 flex-1 pl-8">
+                        <div className="min-w-0 flex-1 pl-1">
                           <p className={plainLayout ? 'break-words text-[13px] font-medium leading-[1.6] text-neutral-900' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'}>{enquiry.notes}</p>
                         </div>
                       </div>
@@ -1305,7 +1385,7 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Posted by + share — row of the card, above the Connect block */}
-                  <div className={`${plainRowCls} justify-between !shadow-[-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10)]`}>
+                  <div className={`${plainRowCls} justify-between`}>
                     <div className="flex min-w-0 flex-1 items-center gap-1.5 pr-2">
                       <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                         {posterProfile?.profilePicture ? (
@@ -1318,16 +1398,11 @@ const EnquiryDetail = () => {
                         Posted by <span className="font-semibold text-neutral-900">{posterProfile?.username?.trim() || shortUserId(enquiry.userId)}</span>
                       </p>
                     </div>
-                    <div className="relative flex shrink-0 items-center gap-2">
-                      <button
-                        ref={shareBtnRef}
-                        onClick={openShareMenu}
-                        aria-label="Share enquiry"
-                        title="Share"
-                        className="flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-black bg-black text-white transition-colors hover:bg-neutral-900 active:scale-95 touch-manipulation"
-                      >
-                        <Share2 className="h-6 w-6" strokeWidth={2} />
-                      </button>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {enquiry.category && (
+                        <span className="rounded-full bg-neutral-100 px-2 py-[3px] text-[10px] font-semibold uppercase tracking-[0.1em] text-neutral-500">{enquiry.category}</span>
+                      )}
+                      {enquiry.status === 'live' && <span className="scale-90">{getStatusBadge(enquiry.status)}</span>}
                     </div>
                   </div>
 
@@ -1345,7 +1420,7 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Connect — closes the card, below save/share */}
-                  <div className={`${plainSectionCls} rounded-b-[18px] !shadow-[-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]`}>
+                  <div className={`${plainSectionCls} mb-3`}>
                   <div className="space-y-4">
                     {user && enquiry.userId === user.uid ? (
                       <div className="space-y-3">
@@ -1414,7 +1489,7 @@ const EnquiryDetail = () => {
                             id="connect-buyer"
                             onClick={handleRespond}
                             disabled={responding || enquiry.status !== 'live' || isExpired}
-                            className="!w-full !h-16 !text-lg !font-black !bg-black hover:!bg-gray-900 !text-white !rounded-2xl !border-0 !shadow-none active:!shadow-none !transition-all !duration-150 disabled:!opacity-50 disabled:!cursor-not-allowed !relative !overflow-hidden touch-manipulation select-none"
+                            className="!w-full !h-14 !text-[16px] !font-bold !bg-gradient-to-b !from-[#2F7CF6] !to-[#1557D6] hover:!from-[#3B86F7] hover:!to-[#1B61E2] !text-white !rounded-2xl !border-0 !shadow-[0_12px_24px_-12px_rgba(47,124,246,0.95)] active:!shadow-[0_6px_14px_-8px_rgba(47,124,246,0.9)] !transition-all !duration-150 disabled:!opacity-50 disabled:!cursor-not-allowed !relative !overflow-hidden touch-manipulation select-none"
                           >
                             {responding ? (
                               <div className="flex items-center justify-center space-x-2 relative z-10">
@@ -1430,6 +1505,7 @@ const EnquiryDetail = () => {
                         );
                       })()
                     )}
+                  </div>
                   </div>
                   </div>
                 </CardContent>
