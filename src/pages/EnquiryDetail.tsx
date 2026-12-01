@@ -61,10 +61,12 @@ import { getSneakerBrandLogoUrl } from '@/lib/sneakerBrandLogos';
 import { getAudioBrandLogoUrl } from '@/lib/audioBrandLogos';
 import PaymentPlanSelector from '@/components/PaymentPlanSelector';
 import ImageLightbox from '@/components/ImageLightbox';
+import EnquiryLocationMap from '@/components/EnquiryLocationMap';
 import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
 import { buildEnquiryShareText } from '@/lib/enquiryShare';
+import { searchPlaces } from '@/lib/reverseGeocode';
 
 interface Enquiry {
   id: string;
@@ -76,6 +78,21 @@ interface Enquiry {
   /** True when the buyer selected "Open to discussion" instead of a specific budget */
   budgetOpenToDiscussion?: boolean;
   location: string;
+  /** Map point the poster picked (PostEnquiry saves `mapAddress` alongside the address text). */
+  mapAddress?: {
+    latitude: number;
+    longitude: number;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
+    formatted_address?: string | null;
+  } | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  formatted_address?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
   deadline: any;
   status: 'pending' | 'live' | 'rejected' | 'completed';
   createdAt: any;
@@ -167,6 +184,9 @@ const EnquiryDetail = () => {
   const [showPaymentSelector, setShowPaymentSelector] = useState(false);
   // Full-location popup — opened from the Location card below the description
   const [showLocationPopup, setShowLocationPopup] = useState(false);
+  // Fallback point for enquiries posted before map coordinates were stored —
+  // resolved from the address text so every enquiry can show a real map.
+  const [geocodedMapPoint, setGeocodedMapPoint] = useState<{ lat: number; lng: number } | null>(null);
   const [currentPlan, setCurrentPlan] = useState<string>('free');
   // Poster's profile — powers the "Posted by" line (username, else #userXXXX)
   const [posterProfile, setPosterProfile] = useState<any>(null);
@@ -809,6 +829,38 @@ const EnquiryDetail = () => {
   const discCls = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-600';
   const glyphCls = 'text-white';
 
+  // Map point saved with the enquiry (PostEnquiry stores `mapAddress`); older
+  // enquiries only kept the address text, so we geocode that as a fallback.
+  const savedMapPoint = enquiry?.mapAddress ?? null;
+  const savedLat = savedMapPoint?.latitude ?? enquiry?.latitude ?? null;
+  const savedLng = savedMapPoint?.longitude ?? enquiry?.longitude ?? null;
+  const hasSavedPoint =
+    typeof savedLat === 'number' && Number.isFinite(savedLat) &&
+    typeof savedLng === 'number' && Number.isFinite(savedLng);
+  const enquiryAddressText = (
+    savedMapPoint?.formatted_address ||
+    enquiry?.formatted_address ||
+    [savedMapPoint?.city, savedMapPoint?.state, savedMapPoint?.country].filter(Boolean).join(', ') ||
+    enquiry?.location ||
+    ''
+  ).trim();
+
+  useEffect(() => {
+    if (hasSavedPoint || enquiryAddressText.length < 3) return;
+    let cancelled = false;
+    searchPlaces(enquiryAddressText)
+      .then((rows) => {
+        const hit = rows[0];
+        if (!cancelled && hit) setGeocodedMapPoint({ lat: hit.lat, lng: hit.lng });
+      })
+      .catch(() => {
+        // No geocoding hit — the card still shows the full address text.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hasSavedPoint, enquiryAddressText]);
+
   // Helper function to filter admin notes - hide technical details
   const formatAdminNotes = (notes: string | undefined): string | null => {
     if (!notes) return null;
@@ -878,6 +930,19 @@ const EnquiryDetail = () => {
       </Layout>
     );
   }
+
+  // Exact point for this enquiry, else the geocoded address so the map is never empty.
+  const mapLatValue = savedLat ?? geocodedMapPoint?.lat ?? null;
+  const mapLngValue = savedLng ?? geocodedMapPoint?.lng ?? null;
+  const hasMapPoint =
+    typeof mapLatValue === 'number' && Number.isFinite(mapLatValue) &&
+    typeof mapLngValue === 'number' && Number.isFinite(mapLngValue);
+  const mapLat = hasMapPoint ? (mapLatValue as number) : 0;
+  const mapLng = hasMapPoint ? (mapLngValue as number) : 0;
+  const locationLine = enquiryAddressText || enquiry.location || '';
+  const locationMapsUrl = hasMapPoint
+    ? `https://www.google.com/maps/search/?api=1&query=${mapLat},${mapLng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enquiry.location || locationLine)}`;
 
   return (
     <Layout>
@@ -1238,11 +1303,11 @@ const EnquiryDetail = () => {
                         <IndianRupee className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
                         </span>
                       </div>
-                      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2 pl-1 text-left">
+                      <div className="flex min-w-0 flex-1 items-center gap-2 pl-1 pr-1">
                         {plainLayout && (
                           <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-transparent px-0 py-0 font-chip text-[8.5px] font-semibold uppercase leading-none tracking-[0.1em] text-black shadow-none">{budgetLabel}</span>
                         )}
-                        <p className={plainLayout ? 'min-w-0 whitespace-nowrap font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
+                        <p className={plainLayout ? 'ml-auto min-w-0 whitespace-nowrap text-right font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
                         </p>
                       </div>
@@ -1256,61 +1321,92 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? `${plainSectionCls} cursor-pointer transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50` : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50'}`}
+                    className={`${plainLayout ? 'mx-3 mt-3 cursor-pointer rounded-[26px] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-inset ring-black/[0.06] transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50'}`}
                   >
-                    {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>Location</p>}
-                    <div className={plainLayout ? 'flex items-start gap-5' : 'flex items-center gap-3'}>
-                      <div className="flex flex-col items-start">
-                        <span className={discCls}>
-                        <MapPin className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
+                    {plainLayout ? (
+                      <div className="flex items-start gap-3">
+                        <span className="mt-[1px] flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_6px_14px_-5px_rgba(225,29,46,0.55)]">
+                          <MapPin className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2.2} />
                         </span>
-                      </div>
-                      <div className="min-w-0 flex-1 pl-1 text-left">
-                        <p className={plainLayout ? 'font-read min-w-0 break-words text-[13.5px] font-semibold leading-[1.6] tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'}><span className="font-bold text-black">At</span> {enquiry.location}</p>
-                      </div>
-                      <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" aria-hidden="true" strokeWidth={2} />
-                    </div>
-                  </div>
-
-                  {/* Deadline + live countdown */}
-                  <div className={plainLayout ? plainSectionCls : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
-                    {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>Deadline</p>}
-                    <div className={plainLayout ? 'flex items-center gap-5' : 'flex items-center gap-3'}>
-                      <div className="flex flex-col items-start">
-                        <span className={discCls}>
-                        <Calendar className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
-                        </span>
-                      </div>
-                      <div className="flex min-w-0 flex-1 items-center justify-start pl-1 text-left">
-                        {enquiry.deadline ? (
-                          <div className="flex min-w-0 flex-wrap items-center justify-start gap-x-2.5 gap-y-1">
-                            {formatDeadlineReadable(enquiry.deadline) && (
-                              <p className={plainLayout ? 'font-read min-w-0 whitespace-normal break-words text-[13.5px] font-bold leading-tight tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-1.5 whitespace-nowrap text-[13px] font-bold leading-tight text-black'}>
-                                <span className="font-read font-bold text-black">before</span> {formatDeadlineReadable(enquiry.deadline)}
-                              </p>
-                            )}
-                            <span className="min-w-0 shrink-0 border-l border-neutral-200 pl-2.5"><CountdownTimer deadline={enquiry.deadline} /></span>
+                        <div className="min-w-0 flex-1 text-left">
+                          <p className="min-w-0 break-words font-read text-[13px] font-semibold leading-[1.55] tracking-[-0.006em] text-black antialiased">
+                            <span className="font-bold">At</span> {locationLine}
+                          </p>
+                        </div>
+                        {locationLine && (
+                          <div className="relative isolate shrink-0 self-center">
+                            <div className="relative z-0 h-[112px] w-[104px] overflow-hidden rounded-[16px] bg-[#EDEFF3] ring-1 ring-black/[0.08]">
+                              {hasMapPoint ? (
+                                <EnquiryLocationMap lat={mapLat} lng={mapLng} zoom={16} className="h-full w-full" />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center">
+                                  <MapPin className="h-5 w-5 text-black/20" aria-hidden="true" />
+                                </div>
+                              )}
+                            </div>
+                            <span className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-1.5 text-[10.5px] font-semibold leading-none text-black shadow-[0_4px_10px_-2px_rgba(15,23,42,0.28)] ring-1 ring-black/[0.06] backdrop-blur-[2px]">
+                              View Map
+                              <ChevronRight className="h-3 w-3" aria-hidden="true" strokeWidth={2.6} />
+                            </span>
                           </div>
-                        ) : (
-                          <p className={plainLayout ? 'text-[13px] font-medium leading-tight text-neutral-500' : 'mt-2 text-[13px] font-medium leading-tight text-neutral-500'}>No deadline</p>
                         )}
                       </div>
-                    </div>
+                    ) : (
+                      <>
+                        <p className={`${pillLabelCls} mb-2 w-full text-left`}>Location</p>
+                        <div className="flex items-center gap-3">
+                          <div className="flex flex-col items-start">
+                            <span className={discCls}>
+                            <MapPin className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
+                            </span>
+                          </div>
+                          <div className="min-w-0 flex-1 pl-1 text-left">
+                            <p className="mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900"><span className="font-bold text-black">At</span> {enquiry.location}</p>
+                          </div>
+                          <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" aria-hidden="true" strokeWidth={2} />
+                        </div>
+                      </>
+                    )}
                   </div>
 
-                  {/* Posted */}
-                  <div className={plainLayout ? plainSectionCls : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
-                    {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>Posted</p>}
-                    <div className={plainLayout ? 'flex items-center gap-5' : 'flex items-center gap-3'}>
-                      <div className="flex flex-col items-start">
-                        <span className={discCls}>
-                        <Clock className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
+                  {/* Posted + expiry — one bar, two halves split by a hairline */}
+                  <div className={plainLayout ? "mx-3 mt-3 rounded-[24px] bg-white p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-inset ring-black/[0.06]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
+                    <div className="grid grid-cols-2 divide-x divide-black/[0.07]">
+                      {/* Posted On */}
+                      <div className="flex items-start gap-2 px-2 py-2">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_2px_7px_rgba(15,23,42,0.13)] ring-1 ring-black/[0.05]">
+                          <Calendar className="h-[17px] w-[17px] text-[#E11D2E]" aria-hidden="true" strokeWidth={2} />
                         </span>
+                        <div className="min-w-0">
+                          <p className="text-[10.5px] font-medium leading-none tracking-[-0.005em] text-black/50">Posted On</p>
+                          <p className="mt-1.5 whitespace-nowrap text-[11.5px] font-bold leading-[1.3] tracking-[-0.01em] text-black" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
+                            {enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex min-w-0 flex-1 items-center justify-start pl-1 text-left">
-                        <p className={plainLayout ? 'min-w-0 font-read break-words text-[13.5px] font-semibold leading-[1.6] tracking-[-0.006em] text-neutral-900 antialiased' : 'mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900'} title={enquiry.createdAt ? formatDate(enquiry.createdAt) : 'Recently'}>
-                          <span className="font-bold text-black">Posted on</span> {enquiry.createdAt ? formatDate(enquiry.createdAt) : 'Recently'}
-                        </p>
+
+                      {/* Expires In — deadline date above the live countdown */}
+                      <div className="flex items-start gap-2 px-2 py-2">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_2px_7px_rgba(15,23,42,0.13)] ring-1 ring-black/[0.05]">
+                          <Clock className="h-[17px] w-[17px] text-[#E11D2E]" aria-hidden="true" strokeWidth={2} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[10.5px] font-medium leading-none tracking-[-0.005em] text-black/50">Expires In</p>
+                          {enquiry.deadline ? (
+                            <>
+                              <p className="mt-1.5 whitespace-nowrap text-[11.5px] font-bold leading-[1.3] tracking-[-0.01em] text-black">{formatDeadlineReadable(enquiry.deadline)}</p>
+                              <div className="mt-1.5">
+                                <CountdownTimer
+                                  deadline={enquiry.deadline}
+                                  showIcon={false}
+                                  className="[&>div]:!rounded-full [&>div]:!border-0 [&>div]:!bg-[#B3121F] [&>div]:!px-2.5 [&>div]:!py-1 [&>div]:!text-[11px] [&>div]:!font-bold [&>div]:!text-white"
+                                />
+                              </div>
+                            </>
+                          ) : (
+                            <p className="mt-2 text-[12.5px] font-medium leading-[1.25] text-black/45">No deadline</p>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1560,14 +1656,28 @@ const EnquiryDetail = () => {
         {/* Complete location popup — opens when the Location card is tapped */}
         {showLocationPopup && enquiry && (
           <Dialog open={showLocationPopup} onOpenChange={setShowLocationPopup}>
-            <DialogContent className="mx-0 max-w-sm w-[calc(100vw-2rem)] rounded-2xl border-[1.5px] border-black p-6 text-center [&>button:focus]:ring-0 [&>button:focus]:ring-offset-0 [&>button:focus]:outline-none [&>button:focus-visible]:outline-none">
-              <DialogHeader className="mb-2">
-                <DialogTitle className="text-[10px] font-black uppercase tracking-[0.14em] text-gray-500 flex items-center justify-center gap-2">
-                  <MapPin className="h-4 w-4 text-red-600" />
+            <DialogContent className="mx-0 w-[calc(100vw-1.5rem)] max-w-sm rounded-[26px] border-0 p-4 text-left [&>button:focus]:ring-0 [&>button:focus]:ring-offset-0 [&>button:focus]:outline-none [&>button:focus-visible]:outline-none">
+              <DialogHeader className="mb-3">
+                <DialogTitle className="flex items-center gap-2 font-chip text-[10px] font-semibold uppercase tracking-[0.14em] text-black/50">
+                  <MapPin className="h-4 w-4 text-[#E11D2E]" aria-hidden="true" />
                   Complete Location
                 </DialogTitle>
               </DialogHeader>
-              <p className="text-sm sm:text-base font-bold text-black break-words leading-snug">{enquiry.location}</p>
+              {hasMapPoint && (
+                <div className="h-[230px] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-[#0B1B3A]/10">
+                  <EnquiryLocationMap lat={mapLat} lng={mapLng} zoom={16} interactive className="h-full w-full" />
+                </div>
+              )}
+              <p className="mt-3 break-words font-read text-[14px] font-semibold leading-[1.55] text-black">{locationLine}</p>
+              <a
+                href={locationMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 flex items-center justify-center gap-1.5 rounded-full bg-black px-4 py-3 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                Open in Google Maps
+                <ChevronRight className="h-4 w-4" aria-hidden="true" strokeWidth={2.4} />
+              </a>
             </DialogContent>
           </Dialog>
         )}
