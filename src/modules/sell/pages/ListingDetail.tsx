@@ -984,14 +984,11 @@ export default function ListingDetail() {
                       {listing.category === 'cleaning-services' && listing.title && listing.title.length > 60
                         ? `${listing.title.slice(0, 56)}${listing.title.slice(-4)}....`
                         : listing.title}
-                      {sellerProfile?.isProfileVerified && (
-                        <BadgeCheck className="ml-1.5 inline h-[22px] w-[22px] shrink-0 align-[-3px] text-[#0866F5]" strokeWidth={2.3} />
-                      )}
                     </h2>
                   </div>
                   {listing.location && (
-                    <p className="mt-1 flex items-start gap-1.5 text-[13px] font-medium leading-[1.35] text-[#526078]">
-                      <MapPin className="mt-[1px] h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
+                    <p className="mt-1 flex items-start gap-1 text-[11.5px] font-medium leading-[1.35] text-[#526078]">
+                      <MapPin className="mt-[1px] h-3 w-3 shrink-0" strokeWidth={1.9} />
                       <span className="min-w-0 break-words">{listing.location}</span>
                     </p>
                   )}
