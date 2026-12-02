@@ -54,11 +54,11 @@ function GearLeverGlyph({ className = '' }: { className?: string }) {
       aria-hidden="true"
     >
       <circle cx="14" cy="14" r="11" strokeWidth="1.7" />
-      <path d="M8.5 11v9" strokeWidth="1.8" />
-      <path d="M13 11v9" strokeWidth="1.8" />
-      <path d="M17.5 11v9" strokeWidth="1.8" />
-      <path d="M21.5 11v9" strokeWidth="1.8" />
-      <path d="M8.5 15.5h13" strokeWidth="1.8" />
+      <path d="M11 12.6v6.2" strokeWidth="1.5" />
+      <path d="M13 12.6v6.2" strokeWidth="1.5" />
+      <path d="M15 12.6v6.2" strokeWidth="1.5" />
+      <path d="M17 12.6v6.2" strokeWidth="1.5" />
+      <path d="M11 15.7h6" strokeWidth="1.5" />
       <text x="7" y="10" fontSize="4.6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">1</text>
       <text x="11.4" y="10" fontSize="4.6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">3</text>
       <text x="15.9" y="10" fontSize="4.6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">5</text>
