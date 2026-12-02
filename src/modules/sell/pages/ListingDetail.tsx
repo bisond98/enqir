@@ -53,13 +53,19 @@ function GearLeverGlyph({ className = '' }: { className?: string }) {
       className={className}
       aria-hidden="true"
     >
-      <path d="M9 8v12" />
-      <path d="M19 8v12" />
-      <path d="M9 14h10" />
-      <text x="4" y="7.5" fontSize="6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">1</text>
-      <text x="21" y="7.5" fontSize="6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">2</text>
-      <text x="4" y="25" fontSize="6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">3</text>
-      <text x="21" y="25" fontSize="6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">4</text>
+      <circle cx="14" cy="14" r="11" strokeWidth="1.7" />
+      <path d="M8.5 11v9" strokeWidth="1.8" />
+      <path d="M13 11v9" strokeWidth="1.8" />
+      <path d="M17.5 11v9" strokeWidth="1.8" />
+      <path d="M21.5 11v9" strokeWidth="1.8" />
+      <path d="M8.5 15.5h13" strokeWidth="1.8" />
+      <text x="7" y="10" fontSize="4.6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">1</text>
+      <text x="11.4" y="10" fontSize="4.6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">3</text>
+      <text x="15.9" y="10" fontSize="4.6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">5</text>
+      <text x="7" y="24" fontSize="4.6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">2</text>
+      <text x="11.4" y="24" fontSize="4.6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">4</text>
+      <text x="15.9" y="24" fontSize="4.6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">6</text>
+      <text x="19.6" y="10" fontSize="4.6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">R</text>
     </svg>
   );
 }
@@ -69,7 +75,7 @@ function OverviewGlyph({ label }: { label: string }) {
   const cls = 'h-[14px] w-[14px] text-[#0B1730]';
   switch (label) {
     case 'Year': return <CalendarDays className={cls} strokeWidth={1.9} />;
-    case 'Transmission': return <GearLeverGlyph className="h-4 w-4 text-[#0B1730]" />;
+    case 'Transmission': return <GearLeverGlyph className="h-5 w-5 text-[#0B1730]" />;
     case 'KM Driven': return <Gauge className={cls} strokeWidth={1.9} />;
     case 'BHK':
     case 'Area': return <Home className={cls} strokeWidth={1.9} />;
@@ -91,7 +97,7 @@ function SpecGlyph({ field }: { field: string }) {
     case 'variant': return <Car className={cls} strokeWidth={stroke} />;
     case 'fuel': return <Fuel className={cls} strokeWidth={stroke} />;
     case 'fuelType': return <Fuel className={cls} strokeWidth={stroke} />;
-    case 'transmission': return <GearLeverGlyph className={cls} />;
+    case 'transmission': return <GearLeverGlyph className="h-4 w-4 text-white" />;
     case 'posted': return <CalendarDays className={cls} strokeWidth={stroke} />;
     case 'condition': return <CheckCircle className={cls} strokeWidth={stroke} />;
     case 'model':
