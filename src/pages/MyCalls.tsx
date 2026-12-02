@@ -582,29 +582,30 @@ export default function MyCalls() {
                 const body = (
                   <>
                     <span
-                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border ${
+                      className={`relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl ${
                         expired
-                          ? "border-gray-300 bg-gray-200 text-gray-500"
-                          : "border-blue-600 bg-blue-600 text-white shadow-[0_2px_0_0_rgba(37,99,235,0.35)]"
+                          ? "bg-gray-100 text-gray-400 ring-1 ring-inset ring-gray-200"
+                          : "bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 text-white ring-1 ring-inset ring-white/25 shadow-[0_6px_14px_-8px_rgba(37,99,235,0.75)]"
                       }`}
                     >
-                      <Phone className="h-[18px] w-[18px]" />
+                      <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent" />
+                      <Phone className="relative h-[18px] w-[18px]" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p
-                        className={`truncate text-[16px] font-black leading-tight tracking-tight ${
-                          expired ? "text-gray-400" : "text-black"
+                        className={`truncate text-[16.5px] font-black leading-tight tracking-tight [font-variant-numeric:tabular-nums] ${
+                          expired ? "text-gray-400" : "text-gray-900"
                         }`}
                       >
                         {expired ? "Expired" : row.number}
                       </p>
-                      <div className="mt-1 flex min-w-0 items-center gap-1.5">
+                      <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
                         {!expired && (
-                          <p className="min-w-0 max-w-[45%] truncate rounded-full border border-black bg-black px-2 py-[2px] text-[10.5px] font-bold leading-tight text-white">
+                          <p className="min-w-0 max-w-[42%] truncate rounded-full border border-black/15 bg-gray-50 px-2 py-[2.5px] text-[10px] font-bold leading-tight text-gray-700">
                             {row.name}
                           </p>
                         )}
-                        <p className="min-w-0 truncate rounded-full border border-black bg-black px-2 py-[2px] text-[10.5px] font-bold leading-tight text-white">
+                        <p className="min-w-0 truncate rounded-full bg-black px-2 py-[2.5px] text-[10px] font-bold leading-tight text-white">
                           {row.title}
                         </p>
                       </div>
@@ -618,7 +619,7 @@ export default function MyCalls() {
                     <div
                       key={row.key}
                       aria-disabled="true"
-                      className="flex min-h-[76px] items-center gap-3 rounded-xl border-[0.5px] border-gray-300 bg-gradient-to-br from-gray-50 via-white to-gray-100 px-4 py-3.5"
+                      className="flex min-h-[84px] items-center gap-3.5 rounded-2xl border border-gray-200/80 bg-gray-50/70 px-3.5 py-3.5"
                     >
                       {body}
                     </div>
@@ -638,7 +639,7 @@ export default function MyCalls() {
                         setCallNumber(row.number);
                       }
                     }}
-                    className="group flex min-h-[76px] cursor-pointer items-center gap-3 rounded-xl border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 px-4 py-3.5 shadow-[0_2px_0_0_rgba(0,0,0,0.12)] transition-all hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16)] active:translate-y-0.5"
+                    className="group flex min-h-[84px] cursor-pointer items-center gap-3.5 rounded-2xl border border-black/[0.08] bg-white px-3.5 py-3.5 shadow-[0_1px_2px_rgba(17,24,39,0.05),0_10px_24px_-16px_rgba(17,24,39,0.35)] transition-all duration-200 hover:-translate-y-[1px] hover:border-blue-600/30 hover:shadow-[0_2px_4px_rgba(17,24,39,0.06),0_14px_28px_-16px_rgba(37,99,235,0.35)] active:translate-y-0 active:scale-[0.995]"
                   >
                     {body}
                     <button
@@ -649,7 +650,7 @@ export default function MyCalls() {
                         e.stopPropagation();
                         openSourceCard(row);
                       }}
-                      className="grid h-5 w-5 !min-h-0 !min-w-0 shrink-0 place-items-center rounded-full border-0 bg-blue-600 text-white transition-colors hover:bg-blue-700 active:scale-95"
+                      className="grid h-5 w-5 !min-h-0 !min-w-0 shrink-0 place-items-center rounded-full border-0 bg-blue-600 text-white shadow-[0_2px_6px_-2px_rgba(37,99,235,0.75)] transition-colors hover:bg-blue-700 active:scale-95"
                     >
                       <span className="text-[11px] font-black leading-none">i</span>
                     </button>
