@@ -990,9 +990,9 @@ export default function ListingDetail() {
                     </h2>
                   </div>
                   {listing.location && (
-                    <p className="mt-1.5 flex items-center gap-1.5 text-[15px] font-medium text-[#526078]">
-                      <MapPin className="h-4 w-4 shrink-0" strokeWidth={1.9} />
-                      <span className="truncate">{listing.location}</span>
+                    <p className="mt-1 flex items-start gap-1.5 text-[13px] font-medium leading-[1.35] text-[#526078]">
+                      <MapPin className="mt-[1px] h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
+                      <span className="min-w-0 break-words">{listing.location}</span>
                     </p>
                   )}
                 </div>
@@ -1000,7 +1000,7 @@ export default function ListingDetail() {
                 <div className="w-px shrink-0 self-stretch bg-[#E2E8F0]" />
 
                 <div className="flex max-w-[46%] shrink-0 flex-col items-end text-right">
-                  <p className={`${(listing as any).priceType === 'discussion' ? 'text-[15px]' : 'text-[28px]'} font-bold leading-tight tracking-[-0.025em] text-[#080D19]`}>
+                  <p className={`${(listing as any).priceType === 'discussion' ? 'text-[15px]' : 'text-[29px]'} font-bold leading-[1.05] tracking-[-0.035em] text-[#080D19]`}>
                     {(listing as any).priceType === 'discussion' ? 'Open to discussion' : formatPrice(listing)}
                   </p>
                   {((listing as any).priceType === 'discussion' || showDealChip) && (
@@ -1178,9 +1178,9 @@ export default function ListingDetail() {
                   {cards.map((card) => (
                     <div
                       key={card.key}
-                      className="flex min-h-[68px] items-center gap-3 rounded-[22px] border border-[#E5EAF2] bg-white px-3.5 py-3 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
+                      className="flex min-h-[58px] items-center gap-2.5 rounded-[18px] border border-[#E5EAF2] bg-white px-3 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
                     >
-                      <span className="flex w-[30px] shrink-0 items-center justify-center">
+                      <span className="flex w-[26px] shrink-0 items-center justify-center">
                         {card.brandLogo ? (
                           <img decoding="async" loading="lazy" src={card.brandLogo} alt="" className="h-5 w-auto max-w-[32px] object-contain" />
                         ) : (
@@ -1189,9 +1189,9 @@ export default function ListingDetail() {
                       </span>
                       <div className="min-w-0 flex-1">
                         {card.label && (
-                          <p className="text-[13px] font-semibold leading-[1.25] text-[#0B1730]">{card.label}</p>
+                          <p className="text-[12px] font-semibold leading-[1.2] text-[#0B1730]">{card.label}</p>
                         )}
-                        <p className="break-words text-[13px] font-normal leading-[1.3] text-[#526078]">{card.value}</p>
+                        <p className="break-words text-[12px] font-normal leading-[1.25] text-[#526078]">{card.value}</p>
                       </div>
                     </div>
                   ))}
