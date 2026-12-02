@@ -1149,7 +1149,8 @@ export default function ListingDetail() {
                 return {
                   key: `${key}-${i}`,
                   field: key,
-                  label,
+                  // A brand speaks for itself — the logo replaces the label.
+                  label: brandLogo ? '' : label,
                   value: key === 'petFriendly' ? (val === true || val === 'true' ? 'Yes' : 'No') : String(val),
                   brandLogo,
                 };
@@ -1178,10 +1179,10 @@ export default function ListingDetail() {
                       className="flex min-h-[50px] items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
                     >
                       <span
-                        className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${card.brandLogo ? 'bg-white ring-1 ring-inset ring-[#E5EAF2]' : 'bg-[#DC2626] text-white'}`}
+                        className={`grid shrink-0 place-items-center rounded-full ${card.brandLogo ? 'h-9 w-9 bg-white ring-1 ring-inset ring-[#E5EAF2]' : 'h-6 w-6 bg-[#DC2626] text-white'}`}
                       >
                         {card.brandLogo ? (
-                          <img decoding="async" loading="lazy" src={card.brandLogo} alt="" className="h-4 w-auto max-w-[18px] object-contain" />
+                          <img decoding="async" loading="lazy" src={card.brandLogo} alt="" className="h-6 w-auto max-w-[30px] object-contain" />
                         ) : (
                           <SpecGlyph field={card.field} />
                         )}
