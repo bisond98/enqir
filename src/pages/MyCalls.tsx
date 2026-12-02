@@ -9,7 +9,7 @@ import {
   where,
 } from "firebase/firestore";
 import { motion } from "framer-motion";
-import { ArrowLeft, Info, LayoutDashboard, Phone, Reply, ShoppingCart } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, Phone, Reply, ShoppingCart } from "lucide-react";
 import { db } from "@/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/Layout";
@@ -651,7 +651,7 @@ export default function MyCalls() {
                       }}
                       className="grid h-5 w-5 shrink-0 place-items-center rounded-full border-0 bg-blue-600 text-white transition-colors hover:bg-blue-700 active:scale-95"
                     >
-                      <Info className="h-2.5 w-2.5" />
+                      <span className="text-[11px] font-black leading-none">i</span>
                     </button>
                   </div>
                 );
