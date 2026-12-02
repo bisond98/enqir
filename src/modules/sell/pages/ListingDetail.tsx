@@ -40,11 +40,11 @@ function formatPrice(l: SellListing) {
   return l.price ? `₹${fmt(l.price)}` : '₹—';
 }
 
-/** Gear-lever glyph — a shift knob on its gate, for Transmission. */
+/** Manual gearbox glyph — H gate with 1/2/3/4, for Transmission. */
 function GearLeverGlyph({ className = '' }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox="0 0 28 28"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -53,10 +53,13 @@ function GearLeverGlyph({ className = '' }: { className?: string }) {
       className={className}
       aria-hidden="true"
     >
-      <circle cx="12" cy="4.6" r="2.3" />
-      <path d="M12 6.9v6.1" />
-      <path d="M12 13H7.5v3.6" />
-      <path d="M12 13h4.5v3.6" />
+      <path d="M9 8v12" />
+      <path d="M19 8v12" />
+      <path d="M9 14h10" />
+      <text x="4" y="7.5" fontSize="6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">1</text>
+      <text x="21" y="7.5" fontSize="6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">2</text>
+      <text x="4" y="25" fontSize="6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">3</text>
+      <text x="21" y="25" fontSize="6" fontWeight="700" fill="currentColor" stroke="none" fontFamily="Inter, sans-serif">4</text>
     </svg>
   );
 }
@@ -66,7 +69,7 @@ function OverviewGlyph({ label }: { label: string }) {
   const cls = 'h-[14px] w-[14px] text-[#0B1730]';
   switch (label) {
     case 'Year': return <CalendarDays className={cls} strokeWidth={1.9} />;
-    case 'Transmission': return <GearLeverGlyph className={cls} />;
+    case 'Transmission': return <GearLeverGlyph className="h-4 w-4 text-[#0B1730]" />;
     case 'KM Driven': return <Gauge className={cls} strokeWidth={1.9} />;
     case 'BHK':
     case 'Area': return <Home className={cls} strokeWidth={1.9} />;
