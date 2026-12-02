@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useTheme } from "next-themes";
-import { Menu, X, Home, Search, Plus, User, Settings, LogOut, BarChart3, FileText, MessageSquare, MessageCircle, ChevronDown, Crown, Moon, Sun, Store, Heart, Tag, ShoppingBag } from "lucide-react";
+import { Menu, X, Home, Search, Plus, User, Settings, LogOut, BarChart3, FileText, MessageSquare, MessageCircle, Phone, ChevronDown, Crown, Moon, Sun, Store, Heart, Tag, ShoppingBag } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { lazy, Suspense } from "react";
 // Lazy load heavy non-critical components to reduce initial bundle size
@@ -1125,6 +1125,19 @@ export default function Layout({ children, showNavigation = true }: { children: 
                         )}
                       </div>
                       <span className="hidden lg:inline text-xs sm:text-sm truncate">Chats</span>
+                    </Button>
+                  </Link>
+
+                  {/* Calls page — the numbers you're allowed to call (mobile + desktop) */}
+                  <Link to="/calls">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label="Calls"
+                      className="flex items-center justify-center h-7 sm:h-8 md:h-8 px-2 sm:px-2.5 md:px-3 text-black hover:text-black md:border md:border-black"
+                    >
+                      <Phone className="h-4 w-4 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 sm:mr-1.5 flex-shrink-0" />
+                      <span className="hidden lg:inline text-xs sm:text-sm truncate">Calls</span>
                     </Button>
                   </Link>
 

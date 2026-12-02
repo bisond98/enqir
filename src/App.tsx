@@ -115,6 +115,7 @@ const ContactUs = lazy(() => import("./pages/ContactUs"));
 const AllChats = lazy(() => import("./pages/AllChats"));
 const HelpGuide = lazy(() => import("./pages/HelpGuide"));
 const MyChats = lazy(() => import("./pages/MyChats"));
+const MyCalls = lazy(() => import("./pages/MyCalls"));
 const ReportUser = lazy(() => import("./pages/ReportUser"));
 const CreateListing = lazy(() => import("./modules/sell/pages/CreateListing"));
 const Marketplace = lazy(() => import("./modules/sell/pages/Marketplace"));
@@ -184,6 +185,7 @@ if (typeof window !== 'undefined') {
     '/notifications': () => import('./pages/Notifications'),
     '/likes': () => import('./pages/MyLikes'),
     '/my-chats': () => import('./pages/MyChats'),
+    '/calls': () => import('./pages/MyCalls'),
     '/all-chats': () => import('./pages/AllChats'),
     '/help-guide': () => import('./pages/HelpGuide'),
     '/sell/new': () => import('./modules/sell/pages/CreateListing'),
@@ -372,6 +374,8 @@ const App = () => {
                   <Route path="/sell/dashboard" element={<ErrorBoundary><AuthGuard><SellerDashboard /></AuthGuard></ErrorBoundary>} />
                   {/* 🛡️ PROTECTED: My Chats route - DO NOT REMOVE - Fixes 404 error */}
                   <Route path="/my-chats" element={<ErrorBoundary><AuthGuard><MyChats /></AuthGuard></ErrorBoundary>} />
+                  {/* Calls page — read-only list of the opposite party's saved numbers */}
+                  <Route path="/calls" element={<ErrorBoundary><AuthGuard><MyCalls /></AuthGuard></ErrorBoundary>} />
                   {/* 🛡️ PROTECTED: All Chats route - DO NOT REMOVE - Fixes 404 error */}
                   <Route path="/all-chats" element={<ErrorBoundary><AuthGuard><AllChats /></AuthGuard></ErrorBoundary>} />
                   {/* Report User route */}
