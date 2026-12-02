@@ -42,7 +42,7 @@ function formatPrice(l: SellListing) {
 
 /** Overview-strip glyph, chosen from the spec it labels (no new data). */
 function OverviewGlyph({ label }: { label: string }) {
-  const cls = 'h-5 w-5 text-[#0B1730]';
+  const cls = 'h-4 w-4 text-[#0B1730]';
   switch (label) {
     case 'Year': return <CalendarDays className={cls} strokeWidth={1.9} />;
     case 'Transmission': return <Cog className={cls} strokeWidth={1.9} />;
@@ -1064,17 +1064,17 @@ export default function ListingDetail() {
               if (picked.length === 0) return null;
               return (
                 <div
-                  className={`mt-3 grid ${picked.length === 1 ? 'grid-cols-1' : picked.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-[#DCE4F0] rounded-[18px] bg-[#EEF2F8] px-1.5 py-2`}
+                  className={`mt-3 grid ${picked.length === 1 ? 'grid-cols-1' : picked.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-[#DCE4F0] rounded-[16px] bg-[#EEF2F8] px-1.5 py-1.5`}
                 >
                   {picked.map((item) => (
                     <div key={item.label} className="flex flex-col items-center gap-0.5 px-1 text-center">
-                      <span className="flex h-6 items-center justify-center">
+                      <span className="flex h-5 items-center justify-center">
                         <OverviewGlyph label={item.label} />
                       </span>
-                      <p className="max-w-full truncate text-[12.5px] font-semibold leading-tight text-[#080D19]">
+                      <p className="max-w-full truncate text-[12px] font-semibold leading-tight text-[#080D19]">
                         {item.value}
                       </p>
-                      <p className="max-w-full truncate text-[10.5px] leading-tight text-[#526078]">
+                      <p className="max-w-full truncate text-[10px] leading-tight text-[#526078]">
                         {item.label}
                       </p>
                     </div>
