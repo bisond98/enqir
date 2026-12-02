@@ -40,12 +40,33 @@ function formatPrice(l: SellListing) {
   return l.price ? `₹${fmt(l.price)}` : '₹—';
 }
 
+/** Gear-lever glyph — a shift knob on its gate, for Transmission. */
+function GearLeverGlyph({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="4.6" r="2.3" />
+      <path d="M12 6.9v6.1" />
+      <path d="M12 13H7.5v3.6" />
+      <path d="M12 13h4.5v3.6" />
+    </svg>
+  );
+}
+
 /** Overview-strip glyph, chosen from the spec it labels (no new data). */
 function OverviewGlyph({ label }: { label: string }) {
-  const cls = 'h-4 w-4 text-[#0B1730]';
+  const cls = 'h-[14px] w-[14px] text-[#0B1730]';
   switch (label) {
     case 'Year': return <CalendarDays className={cls} strokeWidth={1.9} />;
-    case 'Transmission': return <Cog className={cls} strokeWidth={1.9} />;
+    case 'Transmission': return <GearLeverGlyph className={cls} />;
     case 'KM Driven': return <Gauge className={cls} strokeWidth={1.9} />;
     case 'BHK':
     case 'Area': return <Home className={cls} strokeWidth={1.9} />;
@@ -67,7 +88,7 @@ function SpecGlyph({ field }: { field: string }) {
     case 'variant': return <Car className={cls} strokeWidth={stroke} />;
     case 'fuel': return <Fuel className={cls} strokeWidth={stroke} />;
     case 'fuelType': return <Fuel className={cls} strokeWidth={stroke} />;
-    case 'transmission': return <Joystick className={cls} strokeWidth={stroke} />;
+    case 'transmission': return <GearLeverGlyph className={cls} />;
     case 'posted': return <CalendarDays className={cls} strokeWidth={stroke} />;
     case 'condition': return <CheckCircle className={cls} strokeWidth={stroke} />;
     case 'model':
@@ -1064,17 +1085,17 @@ export default function ListingDetail() {
               if (picked.length === 0) return null;
               return (
                 <div
-                  className={`mt-3 grid ${picked.length === 1 ? 'grid-cols-1' : picked.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-[#DCE4F0] rounded-[16px] bg-[#EEF2F8] px-1.5 py-1.5`}
+                  className={`mt-3 grid ${picked.length === 1 ? 'grid-cols-1' : picked.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-[#DCE4F0] rounded-[16px] bg-[#EEF2F8] px-1.5 py-1`}
                 >
                   {picked.map((item) => (
                     <div key={item.label} className="flex flex-col items-center gap-0.5 px-1 text-center">
-                      <span className="flex h-5 items-center justify-center">
+                      <span className="flex h-[18px] items-center justify-center">
                         <OverviewGlyph label={item.label} />
                       </span>
-                      <p className="max-w-full truncate text-[12px] font-semibold leading-tight text-[#080D19]">
+                      <p className="max-w-full truncate text-[11px] font-semibold leading-tight text-[#080D19]">
                         {item.value}
                       </p>
-                      <p className="max-w-full truncate text-[10px] leading-tight text-[#526078]">
+                      <p className="max-w-full truncate text-[9.5px] leading-tight text-[#526078]">
                         {item.label}
                       </p>
                     </div>
