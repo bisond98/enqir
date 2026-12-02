@@ -1248,7 +1248,7 @@ export default function ListingDetail() {
               <div className="mt-3 min-h-[170px] rounded-[24px] border border-[#E0E7F0] bg-white p-5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                 <div className="flex items-center gap-3">
                   <FileText className="h-[22px] w-[22px] shrink-0 text-[#0B1730]" strokeWidth={2} />
-                  <h3 className="min-w-0 text-[21px] font-bold leading-tight text-[#080D19]">
+                  <h3 className="min-w-0 truncate text-[15px] font-bold leading-tight text-[#080D19]">
                     About this {listing.title}
                   </h3>
                 </div>
