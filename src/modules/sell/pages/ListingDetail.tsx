@@ -72,10 +72,10 @@ function GearLeverGlyph({ className = '' }: { className?: string }) {
 
 /** Overview-strip glyph, chosen from the spec it labels (no new data). */
 function OverviewGlyph({ label }: { label: string }) {
-  const cls = 'h-[14px] w-[14px] text-[#0B1730]';
+  const cls = 'h-[14px] w-[14px] text-white';
   switch (label) {
     case 'Year': return <CalendarDays className={cls} strokeWidth={1.9} />;
-    case 'Transmission': return <GearLeverGlyph className="h-5 w-5 text-[#0B1730]" />;
+    case 'Transmission': return <GearLeverGlyph className="h-[14px] w-[14px] text-white" />;
     case 'KM Driven': return <Gauge className={cls} strokeWidth={1.9} />;
     case 'BHK':
     case 'Area': return <Home className={cls} strokeWidth={1.9} />;
@@ -1098,7 +1098,7 @@ export default function ListingDetail() {
                 >
                   {picked.map((item) => (
                     <div key={item.label} className="flex flex-col items-center gap-0.5 px-1 text-center">
-                      <span className="flex h-[18px] items-center justify-center">
+                      <span className="mx-auto mb-0.5 grid h-[19px] w-[19px] place-items-center rounded-full bg-[#DC2626] text-white">
                         <OverviewGlyph label={item.label} />
                       </span>
                       <p className="max-w-full truncate text-[11px] font-semibold leading-tight text-[#080D19]">
