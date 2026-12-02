@@ -57,17 +57,17 @@ function OverviewGlyph({ label }: { label: string }) {
 
 /** Spec-card glyph for a listing detail key; falls back to a neutral tag. */
 function SpecGlyph({ field }: { field: string }) {
-  const cls = 'h-[18px] w-[18px]';
+  const cls = 'h-[14px] w-[14px]';
   const stroke = 1.9;
   switch (field) {
-    case 'accidentHistory': return <ShieldAlert className={`${cls} text-red-600`} strokeWidth={stroke} />;
-    case 'registrationState': return <MapPin className={`${cls} text-red-600`} strokeWidth={stroke} />;
-    case 'year': return <Wrench className={`${cls} text-red-600`} strokeWidth={stroke} />;
-    case 'kmsDriven': return <Gauge className={`${cls} text-red-600`} strokeWidth={stroke} />;
-    case 'variant': return <Car className={`${cls} text-red-600`} strokeWidth={stroke} />;
-    case 'fuel': return <Fuel className={`${cls} text-red-600`} strokeWidth={stroke} />;
-    case 'fuelType': return <Fuel className={`${cls} text-red-600`} strokeWidth={stroke} />;
-    case 'transmission': return <Joystick className={`${cls} text-red-600`} strokeWidth={stroke} />;
+    case 'accidentHistory': return <ShieldAlert className={cls} strokeWidth={stroke} />;
+    case 'registrationState': return <MapPin className={cls} strokeWidth={stroke} />;
+    case 'year': return <Wrench className={cls} strokeWidth={stroke} />;
+    case 'kmsDriven': return <Gauge className={cls} strokeWidth={stroke} />;
+    case 'variant': return <Car className={cls} strokeWidth={stroke} />;
+    case 'fuel': return <Fuel className={cls} strokeWidth={stroke} />;
+    case 'fuelType': return <Fuel className={cls} strokeWidth={stroke} />;
+    case 'transmission': return <Joystick className={cls} strokeWidth={stroke} />;
     case 'posted': return <CalendarDays className={cls} strokeWidth={stroke} />;
     case 'condition': return <CheckCircle className={cls} strokeWidth={stroke} />;
     case 'model':
@@ -1177,9 +1177,11 @@ export default function ListingDetail() {
                       key={card.key}
                       className="flex min-h-[50px] items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
                     >
-                      <span className="flex w-[22px] shrink-0 items-center justify-center">
+                      <span
+                        className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${card.brandLogo ? 'bg-white ring-1 ring-inset ring-[#E5EAF2]' : 'bg-[#DC2626] text-white'}`}
+                      >
                         {card.brandLogo ? (
-                          <img decoding="async" loading="lazy" src={card.brandLogo} alt="" className="h-5 w-auto max-w-[32px] object-contain" />
+                          <img decoding="async" loading="lazy" src={card.brandLogo} alt="" className="h-4 w-auto max-w-[18px] object-contain" />
                         ) : (
                           <SpecGlyph field={card.field} />
                         )}
