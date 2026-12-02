@@ -16,6 +16,7 @@ export default function SellShell({
   compactHeader,
   enquirySizedHeader,
   hideQuickNav,
+  hideHeader,
   headerTitle,
   headerSubtitle,
   headerProgress,
@@ -42,6 +43,9 @@ export default function SellShell({
   /** Listing detail: drop the quick-action rows (Marketplace/Sell/Dashboard
    *  on desktop, Sell/Shop/Panel on mobile) that sit under the header. */
   hideQuickNav?: boolean;
+  /** Listing detail: the page renders its own marketplace header, so the
+   *  regular black band is skipped. */
+  hideHeader?: boolean;
   /** New listing wizard only: the step name shown in the hero, styled and
    *  sized exactly like the Post Enquiry header lockup. */
   headerTitle?: React.ReactNode;
@@ -79,7 +83,7 @@ export default function SellShell({
   return (
     <Layout>
       <div className={`min-h-screen ${pageBackground ?? 'bg-gradient-to-br from-slate-50 via-white to-slate-50'}`}>
-        <div className={`${enquirySizedHeader ? 'bg-black flex items-center' : 'bg-black'} text-white ${compactHeader && !enquirySizedHeader ? 'py-4 min-h-[116px] sm:min-h-[124px]' : 'py-6 sm:py-12 lg:py-16'} relative overflow-visible`}>
+        {!hideHeader && (<div className={`${enquirySizedHeader ? 'bg-black flex items-center' : 'bg-black'} text-white ${compactHeader && !enquirySizedHeader ? 'py-4 min-h-[116px] sm:min-h-[124px]' : 'py-6 sm:py-12 lg:py-16'} relative overflow-visible`}>
           {/* Seller poster covering the whole black header behind the text —
               a wide print sliced to fill, so every header size crops into a
               composed poster. Absolutely positioned, so the header keeps
@@ -223,10 +227,12 @@ export default function SellShell({
             )}
           </div>
           )}
-        </div>
+        </div>)}
         <div className={isCreate
           ? "max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-6 pb-6 sm:pb-8 lg:pb-10"
-          : enquirySizedHeader
+          : hideHeader
+            ? "max-w-5xl mx-auto px-0 pb-8"
+            : enquirySizedHeader
             /* Listing detail: lift the card so it overlaps the black band,
                exactly like the Post Enquiry form's card sits on its header. */
             ? "max-w-5xl mx-auto px-2.5 sm:px-4 -mt-10 sm:-mt-14 pb-4 sm:pb-6 relative z-10"

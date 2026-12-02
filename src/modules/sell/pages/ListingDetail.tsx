@@ -13,7 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { getListing, listResponsesForListing, createListingResponse, softDeleteListing } from '../services/sellDb';
 import type { SellListing, SellListingResponse } from '../types';
-import { MapPin, Calendar, IndianRupee, MessageSquare, MessageCircle, ChevronLeft, ChevronRight, X, Send, UserCircle, User, ArrowLeft, Sparkles, CheckCircle, Mic, Paperclip, Play, Pause, AlertTriangle, Bookmark, Flag, Sofa, Joystick, Fuel, Phone, BadgeCheck, Clock, MoreHorizontal, LayoutDashboard, Trash2 } from 'lucide-react';
+import { MapPin, Calendar, IndianRupee, MessageSquare, MessageCircle, ChevronLeft, ChevronRight, ChevronDown, X, Send, UserCircle, User, ArrowLeft, Sparkles, CheckCircle, Mic, Paperclip, Play, Pause, AlertTriangle, Bookmark, Flag, Sofa, Joystick, Fuel, Phone, BadgeCheck, Clock, MoreHorizontal, LayoutDashboard, Trash2, FileText, CalendarDays, Gauge, Car, Cog, ShieldAlert, Tag, Briefcase, Home, Smartphone, Wrench, Layers, Boxes } from 'lucide-react';
 import ShareButton from '../components/ShareButton';
 import { LoadingAnimation } from '@/components/LoadingAnimation';
 import { db } from '@/firebase';
@@ -38,6 +38,47 @@ function formatPrice(l: SellListing) {
   if ((l as any).priceType === 'discussion') return 'Open to discussion';
   if (l.priceType === 'range') return `₹${fmt(l.priceMin ?? 0)} – ₹${fmt(l.priceMax ?? 0)}`;
   return l.price ? `₹${fmt(l.price)}` : '₹—';
+}
+
+/** Overview-strip glyph, chosen from the spec it labels (no new data). */
+function OverviewGlyph({ label }: { label: string }) {
+  const cls = 'h-6 w-6 text-[#0B1730]';
+  switch (label) {
+    case 'Year': return <CalendarDays className={cls} strokeWidth={1.9} />;
+    case 'Transmission': return <Cog className={cls} strokeWidth={1.9} />;
+    case 'KM Driven': return <Gauge className={cls} strokeWidth={1.9} />;
+    case 'BHK':
+    case 'Area': return <Home className={cls} strokeWidth={1.9} />;
+    case 'Salary':
+    case 'Experience': return <Briefcase className={cls} strokeWidth={1.9} />;
+    default: return <Fuel className={cls} strokeWidth={1.9} />;
+  }
+}
+
+/** Spec-card glyph for a listing detail key; falls back to a neutral tag. */
+function SpecGlyph({ field }: { field: string }) {
+  const cls = 'h-[22px] w-[22px]';
+  const stroke = 1.9;
+  switch (field) {
+    case 'accidentHistory': return <ShieldAlert className={`${cls} text-red-600`} strokeWidth={stroke} />;
+    case 'registrationState': return <MapPin className={`${cls} text-red-600`} strokeWidth={stroke} />;
+    case 'year': return <Wrench className={`${cls} text-red-600`} strokeWidth={stroke} />;
+    case 'kmsDriven': return <Gauge className={`${cls} text-red-600`} strokeWidth={stroke} />;
+    case 'variant': return <Car className={`${cls} text-red-600`} strokeWidth={stroke} />;
+    case 'fuel': return <Fuel className={`${cls} text-red-600`} strokeWidth={stroke} />;
+    case 'fuelType': return <Fuel className={`${cls} text-red-600`} strokeWidth={stroke} />;
+    case 'transmission': return <Joystick className={`${cls} text-red-600`} strokeWidth={stroke} />;
+    case 'posted': return <CalendarDays className={cls} strokeWidth={stroke} />;
+    case 'condition': return <CheckCircle className={cls} strokeWidth={stroke} />;
+    case 'model':
+    case 'variantModel': return <Smartphone className={cls} strokeWidth={stroke} />;
+    case 'processor': return <Layers className={cls} strokeWidth={stroke} />;
+    case 'storage':
+    case 'memory':
+    case 'ram': return <Boxes className={cls} strokeWidth={stroke} />;
+    case 'warranty': return <BadgeCheck className={cls} strokeWidth={stroke} />;
+    default: return <Tag className={cls} strokeWidth={stroke} />;
+  }
 }
 
 function formatPostedDate(dateString: any): string {
@@ -88,6 +129,8 @@ export default function ListingDetail() {
   const [offeredPrice, setOfferedPrice] = useState('');
   const [sending, setSending] = useState(false);
   const [saved, setSaved] = useState(false);
+  // "Read More / Read Less" for the description card (display only).
+  const [descOpen, setDescOpen] = useState(false);
 
   // Overflow (⋯) menu — holds Save & Flag under the share button
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
@@ -151,6 +194,19 @@ export default function ListingDetail() {
     } catch (error) {
       setDeletingListing(false);
       toast({ title: 'Could not delete listing', description: friendlyError(error), variant: 'destructive' });
+    }
+  };
+
+  // Same back behavior the shell uses: return where the buyer came from,
+  // otherwise fall back to the marketplace.
+  const goBack = () => {
+    const from = (location.state as any)?.from;
+    if (from) {
+      navigate(from);
+    } else if ((window.history.state as any)?.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/sell/marketplace');
     }
   };
 
@@ -761,7 +817,7 @@ export default function ListingDetail() {
   const showDealChip = (['real-estate', 'real-estate-services', 'accommodations'].includes(listing.category || '') && !!detailsRec.listingFor);
 
   return (
-    <SellShell title={headerTitle} hidePanel compactHeader enquirySizedHeader hideQuickNav>
+    <SellShell title={headerTitle} hidePanel compactHeader enquirySizedHeader hideQuickNav hideHeader>
       {paymentDone && sending && createPortal(
         <div className="fixed inset-0 z-[999] overflow-y-auto bg-slate-50">
           <LoadingAnimation message="Creating Chat Room" showBackButton={false} className="min-h-screen" />
@@ -790,49 +846,116 @@ export default function ListingDetail() {
           onContinue={continueScamAlertAction}
         />
       )}
-      <div className="space-y-4 pb-6">
+      {/* Marketplace header — navy band, back, enqir.in logo, share & save */}
+      <div className="relative overflow-hidden bg-[#050A14] px-4 pb-14 pt-[calc(env(safe-area-inset-top)+10px)]">
+        <div className="pointer-events-none absolute -right-12 -top-20 h-44 w-44 rounded-full bg-[#0C1833] opacity-80" aria-hidden="true" />
+        <div className="relative z-10 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={goBack}
+            aria-label="Back"
+            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-white/25 bg-white/[0.06] text-white transition-transform active:scale-95"
+          >
+            <ArrowLeft className="h-5 w-5" strokeWidth={2.1} />
+          </button>
+          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[28px] font-medium leading-none tracking-[-0.02em] text-white">
+            enqir<span className="text-[#2F7BFF]">.in</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <ShareButton
+              listing={listing}
+              className="!flex !h-[46px] !w-[46px] !items-center !justify-center !rounded-full !border !border-white/25 !bg-white/[0.06] !p-0 !text-white !shadow-none hover:!bg-white/10 [&>svg]:!h-[21px] [&>svg]:!w-[21px]"
+            />
+            <button
+              type="button"
+              onClick={toggleSave}
+              aria-label={saved ? 'Remove from saved' : 'Save listing'}
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-white/25 bg-white/[0.06] text-white transition-transform active:scale-95"
+            >
+              <Bookmark className={`h-[21px] w-[21px] ${saved ? 'fill-white' : ''}`} strokeWidth={2} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="-mt-10 space-y-4 px-4 pb-28">
         {/* Unified Listing Card — image + details in one card, single border around the whole block */}
-        <div className="relative rounded-2xl overflow-hidden border-[3px] border-white bg-white transition-all duration-300 shadow-[0_-2px_0_0_rgba(17,24,39,0.07),-2px_0_0_0_rgba(17,24,39,0.09),2px_0_0_0_rgba(17,24,39,0.09),0_2px_0_0_rgba(17,24,39,0.15),0_6px_12px_-6px_rgba(17,24,39,0.18)] hover:-translate-y-[2px] hover:shadow-[0_-2px_0_0_rgba(17,24,39,0.09),-2px_0_0_0_rgba(17,24,39,0.12),2px_0_0_0_rgba(17,24,39,0.12),0_3px_0_0_rgba(17,24,39,0.18),0_10px_18px_-8px_rgba(17,24,39,0.24)]">
+        <div className="relative">
         {/* Image Gallery */}
         {listing.images && listing.images.length > 0 && (
           <div className="relative">
-            <div className="relative w-full h-56 sm:h-72 lg:h-80 overflow-hidden bg-gray-100">
+            <div className="relative aspect-[1.55/1] w-full overflow-hidden rounded-[24px] bg-[#0B1220] shadow-[0_18px_36px_-24px_rgba(8,13,25,0.55)]">
               <img loading="lazy" decoding="async" src={listing.images[activeImage]}
                 alt={listing.title}
-                className="w-full h-full object-cover"
+                className="h-full w-full cursor-zoom-in object-cover"
                 onClick={() => setShowAllImages(true)}
               />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
+
+              {/* ID Verified / Live pills */}
+              <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2">
+                {sellerProfile?.isProfileVerified && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[13px] font-semibold text-white backdrop-blur-sm">
+                    <BadgeCheck className="h-4 w-4 text-[#3B8BFF]" strokeWidth={2.4} />
+                    ID Verified
+                  </span>
+                )}
+              </div>
+              <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[13px] font-semibold text-white backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-[#2FD07A]" />
+                Live
+              </span>
+
               {listing.images.length > 1 && (
                 <>
                   <button
                     onClick={() => setActiveImage((p) => (p === 0 ? listing.images.length - 1 : p - 1))}
-                    className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+                    aria-label="Previous photo"
+                    className="absolute left-3 top-1/2 grid h-[52px] w-[52px] -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-transform active:scale-95"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
                   </button>
                   <button
                     onClick={() => setActiveImage((p) => (p === listing.images.length - 1 ? 0 : p + 1))}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+                    aria-label="Next photo"
+                    className="absolute right-3 top-1/2 grid h-[52px] w-[52px] -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-transform active:scale-95"
                   >
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-6 w-6" strokeWidth={2.2} />
                   </button>
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/70 text-white text-[10px] px-2.5 py-1 rounded-full font-medium">
-                    {activeImage + 1} / {listing.images.length}
-                  </div>
                 </>
               )}
+
+              <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1.5 text-[14px] font-semibold text-white backdrop-blur-sm">
+                {activeImage + 1} / {listing.images.length}
+              </span>
+              <button
+                onClick={() => setShowAllImages(true)}
+                aria-label="View full screen"
+                className="absolute bottom-3 right-3 grid h-[42px] w-[42px] place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-transform active:scale-95"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true">
+                  <path d="M4 9V5a1 1 0 0 1 1-1h4" />
+                  <path d="M20 9V5a1 1 0 0 0-1-1h-4" />
+                  <path d="M4 15v4a1 1 0 0 0 1 1h4" />
+                  <path d="M20 15v4a1 1 0 0 1-1 1h-4" />
+                </svg>
+              </button>
             </div>
-            {(listing.images.length > 1) && (
-              <div className="flex justify-end gap-2 mt-2 overflow-x-auto pb-1 scrollbar-hide">
+
+            {listing.images.length > 1 && (
+              <div className="mt-4 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
                 {listing.images.map((url, idx) => (
                   <button
                     key={url}
                     onClick={() => setActiveImage(idx)}
-                    className={`flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden border transition-all ${
-                      idx === activeImage ? 'border-black shadow-[0_3px_0_0_rgba(0,0,0,0.2)]' : 'border-black/20 opacity-60'
+                    aria-label={`Photo ${idx + 1}`}
+                    className={`h-[76px] w-[64px] flex-shrink-0 overflow-hidden rounded-[16px] border-2 bg-white transition-all ${
+                      idx === activeImage
+                        ? 'border-[#0866F5] shadow-[0_8px_18px_-10px_rgba(8,102,245,0.75)]'
+                        : 'border-[#E5EAF2] opacity-80'
                     }`}
                   >
-                    <img loading="lazy" decoding="async" src={url} alt="" className="w-full h-full object-cover" />
+                    <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -842,54 +965,52 @@ export default function ListingDetail() {
 
         {/* Listing Details — inside the same unified card */}
         <div className="relative">
-          <div className="p-6 sm:p-7 pb-10 sm:pb-14">
-            {/* Title */}
-            <div className="relative w-full text-center">
-              {/* More actions — plain black dots beside the title */}
-              <button
-                ref={moreBtnRef}
-                onClick={() => {
-                  if (moreMenuOpen) {
-                    setMoreMenuOpen(false);
-                    return;
-                  }
-                  const rect = moreBtnRef.current?.getBoundingClientRect();
-                  if (!rect) {
-                    setMoreMenuOpen(true);
-                    return;
-                  }
-                  const width = 192;
-                  const menuHeight = 176; // 3 rows incl. padding (owner: Save / Panel / Delete)
-                  const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
-                  const opensUp = rect.bottom + menuHeight + 8 > window.innerHeight && rect.top > menuHeight + 8;
-                  const desiredTop = opensUp ? rect.top - menuHeight - 6 : rect.bottom + 6;
-                  const top = Math.max(8, Math.min(desiredTop, window.innerHeight - menuHeight - 8));
-                  setMoreMenuPos({ top, left });
-                  setMoreMenuOpen(true);
-                }}
-                aria-label="More actions"
-                aria-expanded={moreMenuOpen}
-                title="More"
-                className="absolute right-0 top-0 z-20 flex h-9 w-9 items-center justify-center rounded-full text-black transition-colors hover:bg-neutral-100 active:scale-95 touch-manipulation"
-              >
-                <MoreHorizontal className="h-[19px] w-[19px]" strokeWidth={2.2} />
-              </button>
-              <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight inline-flex items-center justify-center gap-2 flex-wrap px-10">
-                {listing.category === 'jobs' && (
-                  <span className="inline-flex items-center bg-red-600 text-white text-[11px] sm:text-[13px] font-black font-chip uppercase tracking-wide px-2.5 py-1 sm:py-1.5 rounded-xl shadow-[0_2px_0_0_rgba(0,0,0,0.25)]">
-                    Job
-                  </span>
-                )}
-                {/* Cleaning listings can name a whole list of services, which overflows
-                    a title line — a long one keeps its first words plus the last four
-                    letters and a "...." marker. */}
-                {listing.category === 'cleaning-services' && listing.title && listing.title.length > 60
-                  ? `${listing.title.slice(0, 56)}${listing.title.slice(-4)}....`
-                  : listing.title}
-                {sellerProfile?.isProfileVerified && (
-                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-500 shadow-[0_2px_0_0_rgba(0,0,0,0.2)] flex-shrink-0"><CheckCircle className="h-2.5 w-2.5 text-white" /></span>
-                )}
-              </h2>
+          <div className="px-0 pt-5 pb-8 sm:pt-7">
+            {/* Title + price */}
+            <div className="relative w-full">
+
+              <div className="mt-1 flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start gap-2">
+                    <h2 className="min-w-0 text-[28px] font-bold leading-[1.12] tracking-[-0.025em] text-[#080D19] sm:text-[30px]">
+                      {listing.category === 'jobs' && (
+                        <span className="mr-2 inline-flex items-center rounded-full bg-[#EAF2FF] px-2.5 py-1 align-middle text-[11px] font-bold uppercase tracking-wide text-[#0866F5]">
+                          Job
+                        </span>
+                      )}
+                      {/* Cleaning listings can name a whole list of services, which overflows
+                          a title line — a long one keeps its first words plus the last four
+                          letters and a "...." marker. */}
+                      {listing.category === 'cleaning-services' && listing.title && listing.title.length > 60
+                        ? `${listing.title.slice(0, 56)}${listing.title.slice(-4)}....`
+                        : listing.title}
+                      {sellerProfile?.isProfileVerified && (
+                        <BadgeCheck className="ml-1.5 inline h-[22px] w-[22px] shrink-0 align-[-3px] text-[#0866F5]" strokeWidth={2.3} />
+                      )}
+                    </h2>
+                  </div>
+                  {listing.location && (
+                    <p className="mt-1.5 flex items-center gap-1.5 text-[15px] font-medium text-[#526078]">
+                      <MapPin className="h-4 w-4 shrink-0" strokeWidth={1.9} />
+                      <span className="truncate">{listing.location}</span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="w-px shrink-0 self-stretch bg-[#E2E8F0]" />
+
+                <div className="flex max-w-[46%] shrink-0 flex-col items-end text-right">
+                  <p className={`${(listing as any).priceType === 'discussion' ? 'text-[15px]' : 'text-[28px]'} font-bold leading-tight tracking-[-0.025em] text-[#080D19]`}>
+                    {(listing as any).priceType === 'discussion' ? 'Open to discussion' : formatPrice(listing)}
+                  </p>
+                  {((listing as any).priceType === 'discussion' || showDealChip) && (
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#EAF2FF] px-2.5 py-1 text-[12px] font-semibold text-[#0866F5]">
+                      <Tag className="h-3.5 w-3.5" strokeWidth={2.1} />
+                      {(listing as any).priceType === 'discussion' ? 'Negotiable' : detailsRec.listingFor}
+                    </span>
+                  )}
+                </div>
+              </div>
               {/* Every selected cleaning type, so nothing is lost when the title is
                   shortened. */}
               {listing.category === 'cleaning-services' && (() => {
@@ -899,11 +1020,11 @@ export default function ListingDetail() {
                   .filter(Boolean);
                 if (types.length === 0) return null;
                 return (
-                  <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     {types.map((t) => (
                       <span
                         key={t}
-                        className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-gray-800"
+                        className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F3F6FB] px-2.5 py-1 text-[11px] font-semibold text-[#3B4A63]"
                       >
                         {t}
                       </span>
@@ -912,202 +1033,213 @@ export default function ListingDetail() {
                 );
               })()}
               {deadlineMs != null && !deadlinePassed && (
-                <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-black text-black bg-red-50 border border-black rounded-full px-3 py-1 shadow-[0_2px_0_0_rgba(0,0,0,0.85)]">
-                  <Clock className="h-3 w-3 text-red-600" />
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-700 ring-1 ring-inset ring-amber-200">
+                  <Clock className="h-3 w-3 text-amber-600" />
                   Expires in {formatRemaining(deadlineMs - nowMs)}
                 </span>
               )}
             </div>
 
-            {/* One-line summary from details — e.g. "Used iPhone 12 128 GB for sale in Bengaluru" */}
+            {/* Overview strip — the three leading specs, from the listing's own data */}
             {(() => {
-              const d = (listing.details || {}) as Record<string, string>;
-              const parts: string[] = [];
-              if (listing.condition && listing.category !== 'jobs' && !NO_CONDITION_CATEGORIES.has(listing.category || '') && !/-services$/.test(listing.category || '')) parts.push(listing.condition.toLowerCase());
-              const brandName = d.mobileBrand || d.brand;
-              if (brandName) parts.push(brandName);
-              const variant = d.variant || d.model;
-              if (variant) parts.push(variant);
-              if (d.year && !['mobiles', 'laptops', 'real-estate', 'real-estate-services'].includes(listing.category || '')) parts.push(`${d.year} model`);
-              if (d.storage) parts.push(d.storage);
-              if (d.memory) parts.push(d.memory);
-              if (d.ram && !d.memory) parts.push(`${d.ram} RAM`);
-              if (d.fuelType || d.fuel) parts.push((d.fuelType || d.fuel).toLowerCase());
-              if (d.transmission) parts.push(d.transmission.toLowerCase());
-              let tail = ['service', 'services', 'jobs'].includes(listing.category || '') ? 'available' : 'for sale';
-              if (listing.category === 'accommodations' && d.listingFor) {
-                const lf = d.listingFor.toLowerCase();
-                tail = lf === 'sale' ? 'for sale' : lf === 'rent' ? 'for rent' : lf === 'lease' ? 'for lease' : `for ${lf}`;
-              } else if (d.listingFor && ['real-estate', 'real-estate-services'].includes(listing.category || '')) {
-                const lf = d.listingFor.toLowerCase();
-                tail = lf === 'sale' ? 'for sale' : lf === 'rent' ? 'for rent' : lf === 'lease' ? 'for lease' : `for ${lf}`;
+              const entries = Object.entries(listing.details || {}).filter(([, v]) => !!v);
+              if (entries.length === 0) return null;
+              const order: Array<[string, string]> = [
+                ['year', 'Year'],
+                ['fuel', 'Fuel Type'],
+                ['fuelType', 'Fuel Type'],
+                ['transmission', 'Transmission'],
+                ['kmsDriven', 'KM Driven'],
+                ['houseBhk', 'BHK'],
+                ['builtUpArea', 'Area'],
+                ['houseArea', 'Area'],
+                ['salaryPeriod', 'Salary'],
+                ['experience', 'Experience'],
+              ];
+              const picked: Array<{ label: string; value: string }> = [];
+              for (const [key, label] of order) {
+                if (picked.length >= 3) break;
+                const entry = entries.find(([k]) => k === key);
+                if (!entry) continue;
+                if (picked.some((p) => p.label === label)) continue;
+                picked.push({ label, value: String(entry[1]) });
               }
-              const loc = listing.location ? ` in ${listing.location}` : '';
-              const price = listing.price != null ? ` for ${listing.price.toLocaleString("en-IN", { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })}` : '';
-              if (parts.length === 0 && !loc && !price) return null;
-              const sentence = `${parts.join(' ')} ${tail}${loc}${price}`.replace(/^\s*/, '');
-              const capitalized = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+              if (picked.length === 0) return null;
               return (
-                <div className="flex justify-center mt-3 px-0.5">
-                  <p className="w-full text-center sm:text-left font-chip text-[12px] sm:text-[13px] font-bold tracking-tight text-gray-900 bg-white rounded-xl px-4 py-2.5 leading-relaxed">
-                    {capitalized}
-                  </p>
+                <div
+                  className={`mt-4 grid ${picked.length === 1 ? 'grid-cols-1' : picked.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-[#DCE4F0] rounded-[24px] bg-[#EEF2F8] px-1.5 py-3`}
+                >
+                  {picked.map((item) => (
+                    <div key={item.label} className="flex flex-col items-center gap-0.5 px-1 text-center">
+                      <span className="flex h-8 items-center justify-center">
+                        <OverviewGlyph label={item.label} />
+                      </span>
+                      <p className="max-w-full truncate text-[15px] font-semibold leading-tight text-[#080D19]">
+                        {item.value}
+                      </p>
+                      <p className="max-w-full truncate text-[12px] leading-tight text-[#526078]">
+                        {item.label}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               );
             })()}
 
-            {/* Amount + Info Chips on one row — amount right side next to location etc */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5 mt-6 sm:mt-5 text-[12px]">
-              {(() => {
-                const d = (listing.details || {}) as Record<string, string>;
-                const areaVal = d.builtUpArea || d.houseArea || '';
-                const isSqft = /sqft/i.test(areaVal);
-                return (
-                  <>
-                    {showDealChip && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-black font-chip bg-green-600 text-white border-0 px-2.5 py-1 sm:py-1.5 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)] uppercase">
-                        For {detailsRec.listingFor}
+            {/* Detailed information — every remaining spec as a card */}
+            {(() => {
+              const detailLabels: Record<string, string> = {
+                transmission: 'Transmission',
+                fuel: 'Fuel type',
+                year: 'Year of manufacture',
+                kmsDriven: 'KM driven',
+                ownership: '',
+                accidentHistory: 'Accident history',
+                registrationState: 'Registration',
+                vehicleType: 'Type',
+                variant: 'Variant',
+                brand: 'Brand',
+                mobileBrand: 'Brand',
+                model: 'Model',
+                processor: 'Processor',
+                ram: 'RAM',
+                memory: 'Memory',
+                storage: 'Storage',
+                warranty: 'Warranty',
+                facing: 'Facing',
+                furnishing: 'Furnishing',
+                sneakerBrand: 'Brand',
+                sneakerAudience: '',
+                sneakerModel: 'Model',
+                sneakerSize: 'Size',
+                salaryPeriod: 'Salary',
+                education: 'Education',
+                stream: 'Stream',
+                experience: 'Experience required',
+                cleaningTypes: 'Cleaning',
+                bicycleFrames: 'Frames',
+                bicycleParts: 'Parts',
+                bicycleAccessories: 'Accessories',
+                bicycleStorage: 'Storage',
+                bicycleRepair: 'Repair',
+                jobType: 'Job type',
+                workMode: 'Work mode',
+                skills: 'Skills required',
+                serviceMode: 'Service mode',
+                repairType: 'Service type',
+                accommodationType: 'Stay type',
+                petFriendly: 'Pet friendly',
+                productCondition: 'Condition',
+                visibleDamage: 'Visible damage',
+                damageType: 'Damage',
+                damageSeverity: 'Severity',
+                functionalStatus: 'Working',
+                thriftGender: 'For',
+                thriftType: 'Type',
+                thriftItem: 'Item',
+                thriftSize: 'Size',
+              };
+              const entries = Object.entries(listing.details || {}).filter(
+                ([key, val]) => !!val && !key.includes('Area') && !['listingFor', 'houseBhk', 'cleaningTypes'].includes(key),
+              );
+              const cards = entries.map(([key, val], i) => {
+                const label = key in detailLabels ? detailLabels[key] : '';
+                const brandLogo = key === 'sneakerBrand' ? getSneakerBrandLogoUrl(String(val))
+                  : key === 'mobileBrand' || (key === 'brand' && ['mobiles', 'laptops'].includes(listing.category || '')) ? getMobileBrandLogoUrl(String(val))
+                  // Audio & Headphones picks resolve to their own brand marks.
+                  : key === 'brand' && listing.category === 'audio-headphones' ? getAudioBrandLogoUrl(String(val))
+                  : key === 'brand' ? getCarBrandLogoUrl(String(val)) : null;
+                return {
+                  key: `${key}-${i}`,
+                  field: key,
+                  label,
+                  value: key === 'petFriendly' ? (val === true || val === 'true' ? 'Yes' : 'No') : String(val),
+                  brandLogo,
+                };
+              });
+              if (!listing.condition || NO_CONDITION_CATEGORIES.has(listing.category || '') || listing.category === 'jobs' || /-services$/.test(listing.category || '')) {
+                // no condition card for these categories — same rule as before
+              } else {
+                cards.unshift({
+                  key: 'condition',
+                  field: 'condition',
+                  label: 'Condition',
+                  value: listing.condition,
+                  brandLogo: null,
+                });
+              }
+              const posted = formatPostedDate(listing.createdAt);
+              if (posted) {
+                cards.push({ key: 'posted', field: 'posted', label: 'Posted on', value: posted, brandLogo: null });
+              }
+              if (cards.length === 0) return null;
+              return (
+                <div className="mt-3 grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2">
+                  {cards.map((card) => (
+                    <div
+                      key={card.key}
+                      className="flex min-h-[68px] items-center gap-3 rounded-[22px] border border-[#E5EAF2] bg-white px-3.5 py-3 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
+                    >
+                      <span className="flex w-[30px] shrink-0 items-center justify-center">
+                        {card.brandLogo ? (
+                          <img decoding="async" loading="lazy" src={card.brandLogo} alt="" className="h-5 w-auto max-w-[32px] object-contain" />
+                        ) : (
+                          <SpecGlyph field={card.field} />
+                        )}
                       </span>
-                    )}
-                    {isSqft && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-black font-chip bg-white text-black border-0 px-2.5 py-1 sm:py-1.5 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
-                        {areaVal}
-                      </span>
-                    )}
-                    {d.houseBhk && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-black font-chip bg-white text-black border-0 px-2.5 py-1 sm:py-1.5 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
-                        {d.houseBhk}
-                      </span>
-                    )}
-                  </>
-                );
-              })()}
+                      <div className="min-w-0 flex-1">
+                        {card.label && (
+                          <p className="text-[13px] font-semibold leading-[1.25] text-[#0B1730]">{card.label}</p>
+                        )}
+                        <p className="break-words text-[13px] font-normal leading-[1.3] text-[#526078]">{card.value}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
 
-              {listing.priceType === 'discussion' ? (
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-black font-chip bg-green-600 text-white border-0 px-2.5 py-1 sm:py-1.5 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
-                  <IndianRupee className="h-3.5 w-3.5 text-white" /> Open to discussion
-                </span>
-              ) : (
-                <span className="bg-white text-black border-0 font-black font-chip text-[13px] sm:text-base rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)] px-3 py-1 sm:py-1.5 inline-flex items-center gap-1.5">
-                  {listing.category === 'jobs' && (
-                    <span className="text-[8px] sm:text-[9px] text-gray-400 font-bold uppercase tracking-wide">Salary:</span>
-                  )}
-                  <span className="w-4 h-4 rounded-full bg-red-600 border-[1.5px] border-black flex items-center justify-center flex-shrink-0"><IndianRupee className="h-2.5 w-2.5 text-white" /></span>{ ' '}
-                  ₹ {listing.price != null ? listing.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}
-                </span>
-              )}                {listing.condition && !NO_CONDITION_CATEGORIES.has(listing.category || '') && listing.category !== 'jobs' && !/-services$/.test(listing.category || '') && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-black font-chip bg-white text-black border-0 px-2.5 py-1 sm:py-1.5 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)] uppercase">
-                  {listing.condition}
-                </span>
-              )}
-                <span className="inline-flex items-center gap-1 text-[11px] font-black font-chip bg-white text-black border-0 px-2.5 py-1 sm:py-1.5 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
-                  <span className="w-4 h-4 rounded-full bg-red-600 border-[1.5px] border-black flex items-center justify-center flex-shrink-0"><MapPin className="h-2.5 w-2.5 text-white" /></span>{listing.location}
-                </span>
-              {listing.details && Object.entries(listing.details).filter(([, val]) => !!val).length > 0 && (
-                (() => {
-                  const detailLabels: Record<string, string> = {
-                    transmission: 'Transmission',
-                    fuel: 'Fuel type',
-                    year: 'Year of manufacture',
-                    kmsDriven: 'KM driven',
-                    ownership: '',
-                    accidentHistory: 'Accident history',
-                    registrationState: 'Registration',
-                    // Vehicles — type picked on the Title step, then the maker
-                    vehicleType: 'Type',
-                    variant: 'Variant',
-                    brand: 'Brand',
-                    mobileBrand: 'Brand',
-                    // Laptop picks from the sell form's Title / Description tabs
-                    model: 'Model',
-                    processor: 'Processor',
-                    ram: 'RAM',
-                    memory: 'Memory',
-                    storage: 'Storage',
-                    warranty: 'Warranty',
-                    facing: 'Facing',
-                    furnishing: 'Furnishing',
-                    sneakerBrand: 'Brand',
-                    sneakerAudience: '',
-                    sneakerModel: 'Model',
-                    sneakerSize: 'Size',
-                    salaryPeriod: 'Salary',
-                    education: 'Education',
-                    stream: 'Stream',
-                    experience: 'Experience required',
-                    cleaningTypes: 'Cleaning',
-                    bicycleFrames: 'Frames',
-                    bicycleParts: 'Parts',
-                    bicycleAccessories: 'Accessories',
-                    bicycleStorage: 'Storage',
-                    bicycleRepair: 'Repair',
-                    jobListingFor: '',
-                    jobType: 'Job type',
-                    workMode: 'Work mode',
-                    skills: 'Skills required',
-                    serviceMode: 'Service mode',
-                    repairType: 'Service type',
-                    accommodationType: 'Stay type',
-                    petFriendly: 'Pet friendly',
-                    // Condition step
-                    productCondition: 'Condition',
-                    visibleDamage: 'Visible damage',
-                    damageType: 'Damage',
-                    damageSeverity: 'Severity',
-                    functionalStatus: 'Working',
-                    // Thrift dropdowns
-                    thriftGender: 'For',
-                    thriftType: 'Type',
-                    thriftItem: 'Item',
-                    thriftSize: 'Size',
-                  };
-                  const entries = Object.entries(listing.details).filter(([key, val]) => !!val && !key.includes('Area') && !['listingFor', 'houseBhk'].includes(key));
-                  return entries.map(([key, val], i) => {
-                    const label = key in detailLabels ? detailLabels[key] : '';
-                    const brandLogo = key === 'sneakerBrand' ? getSneakerBrandLogoUrl(String(val))
-                      : key === 'mobileBrand' || (key === 'brand' && ['mobiles', 'laptops'].includes(listing.category || '')) ? getMobileBrandLogoUrl(String(val))
-                      // Audio & Headphones picks resolve to their own brand marks.
-                      : key === 'brand' && listing.category === 'audio-headphones' ? getAudioBrandLogoUrl(String(val))
-                      : key === 'brand' ? getCarBrandLogoUrl(String(val)) : null;
-                    return (
-                      <span key={`${val}-${i}`} className={key === 'subcategory'
-                        // Subcategory has no title tab and borrows the description's type.
-                        ? "max-w-full inline-flex items-center text-left text-[11px] font-bold font-chip bg-white text-black border-0 px-3 py-1.5 sm:py-2 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)] whitespace-pre-wrap break-words leading-relaxed"
-                        : "inline-flex items-center gap-1 text-[11px] font-black font-chip bg-white text-black border-0 px-2.5 py-1 sm:py-1.5 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]"}>
-                        {key === 'transmission' && <span className="w-4 h-4 rounded-full bg-red-600 border-[1.5px] border-black flex items-center justify-center flex-shrink-0"><Joystick className="h-2.5 w-2.5 text-white" /></span>}
-                        {key === 'fuel' && <span className="w-4 h-4 rounded-full bg-red-600 border-[1.5px] border-black flex items-center justify-center flex-shrink-0"><Fuel className="h-2.5 w-2.5 text-white" /></span>}
-                        {label && key !== 'transmission' && key !== 'fuel' && !(brandLogo) && <span className="text-[6px] font-semibold text-white bg-red-600 uppercase tracking-wide border-0 rounded-[3px] px-[3px] py-[1px] leading-none whitespace-nowrap">{label}:</span>}
-                        {brandLogo && <img decoding="async" src={brandLogo} alt="" className="h-4 w-auto max-w-[52px] object-contain flex-shrink-0" loading="lazy" />}
-                        {key === 'facing' && !label && <span className="text-[6px] font-semibold text-white bg-red-600 uppercase tracking-wide border-0 rounded-[3px] px-[3px] py-[1px] leading-none whitespace-nowrap">Facing:</span>}
-                        {key === 'furnishing' && !label && <span className="text-[6px] font-semibold text-white bg-red-600 uppercase tracking-wide border-0 rounded-[3px] px-[3px] py-[1px] leading-none whitespace-nowrap">Furnishing:</span>}
-                        {key === 'petFriendly' ? (val === true || val === 'true' ? 'Yes' : 'No') : String(val)}
-                        {key === 'furnishing' && <Sofa className="h-3 w-3 text-black flex-shrink-0" />}
-                      </span>
-                    );
-                  });
-                })()
-              )}
-              {listing.tags && listing.tags.length > 0 && (
-                listing.tags.map((tag) => (
-                  <span key={tag} className="inline-flex items-center gap-1 text-[11px] font-black font-chip bg-white text-black border-0 px-2.5 py-1 sm:py-1.5 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
+            {/* Tags — kept as the listing entered them */}
+            {listing.tags && listing.tags.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {listing.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center rounded-full bg-[#F3F6FB] px-2.5 py-1 text-[11px] font-semibold text-[#3B4A63] ring-1 ring-inset ring-[#E5EAF2]"
+                  >
                     {tag}
                   </span>
-                ))
-              )}
-              {formatPostedDate(listing.createdAt) && (
-                <span className="inline-flex items-center gap-1 text-[11px] sm:text-[13px] font-black font-chip bg-white text-black border-0 px-2.5 py-1 sm:py-1.5 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
-                  <span className="w-4 h-4 rounded-full bg-red-600 border-[1.5px] border-black flex items-center justify-center flex-shrink-0"><Calendar className="h-2.5 w-2.5 text-white" /></span>Posted on {formatPostedDate(listing.createdAt)}
-                </span>
-              )}
-              {/* Description as a chip in the same row — short ones shrink to fit,
-                  long ones wrap inside the chip. */}
-              {listing.description && (
-                <span className="max-w-full inline-flex flex-col items-center gap-0.5 text-left text-[11px] font-bold font-chip bg-white text-black border-0 px-3 py-1.5 sm:py-2 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)] whitespace-pre-wrap break-words leading-relaxed">
-                  <span className="text-[6px] font-semibold text-white bg-red-600 uppercase tracking-wide border-0 rounded-[3px] px-[3px] py-[1px] leading-none whitespace-nowrap flex-shrink-0 text-center">Description:</span>
+                ))}
+              </div>
+            )}
+
+            {/* Description — the whole story, with Read More only when it's long */}
+            {listing.description && (
+              <div className="mt-3 min-h-[170px] rounded-[24px] border border-[#E0E7F0] bg-white p-5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                <div className="flex items-center gap-3">
+                  <FileText className="h-[22px] w-[22px] shrink-0 text-[#0B1730]" strokeWidth={2} />
+                  <h3 className="min-w-0 text-[21px] font-bold leading-tight text-[#080D19]">
+                    About this {listing.title}
+                  </h3>
+                </div>
+                <p
+                  className={`mt-3.5 whitespace-pre-wrap break-words text-[16px] leading-[1.5] text-[#16233B] ${descOpen ? '' : 'line-clamp-4'}`}
+                >
                   {listing.description}
-                </span>
-              )}
-            </div>
+                </p>
+                {listing.description.length > 160 && (
+                  <button
+                    type="button"
+                    onClick={() => setDescOpen((v) => !v)}
+                    aria-expanded={descOpen}
+                    className="mt-2 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0866F5]"
+                  >
+                    {descOpen ? 'Read Less' : 'Read More'}
+                    <ChevronDown className={`h-4 w-4 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
+                  </button>
+                )}
+              </div>
+            )}
 
               {/* Posted by — seller's profile pic (or person icon) beside username / #userXXXX — matches the enquiry detail page */}
               <div className="mt-10 sm:mt-12 mb-4 flex items-center justify-end gap-1.5 pr-1">
@@ -1135,6 +1267,35 @@ export default function ListingDetail() {
                     listing={listing}
                     className="[&>svg]:!h-6 [&>svg]:!w-6 [&>svg]:!text-white !text-white !bg-black hover:!bg-neutral-900 !w-14 !h-14 !p-0 !rounded-full !border-[1.5px] !border-black !shadow-none flex items-center justify-center"
                   />
+              {/* More actions — plain black dots beside the title */}
+              <button
+                ref={moreBtnRef}
+                onClick={() => {
+                  if (moreMenuOpen) {
+                    setMoreMenuOpen(false);
+                    return;
+                  }
+                  const rect = moreBtnRef.current?.getBoundingClientRect();
+                  if (!rect) {
+                    setMoreMenuOpen(true);
+                    return;
+                  }
+                  const width = 192;
+                  const menuHeight = 176; // 3 rows incl. padding (owner: Save / Panel / Delete)
+                  const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+                  const opensUp = rect.bottom + menuHeight + 8 > window.innerHeight && rect.top > menuHeight + 8;
+                  const desiredTop = opensUp ? rect.top - menuHeight - 6 : rect.bottom + 6;
+                  const top = Math.max(8, Math.min(desiredTop, window.innerHeight - menuHeight - 8));
+                  setMoreMenuPos({ top, left });
+                  setMoreMenuOpen(true);
+                }}
+                aria-label="More actions"
+                aria-expanded={moreMenuOpen}
+                title="More"
+                className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-[1.5px] border-black bg-white text-black transition-colors hover:bg-neutral-100 active:scale-95 touch-manipulation"
+              >
+                <MoreHorizontal className="h-[19px] w-[19px]" strokeWidth={2.2} />
+              </button>
                   {/* Dim + blur the page behind the ⋯ menu, like the share popup */}
                   {moreMenuOpen && (
                     <div
