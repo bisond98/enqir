@@ -57,7 +57,7 @@ function OverviewGlyph({ label }: { label: string }) {
 
 /** Spec-card glyph for a listing detail key; falls back to a neutral tag. */
 function SpecGlyph({ field }: { field: string }) {
-  const cls = 'h-[22px] w-[22px]';
+  const cls = 'h-[18px] w-[18px]';
   const stroke = 1.9;
   switch (field) {
     case 'accidentHistory': return <ShieldAlert className={`${cls} text-red-600`} strokeWidth={stroke} />;
@@ -1171,13 +1171,13 @@ export default function ListingDetail() {
               }
               if (cards.length === 0) return null;
               return (
-                <div className="mt-3 grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                   {cards.map((card) => (
                     <div
                       key={card.key}
-                      className="flex min-h-[58px] items-center gap-2.5 rounded-[18px] border border-[#E5EAF2] bg-white px-3 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
+                      className="flex min-h-[50px] items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
                     >
-                      <span className="flex w-[26px] shrink-0 items-center justify-center">
+                      <span className="flex w-[22px] shrink-0 items-center justify-center">
                         {card.brandLogo ? (
                           <img decoding="async" loading="lazy" src={card.brandLogo} alt="" className="h-5 w-auto max-w-[32px] object-contain" />
                         ) : (
@@ -1186,9 +1186,9 @@ export default function ListingDetail() {
                       </span>
                       <div className="min-w-0 flex-1">
                         {card.label && (
-                          <p className="text-[12px] font-semibold leading-[1.2] text-[#0B1730]">{card.label}</p>
+                          <p className="text-[11px] font-semibold leading-[1.2] text-[#0B1730]">{card.label}</p>
                         )}
-                        <p className="break-words text-[12px] font-normal leading-[1.25] text-[#526078]">{card.value}</p>
+                        <p className="break-words text-[11.5px] font-normal leading-[1.25] text-[#526078]">{card.value}</p>
                       </div>
                     </div>
                   ))}
