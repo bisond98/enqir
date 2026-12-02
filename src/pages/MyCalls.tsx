@@ -482,7 +482,7 @@ export default function MyCalls() {
         {/* Content — inside container, same width as My Chats */}
         <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               {[...Array(4)].map((_, i) => (
                 <div
                   key={i}
@@ -521,30 +521,27 @@ export default function MyCalls() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               {rows.map((row) => (
                 <a
                   key={row.key}
                   href={dialHref(row.number)}
-                  className="group block rounded-lg sm:rounded-xl border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 p-3 sm:p-4 shadow-[0_2px_0_0_rgba(0,0,0,0.12)] transition-all hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16)] active:translate-y-0.5"
+                  className="group flex items-center gap-2.5 rounded-xl border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 px-3 py-2.5 shadow-[0_2px_0_0_rgba(0,0,0,0.12)] transition-all hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16)] active:translate-y-0.5"
                 >
-                  <div className="flex items-start gap-3">
-                    <span className="grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-full bg-blue-50 text-blue-600 border border-blue-100">
-                      <Phone className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[15px] font-black tracking-tight text-black">
-                        {row.number}
-                      </p>
-                      <p className="truncate text-[11.5px] font-semibold text-gray-700">{row.name}</p>
-                      <span className="mt-1.5 inline-block max-w-full truncate rounded-full bg-gray-100 px-2 py-[3px] text-[10.5px] font-semibold text-gray-600">
-                        {row.title}
-                      </span>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-blue-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-[0_2px_0_0_rgba(37,99,235,0.35)] group-active:translate-y-0.5">
-                      Call
-                    </span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-50 text-blue-600 border border-blue-100">
+                    <Phone className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14.5px] font-black leading-tight tracking-tight text-black">
+                      {row.number}
+                    </p>
+                    <p className="truncate text-[11px] font-semibold leading-tight text-gray-600">
+                      {row.name}
+                    </p>
                   </div>
+                  <p className="max-w-[42%] shrink-0 text-right text-[10.5px] font-semibold leading-[1.3] text-gray-500 line-clamp-2">
+                    {row.title}
+                  </p>
                 </a>
               ))}
             </div>
