@@ -891,8 +891,8 @@ export default function ListingDetail() {
           >
             <ArrowLeft className="h-5 w-5" strokeWidth={2.1} />
           </button>
-          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[28px] font-medium leading-none tracking-[-0.02em] text-white">
-            enqir<span className="text-[#2F7BFF]">.in</span>
+          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[19px] font-semibold leading-none tracking-[-0.01em] text-white">
+            For Sale
           </div>
           <div className="flex items-center gap-2">
             <ShareButton
