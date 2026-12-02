@@ -535,13 +535,15 @@ export default function MyCalls() {
                     <p className="truncate text-[16px] font-black leading-tight tracking-tight text-black">
                       {row.number}
                     </p>
-                    <p className="mt-1 inline-block max-w-full truncate rounded-full border border-black bg-black px-2 py-[2px] text-[10.5px] font-bold leading-tight text-white">
-                      {row.name}
-                    </p>
+                    <div className="mt-1 flex min-w-0 items-center gap-1.5">
+                      <p className="min-w-0 max-w-[45%] truncate rounded-full border border-black bg-black px-2 py-[2px] text-[10.5px] font-bold leading-tight text-white">
+                        {row.name}
+                      </p>
+                      <p className="min-w-0 truncate rounded-full border border-black bg-black px-2 py-[2px] text-[10.5px] font-bold leading-tight text-white">
+                        {row.title}
+                      </p>
+                    </div>
                   </div>
-                  <p className="max-w-[46%] shrink-0 truncate rounded-full border border-black bg-black px-2 py-[3px] text-right text-[10.5px] font-bold leading-tight text-white">
-                    {row.title}
-                  </p>
                 </a>
               ))}
             </div>
