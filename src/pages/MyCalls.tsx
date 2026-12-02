@@ -582,7 +582,7 @@ export default function MyCalls() {
                 const body = (
                   <>
                     <span
-                      className={`relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl ${
+                      className={`relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full ${
                         expired
                           ? "bg-gray-100 text-gray-400 ring-1 ring-inset ring-gray-200"
                           : "bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 text-white ring-1 ring-inset ring-white/25 shadow-[0_6px_14px_-8px_rgba(37,99,235,0.75)]"
