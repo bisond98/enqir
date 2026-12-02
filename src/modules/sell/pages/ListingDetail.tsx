@@ -997,7 +997,7 @@ export default function ListingDetail() {
                 <div className="w-px shrink-0 self-stretch bg-[#E2E8F0]" />
 
                 <div className="flex max-w-[46%] shrink-0 flex-col items-end text-right">
-                  <p className={`${(listing as any).priceType === 'discussion' ? 'text-[15px]' : 'text-[29px]'} font-bold leading-[1.05] tracking-[-0.035em] text-[#080D19]`}>
+                  <p className={`${(listing as any).priceType === 'discussion' ? 'text-[15px]' : 'text-[29px]'} font-['Inter',sans-serif] font-extrabold leading-[1.05] tracking-[-0.035em] text-[#080D19]`}>
                     {(listing as any).priceType === 'discussion' ? 'Open to discussion' : formatPrice(listing)}
                   </p>
                   {((listing as any).priceType === 'discussion' || showDealChip) && (
