@@ -276,8 +276,10 @@ export default function ListingDetail() {
   // Swipe left/right on a real touch screen to move through the photos, the
   // same gesture as the arrow buttons.
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeConsumedRef = useRef(false);
   const handleViewerTouchStart = (event: React.TouchEvent) => {
     const touch = event.touches[0];
+    swipeConsumedRef.current = false;
     if (touch) swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
   };
   const handleViewerTouchEnd = (event: React.TouchEvent) => {
@@ -291,6 +293,7 @@ export default function ListingDetail() {
     const dy = touch.clientY - start.y;
     // Ignore taps and vertical drags; only a deliberate horizontal flick counts.
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+    swipeConsumedRef.current = true;
     setActiveImage((prev) =>
       dx < 0
         ? (prev === images.length - 1 ? 0 : prev + 1)
@@ -914,11 +917,20 @@ export default function ListingDetail() {
         {/* Image Gallery */}
         {listing.images && listing.images.length > 0 && (
           <div className="relative">
-            <div className="relative aspect-[1.55/1] w-full overflow-hidden rounded-[24px] bg-[#0B1220] shadow-[0_18px_36px_-24px_rgba(8,13,25,0.55)]">
+            <div
+              className="relative aspect-[1.55/1] w-full overflow-hidden rounded-[24px] bg-[#0B1220] shadow-[0_18px_36px_-24px_rgba(8,13,25,0.55)] touch-pan-y"
+              onTouchStart={handleViewerTouchStart}
+              onTouchEnd={handleViewerTouchEnd}
+              onTouchCancel={() => { swipeStartRef.current = null; }}
+            >
               <img loading="lazy" decoding="async" src={listing.images[activeImage]}
                 alt={listing.title}
                 className="h-full w-full cursor-zoom-in object-cover"
-                onClick={() => setShowAllImages(true)}
+                onClick={() => {
+                  // A horizontal swipe changes the photo; it must not also open the viewer.
+                  if (swipeConsumedRef.current) { swipeConsumedRef.current = false; return; }
+                  setShowAllImages(true);
+                }}
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
 
