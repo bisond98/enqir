@@ -649,9 +649,9 @@ export default function MyCalls() {
                         e.stopPropagation();
                         openSourceCard(row);
                       }}
-                      className="grid h-5 w-5 shrink-0 place-items-center rounded-full border-0 bg-blue-600 text-white transition-colors hover:bg-blue-700 active:scale-95"
+                      className="grid h-4 w-4 shrink-0 place-items-center rounded-full border-0 bg-blue-600 text-white transition-colors hover:bg-blue-700 active:scale-95"
                     >
-                      <span className="text-[11px] font-black leading-none">i</span>
+                      <span className="text-[9px] font-black leading-none">i</span>
                     </button>
                   </div>
                 );
