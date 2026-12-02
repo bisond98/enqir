@@ -9,11 +9,12 @@ import {
   where,
 } from "firebase/firestore";
 import { motion } from "framer-motion";
-import { ArrowLeft, LayoutDashboard, Phone, Reply, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Info, LayoutDashboard, Phone, Reply, ShoppingCart } from "lucide-react";
 import { db } from "@/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
+import CallNumberPopup from "@/components/CallNumberPopup";
 
 /**
  * Calls page — a read-only, live list of the phone numbers the app already
@@ -36,6 +37,14 @@ type CallRow = {
   name: string;
   title: string;
   sort: number;
+  // Deadline / status of the linked enquiry or listing, so the row can go
+  // "Expired" the moment that card does — no extra reads, no new rules.
+  expiresAt: number;
+  status: string;
+  // Which stored record this number came from — the "i" button opens that card.
+  enquiryId: string;
+  listingId: string;
+  submissionId: string;
 };
 
 type Group = "buy" | "sell" | "listings";
@@ -54,8 +63,6 @@ const cleanNumber = (value: unknown): string => {
   return text.length > 0 ? text : "";
 };
 
-const dialHref = (number: string) => `tel:${number.replace(/[^\d+]/g, "")}`;
-
 const dateValue = (value: any): number => {
   if (!value) return 0;
   if (typeof value?.toMillis === "function") return value.toMillis();
@@ -63,6 +70,10 @@ const dateValue = (value: any): number => {
   const parsed = Date.parse(String(value));
   return Number.isNaN(parsed) ? 0 : parsed;
 };
+
+/** A linked card is expired once its status says so or its deadline has passed. */
+const isRowExpired = (row: CallRow, now: number): boolean =>
+  row.status.toLowerCase() === "expired" || (row.expiresAt > 0 && row.expiresAt <= now);
 
 const uniqueRows = (rows: CallRow[]): CallRow[] => {
   const seen = new Set<string>();
@@ -108,6 +119,15 @@ export default function MyCalls() {
   const [listings, setListings] = useState<CallRow[]>([]);
   const [ready, setReady] = useState<Ready>({ buy: false, sell: false, listings: false });
   const [error, setError] = useState<string | null>(null);
+  // Ticking clock so a tile flips to "Expired" the moment its deadline passes
+  // (a deadline passing doesn't fire a Firestore snapshot).
+  // Tap a live tile → the shared call sheet; the round "i" opens its source card.
+  const [callNumber, setCallNumber] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
 
   const markReady = (key: Group) =>
     setReady((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
@@ -124,7 +144,7 @@ export default function MyCalls() {
     let active = true;
     let nestedUnsubs: Array<() => void> = [];
     const responders = new Map<string, any>();
-    let titles = new Map<string, string>();
+    let enquiryData = new Map<string, any>();
 
     const rebuild = () => {
       if (!active) return;
@@ -134,12 +154,18 @@ export default function MyCalls() {
         const number = cleanNumber(response?.mobileNumber);
         if (!number) return;
         const enquiryId = String(response?.enquiryId || "");
+        const enquiry = enquiryData.get(enquiryId);
         rows.push({
           key: `buy-${id}`,
           number,
           name: cleanNumber(response?.sellerName) || "Seller",
-          title: titles.get(enquiryId) || "Enquiry",
+          title: cleanNumber(enquiry?.title) || "Enquiry",
           sort: dateValue(response?.createdAt),
+          expiresAt: dateValue(enquiry?.deadline),
+          status: String(enquiry?.status || ""),
+          enquiryId,
+          listingId: "",
+          submissionId: id,
         });
       });
       setBuy(uniqueRows(rows));
@@ -148,14 +174,12 @@ export default function MyCalls() {
     const unsubEnquiries = onSnapshot(
       query(collection(db, "enquiries"), where("userId", "==", uid)),
       (snap) => {
-        titles = new Map<string, string>(
-          snap.docs.map((d) => [d.id, cleanNumber((d.data() as any)?.title)]),
-        );
+        enquiryData = new Map<string, any>(snap.docs.map((d) => [d.id, d.data()]));
         responders.clear();
         nestedUnsubs.forEach((fn) => fn());
         nestedUnsubs = [];
 
-        chunk([...titles.keys()], 10).forEach((chunkIds) => {
+        chunk([...enquiryData.keys()], 10).forEach((chunkIds) => {
           nestedUnsubs.push(
             onSnapshot(
               query(collection(db, "sellerSubmissions"), where("enquiryId", "in", chunkIds)),
@@ -200,7 +224,8 @@ export default function MyCalls() {
 
     let active = true;
     let nestedUnsubs: Array<() => void> = [];
-    let approvedIds = new Set<string>();
+    // enquiryId -> my approved submission id (the card the "i" button opens)
+    let approvedIds = new Map<string, string>();
     const enquiries = new Map<string, any>();
 
     const rebuild = () => {
@@ -216,6 +241,11 @@ export default function MyCalls() {
           name: cleanNumber(enquiry?.userName) || "Buyer",
           title: cleanNumber(enquiry?.title) || "Enquiry",
           sort: dateValue(enquiry?.createdAt),
+          expiresAt: dateValue(enquiry?.deadline),
+          status: String(enquiry?.status || ""),
+          enquiryId: id,
+          listingId: "",
+          submissionId: approvedIds.get(id) || "",
         });
       });
       setSell(uniqueRows(rows));
@@ -224,19 +254,19 @@ export default function MyCalls() {
     const unsubResponses = onSnapshot(
       query(collection(db, "sellerSubmissions"), where("sellerId", "==", uid)),
       (snap) => {
-        approvedIds = new Set(
+        approvedIds = new Map(
           snap.docs
-            .map((d) => d.data() as any)
-            .filter((response) => response?.status === "approved")
-            .map((response) => cleanNumber(response?.enquiryId))
-            .filter(Boolean),
+            .map((d) => ({ id: d.id, data: d.data() as any }))
+            .filter(({ data }) => data?.status === "approved")
+            .map(({ id, data }) => [cleanNumber(data?.enquiryId), id] as [string, string])
+            .filter(([enquiryId]) => Boolean(enquiryId)),
         );
 
         enquiries.clear();
         nestedUnsubs.forEach((fn) => fn());
         nestedUnsubs = [];
 
-        chunk([...approvedIds], 10).forEach((chunkIds) => {
+        chunk([...approvedIds.keys()], 10).forEach((chunkIds) => {
           nestedUnsubs.push(
             onSnapshot(
               query(collection(db, "enquiries"), where(documentId(), "in", chunkIds)),
@@ -280,7 +310,7 @@ export default function MyCalls() {
     const buyerUnsubs = new Map<string, () => void>();
     const buyerNumbers = new Map<string, string>();
     const responses = new Map<string, any>();
-    let listingTitles = new Map<string, string>();
+    let listingData = new Map<string, any>();
     let listingIds = new Set<string>();
 
     const rebuild = () => {
@@ -291,12 +321,18 @@ export default function MyCalls() {
         if (!listingIds.has(listingId)) return;
         const number = buyerNumbers.get(cleanNumber(response?.buyerId)) || "";
         if (!number) return;
+        const listing = listingData.get(listingId);
         rows.push({
           key: `listing-${id}`,
           number,
           name: cleanNumber(response?.buyerName) || "Buyer",
-          title: listingTitles.get(listingId) || "Listing",
+          title: cleanNumber(listing?.title) || cleanNumber(listing?.name) || "Listing",
           sort: dateValue(response?.createdAt),
+          expiresAt: dateValue(listing?.deadline),
+          status: String(listing?.status || ""),
+          enquiryId: "",
+          listingId,
+          submissionId: id,
         });
       });
       setListings(uniqueRows(rows));
@@ -325,13 +361,8 @@ export default function MyCalls() {
     const unsubListings = onSnapshot(
       query(collection(db, "sell_listings"), where("sellerId", "==", uid)),
       (snap) => {
-        listingTitles = new Map<string, string>(
-          snap.docs.map((d) => {
-            const data = d.data() as any;
-            return [d.id, cleanNumber(data?.title) || cleanNumber(data?.name)];
-          }),
-        );
-        listingIds = new Set(listingTitles.keys());
+        listingData = new Map<string, any>(snap.docs.map((d) => [d.id, d.data()]));
+        listingIds = new Set(listingData.keys());
 
         responses.clear();
         responseUnsubs.forEach((fn) => fn());
@@ -389,6 +420,30 @@ export default function MyCalls() {
   const loading = !ready.buy || !ready.sell || !ready.listings;
   const rows = rowsByGroup[group];
   const activeTab = TABS.find((tab) => tab.key === group) || TABS[0];
+
+  // "i" on a live tile — open the dashboard on the right toggle, scrolled to
+  // the enquiry / response / listing that holds that number.
+  const openSourceCard = (row: CallRow) => {
+    if (group === "buy") {
+      navigate("/dashboard", {
+        state: {
+          scrollToCallTile: { mode: "buyer", view: "enquiries", enquiryId: row.enquiryId },
+        },
+      });
+      return;
+    }
+    if (group === "sell") {
+      navigate("/dashboard", {
+        state: {
+          scrollToCallTile: { mode: "seller", view: "responses", enquiryId: row.enquiryId },
+        },
+      });
+      return;
+    }
+    navigate("/dashboard", {
+      state: { scrollToCallTile: { mode: "seller", view: "listings", listingId: row.listingId } },
+    });
+  };
 
   const goBack = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -522,34 +577,97 @@ export default function MyCalls() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-              {rows.map((row) => (
-                <a
-                  key={row.key}
-                  href={dialHref(row.number)}
-                  className="group flex min-h-[76px] items-center gap-3 rounded-xl border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 px-4 py-3.5 shadow-[0_2px_0_0_rgba(0,0,0,0.12)] transition-all hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16)] active:translate-y-0.5"
-                >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white border border-blue-600 shadow-[0_2px_0_0_rgba(37,99,235,0.35)]">
-                    <Phone className="h-[18px] w-[18px]" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[16px] font-black leading-tight tracking-tight text-black">
-                      {row.number}
-                    </p>
-                    <div className="mt-1 flex min-w-0 items-center gap-1.5">
-                      <p className="min-w-0 max-w-[45%] truncate rounded-full border border-black bg-black px-2 py-[2px] text-[10.5px] font-bold leading-tight text-white">
-                        {row.name}
+              {rows.map((row) => {
+                const expired = isRowExpired(row, now);
+                const body = (
+                  <>
+                    <span
+                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border ${
+                        expired
+                          ? "border-gray-300 bg-gray-200 text-gray-500"
+                          : "border-blue-600 bg-blue-600 text-white shadow-[0_2px_0_0_rgba(37,99,235,0.35)]"
+                      }`}
+                    >
+                      <Phone className="h-[18px] w-[18px]" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={`truncate text-[16px] font-black leading-tight tracking-tight ${
+                          expired ? "text-gray-400" : "text-black"
+                        }`}
+                      >
+                        {expired ? "Expired" : row.number}
                       </p>
-                      <p className="min-w-0 truncate rounded-full border border-black bg-black px-2 py-[2px] text-[10.5px] font-bold leading-tight text-white">
-                        {row.title}
-                      </p>
+                      <div className="mt-1 flex min-w-0 items-center gap-1.5">
+                        {!expired && (
+                          <p className="min-w-0 max-w-[45%] truncate rounded-full border border-black bg-black px-2 py-[2px] text-[10.5px] font-bold leading-tight text-white">
+                            {row.name}
+                          </p>
+                        )}
+                        <p className="min-w-0 truncate rounded-full border border-black bg-black px-2 py-[2px] text-[10.5px] font-bold leading-tight text-white">
+                          {row.title}
+                        </p>
+                      </div>
                     </div>
+                  </>
+                );
+
+                // An expired card no longer dials — the number is gone, only the title stays.
+                if (expired) {
+                  return (
+                    <div
+                      key={row.key}
+                      aria-disabled="true"
+                      className="flex min-h-[76px] items-center gap-3 rounded-xl border-[0.5px] border-gray-300 bg-gradient-to-br from-gray-50 via-white to-gray-100 px-4 py-3.5"
+                    >
+                      {body}
+                    </div>
+                  );
+                }
+
+                // Live card: tap anywhere to call; the round "i" opens its source card.
+                return (
+                  <div
+                    key={row.key}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setCallNumber(row.number)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setCallNumber(row.number);
+                      }
+                    }}
+                    className="group flex min-h-[76px] cursor-pointer items-center gap-3 rounded-xl border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 px-4 py-3.5 shadow-[0_2px_0_0_rgba(0,0,0,0.12)] transition-all hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16)] active:translate-y-0.5"
+                  >
+                    {body}
+                    <button
+                      type="button"
+                      aria-label={`Open the card for ${row.title}`}
+                      title="View details"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openSourceCard(row);
+                      }}
+                      className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-black bg-blue-600 text-white transition-colors hover:bg-blue-700 active:scale-95"
+                    >
+                      <Info className="h-3 w-3" />
+                    </button>
                   </div>
-                </a>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
       </div>
+
+      {callNumber && (
+        <CallNumberPopup
+          number={callNumber}
+          heading={group === "buy" ? "Seller's phone number" : "Buyer's phone number"}
+          onClose={() => setCallNumber(null)}
+        />
+      )}
     </Layout>
   );
 }

@@ -235,6 +235,53 @@ const Dashboard = () => {
     }
   }, [location.state]);
 
+  // "i" on a Calls tile: open the dashboard on the matching toggle and scroll
+  // to the card that number came from. Falls back to the section toggle when
+  // the card isn't on screen (the top cards are what these views render).
+  const [callTileTarget, setCallTileTarget] = useState<{
+    mode: 'buyer' | 'seller';
+    view: 'enquiries' | 'responses' | 'listings';
+    enquiryId?: string;
+    listingId?: string;
+  } | null>(null);
+  useEffect(() => {
+    const navState = location.state as any;
+    const target = navState?.scrollToCallTile;
+    if (!target) return;
+    setCallTileTarget(target);
+    setViewMode(target.mode);
+    localStorage.setItem('dashboardViewMode', target.mode);
+    if (target.view === 'enquiries') setEnquiryView('enquiries');
+    else setSellerView(target.view);
+  }, [location.state]);
+
+  useEffect(() => {
+    if (!callTileTarget) return;
+    const targetId =
+      callTileTarget.view === 'enquiries'
+        ? `dash-enquiry-${callTileTarget.enquiryId}`
+        : callTileTarget.view === 'responses'
+          ? `dash-response-${callTileTarget.enquiryId}`
+          : `dash-listing-${callTileTarget.listingId}`;
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts += 1;
+      const card = document.getElementById(targetId);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        clearInterval(timer);
+        return;
+      }
+      if (attempts >= 20) {
+        document
+          .getElementById('dashboard-sub-toggle')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        clearInterval(timer);
+      }
+    }, 250);
+    return () => clearInterval(timer);
+  }, [callTileTarget, enquiryView, sellerView, sellListingsReady]);
+
   // "Your Enquiry" on an enquiry page opens the dashboard with that tile in view.
   const [scrollToEnquiryId, setScrollToEnquiryId] = useState<string | null>(null);
   useEffect(() => {
@@ -2905,7 +2952,10 @@ const Dashboard = () => {
 
                 {/* Responses-only content — Listings sub-view renders SellerDashboard below */}
                 {sellerView === 'listings' ? (
-                  <SellerDashboard minimal />
+                  <SellerDashboard
+                    minimal
+                    focusListingId={callTileTarget?.view === 'listings' ? callTileTarget.listingId : undefined}
+                  />
                 ) : (
                 <>
                 <div className="px-4 sm:px-6 lg:px-5 xl:px-6 pt-6 sm:pt-7 pb-4 sm:pb-6">

@@ -12,7 +12,14 @@ import { Pencil, Trash2, Plus, X, IndianRupee, MapPin, Eye, MessageSquare, Layou
 import { LoadingAnimation } from '@/components/LoadingAnimation';
 import ShareButton from '../components/ShareButton';
 
-export default function SellerDashboard({ minimal = false }: { minimal?: boolean } = {}) {
+export default function SellerDashboard({
+  minimal = false,
+  focusListingId,
+}: {
+  minimal?: boolean;
+  /** Opened from a Calls tile: jump to this listing and scroll it into view. */
+  focusListingId?: string;
+} = {}) {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [listings, setListings] = useState<SellListing[]>([]);
@@ -55,6 +62,31 @@ export default function SellerDashboard({ minimal = false }: { minimal?: boolean
   useEffect(() => {
     load();
   }, [user?.uid]);
+
+  // Opened from a Calls tile: switch to the listing's page before scrolling to it.
+  useEffect(() => {
+    if (!focusListingId || listings.length === 0) return;
+    const index = listings.findIndex((l) => l.id === focusListingId);
+    if (index < 0) return;
+    setActiveTab('listings');
+    setListingsPage(Math.floor(index / ITEMS_PER_PAGE) + 1);
+  }, [focusListingId, listings]);
+
+  useEffect(() => {
+    if (!focusListingId) return;
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts += 1;
+      const el = document.getElementById(`dash-listing-${focusListingId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        clearInterval(timer);
+      } else if (attempts >= 20) {
+        clearInterval(timer);
+      }
+    }, 250);
+    return () => clearInterval(timer);
+  }, [focusListingId, listingsPage]);
 
   const startEdit = (l: SellListing) => {
     if (priceEditsLeft(l) <= 0) {
@@ -224,7 +256,7 @@ export default function SellerDashboard({ minimal = false }: { minimal?: boolean
           )}
 
           {!loading && paginatedListings.map((l) => (
-            <div key={l.id} className={`group relative rounded-2xl border-0 bg-white overflow-hidden transition-all duration-200 shadow-[0_-2px_0_0_rgba(17,24,39,0.07),-2px_0_0_0_rgba(17,24,39,0.09),2px_0_0_0_rgba(17,24,39,0.09),0_2px_0_0_rgba(17,24,39,0.15),0_6px_12px_-6px_rgba(17,24,39,0.18)] hover:-translate-y-[2px] hover:shadow-[0_-2px_0_0_rgba(17,24,39,0.07),-2px_0_0_0_rgba(17,24,39,0.11),2px_0_0_0_rgba(17,24,39,0.11),0_4px_0_0_rgba(17,24,39,0.16),0_10px_16px_-8px_rgba(17,24,39,0.20)]`}>
+            <div key={l.id} id={`dash-listing-${l.id}`} className={`group relative rounded-2xl border-0 bg-white overflow-hidden transition-all duration-200 shadow-[0_-2px_0_0_rgba(17,24,39,0.07),-2px_0_0_0_rgba(17,24,39,0.09),2px_0_0_0_rgba(17,24,39,0.09),0_2px_0_0_rgba(17,24,39,0.15),0_6px_12px_-6px_rgba(17,24,39,0.18)] hover:-translate-y-[2px] hover:shadow-[0_-2px_0_0_rgba(17,24,39,0.07),-2px_0_0_0_rgba(17,24,39,0.11),2px_0_0_0_rgba(17,24,39,0.11),0_4px_0_0_rgba(17,24,39,0.16),0_10px_16px_-8px_rgba(17,24,39,0.20)]`}>
               {(l as any).withheld === true && (
                 <div
                   className="absolute inset-0 z-30 flex items-end justify-center bg-white/80 px-3 pb-4 cursor-not-allowed"

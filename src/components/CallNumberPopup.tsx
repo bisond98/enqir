@@ -3,13 +3,16 @@ import { ChevronRight, Phone, X } from "lucide-react";
 interface CallNumberPopupProps {
   number: string;
   onClose: () => void;
+  /** Optional heading — the Calls page uses it for buyer numbers too. */
+  heading?: string;
 }
 
 /**
  * Shared "Connect" number popup — a quiet, settings-style sheet: neutral type,
  * one list row holding the number as the tap target, and a light close button.
  */
-const CallNumberPopup = ({ number, onClose }: CallNumberPopupProps) => {
+const CallNumberPopup = ({ number, onClose, heading }: CallNumberPopupProps) => {
+  const title = heading || "Seller's phone number";
   return (
     <div
       className="fixed inset-0 z-[9999] flex items-end justify-center bg-black/40 p-0 backdrop-blur-[3px] sm:items-center sm:p-4"
@@ -17,7 +20,7 @@ const CallNumberPopup = ({ number, onClose }: CallNumberPopupProps) => {
     >
       <div
         role="dialog"
-        aria-label="Seller's phone number"
+        aria-label={title}
         className="w-full overflow-hidden rounded-t-[24px] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_40px_-12px_rgba(15,23,42,0.35)] sm:max-w-[360px] sm:rounded-[24px] sm:shadow-[0_24px_60px_-24px_rgba(15,23,42,0.5)]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -27,7 +30,7 @@ const CallNumberPopup = ({ number, onClose }: CallNumberPopupProps) => {
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">Connect</p>
             <h3 className="mt-1 truncate text-[17px] font-semibold leading-snug tracking-[-0.01em] text-neutral-900">
-              Seller&apos;s phone number
+              {title}
             </h3>
           </div>
           <button
