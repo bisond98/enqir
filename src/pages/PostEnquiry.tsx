@@ -5628,7 +5628,7 @@ const DEADLINE_STEP = 5;
                       }}
                       maxLength={countryCode === '+91' ? 11 : 14}
                       placeholder={'Enter your phone number'}
-                      className="flex-1 min-w-0 !h-16 min-h-[48px] px-5 !rounded-full !border !border-slate-200 !border-b bg-white text-black !text-[17px] !font-normal placeholder:!text-gray-900 placeholder:!font-semibold placeholder:!text-[11px] focus:outline-none transition-all !duration-200 !shadow-[0_1px_2px_rgba(15,23,42,0.04)] touch-manipulation"
+                      className="flex-1 min-w-0 !h-16 min-h-[48px] px-5 !rounded-full !border !border-slate-200 !border-b bg-white text-black !text-[17px] !font-bold placeholder:!text-gray-900 placeholder:!font-semibold placeholder:!text-[11px] focus:outline-none transition-all !duration-200 !shadow-[0_1px_2px_rgba(15,23,42,0.04)] touch-manipulation"
                     />
                     {/* Verify only for a complete number that isn't the verified one */}
                     {showMobileVerify && (
