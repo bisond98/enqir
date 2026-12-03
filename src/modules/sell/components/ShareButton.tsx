@@ -1,12 +1,81 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Share2, Copy, Check, Smartphone, Mail, X } from 'lucide-react';
 import { WhatsAppIcon, XIcon, FacebookIcon, InstagramIcon } from '@/components/BrandIcons';
 import { toast } from '@/hooks/use-toast';
 import { shareListing, generateShareMessage, getListingUrl } from '../services/shareService';
-import StatusCardStudio from '@/components/StatusCardStudio';
+import StatusCardStudio, { type ShowcaseChip, type ShowcaseData } from '@/components/StatusCardStudio';
+import { APP_CATEGORIES } from '@/constants/categories';
 import { ShareRow } from '@/components/ShareMenu';
 import type { SellListing } from '../types';
+
+const capitalise = (v?: string) => (v ? v.charAt(0).toUpperCase() + v.slice(1).toLowerCase() : '');
+
+/** District and state only — never the country or a pin code. */
+function shortPlace(location?: string): string {
+  if (!location) return '';
+  const parts = location
+    .split(',')
+    .map((p) => p.trim())
+    .filter((p) => p && p.toLowerCase() !== 'india' && !/^\d{4,8}$/.test(p));
+  return parts.slice(-2).join(', ');
+}
+
+/**
+ * The facts the listing share card is drawn from — only the listing's own
+ * fields, so the card never claims anything the page does not say.
+ */
+function buildShowcase(listing: SellListing): ShowcaseData {
+  const d = (listing.details || {}) as Record<string, string>;
+  const cat = listing.category || '';
+  const place = shortPlace(listing.location);
+  const cond = capitalise(listing.condition);
+  const isVehicle = ['car', 'vehicles', 'bike', 'bicycles'].includes(cat);
+  const hasDealType = ['real-estate', 'real-estate-services', 'accommodations'].includes(cat);
+  const listingFor = d.listingFor;
+
+  let dealLabel = 'For Sale';
+  if (hasDealType && listingFor === 'Rent') dealLabel = 'For Rent';
+  else if (hasDealType && listingFor === 'Lease') dealLabel = 'For Lease';
+  else if (cat === 'jobs' || cat.includes('service')) dealLabel = 'Available';
+  else if (cat === 'thrift') dealLabel = 'To Thrift';
+
+  const money = (n?: number | null) => '₹' + Number(n ?? 0).toLocaleString('en-IN');
+  let badge: ShowcaseData['badge'];
+  if (d.ownership) badge = { label: 'Owner', value: d.ownership };
+  else if (listing.priceType === 'fixed' && listing.price != null) badge = { label: 'Price', value: money(listing.price) };
+  else if (listing.priceType === 'range') badge = { label: 'Price', value: money(listing.priceMin) + ' – ' + money(listing.priceMax) };
+  else if (cond) badge = { label: 'Condition', value: cond };
+
+  const categoryLabel =
+    APP_CATEGORIES.find((c) => c.value === cat)?.label || capitalise(cat.replace(/[-_]/g, ' '));
+  const chips: ShowcaseChip[] = [];
+  if (isVehicle) {
+    if (cond) chips.push({ label: 'Condition', value: cond, icon: 'condition' });
+    if (d.fuel) chips.push({ label: 'Fuel', value: d.fuel, icon: 'fuel' });
+    if (d.transmission) chips.push({ label: 'Gearbox', value: d.transmission, icon: 'gearbox' });
+  } else {
+    chips.push({ label: 'Category', value: categoryLabel, icon: 'category' });
+    if (cond) chips.push({ label: 'Condition', value: cond, icon: 'condition' });
+  }
+  if (chips.length < 3 && place) chips.push({ label: 'Location', value: place, icon: 'location' });
+  if (chips.length < 3 && d.ownership && badge?.label !== 'Owner') {
+    chips.push({ label: 'Owner', value: d.ownership, icon: 'owner' });
+  }
+
+  const lead = isVehicle && cond ? `${cond} ${listing.title}` : listing.title;
+  const rest = place ? `${dealLabel.toLowerCase()} in ${place}` : dealLabel.toLowerCase();
+
+  return {
+    title: listing.title || '',
+    location: place,
+    dealLabel,
+    lead,
+    rest,
+    badge,
+    chips: chips.slice(0, 3),
+  };
+}
 
 interface ShareButtonProps {
   listing: SellListing;
@@ -23,6 +92,7 @@ export default function ShareButton({ listing, variant = 'icon', className = '' 
   const btnRef = useRef<HTMLButtonElement>(null);
 
   const hasNativeShare = typeof navigator !== 'undefined' && !!navigator.share;
+  const showcase = useMemo(() => buildShowcase(listing), [listing]);
 
   // Phones get a bottom sheet; wider screens get an anchored popover.
   useEffect(() => {
@@ -268,6 +338,7 @@ export default function ShareButton({ listing, variant = 'icon', className = '' 
           text={generateShareMessage(listing)}
           url={getListingUrl(listing.id)}
           imageUrl={listing.images?.[0]}
+          showcase={showcase}
         />
       )}
     </div>

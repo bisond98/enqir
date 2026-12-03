@@ -3,7 +3,43 @@ import { createPortal } from 'react-dom';
 import { Check, Copy, Download, Share2, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
-type CardStyle = 'classic' | 'photo' | 'paper' | 'ticket' | 'blueprint' | 'banner' | 'editorial' | 'poster' | 'framed' | 'post';
+type CardStyle =
+  | 'showcase'
+  | 'classic'
+  | 'photo'
+  | 'paper'
+  | 'ticket'
+  | 'blueprint'
+  | 'banner'
+  | 'editorial'
+  | 'poster'
+  | 'framed'
+  | 'post';
+
+/** One fact in the translucent chips row of the Showcase design. */
+export interface ShowcaseChip {
+  label: string;
+  value: string;
+  icon?: 'category' | 'condition' | 'location' | 'fuel' | 'gearbox' | 'owner' | 'price';
+}
+
+/** Structured facts for the Showcase (story) card — the listing share card. */
+export interface ShowcaseData {
+  /** Big headline (the listing title). */
+  title: string;
+  /** Place under the headline. */
+  location?: string;
+  /** Deal label for the pill and the status tile — "For Sale", "For Rent"… */
+  dealLabel?: string;
+  /** Blue lead phrase of the description. */
+  lead?: string;
+  /** Black continuation of the description ("for sale in Kochi"). */
+  rest?: string;
+  /** Right-hand figure: OWNER / PRICE / QUALITY. */
+  badge?: { label: string; value: string; note?: string };
+  /** Up to three facts in the chips row. */
+  chips?: ShowcaseChip[];
+}
 
 interface StatusCardStudioProps {
   open: boolean;
@@ -16,6 +52,8 @@ interface StatusCardStudioProps {
   url: string;
   /** Listing / enquiry photo used by the Photo design. */
   imageUrl?: string;
+  /** Facts for the Showcase (story) design — the listing card. */
+  showcase?: ShowcaseData;
 }
 
 const CARD_W = 1080;
@@ -27,6 +65,7 @@ const PAD = 112;
 const EXPORT_SCALE = 2;
 
 const STYLES: { id: CardStyle; label: string }[] = [
+  { id: 'showcase', label: 'Story' },
   { id: 'post', label: 'Post' },
   { id: 'classic', label: 'Classic' },
   { id: 'photo', label: 'Photo' },
@@ -39,6 +78,14 @@ const STYLES: { id: CardStyle; label: string }[] = [
 
 const FONT = "'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const MONO = "'SF Mono', 'Menlo', 'Consolas', monospace";
+
+// Showcase palette — the cream page, ink type and single blue accent the
+// listing share card is drawn in.
+const SC_CREAM = '#F7F5F0';
+const SC_INK = '#0B0F14';
+const SC_BLUE = '#1673FF';
+const SC_MUTED = '#8A9099';
+const SC_HAIR = '#DDD8CD';
 
 /** Shield outline — the Enqir mark used at the top of the status card. */
 function shieldPath(ctx: CanvasRenderingContext2D, cx: number, top: number, w: number, h: number) {
@@ -711,6 +758,386 @@ function drawPost(
   ctx.letterSpacing = '0px';
 }
 
+/** Small line-art glyph inside a chips pill of the Showcase design. */
+function chipGlyph(
+  ctx: CanvasRenderingContext2D,
+  kind: NonNullable<ShowcaseChip['icon']>,
+  cx: number,
+  cy: number
+) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(17,24,39,0.58)';
+  ctx.fillStyle = 'rgba(17,24,39,0.58)';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (kind === 'location') {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 12);
+    ctx.bezierCurveTo(cx - 9, cy + 1, cx - 9, cy - 9, cx, cy - 9);
+    ctx.bezierCurveTo(cx + 9, cy - 9, cx + 9, cy + 1, cx, cy + 12);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy - 2, 2.8, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (kind === 'condition') {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 4.5, cy + 0.5);
+    ctx.lineTo(cx - 1, cy + 4);
+    ctx.lineTo(cx + 5, cy - 3.5);
+    ctx.stroke();
+  } else if (kind === 'fuel') {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 11);
+    ctx.bezierCurveTo(cx + 7, cy - 2, cx + 8, cy + 1, cx + 8, cy + 3);
+    ctx.bezierCurveTo(cx + 8, cy + 8, cx + 4, cy + 11, cx, cy + 11);
+    ctx.bezierCurveTo(cx - 4, cy + 11, cx - 8, cy + 8, cx - 8, cy + 3);
+    ctx.bezierCurveTo(cx - 8, cy + 1, cx - 7, cy - 2, cx, cy - 11);
+    ctx.stroke();
+  } else if (kind === 'gearbox') {
+    ctx.beginPath();
+    ctx.arc(cx, cy + 4, 3.6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx, cy - 9);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy - 11, 3, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (kind === 'owner') {
+    ctx.beginPath();
+    ctx.arc(cx, cy - 4, 4.4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy + 9, 8, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+  } else if (kind === 'price') {
+    ctx.font = `700 18px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('₹', cx, cy + 1);
+  } else {
+    // category — two interlocking links
+    ctx.beginPath();
+    ctx.arc(cx - 4, cy, 5.4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + 4, cy, 5.4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/**
+ * Showcase — the listing share card: cream page, wordmark and strapline, the
+ * deal pill, the big headline with a verified tick, the place, the description
+ * beside a figure and the blue STATUS tile, then the photograph shown whole
+ * (never cropped), the fact chips over it, and a black footer with the call to
+ * action and the link.
+ */
+function drawShowcase(
+  ctx: CanvasRenderingContext2D,
+  data: ShowcaseData,
+  url: string,
+  photo: HTMLImageElement | null
+) {
+  const m = 63;
+  const innerW = CARD_W - m * 2;
+  const dealLabel = data.dealLabel || 'For Sale';
+
+  // ---- Layout first, so the type and the photo never fight for space.
+  const head = fitHeadline(ctx, data.title || '', innerW - 80, 132, 2, 800);
+  let baseline = 300;
+  for (const _line of head.lines) baseline += Math.round(head.size * 1.15);
+  const lastBaseline = baseline - Math.round(head.size * 1.15);
+  const locBase = lastBaseline + 84;
+  const descBase = locBase + 106;
+  const colX = 717;
+  const colW = 570;
+  const tileTop = descBase + 91;
+  const tileH = 112;
+  const bandTop = Math.max(800, descBase + 150);
+  const bandBottom = 1780;
+  const bandH = bandBottom - bandTop;
+  const chipTop = bandTop + 140;
+  const chipH = 76;
+
+  // ---- Page
+  ctx.clearRect(0, 0, CARD_W, CARD_H);
+  ctx.fillStyle = SC_CREAM;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+  // Hairline swoosh across the top right.
+  ctx.strokeStyle = SC_HAIR;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(500, 0);
+  ctx.quadraticCurveTo(940, 90, CARD_W, 400);
+  ctx.stroke();
+
+  // ---- Photograph: it fills the whole band edge to edge, whatever shape the
+  // photo is, so the card never shows an empty strip around it.
+  if (photo && photo.width && photo.height) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, bandTop, CARD_W, bandH);
+    ctx.clip();
+    const scale = Math.max(CARD_W / photo.width, bandH / photo.height);
+    const pw = photo.width * scale;
+    const ph = photo.height * scale;
+    const pTop = bandTop + (bandH - ph) / 2;
+    ctx.drawImage(photo, (CARD_W - pw) / 2, pTop, pw, ph);
+    ctx.restore();
+
+    // Repeating wordmark, clipped to the photo band.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, bandTop, CARD_W, bandH);
+    ctx.clip();
+    ctx.translate(CARD_W / 2, bandTop + bandH / 2);
+    ctx.rotate(-Math.PI / 6);
+    ctx.font = `800 46px ${FONT}`;
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let wy = -bandH; wy <= bandH; wy += 330) {
+      for (let wx = -CARD_W; wx <= CARD_W; wx += 420) ctx.fillText('enqir', wx, wy);
+    }
+    ctx.restore();
+
+    // The photo melts into the cream page at its top edge.
+    // The fade always reaches past the photo's top edge, so no hard seam
+    // appears where the picture begins.
+    const fadeEnd = Math.min(bandBottom, pTop + 160);
+    const fade = ctx.createLinearGradient(0, bandTop, 0, fadeEnd);
+    fade.addColorStop(0, SC_CREAM);
+    fade.addColorStop(1, 'rgba(247,245,240,0)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, bandTop, CARD_W, fadeEnd - bandTop);
+
+    // ...and melts into the black footer at the bottom edge.
+    const foot = ctx.createLinearGradient(0, bandBottom - 140, 0, bandBottom);
+    foot.addColorStop(0, 'rgba(11,15,20,0)');
+    foot.addColorStop(1, 'rgba(11,15,20,0.92)');
+    ctx.fillStyle = foot;
+    ctx.fillRect(0, bandBottom - 140, CARD_W, 140);
+  }
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  // ---- Wordmark and strapline
+  ctx.font = `800 46px ${FONT}`;
+  const brandW = ctx.measureText('enqir').width;
+  ctx.fillStyle = SC_INK;
+  ctx.fillText('enqir', m, 103);
+  ctx.fillStyle = SC_BLUE;
+  ctx.fillText('.in', m + brandW, 103);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#1A1A1A';
+  ctx.font = `700 17px ${FONT}`;
+  ctx.letterSpacing = '5px';
+  ctx.fillText('FIND • ENQUIRE • CONNECT', CARD_W - m, 100);
+  ctx.letterSpacing = '0px';
+
+  // ---- Deal pill
+  const deal = dealLabel.toUpperCase();
+  ctx.textAlign = 'center';
+  ctx.font = `700 19px ${FONT}`;
+  ctx.letterSpacing = '2.4px';
+  const pillW = Math.min(innerW, ctx.measureText(deal).width + 78);
+  ctx.letterSpacing = '0px';
+  roundRect(ctx, m, 148, pillW, 52, 26);
+  ctx.fillStyle = SC_BLUE;
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `700 19px ${FONT}`;
+  ctx.fillText(deal, m + pillW / 2, 183);
+
+  // ---- Headline and the verified tick beside its last line
+  let lastWidth = 0;
+  let y = 300;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = SC_INK;
+  ctx.font = `800 ${head.size}px ${FONT}`;
+  for (const line of head.lines) {
+    ctx.fillText(line, m, y);
+    lastWidth = ctx.measureText(line).width;
+    y += Math.round(head.size * 1.15);
+  }
+
+  const tickR = 22;
+  const tickCx = Math.min(m + lastWidth + 28 + tickR, CARD_W - m - tickR);
+  const tickCy = lastBaseline - 38;
+  ctx.fillStyle = SC_BLUE;
+  ctx.beginPath();
+  ctx.arc(tickCx, tickCy, tickR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(tickCx - 9, tickCy + 1);
+  ctx.lineTo(tickCx - 2, tickCy + 8);
+  ctx.lineTo(tickCx + 10, tickCy - 8);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+
+  // ---- Place
+  if (data.location) {
+    const px = m + 11;
+    const py = locBase - 14;
+    ctx.fillStyle = SC_MUTED;
+    ctx.beginPath();
+    ctx.moveTo(px, py + 16);
+    ctx.bezierCurveTo(px - 12, py + 3, px - 12, py - 10, px, py - 10);
+    ctx.bezierCurveTo(px + 12, py - 10, px + 12, py + 3, px, py + 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = SC_CREAM;
+    ctx.beginPath();
+    ctx.arc(px, py, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = SC_MUTED;
+    const locSize = fitLine(ctx, data.location, colW - 30, 24, 600, FONT);
+    ctx.font = `600 ${locSize}px ${FONT}`;
+    ctx.fillText(data.location, m + 28, locBase);
+  }
+
+  // ---- Description: blue lead phrase, then the rest in ink
+  let dy = descBase;
+  const leadLines = data.lead ? wrap(ctx, data.lead, colW).slice(0, 2) : [];
+  const restLines = data.rest ? wrap(ctx, data.rest, colW) : [];
+  ctx.fillStyle = SC_BLUE;
+  ctx.font = `700 30px ${FONT}`;
+  for (const line of leadLines) {
+    ctx.fillText(line, m, dy);
+    dy += 42;
+  }
+  ctx.fillStyle = SC_INK;
+  ctx.font = `500 30px ${FONT}`;
+  for (const line of restLines.slice(0, Math.max(1, 3 - leadLines.length))) {
+    ctx.fillText(line, m, dy);
+    dy += 42;
+  }
+
+  // Hairline rule between the description and the figure column.
+  ctx.strokeStyle = SC_HAIR;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(672, descBase - 46);
+  ctx.lineTo(672, descBase + 112);
+  ctx.stroke();
+
+  // ---- Figure column
+  const figW = CARD_W - m - colX;
+  if (data.badge) {
+    ctx.fillStyle = '#6B7280';
+    ctx.font = `700 13px ${FONT}`;
+    ctx.letterSpacing = '2.6px';
+    ctx.fillText(data.badge.label.toUpperCase(), colX, descBase - 42);
+    ctx.letterSpacing = '0px';
+
+    const valSize = fitLine(ctx, data.badge.value, figW, 34, 800, FONT);
+    ctx.fillStyle = SC_INK;
+    ctx.font = `800 ${valSize}px ${FONT}`;
+    ctx.fillText(data.badge.value, colX, descBase + 6);
+
+    if (data.badge.note) {
+      const noteSize = fitLine(ctx, data.badge.note, figW, 20, 500, FONT);
+      ctx.fillStyle = '#6B7280';
+      ctx.font = `500 ${noteSize}px ${FONT}`;
+      ctx.fillText(data.badge.note, colX, descBase + 40);
+    }
+  }
+
+  // Blue STATUS tile
+  roundRect(ctx, colX, tileTop, figW, tileH, 12);
+  ctx.fillStyle = SC_BLUE;
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.82)';
+  ctx.font = `700 12px ${FONT}`;
+  ctx.letterSpacing = '2.6px';
+  ctx.fillText('STATUS', colX + 24, tileTop + 36);
+  ctx.letterSpacing = '0px';
+  const dealSize = fitLine(ctx, dealLabel, figW - 48, 27, 800, FONT);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `800 ${dealSize}px ${FONT}`;
+  ctx.fillText(dealLabel, colX + 24, tileTop + 82);
+
+  // ---- Fact chips over the photo
+  const chips = (data.chips || []).slice(0, 3);
+  if (chips.length) {
+    const gap = 18;
+    const chipW = (innerW - gap * (chips.length - 1)) / chips.length;
+    chips.forEach((chip, i) => {
+      const x = m + i * (chipW + gap);
+      roundRect(ctx, x, chipTop, chipW, chipH, chipH / 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.74)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.86)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x + 44, chipTop + chipH / 2, 23, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(17,24,39,0.34)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      chipGlyph(ctx, chip.icon || 'category', x + 44, chipTop + chipH / 2);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#5A6270';
+      ctx.font = `600 12px ${FONT}`;
+      ctx.letterSpacing = '1.4px';
+      ctx.fillText(chip.label.toUpperCase(), x + 80, chipTop + 30);
+      ctx.letterSpacing = '0px';
+
+      const valueSize = fitLine(ctx, chip.value, chipW - 98, 18, 700, FONT);
+      ctx.fillStyle = SC_INK;
+      ctx.font = `700 ${valueSize}px ${FONT}`;
+      ctx.fillText(chip.value, x + 80, chipTop + 60);
+    });
+  }
+
+  // ---- Black footer
+  ctx.fillStyle = SC_INK;
+  ctx.fillRect(0, bandBottom, CARD_W, CARD_H - bandBottom);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `700 15px ${FONT}`;
+  ctx.letterSpacing = '2.6px';
+  ctx.fillText('CLICK HERE TO CLOSE THE DEAL.', m, 1836);
+  ctx.letterSpacing = '0px';
+
+  ctx.fillStyle = 'rgba(255,255,255,0.20)';
+  ctx.fillRect(m, 1852, innerW, 1.5);
+
+  const link = url.replace(/^https?:\/\//, '');
+  const linkSize = fitLine(ctx, link, innerW - 240, 15, 500, FONT);
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.font = `500 ${linkSize}px ${FONT}`;
+  ctx.fillText(link, m, 1890);
+
+  ctx.textAlign = 'right';
+  ctx.font = `800 30px ${FONT}`;
+  const inW = ctx.measureText('.in').width;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText('enqir', CARD_W - m - inW, 1892);
+  ctx.fillStyle = SC_BLUE;
+  ctx.fillText('.in', CARD_W - m, 1892);
+  ctx.textAlign = 'left';
+}
+
 export function drawCard(
   ctx: CanvasRenderingContext2D,
   style: CardStyle,
@@ -718,8 +1145,13 @@ export function drawCard(
   kicker: string,
   details: string[],
   url: string,
-  photo: HTMLImageElement | null = null
+  photo: HTMLImageElement | null = null,
+  showcase: ShowcaseData | null = null
 ) {
+  if (style === 'showcase' && showcase) {
+    drawShowcase(ctx, showcase, url, photo);
+    return;
+  }
   if (style === 'post') {
     drawPost(ctx, title, kicker, details, url);
     return;
@@ -895,7 +1327,8 @@ export async function shareStatusCard({
     if (!ctx) return 'failed';
 
     const { kicker, details } = splitText(text, url);
-    const photo = style === 'photo' && imageUrl ? await loadCardImage(imageUrl) : null;
+    const photo =
+      (style === 'photo' || style === 'showcase') && imageUrl ? await loadCardImage(imageUrl) : null;
     // Draw with the webfont in place, so the raster is not made from a
     // fallback face that would look rougher than the on-screen preview.
     try {
@@ -931,8 +1364,10 @@ export async function shareStatusCard({
   }
 }
 
-export default function StatusCardStudio({ open, onClose, title, text, url, imageUrl }: StatusCardStudioProps) {
-  const [style, setStyle] = useState<CardStyle>('classic');
+export default function StatusCardStudio({ open, onClose, title, text, url, imageUrl, showcase }: StatusCardStudioProps) {
+  // A listing card opens on its own Showcase design; everything else starts on
+  // the Classic poster.
+  const [style, setStyle] = useState<CardStyle>(showcase ? 'showcase' : 'classic');
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
@@ -945,7 +1380,13 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
 
   const { kicker, details } = useMemo(() => splitText(text, url), [text, url]);
   // The Photo design is only offered when there is a picture to show.
-  const styles = useMemo(() => STYLES.filter((s) => s.id !== 'photo' || !!imageUrl), [imageUrl]);
+  const styles = useMemo(
+    () =>
+      STYLES.filter(
+        (s) => (s.id !== 'photo' || !!imageUrl) && (s.id !== 'showcase' || !!showcase)
+      ),
+    [imageUrl, showcase]
+  );
 
   useEffect(() => {
     if (!imageUrl) {
@@ -986,7 +1427,7 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
     ctx.setTransform(EXPORT_SCALE, 0, 0, EXPORT_SCALE, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    drawCard(ctx, style, title, kicker, details, url, photo);
+    drawCard(ctx, style, title, kicker, details, url, photo, showcase ?? null);
     setFile(null);
     const timer = setTimeout(() => {
       canvas.toBlob((blob) => {
@@ -996,7 +1437,7 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
       }, 'image/png');
     }, 60);
     return () => clearTimeout(timer);
-  }, [open, style, title, kicker, details, url, photo]);
+  }, [open, style, title, kicker, details, url, photo, showcase]);
 
   if (!open) return null;
 
