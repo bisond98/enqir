@@ -686,6 +686,15 @@ export default function MyCalls() {
                       className="flex min-h-[84px] items-center gap-3.5 rounded-2xl border border-gray-200/80 bg-gray-50/70 px-3.5 py-3.5"
                     >
                       {body}
+                      <button
+                        type="button"
+                        aria-label={`Delete the expired call tile for ${row.title}`}
+                        title="Delete"
+                        onClick={() => deleteRow(row.key)}
+                        className="grid h-5 w-5 !min-h-0 !min-w-0 shrink-0 place-items-center rounded-full border-0 bg-red-600 text-white shadow-[0_2px_6px_-2px_rgba(220,38,38,0.75)] transition-colors hover:bg-red-700 active:scale-95"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
                     </div>
                   );
                 }
