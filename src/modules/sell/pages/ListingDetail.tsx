@@ -1098,7 +1098,7 @@ export default function ListingDetail() {
                       <p className="max-w-full truncate text-[11px] font-semibold leading-tight text-[#080D19]">
                         {item.value}
                       </p>
-                      <p className="max-w-full truncate text-[9px] leading-tight text-[#526078]">
+                      <p className="max-w-full truncate text-[9px] leading-tight text-[#16233B]">
                         {item.label}
                       </p>
                     </div>
@@ -1215,7 +1215,7 @@ export default function ListingDetail() {
                         {card.label && (
                           <p className="text-[9.5px] font-semibold leading-[1.2] text-[#0B1730]">{card.label}</p>
                         )}
-                        <p className="break-words text-[11.5px] font-normal leading-[1.25] text-[#526078]">{card.value}</p>
+                        <p className="break-words text-[11.5px] font-normal leading-[1.25] text-[#080D19]">{card.value}</p>
                       </div>
                     </div>
                   ))}
