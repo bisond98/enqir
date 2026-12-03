@@ -621,24 +621,13 @@ export default function MyCalls() {
               {error}
             </div>
           ) : rows.length === 0 ? (
-            <div className="border border-black rounded-2xl overflow-hidden shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.5)]">
-              <div className="bg-black p-4 sm:p-6">
-                <div className="flex items-center justify-center gap-2">
-                  <Phone className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
-                  <h3 className="text-sm sm:text-base font-bold text-white">Your Calls</h3>
-                </div>
-              </div>
-              <div className="bg-white p-6 sm:p-10 text-center">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-black/10">
-                  <Phone className="h-7 w-7 sm:h-9 sm:w-9 text-gray-400" />
-                </div>
-                <p className="text-base sm:text-lg font-black text-black mb-1">
-                  {searchTerm ? "No matches" : "No numbers yet"}
-                </p>
-                <p className="text-[11px] sm:text-xs text-gray-500 max-w-xs mx-auto leading-relaxed">
-                  {searchTerm ? "No numbers match your search." : activeTab.empty}
-                </p>
-              </div>
+            <div className="py-6 text-center sm:py-10">
+              <p className="text-base sm:text-lg font-black text-black mb-1">
+                {searchTerm ? "No matches" : "No numbers yet"}
+              </p>
+              <p className="text-[11px] sm:text-xs text-gray-500 max-w-xs mx-auto leading-relaxed">
+                {searchTerm ? "No numbers match your search." : activeTab.empty}
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
