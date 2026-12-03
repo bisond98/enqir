@@ -185,7 +185,7 @@ const EnquiryDetail = () => {
   const [showPaymentSelector, setShowPaymentSelector] = useState(false);
   // Full-location popup — opened from the Location card below the description
   const [showLocationPopup, setShowLocationPopup] = useState(false);
-  // "Read More / Read Less" for the description card (display only).
+  // "Show More / Show Less" for the description card (display only).
   const [descOpen, setDescOpen] = useState(false);
   // Fallback point for enquiries posted before map coordinates were stored —
   // resolved from the address text so every enquiry can show a real map.
@@ -1314,7 +1314,7 @@ const EnquiryDetail = () => {
                             aria-expanded={descOpen}
                             className="read-more-toggle inline-flex items-center gap-1 text-[14px] font-semibold text-[#0866F5]"
                           >
-                            {descOpen ? 'Read Less' : 'Read More'}
+                            {descOpen ? 'Show Less' : 'Show More'}
                             <ChevronDown className={`h-4 w-4 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
                           </button>
                         </div>

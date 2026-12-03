@@ -159,7 +159,7 @@ export default function ListingDetail() {
   const [offeredPrice, setOfferedPrice] = useState('');
   const [sending, setSending] = useState(false);
   const [saved, setSaved] = useState(false);
-  // "Read More / Read Less" for the description card (display only).
+  // "Show More / Show Less" for the description card (display only).
   const [descOpen, setDescOpen] = useState(false);
 
   // Overflow (⋯) menu — holds Save & Flag under the share button
@@ -1267,7 +1267,7 @@ export default function ListingDetail() {
               </div>
             )}
 
-            {/* Description — the whole story, with Read More only when it's long */}
+            {/* Description — the whole story, with Show More only when it's long */}
             {listing.description && (
               <div className="mt-3 flex min-h-[170px] flex-col justify-center rounded-[24px] border border-[#E0E7F0] bg-white p-5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                 <div className="flex items-center gap-3">
@@ -1289,7 +1289,7 @@ export default function ListingDetail() {
                       aria-expanded={descOpen}
                       className="read-more-toggle inline-flex items-center gap-1 text-[14px] font-semibold text-[#0866F5]"
                     >
-                      {descOpen ? 'Read Less' : 'Read More'}
+                      {descOpen ? 'Show Less' : 'Show More'}
                       <ChevronDown className={`h-4 w-4 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
                     </button>
                   </div>

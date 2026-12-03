@@ -159,7 +159,7 @@
   z-index: -1;
 }
 
-/* Subtle button hover effects — plain text toggles (e.g. Read More/Read Less)
+/* Subtle button hover effects — plain text toggles (e.g. Show More/Show Less)
    opt out so they don't get a glow box around their padding on hover */
 .christmas-theme button:not(.read-more-toggle):hover {
   box-shadow: 0 0 10px rgba(220, 38, 38, 0.2);
