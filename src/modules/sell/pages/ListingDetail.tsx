@@ -938,6 +938,17 @@ export default function ListingDetail() {
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
 
+              {/* Small next-photo control — swipes and the thumbnails still work. */}
+              {listing.images.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveImage((p) => (p === listing.images.length - 1 ? 0 : p + 1))}
+                  aria-label="Next photo"
+                  className="absolute bottom-3 right-3 grid h-[34px] w-[34px] place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-transform active:scale-95"
+                >
+                  <ChevronRight className="h-[18px] w-[18px]" strokeWidth={2.4} />
+                </button>
+              )}
             </div>
 
             {/* Thumbnail strip with the photo counter sitting beside it, off the image. */}
