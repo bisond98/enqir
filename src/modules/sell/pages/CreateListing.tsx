@@ -3011,7 +3011,7 @@ export default function CreateListing() {
                         ) : (
                           <div className="h-16 rounded-lg border border-dashed border-black/15 bg-white flex flex-col items-center justify-center gap-0.5">
                             <Upload className="h-3.5 w-3.5 text-gray-400" />
-                            <span className="text-[9px] text-gray-400 font-medium">No photos added yet</span>
+                            <span className="text-[9px] text-gray-400 font-medium">No reference uploaded</span>
                           </div>
                         )}
                         <div className="flex flex-wrap items-start">
