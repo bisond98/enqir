@@ -148,6 +148,7 @@ export default function MyCalls() {
   }, [dismissKey]);
 
   const deleteRow = (key: string) => {
+    if (!window.confirm("Delete this call from your Calls page?")) return;
     setDismissed((prev) => {
       if (prev.includes(key)) return prev;
       const next = [...prev, key];
