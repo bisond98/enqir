@@ -919,15 +919,7 @@ export default function ListingDetail() {
               listing={listing}
               className="!flex !h-[31px] !w-[31px] !items-center !justify-center !rounded-full !border !border-white/25 !bg-white/[0.06] !p-0 !text-white !shadow-none hover:!bg-white/10 [&>svg]:!h-[16px] [&>svg]:!w-[16px]"
             />
-            <button
-              type="button"
-              onClick={toggleSave}
-              aria-label={saved ? 'Remove from saved' : 'Save listing'}
-              className="grid h-[31px] w-[31px] shrink-0 place-items-center rounded-full border border-white/25 bg-white/[0.06] text-white transition-transform active:scale-95"
-            >
-              <Bookmark className={`h-[16px] w-[16px] ${saved ? 'fill-white' : ''}`} strokeWidth={2} />
-            </button>
-            {/* More actions (Save listing / Panel / Flag) — beside the save button */}
+            {/* More actions (Save listing / Panel / Flag) — save lives in here */}
             <button
               type="button"
               data-more-btn
