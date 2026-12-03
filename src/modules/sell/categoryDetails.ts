@@ -480,7 +480,7 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
   // Miniatures" (see isFieldHiddenForDetails).
   collectibles: [
     { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...COLLECTIBLES_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
-    { key: 'diecastType', label: 'Die-cast type', type: 'select', options: [...DIECAST_MODEL_TYPES], placeholder: 'Select type', step: 'title' },
+    { key: 'diecastType', label: 'Die-cast type', type: 'select', options: [...DIECAST_MODEL_TYPES], placeholder: 'Select type', step: 'description' },
   ],
   // Construction: same shared subcategory dropdown as the other categories.
   'construction-renovation': [

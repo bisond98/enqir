@@ -2292,10 +2292,10 @@ export default function CreateListing() {
                                 // are the exception: their variant leads the tab.
                                 <div
                                   key={f.key}
-                                  className={`space-y-2 ${category === 'bicycles' && f.key === 'bicycleRepair' ? 'col-span-2' : category === 'bicycles' && f.key === 'year' ? 'order-first col-span-2' : f.key === 'year' && category !== 'vehicles' && category !== 'car' ? 'order-first sm:order-none' : ''} ${category === 'car' && (f.key === 'variant' || f.key === 'year') ? 'sm:col-span-2' : ''} ${category === 'vehicles' && (f.type === 'text' || f.type === 'number') ? 'col-span-2' : ''}`}
+                                  className={`space-y-2 ${category === 'bicycles' && f.key === 'bicycleRepair' ? 'col-span-2' : category === 'bicycles' && f.key === 'year' ? 'order-first col-span-2' : f.key === 'year' && category !== 'vehicles' && category !== 'car' ? 'order-first sm:order-none' : ''} ${category === 'car' && (f.key === 'variant' || f.key === 'year') ? 'sm:col-span-2' : ''} ${category === 'vehicles' && (f.type === 'text' || f.type === 'number') ? 'col-span-2' : ''} ${f.key === 'diecastType' ? 'col-span-2' : ''}`}
                                   style={category === 'bicycles' && f.key === 'bicycleRepair'
                                     ? { width: 'calc(50% - 0.375rem)', marginLeft: 'auto', marginRight: 'auto' }
-                                    : selectFields.length === 1 && f.type !== 'text' && f.type !== 'number'
+                                    : selectFields.length === 1 && f.type !== 'text' && f.type !== 'number' && f.key !== 'diecastType'
                                     ? { width: `${Math.min(320, Math.max(124, Math.round(((details[f.key] || f.placeholder || 'Select').length) * 7.4) + 88))}px`, marginLeft: 'auto' }
                                     : undefined}
                                 >
