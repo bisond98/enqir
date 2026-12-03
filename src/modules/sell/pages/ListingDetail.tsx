@@ -938,32 +938,41 @@ export default function ListingDetail() {
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
 
-              {/* Photo counter only — the Live pill, arrows and full-screen buttons
-                  are hidden for the cleaner gallery; taps, swipes and the thumbnails
-                  still change photos exactly as before. */}
-              <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1.5 text-[14px] font-semibold text-white backdrop-blur-sm">
-                {activeImage + 1} / {listing.images.length}
-              </span>
             </div>
 
-            {listing.images.length > 1 && (
-              <div className="mt-4 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-                {listing.images.map((url, idx) => (
-                  <button
-                    key={url}
-                    onClick={() => setActiveImage(idx)}
-                    aria-label={`Photo ${idx + 1}`}
-                    className={`h-[76px] w-[64px] flex-shrink-0 overflow-hidden rounded-[16px] border-2 bg-white transition-all ${
-                      idx === activeImage
-                        ? 'border-[#0866F5] shadow-[0_8px_18px_-10px_rgba(8,102,245,0.75)]'
-                        : 'border-[#E5EAF2] opacity-80'
-                    }`}
-                  >
-                    <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
+            {/* Thumbnail strip with the photo counter sitting beside it, off the image. */}
+            <div className="mt-4 flex items-center gap-2">
+              {listing.images.length > 1 && (
+                <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                  {listing.images.map((url, idx) => (
+                    <button
+                      key={url}
+                      onClick={() => setActiveImage(idx)}
+                      aria-label={`Photo ${idx + 1}`}
+                      className={`relative h-[76px] w-[64px] flex-shrink-0 overflow-hidden rounded-[16px] border-2 bg-white transition-all ${
+                        idx === activeImage
+                          ? 'border-[#0866F5] shadow-[0_8px_18px_-10px_rgba(8,102,245,0.75)]'
+                          : 'border-[#E5EAF2] opacity-80'
+                      }`}
+                    >
+                      <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
+                      {idx === activeImage && (
+                        <span className="pointer-events-none absolute bottom-1 right-1 rounded-full bg-black/60 px-1.5 py-[2px] text-[9px] font-semibold leading-none text-white">
+                          {idx + 1}/{listing.images.length}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {/* Single-photo listings get the counter here; with a strip, each
+                  thumbnail carries its own n/total label. */}
+              {listing.images.length === 1 && (
+                <span className="ml-auto shrink-0 rounded-full bg-[#F3F6FB] px-2.5 py-1 text-[11px] font-bold leading-none tabular-nums text-[#0B1730] ring-1 ring-inset ring-[#E5EAF2]">
+                  1 / 1
+                </span>
+              )}
+            </div>
           </div>
         )}
 
