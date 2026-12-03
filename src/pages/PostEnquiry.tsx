@@ -4673,7 +4673,10 @@ const DEADLINE_STEP = 5;
                           pickers, all on the Description step in this form. */}
                       {selectedCategories.includes('bicycles') && (() => {
                         const BICYCLE_CLS = "w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9";
-                        const selCls = (val: string) => `${BICYCLE_CLS} ${!val ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700'} `;
+                        // The empty state is the dropdown's placeholder ("Frames &
+                        // framesets", "Parts & components"…), so it is set smaller
+                        // than a picked value to keep the long labels inside the box.
+                        const selCls = (val: string) => `${BICYCLE_CLS} ${!val ? 'text-[10px] font-semibold tracking-tight text-gray-900' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700'} `;
                         const brandList = getBicycleBrands(bicycleDetails.subcategory);
                         const modelList = getBicycleModels(bicycleDetails.brand);
                         const setB = (patch: Partial<typeof bicycleDetails>) => setBicycleDetails((v) => ({ ...v, ...patch }));
