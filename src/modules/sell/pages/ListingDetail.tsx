@@ -1040,7 +1040,7 @@ export default function ListingDetail() {
                     </h2>
                   </div>
                   {listing.location && (
-                    <p className="mt-1 flex items-start gap-1 text-[11px] font-medium leading-[1.35] text-[#526078]">
+                    <p className="mt-1 flex items-start gap-1 text-[11px] font-semibold leading-[1.35] text-[#080D19]">
                       <MapPin className="mt-[1.5px] h-[11px] w-[11px] shrink-0 text-[#DC2626]" fill="#DC2626" strokeWidth={1.2} />
                       <span className="min-w-0 break-words">{listing.location}</span>
                     </p>
