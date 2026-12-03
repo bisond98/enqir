@@ -938,15 +938,7 @@ export default function ListingDetail() {
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
 
-              {/* ID Verified / Live pills */}
-              <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2">
-                {sellerProfile?.isProfileVerified && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[13px] font-semibold text-white backdrop-blur-sm">
-                    <BadgeCheck className="h-4 w-4 text-[#3B8BFF]" strokeWidth={2.4} />
-                    ID Verified
-                  </span>
-                )}
-              </div>
+              {/* Live pill — the seller's verification now sits beside the title */}
               <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[13px] font-semibold text-white backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-[#2FD07A]" />
                 Live
@@ -1030,6 +1022,17 @@ export default function ListingDetail() {
                       {listing.category === 'cleaning-services' && listing.title && listing.title.length > 60
                         ? `${listing.title.slice(0, 56)}${listing.title.slice(-4)}....`
                         : listing.title}
+                      {sellerProfile?.isProfileVerified && (
+                        <span
+                          className="ml-1 inline-flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full bg-[#0866F5] align-[-3px]"
+                          title="ID Verified"
+                          aria-label="ID Verified"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round" className="h-[9px] w-[9px] text-white" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                        </span>
+                      )}
                     </h2>
                   </div>
                   {listing.location && (
