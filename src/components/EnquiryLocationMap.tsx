@@ -55,7 +55,17 @@ export default function EnquiryLocationMap({
         className="h-full w-full"
         style={{ background: "#E8EDF3" }}
       >
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        {/* Esri World Imagery: a full-colour satellite basemap instead of
+            OpenStreetMap's muted tiles, with a transparent labels layer on top so
+            the streets are still named. Both are keyless Esri endpoints. */}
+        <TileLayer
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+          maxZoom={20}
+        />
+        <TileLayer
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+          maxZoom={20}
+        />
         <Marker position={position} icon={pinIcon} />
       </MapContainer>
     </div>
