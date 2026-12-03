@@ -1247,7 +1247,7 @@ export default function ListingDetail() {
                   </h3>
                 </div>
                 <p
-                  className={`mt-3.5 whitespace-pre-wrap break-words font-read text-[13.5px] font-medium leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}
+                  className={`mt-3.5 whitespace-pre-wrap break-words font-read text-[13.5px] font-semibold leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}
                 >
                   {listing.description}
                 </p>

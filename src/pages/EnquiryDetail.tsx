@@ -1305,7 +1305,7 @@ const EnquiryDetail = () => {
                           About this enquiry
                         </h3>
                       </div>
-                      <p className={`mt-3 whitespace-pre-wrap break-words font-read text-[13.5px] font-medium leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}>{descriptionText}</p>
+                      <p className={`mt-3 whitespace-pre-wrap break-words font-read text-[13.5px] font-semibold leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}>{descriptionText}</p>
                       {descriptionText.length > 160 && (
                         <div className="mt-2 flex justify-end">
                           <button
