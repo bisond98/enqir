@@ -1434,8 +1434,8 @@ export async function shareStatusCard({
 }
 
 export default function StatusCardStudio({ open, onClose, title, text, url, imageUrl, showcase }: StatusCardStudioProps) {
-  // A listing card opens on its own Showcase design; everything else starts on
-  // the Classic poster.
+  // The Story design is the default whenever the card has the facts for it;
+  // everything else starts on the Classic poster.
   const [style, setStyle] = useState<CardStyle>(showcase ? 'showcase' : 'classic');
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -1479,6 +1479,9 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
 
   useEffect(() => {
     if (!open) return;
+    // Every time the sheet opens, land on Story again rather than whatever was
+    // picked last time.
+    setStyle(showcase ? 'showcase' : 'classic');
     if (!justOpenedRef.current) justOpenedRef.current = Date.now();
     // The first tap that opened the sheet must not immediately close it.
     const closeGuard = setTimeout(() => {
