@@ -938,46 +938,12 @@ export default function ListingDetail() {
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
 
-              {/* Live pill — the seller's verification now sits beside the title */}
-              <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[13px] font-semibold text-white backdrop-blur-sm">
-                <span className="h-2 w-2 rounded-full bg-[#2FD07A]" />
-                Live
-              </span>
-
-              {listing.images.length > 1 && (
-                <>
-                  <button
-                    onClick={() => setActiveImage((p) => (p === 0 ? listing.images.length - 1 : p - 1))}
-                    aria-label="Previous photo"
-                    className="absolute left-3 top-1/2 grid h-[52px] w-[52px] -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-transform active:scale-95"
-                  >
-                    <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
-                  </button>
-                  <button
-                    onClick={() => setActiveImage((p) => (p === listing.images.length - 1 ? 0 : p + 1))}
-                    aria-label="Next photo"
-                    className="absolute right-3 top-1/2 grid h-[52px] w-[52px] -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-transform active:scale-95"
-                  >
-                    <ChevronRight className="h-6 w-6" strokeWidth={2.2} />
-                  </button>
-                </>
-              )}
-
+              {/* Photo counter only — the Live pill, arrows and full-screen buttons
+                  are hidden for the cleaner gallery; taps, swipes and the thumbnails
+                  still change photos exactly as before. */}
               <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1.5 text-[14px] font-semibold text-white backdrop-blur-sm">
                 {activeImage + 1} / {listing.images.length}
               </span>
-              <button
-                onClick={() => setShowAllImages(true)}
-                aria-label="View full screen"
-                className="absolute bottom-3 right-3 grid h-[42px] w-[42px] place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-transform active:scale-95"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true">
-                  <path d="M4 9V5a1 1 0 0 1 1-1h4" />
-                  <path d="M20 9V5a1 1 0 0 0-1-1h-4" />
-                  <path d="M4 15v4a1 1 0 0 0 1 1h4" />
-                  <path d="M20 15v4a1 1 0 0 1-1 1h-4" />
-                </svg>
-              </button>
             </div>
 
             {listing.images.length > 1 && (
