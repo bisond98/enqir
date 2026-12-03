@@ -1287,7 +1287,7 @@ export default function ListingDetail() {
                       type="button"
                       onClick={() => setDescOpen((v) => !v)}
                       aria-expanded={descOpen}
-                      className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#0866F5]"
+                      className="read-more-toggle inline-flex items-center gap-1 text-[14px] font-semibold text-[#0866F5]"
                     >
                       {descOpen ? 'Read Less' : 'Read More'}
                       <ChevronDown className={`h-4 w-4 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
