@@ -915,10 +915,6 @@ export default function ListingDetail() {
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <ShareButton
-              listing={listing}
-              className="!flex !h-[31px] !w-[31px] !items-center !justify-center !rounded-full !border !border-white/25 !bg-white/[0.06] !p-0 !text-white !shadow-none hover:!bg-white/10 [&>svg]:!h-[16px] [&>svg]:!w-[16px]"
-            />
             {/* More actions (Save listing / Panel / Flag) — save lives in here */}
             <button
               type="button"
@@ -931,6 +927,10 @@ export default function ListingDetail() {
             >
               <MoreHorizontal className="h-[16px] w-[16px]" strokeWidth={2} />
             </button>
+            <ShareButton
+              listing={listing}
+              className="!flex !h-[31px] !w-[31px] !items-center !justify-center !rounded-full !border !border-white/25 !bg-white/[0.06] !p-0 !text-white !shadow-none hover:!bg-white/10 [&>svg]:!h-[16px] [&>svg]:!w-[16px]"
+            />
           </div>
         </div>
       </div>
