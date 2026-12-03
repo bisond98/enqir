@@ -9,7 +9,7 @@ import {
   where,
 } from "firebase/firestore";
 import { motion } from "framer-motion";
-import { ArrowLeft, LayoutDashboard, Phone, Reply, ShoppingCart } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, Phone, Reply, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import { db } from "@/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/Layout";
@@ -114,6 +114,10 @@ export default function MyCalls() {
   const navigate = useNavigate();
   const location = useLocation();
   const [group, setGroup] = useState<Group>("buy");
+  const [callSearch, setCallSearch] = useState("");
+  // Tiles deleted from the user's own list. Kept on this device only — the
+  // linked enquiry / response / listing is untouched.
+  const [dismissed, setDismissed] = useState<string[]>([]);
   const [buy, setBuy] = useState<CallRow[]>([]);
   const [sell, setSell] = useState<CallRow[]>([]);
   const [listings, setListings] = useState<CallRow[]>([]);
@@ -128,6 +132,35 @@ export default function MyCalls() {
     const timer = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(timer);
   }, []);
+
+  const dismissKey = uid ? `my_calls_dismissed_${uid}` : "";
+  useEffect(() => {
+    if (!dismissKey) {
+      setDismissed([]);
+      return;
+    }
+    try {
+      const stored = localStorage.getItem(dismissKey);
+      setDismissed(stored ? (JSON.parse(stored) as string[]) : []);
+    } catch {
+      setDismissed([]);
+    }
+  }, [dismissKey]);
+
+  const deleteRow = (key: string) => {
+    setDismissed((prev) => {
+      if (prev.includes(key)) return prev;
+      const next = [...prev, key];
+      if (dismissKey) {
+        try {
+          localStorage.setItem(dismissKey, JSON.stringify(next));
+        } catch {
+          /* storage full or blocked — the tile still disappears for this visit */
+        }
+      }
+      return next;
+    });
+  };
 
   const markReady = (key: Group) =>
     setReady((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
@@ -418,7 +451,13 @@ export default function MyCalls() {
   );
 
   const loading = !ready.buy || !ready.sell || !ready.listings;
-  const rows = rowsByGroup[group];
+  const keptRows = (list: CallRow[]) => list.filter((row) => !dismissed.includes(row.key));
+  const searchTerm = callSearch.trim().toLowerCase();
+  const rows = keptRows(rowsByGroup[group]).filter(
+    (row) =>
+      !searchTerm ||
+      `${row.number} ${row.name} ${row.title}`.toLowerCase().includes(searchTerm),
+  );
   const activeTab = TABS.find((tab) => tab.key === group) || TABS[0];
 
   // "i" on a live tile — open the dashboard on the right toggle, scrolled to
@@ -496,7 +535,7 @@ export default function MyCalls() {
                 <div className="flex justify-center mt-4 sm:mt-5">
                   <div className="inline-flex items-center bg-white rounded-full p-1 sm:p-1.5 gap-1 sm:gap-1 border border-black shadow-[0_4px_0_0_rgba(0,0,0,0.15)]">
                     {TABS.map(({ key, label, icon: Icon }) => {
-                      const count = rowsByGroup[key].length;
+                      const count = keptRows(rowsByGroup[key]).length;
                       const active = group === key;
                       return (
                         <motion.button
@@ -536,6 +575,29 @@ export default function MyCalls() {
 
         {/* Content — inside container, same width as My Chats */}
         <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
+          {/* Search bar — same as My Chats */}
+          {!loading && keptRows(rowsByGroup[group]).length > 0 && (
+            <div className="relative mb-4 max-w-2xl mx-auto">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+              <input
+                type="text"
+                value={callSearch}
+                onChange={(e) => setCallSearch(e.target.value)}
+                placeholder="Search calls..."
+                className="w-full h-12 sm:h-14 min-h-[48px] pl-10 pr-10 rounded-[12px] border-[1.5px] border-slate-200 bg-white text-sm font-medium text-slate-900 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] focus:outline-none transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+              />
+              {callSearch && (
+                <button
+                  type="button"
+                  onMouseDown={(e) => { e.preventDefault(); setCallSearch(""); }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-gray-400 hover:text-black transition-colors"
+                  aria-label="Clear search"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          )}
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               {[...Array(4)].map((_, i) => (
@@ -569,9 +631,11 @@ export default function MyCalls() {
                 <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-black/10">
                   <Phone className="h-7 w-7 sm:h-9 sm:w-9 text-gray-400" />
                 </div>
-                <p className="text-base sm:text-lg font-black text-black mb-1">No numbers yet</p>
+                <p className="text-base sm:text-lg font-black text-black mb-1">
+                  {searchTerm ? "No matches" : "No numbers yet"}
+                </p>
                 <p className="text-[11px] sm:text-xs text-gray-500 max-w-xs mx-auto leading-relaxed">
-                  {activeTab.empty}
+                  {searchTerm ? "No numbers match your search." : activeTab.empty}
                 </p>
               </div>
             </div>
@@ -642,18 +706,32 @@ export default function MyCalls() {
                     className="group flex min-h-[84px] cursor-pointer items-center gap-3.5 rounded-2xl border border-black/[0.08] bg-white px-3.5 py-3.5 shadow-[0_1px_2px_rgba(17,24,39,0.05),0_10px_24px_-16px_rgba(17,24,39,0.35)] transition-all duration-200 hover:-translate-y-[1px] hover:border-blue-600/30 hover:shadow-[0_2px_4px_rgba(17,24,39,0.06),0_14px_28px_-16px_rgba(37,99,235,0.35)] active:translate-y-0 active:scale-[0.995]"
                   >
                     {body}
-                    <button
-                      type="button"
-                      aria-label={`Open the card for ${row.title}`}
-                      title="View details"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openSourceCard(row);
-                      }}
-                      className="grid h-5 w-5 !min-h-0 !min-w-0 shrink-0 place-items-center rounded-full border-0 bg-blue-600 text-white shadow-[0_2px_6px_-2px_rgba(37,99,235,0.75)] transition-colors hover:bg-blue-700 active:scale-95"
-                    >
-                      <span className="text-[11px] font-black leading-none">i</span>
-                    </button>
+                    <div className="flex shrink-0 flex-col items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label={`Open the card for ${row.title}`}
+                        title="View details"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openSourceCard(row);
+                        }}
+                        className="grid h-5 w-5 !min-h-0 !min-w-0 shrink-0 place-items-center rounded-full border-0 bg-blue-600 text-white shadow-[0_2px_6px_-2px_rgba(37,99,235,0.75)] transition-colors hover:bg-blue-700 active:scale-95"
+                      >
+                        <span className="text-[11px] font-black leading-none">i</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete the call tile for ${row.title}`}
+                        title="Delete"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          deleteRow(row.key);
+                        }}
+                        className="grid h-5 w-5 !min-h-0 !min-w-0 shrink-0 place-items-center rounded-full border-0 bg-red-600 text-white shadow-[0_2px_6px_-2px_rgba(220,38,38,0.75)] transition-colors hover:bg-red-700 active:scale-95"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
                   </div>
                 );
               })}
