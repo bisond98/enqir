@@ -1242,12 +1242,12 @@ export default function ListingDetail() {
               <div className="mt-3 flex min-h-[170px] flex-col justify-center rounded-[24px] border border-[#E0E7F0] bg-white p-5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                 <div className="flex items-center gap-3">
                   <FileText className="h-[22px] w-[22px] shrink-0 text-[#0B1730]" strokeWidth={2} />
-                  <h3 className="min-w-0 truncate text-[15px] font-bold leading-tight text-[#080D19]">
+                  <h3 className="min-w-0 truncate font-jakarta text-[15px] font-extrabold leading-tight tracking-[-0.01em] text-[#080D19]">
                     About this {listing.title}
                   </h3>
                 </div>
                 <p
-                  className={`mt-3.5 whitespace-pre-wrap break-words text-[13.5px] font-bold leading-[1.5] text-[#16233B] ${descOpen ? '' : 'line-clamp-4'}`}
+                  className={`mt-3.5 whitespace-pre-wrap break-words font-read text-[13.5px] font-normal leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}
                 >
                   {listing.description}
                 </p>
