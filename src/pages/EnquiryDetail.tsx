@@ -1296,7 +1296,7 @@ const EnquiryDetail = () => {
                   <div className="relative z-10 px-1.5 pb-2 pt-3">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className="relative mx-3 mt-3 rounded-[22px] border border-[#E0E7F0] bg-white p-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                    <div className="relative mx-3 mt-3 rounded-[22px] border-0 bg-white p-4">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
