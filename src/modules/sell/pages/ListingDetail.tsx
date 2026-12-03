@@ -1608,7 +1608,7 @@ function MessageSellerInline({
   sending, user, submitResponse, navigate, listingId, callButton, formatRecordingTime,
 }: any) {
   return (
-    <div className="-mt-6 sm:-mt-8 space-y-4">
+    <div className="-mt-16 sm:-mt-20 space-y-4">
       {/* Divider — tiny app icons, hidden from view (invisible) so the layout keeps its spacing */}
       <div className="mb-2 sm:mb-3 flex justify-center invisible" aria-hidden="true">
         {Array.from({ length: 2 }).flatMap((_, rep) =>
