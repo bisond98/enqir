@@ -516,6 +516,21 @@ export const WATCH_CATALOG: Record<string, string[]> = {
     'Talk',
     'Vision',
   ],
+  // Indian microbrand — every release so far: the ECHO line, the collectible
+  // matchbox-dial watches (each dial is cut from a vintage matchbox label)
+  // and the blind-box drops.
+  '91 Watch': [
+    'ECHO Titanium',
+    'ECHO 2 Titanium',
+    'Matchbox Edition',
+    'GHUMAKKAD',
+    'KATHPUTLI',
+    'Mumbai Meri Jaan',
+    'Striker',
+    'Blue Mystery Box',
+    'Red Mystery Box',
+    'Yellow Mystery Box',
+  ],
 };
 
 // A–Z, so the long brand list is easy to scan and type into.
