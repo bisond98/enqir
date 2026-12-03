@@ -1639,7 +1639,7 @@ export default function CreateListing() {
                           // The bicycle year and the jobs "Listing for" pick add no
                           // label: their placeholder names them, and the node stays in
                           // place so the spacing does not move.
-                          <p className={`absolute left-0 right-0 top-full text-[8px] font-bold text-black mt-1 text-center pointer-events-none tracking-wide ${(category === 'bicycles' && f.key === 'year') || f.key === 'jobListingFor' ? 'invisible' : ''}`}>{f.label}</p>
+                          <p className={`absolute left-0 right-0 top-full text-[8px] font-bold text-black mt-1 text-center pointer-events-none tracking-wide ${(category === 'bicycles' && f.key === 'year') || f.key === 'jobListingFor' || f.key === 'diecastType' ? 'invisible' : ''}`}>{f.label}</p>
                         )}
                         {f.key === 'cleaningTypes' ? (() => {
                           // A native dropdown (so it pops open like Brand/Model)
