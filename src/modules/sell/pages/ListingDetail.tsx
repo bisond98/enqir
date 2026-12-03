@@ -1057,8 +1057,8 @@ export default function ListingDetail() {
               </div>
               {/* Location — centred under the title and the amount, with the pin. */}
               {listing.location && (
-                <p className="mt-2.5 flex items-center justify-center gap-1 text-center text-[11px] font-semibold leading-[1.35] text-[#080D19]">
-                  <MapPin className="h-[11px] w-[11px] shrink-0 text-[#DC2626]" fill="#DC2626" strokeWidth={1.2} />
+                <p className="mt-2.5 flex items-start justify-center gap-1 text-center text-[11px] font-semibold leading-[1.35] text-[#080D19]">
+                  <MapPin className="mt-[2px] h-[11px] w-[11px] shrink-0 text-[#DC2626]" fill="#DC2626" strokeWidth={1.2} />
                   <span className="min-w-0 break-words">{listing.location}</span>
                 </p>
               )}
