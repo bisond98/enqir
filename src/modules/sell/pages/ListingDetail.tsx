@@ -1287,71 +1287,6 @@ export default function ListingDetail() {
               </div>
             )}
 
-              {/* Message Seller — integrated inside the main card (not for the owner) */}
-              {!isOwner && (chatUnlocked ? (
-                <div className="mt-4 w-full space-y-2">
-                  {listing.mobileNumber && String(listing.mobileNumber).trim() && (
-                    <button
-                      type="button"
-                      onClick={handleCallClick}
-                      className="relative w-full !h-14 !text-lg !font-black !bg-blue-600 hover:!bg-blue-700 !text-white !rounded-2xl !border-[0.5px] !border-black !shadow-none active:!shadow-none !transition-colors !duration-150 touch-manipulation select-none flex items-center justify-center"
-                    >
-                      <Phone className="h-4 w-4 text-white mr-2" />
-                      <span>Call Seller</span>
-                    </button>
-                  )}
-                  <Button
-                    variant="outline"
-                    className="relative w-full !h-14 !text-lg !font-black !bg-emerald-700 hover:!bg-emerald-800 !text-white !rounded-2xl !border-[0.5px] !border-emerald-800 transition-colors duration-150"
-                    onClick={() => setScamAlertPending({ action: 'chat' })}
-                  >
-                    <MessageSquare className="h-4 w-4 mr-2 relative z-10" />
-                    <span className="relative z-10">Continue Messaging</span>
-                  </Button>
-                </div>
-              ) : (
-                <div id="message-seller">
-                  <MessageSellerInline
-                    offeredPrice={offeredPrice}
-                    setOfferedPrice={setOfferedPrice}
-                    message={message}
-                    setMessage={setMessage}
-                    isRecording={isRecording}
-                    startRecording={startRecording}
-                    stopRecording={stopRecording}
-                    attachedFiles={attachedFiles}
-                    attachedPreviews={attachedPreviews}
-                    fileUploadProgresses={fileUploadProgresses}
-                    uploadingMedia={uploadingMedia}
-                    voiceUploadProgress={voiceUploadProgress}
-                    voicePreviewUrl={voicePreviewUrl}
-                    playPauseVoice={playPauseVoice}
-                    clearVoice={clearVoice}
-                    isPlayingVoice={isPlayingVoice}
-                    recordingTime={recordingTime}
-                    fileInputRef={fileInputRef}
-                    handleFileAttach={handleFileAttach}
-                    removeAttachedFile={removeAttachedFile}
-                    sending={sending}
-                    user={user}
-                    formatRecordingTime={formatRecordingTime}
-                    submitResponse={submitResponse}
-                    navigate={navigate}
-                    listingId={listing.id}
-                    callButton={listing.mobileNumber && String(listing.mobileNumber).trim() ? (
-                      <button
-                        type="button"
-                        onClick={handleCallClick}
-                        disabled={callingPayment}
-                        className="relative w-full !h-14 !text-lg !font-black !bg-blue-600 hover:!bg-blue-700 !text-white !rounded-2xl !border-[0.5px] !border-black !shadow-none active:!shadow-none !transition-colors !duration-150 disabled:!opacity-50 touch-manipulation select-none flex items-center justify-center"
-                      >
-                        <Phone className="h-4 w-4 text-white mr-2" />
-                        <span>{callingPayment ? 'Opening payment…' : 'Call Seller'}</span>
-                      </button>
-                    ) : null}
-                  />
-                </div>
-              ))}
             {/* Description — the whole story, with Show More only when it's long */}
             {listing.description && (
               <div className="mt-3 flex min-h-[170px] flex-col justify-center rounded-[24px] border border-[#E0E7F0] bg-white p-5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
@@ -1480,7 +1415,71 @@ export default function ListingDetail() {
                   )}
                 </div>
               </div>
-
+              {/* Message Seller — integrated inside the main card (not for the owner) */}
+              {!isOwner && (chatUnlocked ? (
+                <div className="mt-4 w-full space-y-2">
+                  {listing.mobileNumber && String(listing.mobileNumber).trim() && (
+                    <button
+                      type="button"
+                      onClick={handleCallClick}
+                      className="relative w-full !h-14 !text-lg !font-black !bg-blue-600 hover:!bg-blue-700 !text-white !rounded-2xl !border-[0.5px] !border-black !shadow-none active:!shadow-none !transition-colors !duration-150 touch-manipulation select-none flex items-center justify-center"
+                    >
+                      <Phone className="h-4 w-4 text-white mr-2" />
+                      <span>Call Seller</span>
+                    </button>
+                  )}
+                  <Button
+                    variant="outline"
+                    className="relative w-full !h-14 !text-lg !font-black !bg-emerald-700 hover:!bg-emerald-800 !text-white !rounded-2xl !border-[0.5px] !border-emerald-800 transition-colors duration-150"
+                    onClick={() => setScamAlertPending({ action: 'chat' })}
+                  >
+                    <MessageSquare className="h-4 w-4 mr-2 relative z-10" />
+                    <span className="relative z-10">Continue Messaging</span>
+                  </Button>
+                </div>
+              ) : (
+                <div id="message-seller">
+                  <MessageSellerInline
+                    offeredPrice={offeredPrice}
+                    setOfferedPrice={setOfferedPrice}
+                    message={message}
+                    setMessage={setMessage}
+                    isRecording={isRecording}
+                    startRecording={startRecording}
+                    stopRecording={stopRecording}
+                    attachedFiles={attachedFiles}
+                    attachedPreviews={attachedPreviews}
+                    fileUploadProgresses={fileUploadProgresses}
+                    uploadingMedia={uploadingMedia}
+                    voiceUploadProgress={voiceUploadProgress}
+                    voicePreviewUrl={voicePreviewUrl}
+                    playPauseVoice={playPauseVoice}
+                    clearVoice={clearVoice}
+                    isPlayingVoice={isPlayingVoice}
+                    recordingTime={recordingTime}
+                    fileInputRef={fileInputRef}
+                    handleFileAttach={handleFileAttach}
+                    removeAttachedFile={removeAttachedFile}
+                    sending={sending}
+                    user={user}
+                    formatRecordingTime={formatRecordingTime}
+                    submitResponse={submitResponse}
+                    navigate={navigate}
+                    listingId={listing.id}
+                    callButton={listing.mobileNumber && String(listing.mobileNumber).trim() ? (
+                      <button
+                        type="button"
+                        onClick={handleCallClick}
+                        disabled={callingPayment}
+                        className="relative w-full !h-14 !text-lg !font-black !bg-blue-600 hover:!bg-blue-700 !text-white !rounded-2xl !border-[0.5px] !border-black !shadow-none active:!shadow-none !transition-colors !duration-150 disabled:!opacity-50 touch-manipulation select-none flex items-center justify-center"
+                      >
+                        <Phone className="h-4 w-4 text-white mr-2" />
+                        <span>{callingPayment ? 'Opening payment…' : 'Call Seller'}</span>
+                      </button>
+                    ) : null}
+                  />
+                </div>
+              ))}
             </div>
 
           </div>
