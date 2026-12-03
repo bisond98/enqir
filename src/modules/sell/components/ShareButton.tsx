@@ -238,13 +238,6 @@ export default function ShareButton({ listing, variant = 'icon', className = '' 
         <div className="mt-1 space-y-0.5">
           <ShareRow
             icon={<WhatsAppIcon className="h-[18px] w-[18px] text-white" />}
-            tile="bg-[#25D366]"
-            label="WhatsApp"
-            hint="Send the link in a chat"
-            onClick={() => handleShare('whatsapp')}
-          />
-          <ShareRow
-            icon={<WhatsAppIcon className="h-[18px] w-[18px] text-white" />}
             tile="bg-[#128C7E]"
             label="Share as status"
             hint="WhatsApp or Instagram story"
@@ -255,6 +248,13 @@ export default function ShareButton({ listing, variant = 'icon', className = '' 
               </span>
             }
             onClick={() => handleShare('whatsapp_status')}
+          />
+          <ShareRow
+            icon={<WhatsAppIcon className="h-[18px] w-[18px] text-white" />}
+            tile="bg-[#25D366]"
+            label="WhatsApp"
+            hint="Send the link in a chat"
+            onClick={() => handleShare('whatsapp')}
           />
           <ShareRow
             icon={<FacebookIcon className="h-[18px] w-[18px] text-white" />}
