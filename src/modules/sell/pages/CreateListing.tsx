@@ -232,15 +232,14 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
   other: LayoutGrid,
 };
 
-// The listing preview's chips wear the same white pill, red round glyph and soft
-// depth as the enquiry form's preview, so both forms end on the same note.
-const SellPreviewChip = ({ icon: Icon, label, children }: { icon: LucideIcon; label?: string; children: ReactNode }) => (
-  <span className="inline-flex max-w-full items-center gap-1 text-[11px] font-black font-chip bg-white text-black border-0 px-2.5 py-1 rounded-xl shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
-    <span className="w-4 h-4 rounded-full bg-red-600 border-[1.5px] border-black flex items-center justify-center flex-shrink-0">
-      <Icon className="h-2.5 w-2.5 text-white" />
+// The listing preview's chips wear the same white card, red round glyph and
+// soft depth as the enquiry form's preview, so both forms end on the same note.
+const SellPreviewChip = ({ icon: Icon, children, multiline }: { icon: LucideIcon; label?: string; children: ReactNode; multiline?: boolean }) => (
+  <span className="inline-flex max-w-full items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+    <span className="grid h-6 w-6 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white">
+      <Icon className="h-3 w-3 text-white" />
     </span>
-    {label ? <span className="flex-shrink-0 text-[8px] font-bold uppercase tracking-[0.1em] text-slate-500">{label}</span> : null}
-    <span className="break-words">{children}</span>
+    <span className={`min-w-0 break-words text-[11.5px] font-medium leading-[1.25] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
   </span>
 );
 
@@ -3016,9 +3015,9 @@ export default function CreateListing() {
                           </div>
                         )}
                         <div className="flex flex-wrap items-start">
-                          <span className="inline-flex max-w-full items-center gap-1.5 rounded-2xl bg-white px-3.5 py-2 text-left text-[15px] sm:text-lg font-bold tracking-tight leading-snug text-black shadow-[0_-1.5px_0_0_rgba(17,24,39,0.10),-1.5px_0_0_0_rgba(17,24,39,0.10),1.5px_0_0_0_rgba(17,24,39,0.10),0_3px_0_0_rgba(17,24,39,0.22),0_8px_12px_-6px_rgba(17,24,39,0.22)]">
-                            <span className="w-5 h-5 rounded-full bg-red-600 border-[1.5px] border-black flex items-center justify-center flex-shrink-0"><Type className="h-3 w-3 text-white" /></span>
-                            <span className="break-words">{title || 'Untitled listing'}</span>
+                          <span className="inline-flex max-w-full items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-3.5 py-2 text-left shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                            <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white"><Type className="h-3.5 w-3.5 text-white" /></span>
+                            <span className="break-words text-[15px] sm:text-lg font-bold tracking-tight leading-snug text-[#080D19]">{title || 'Untitled listing'}</span>
                           </span>
                         </div>
                         <div className="flex flex-wrap items-start gap-1.5">
