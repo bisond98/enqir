@@ -1024,7 +1024,7 @@ export default function ListingDetail() {
                         : listing.title}
                       {sellerProfile?.isProfileVerified && (
                         <span
-                          className="ml-1 inline-flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full bg-[#0866F5] align-[-3px]"
+                          className="ml-1 inline-flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full bg-[#0866F5] align-middle"
                           title="ID Verified"
                           aria-label="ID Verified"
                         >
