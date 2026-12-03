@@ -165,15 +165,12 @@ const ENQUIRY_STORAGE_KEY = 'post_enquiry_draft';
 
 // Every answer on the enquiry preview wears the same pill as the location and
 // description chips: white capsule, red round glyph, soft depth.
-const PreviewChip = ({ icon: Icon, label, children, multiline }: { icon: React.ComponentType<{ className?: string }>; label?: string; children: React.ReactNode; multiline?: boolean }) => (
+const PreviewChip = ({ icon: Icon, children, multiline }: { icon: React.ComponentType<{ className?: string }>; label?: string; children: React.ReactNode; multiline?: boolean }) => (
   <span className="inline-flex max-w-full items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
     <span className="grid h-6 w-6 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white">
       <Icon className="h-3 w-3 text-white" />
     </span>
-    <span className="min-w-0">
-      {label ? <p className="text-[9.5px] font-semibold leading-[1.2] text-[#0B1730]">{label}</p> : null}
-      <p className={`break-words text-[11.5px] font-medium leading-[1.25] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</p>
-    </span>
+    <span className={`min-w-0 break-words text-[11.5px] font-medium leading-[1.25] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
   </span>
 );
 
