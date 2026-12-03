@@ -32,7 +32,7 @@ export function ShareRow({
   label,
   hint,
   badge,
-  trailing,
+  adjacent,
   onClick,
 }: {
   icon: React.ReactNode;
@@ -40,8 +40,8 @@ export function ShareRow({
   label: string;
   hint: string;
   badge?: string;
-  /** Optional mark shown at the right end of the row. */
-  trailing?: React.ReactNode;
+  /** Optional mark shown right next to the tile, before the label. */
+  adjacent?: React.ReactNode;
   onClick: () => void;
 }) {
   return (
@@ -55,6 +55,7 @@ export function ShareRow({
       >
         {icon}
       </span>
+      {adjacent && <span className="-ml-1.5 shrink-0">{adjacent}</span>}
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[13px] font-semibold text-gray-900">{label}</span>
@@ -66,7 +67,6 @@ export function ShareRow({
         </span>
         <span className="block truncate text-[11px] leading-snug text-gray-400">{hint}</span>
       </span>
-      {trailing && <span className="shrink-0">{trailing}</span>}
     </button>
   );
 }
