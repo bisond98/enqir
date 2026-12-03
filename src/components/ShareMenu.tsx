@@ -55,7 +55,7 @@ export function ShareRow({
       >
         {icon}
       </span>
-      {adjacent && <span className="-ml-1.5 shrink-0">{adjacent}</span>}
+      {adjacent && <span className="-ml-2 shrink-0">{adjacent}</span>}
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[13px] font-semibold text-gray-900">{label}</span>

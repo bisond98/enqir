@@ -249,7 +249,11 @@ export default function ShareButton({ listing, variant = 'icon', className = '' 
             label="Share as status"
             hint="WhatsApp or Instagram story"
             badge="Card"
-            adjacent={<InstagramIcon className="h-[18px] w-[18px] text-[#E1306C]" />}
+            adjacent={
+              <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] shadow-sm">
+                <InstagramIcon className="h-[18px] w-[18px] text-white" />
+              </span>
+            }
             onClick={() => handleShare('whatsapp_status')}
           />
           <ShareRow
