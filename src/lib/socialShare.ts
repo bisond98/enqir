@@ -153,13 +153,40 @@ export async function shareToTarget(
 
     case 'instagram_dm':
     case 'instagram_story': {
-      // No web intent exists — hand off to the phone's share sheet, else copy.
-      if (isMobileDevice() && navigator.share) {
-        const shared = await openNativeShareSheet(content);
-        if (shared) return { success: true, message: 'Pick Instagram to finish' };
-      }
+      // Instagram has no web share intent, and its share-sheet target takes
+      // media rather than a text link. A phone therefore goes to Instagram's
+      // own screen through its URL scheme (DM inbox / story camera) with the
+      // text already copied, and the browser opens as a fallback when the app
+      // isn't installed.
       const copied = await copyText(fullText);
-      if (!isMobileDevice()) openUrl('https://www.instagram.com/');
+      const scheme = target === 'instagram_story' ? 'instagram://story-camera' : 'instagram://direct-inbox';
+      const webFallback = target === 'instagram_story'
+        ? 'https://www.instagram.com/'
+        : 'https://www.instagram.com/direct/new/';
+
+      if (isMobileDevice()) {
+        const timer = window.setTimeout(() => {
+          window.location.href = webFallback;
+        }, 1200);
+        document.addEventListener(
+          'visibilitychange',
+          () => {
+            if (document.hidden) window.clearTimeout(timer);
+          },
+          { once: true },
+        );
+        window.location.href = scheme;
+        return {
+          success: true,
+          message: copied
+            ? target === 'instagram_story'
+              ? 'Text copied — paste it on your Story'
+              : 'Text copied — pick a chat and paste it'
+            : 'Opening Instagram…',
+        };
+      }
+
+      openUrl(webFallback);
       return {
         success: copied,
         message: copied
