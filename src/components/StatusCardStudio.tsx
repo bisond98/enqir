@@ -4,6 +4,7 @@ import { Check, Copy, Download, Share2, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 type CardStyle =
+  | 'wanted'
   | 'showcase'
   | 'classic'
   | 'photo'
@@ -20,7 +21,27 @@ type CardStyle =
 export interface ShowcaseChip {
   label: string;
   value: string;
-  icon?: 'category' | 'condition' | 'location' | 'fuel' | 'gearbox' | 'owner' | 'price';
+  icon?: 'category' | 'condition' | 'location' | 'fuel' | 'gearbox' | 'owner' | 'price' | 'car' | 'calendar' | 'engine';
+}
+
+/**
+ * Facts for the enquiry Story card — the full-bleed photo poster a vehicle
+ * enquiry is shared as (model wanted, budget, what's needed).
+ */
+export interface WantedData {
+  /** Big headline — the model, e.g. "Pajero SFX". */
+  title: string;
+  location?: string;
+  /** Blue lead phrase of the description. */
+  lead?: string;
+  /** Ink continuation of the description. */
+  rest?: string;
+  /** Label + value above the blue tile, e.g. MODEL YEAR / 2008. */
+  figure?: { label: string; value: string };
+  /** The blue tile: buyer's budget or the deadline. */
+  accent?: { label: string; value: string; icon?: 'clock' };
+  /** Up to three facts in the chips row. */
+  chips?: ShowcaseChip[];
 }
 
 /** Structured facts for the Showcase (story) card — the listing share card. */
@@ -54,6 +75,8 @@ interface StatusCardStudioProps {
   imageUrl?: string;
   /** Facts for the Showcase (story) design — the listing card. */
   showcase?: ShowcaseData;
+  /** Facts for the Wanted (story) design — the vehicle enquiry card. */
+  wanted?: WantedData;
 }
 
 const CARD_W = 1080;
@@ -65,6 +88,7 @@ const PAD = 112;
 const EXPORT_SCALE = 2;
 
 const STYLES: { id: CardStyle; label: string }[] = [
+  { id: 'wanted', label: 'Story' },
   { id: 'showcase', label: 'Story' },
   { id: 'post', label: 'Post' },
   { id: 'classic', label: 'Classic' },
@@ -84,6 +108,8 @@ const MONO = "'SF Mono', 'Menlo', 'Consolas', monospace";
 const SC_CREAM = '#F7F5F0';
 const SC_INK = '#0B0F14';
 const SC_BLUE = '#1673FF';
+// The urgency red used by the WANTED pill and the deadline tile.
+const SC_RED = '#D92D20';
 const SC_MUTED = '#8A9099';
 const SC_HAIR = '#DDD8CD';
 
@@ -879,6 +905,54 @@ function chipGlyph(
     ctx.beginPath();
     ctx.arc(cx, cy - 11, 3, 0, Math.PI * 2);
     ctx.stroke();
+  } else if (kind === 'car') {
+    // Car silhouette — roof, glass and two wheels.
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, cy + 3);
+    ctx.lineTo(cx - 9, cy - 3);
+    ctx.lineTo(cx - 4, cy - 6);
+    ctx.lineTo(cx + 4, cy - 6);
+    ctx.lineTo(cx + 9, cy - 3);
+    ctx.lineTo(cx + 12, cy + 3);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, cy + 3);
+    ctx.lineTo(cx + 12, cy + 3);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx - 6, cy + 5, 2.6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + 6, cy + 5, 2.6, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (kind === 'calendar') {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 4);
+    ctx.lineTo(cx, cy + 3);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 3.5, cy + 1);
+    ctx.lineTo(cx, cy + 3);
+    ctx.lineTo(cx + 3.5, cy - 3);
+    ctx.stroke();
+  } else if (kind === 'engine') {
+    ctx.beginPath();
+    ctx.arc(cx, cy - 9, 2.6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 6.5);
+    ctx.lineTo(cx, cy + 6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, cy - 2);
+    ctx.lineTo(cx + 9, cy - 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy + 8, 2.4, 0, Math.PI * 2);
+    ctx.stroke();
   } else if (kind === 'owner') {
     ctx.beginPath();
     ctx.arc(cx, cy - 4, 4.4, 0, Math.PI * 2);
@@ -1207,6 +1281,321 @@ function drawShowcase(
   ctx.textAlign = 'left';
 }
 
+/**
+ * Wanted — the enquiry card. The buyer's own photo fills the whole poster and
+ * sits under a pale wash at the top so the ink type stays crisp; the model, the
+ * budget and the fact chips ride over it, and the call to action closes the foot.
+ */
+function drawWanted(
+  ctx: CanvasRenderingContext2D,
+  data: WantedData,
+  url: string,
+  photo: HTMLImageElement | null
+) {
+  const m = 64;
+  const innerW = CARD_W - m * 2;
+  const colX = 706;
+  const descW = colX - m - 44;
+  const figW = CARD_W - m - colX;
+
+  // ---- Photograph, edge to edge, whatever shape it is
+  ctx.clearRect(0, 0, CARD_W, CARD_H);
+  ctx.fillStyle = SC_CREAM;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+  // No picture (no buyer attachment and no model photo yet) leaves the cream
+  // page showing and the type in ink — the card never gets an empty band.
+  const hasPhoto = !!(photo && photo.width && photo.height);
+  if (hasPhoto && photo) {
+    const scale = Math.max(CARD_W / photo.width, CARD_H / photo.height);
+    const pw = photo.width * scale;
+    const ph = photo.height * scale;
+    ctx.drawImage(photo, (CARD_W - pw) / 2, (CARD_H - ph) / 2, pw, ph);
+
+    // Pale wash: paper at the top so the black type reads, the photo untouched
+    // by the time it reaches the chips.
+    const veil = ctx.createLinearGradient(0, 0, 0, 1560);
+    veil.addColorStop(0, 'rgba(247,245,240,0.95)');
+    veil.addColorStop(0.34, 'rgba(247,245,240,0.90)');
+    veil.addColorStop(0.6, 'rgba(247,245,240,0.64)');
+    veil.addColorStop(0.82, 'rgba(247,245,240,0.26)');
+    veil.addColorStop(1, 'rgba(247,245,240,0)');
+    ctx.fillStyle = veil;
+    ctx.fillRect(0, 0, CARD_W, 1560);
+
+    // Foot shade so the white call to action reads over any picture.
+    const shade = ctx.createLinearGradient(0, 1580, 0, CARD_H);
+    shade.addColorStop(0, 'rgba(11,15,20,0)');
+    shade.addColorStop(1, 'rgba(11,15,20,0.55)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 1580, CARD_W, CARD_H - 1580);
+  }
+
+  // Without a photograph the middle of the card would sit empty, so it takes a
+  // faint wordmark watermark — the same language the listing card uses over its
+  // photo.
+  if (!hasPhoto) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 1040, CARD_W, 660);
+    ctx.clip();
+    ctx.translate(CARD_W / 2, 1370);
+    ctx.rotate(-Math.PI / 6);
+    ctx.font = `800 60px ${FONT}`;
+    ctx.fillStyle = 'rgba(11,15,20,0.06)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let wy = -700; wy <= 700; wy += 300) {
+      for (let wx = -CARD_W; wx <= CARD_W; wx += 460) ctx.fillText('enqir', wx, wy);
+    }
+    ctx.restore();
+  }
+
+  // ---- Hairline swoosh
+  ctx.strokeStyle = 'rgba(11,15,20,0.16)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(520, 0);
+  ctx.quadraticCurveTo(960, 90, CARD_W, 420);
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  // ---- Wordmark and strapline
+  ctx.font = `800 40px ${FONT}`;
+  const brandW = ctx.measureText('enqir').width;
+  ctx.fillStyle = SC_INK;
+  ctx.fillText('enqir', m, 103);
+  ctx.fillStyle = SC_BLUE;
+  ctx.fillText('.in', m + brandW, 103);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#1A1A1A';
+  ctx.font = `700 15px ${FONT}`;
+  ctx.letterSpacing = '5px';
+  ctx.fillText('FIND • ENQUIRE • CONNECT', CARD_W - m, 100);
+  ctx.letterSpacing = '0px';
+
+  // ---- WANTED pill
+  ctx.textAlign = 'center';
+  ctx.font = `700 19px ${FONT}`;
+  ctx.letterSpacing = '2.4px';
+  const pillW = Math.min(innerW, ctx.measureText('WANTED').width + 78);
+  ctx.letterSpacing = '0px';
+  roundRect(ctx, m, 148, pillW, 52, 26);
+  ctx.fillStyle = SC_RED;
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `700 19px ${FONT}`;
+  ctx.fillText('WANTED', m + pillW / 2, 183);
+
+  // ---- Headline: the model. Two words break onto two lines, as the model
+  // names read best stacked.
+  const words = (data.title || '').trim().split(/\s+/).filter(Boolean);
+  const lines = words.length > 1 ? [words[0], words.slice(1).join(' ')] : [data.title || ''];
+  let size = 132;
+  ctx.font = `800 ${size}px ${FONT}`;
+  for (const line of lines) size = Math.min(size, fitLine(ctx, line, innerW - 90, 132, 800, FONT));
+  ctx.font = `800 ${size}px ${FONT}`;
+
+  let lastBaseline = 300;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = SC_INK;
+  for (const line of lines) {
+    ctx.fillText(line, m, lastBaseline);
+    lastBaseline += Math.round(size * 1.14);
+  }
+  lastBaseline -= Math.round(size * 1.14);
+
+  // Verified tick beside the last line
+  const lastText = lines[lines.length - 1] || '';
+  const lastWidth = ctx.measureText(lastText).width;
+  const tickR = 22;
+  const tickCx = Math.min(m + lastWidth + 28 + tickR, CARD_W - m - tickR);
+  const tickCy = lastBaseline - Math.round(size * 0.3);
+  ctx.fillStyle = SC_BLUE;
+  ctx.beginPath();
+  ctx.arc(tickCx, tickCy, tickR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(tickCx - 9, tickCy + 1);
+  ctx.lineTo(tickCx - 2, tickCy + 8);
+  ctx.lineTo(tickCx + 10, tickCy - 8);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+
+  const locBase = lastBaseline + 84;
+  const descBase = locBase + 106;
+
+  // ---- Place
+  if (data.location) {
+    const px = m + 11;
+    const py = locBase - 14;
+    ctx.fillStyle = SC_MUTED;
+    ctx.beginPath();
+    ctx.moveTo(px, py + 16);
+    ctx.bezierCurveTo(px - 12, py + 3, px - 12, py - 10, px, py - 10);
+    ctx.bezierCurveTo(px + 12, py - 10, px + 12, py + 3, px, py + 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = SC_CREAM;
+    ctx.beginPath();
+    ctx.arc(px, py, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    const locSize = fitLine(ctx, data.location, descW - 30, 24, 600, FONT);
+    ctx.fillStyle = SC_MUTED;
+    ctx.font = `600 ${locSize}px ${FONT}`;
+    ctx.fillText(data.location, m + 28, locBase);
+  }
+
+  // ---- Description: blue lead, then the ink continuation
+  let dy = descBase;
+  const leadLines = data.lead ? wrap(ctx, data.lead, descW).slice(0, 2) : [];
+  const restLines = data.rest ? wrap(ctx, data.rest, descW) : [];
+  ctx.fillStyle = SC_BLUE;
+  ctx.font = `700 30px ${FONT}`;
+  for (const line of leadLines) {
+    ctx.fillText(line, m, dy);
+    dy += 42;
+  }
+  ctx.fillStyle = SC_INK;
+  ctx.font = `500 30px ${FONT}`;
+  for (const line of restLines.slice(0, Math.max(1, 3 - leadLines.length))) {
+    ctx.fillText(line, m, dy);
+    dy += 42;
+  }
+
+  // Hairline between the description and the figure column
+  ctx.strokeStyle = 'rgba(11,15,20,0.18)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(678, descBase - 46);
+  ctx.lineTo(678, descBase + 124);
+  ctx.stroke();
+
+  // ---- Figure column: label + value, then the solid blue tile
+  if (data.figure) {
+    ctx.fillStyle = '#6B7280';
+    ctx.font = `700 13px ${FONT}`;
+    ctx.letterSpacing = '2.6px';
+    ctx.fillText(data.figure.label.toUpperCase(), colX, descBase - 42);
+    ctx.letterSpacing = '0px';
+
+    const valSize = fitLine(ctx, data.figure.value, figW, 36, 800, FONT);
+    ctx.fillStyle = SC_INK;
+    ctx.font = `800 ${valSize}px ${FONT}`;
+    ctx.fillText(data.figure.value, colX, descBase + 6);
+  }
+
+  if (data.accent) {
+    const tileTop = descBase + (data.figure ? 48 : -44);
+    const tileH = 118;
+    roundRect(ctx, colX, tileTop, figW, tileH, 14);
+    // The deadline is urgent, so it carries the red; the budget stays blue.
+    ctx.fillStyle = data.accent.icon === 'clock' ? SC_RED : SC_BLUE;
+    ctx.fill();
+
+    const withIcon = data.accent.icon === 'clock';
+    if (withIcon) {
+      const cx = colX + 42;
+      const cy = tileTop + 42;
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 6);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + 5, cy + 3);
+      ctx.stroke();
+    }
+
+    const textX = colX + (withIcon ? 68 : 24);
+    ctx.fillStyle = 'rgba(255,255,255,0.84)';
+    ctx.font = `700 12px ${FONT}`;
+    ctx.letterSpacing = '2.6px';
+    ctx.fillText(data.accent.label.toUpperCase(), textX, tileTop + 40);
+    ctx.letterSpacing = '0px';
+
+    const accSize = fitLine(ctx, data.accent.value, figW - (withIcon ? 92 : 48), 28, 800, FONT);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 ${accSize}px ${FONT}`;
+    ctx.fillText(data.accent.value, textX, tileTop + 88);
+  }
+
+  // ---- Fact chips over the photo
+  const chips = (data.chips || []).slice(0, 3);
+  if (chips.length) {
+    const chipTop = 900;
+    const chipH = 88;
+    const gap = 18;
+    const chipW = (innerW - gap * (chips.length - 1)) / chips.length;
+    chips.forEach((chip, i) => {
+      const x = m + i * (chipW + gap);
+      roundRect(ctx, x, chipTop, chipW, chipH, chipH / 2);
+      ctx.fillStyle = hasPhoto ? 'rgba(255,255,255,0.70)' : 'rgba(255,255,255,0.92)';
+      ctx.fill();
+      ctx.strokeStyle = hasPhoto ? 'rgba(255,255,255,0.85)' : 'rgba(11,15,20,0.12)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const cx = x + 48;
+      const cy = chipTop + chipH / 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(17,24,39,0.26)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      chipGlyph(ctx, chip.icon || 'category', cx, cy);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#5A6270';
+      ctx.font = `600 12px ${FONT}`;
+      ctx.letterSpacing = '1.4px';
+      ctx.fillText(chip.label.toUpperCase(), x + 88, chipTop + 34);
+      ctx.letterSpacing = '0px';
+
+      const valueSize = fitLine(ctx, chip.value, chipW - 106, 19, 700, FONT);
+      ctx.fillStyle = SC_INK;
+      ctx.font = `700 ${valueSize}px ${FONT}`;
+      ctx.fillText(chip.value, x + 88, chipTop + 68);
+    });
+  }
+
+  // ---- Foot: call to action, link, wordmark
+  ctx.textAlign = 'left';
+  ctx.fillStyle = hasPhoto ? '#FFFFFF' : SC_INK;
+  ctx.font = `700 15px ${FONT}`;
+  ctx.letterSpacing = '2.6px';
+  ctx.fillText('CAN YOU SUPPLY THIS? RESPOND HERE.', m, 1836);
+  ctx.letterSpacing = '0px';
+
+  ctx.fillStyle = hasPhoto ? 'rgba(255,255,255,0.30)' : SC_HAIR;
+  ctx.fillRect(m, 1852, innerW, 1.5);
+
+  const link = url.replace(/^https?:\/\//, '');
+  const linkSize = fitLine(ctx, link, innerW - 240, 15, 500, FONT);
+  ctx.fillStyle = hasPhoto ? 'rgba(255,255,255,0.92)' : '#4B5563';
+  ctx.font = `500 ${linkSize}px ${FONT}`;
+  ctx.fillText(link, m, 1890);
+
+  ctx.textAlign = 'right';
+  ctx.font = `800 30px ${FONT}`;
+  const inW = ctx.measureText('.in').width;
+  ctx.fillStyle = hasPhoto ? '#FFFFFF' : SC_INK;
+  ctx.fillText('enqir', CARD_W - m - inW, 1892);
+  ctx.fillStyle = SC_BLUE;
+  ctx.fillText('.in', CARD_W - m, 1892);
+  ctx.textAlign = 'left';
+}
+
 export function drawCard(
   ctx: CanvasRenderingContext2D,
   style: CardStyle,
@@ -1215,8 +1604,13 @@ export function drawCard(
   details: string[],
   url: string,
   photo: HTMLImageElement | null = null,
-  showcase: ShowcaseData | null = null
+  showcase: ShowcaseData | null = null,
+  wanted: WantedData | null = null
 ) {
+  if (style === 'wanted' && wanted) {
+    drawWanted(ctx, wanted, url, photo);
+    return;
+  }
   if (style === 'showcase' && showcase) {
     drawShowcase(ctx, showcase, url, photo);
     return;
@@ -1381,12 +1775,14 @@ export async function shareStatusCard({
   url,
   imageUrl,
   style = 'classic',
+  wanted = null,
 }: {
   title: string;
   text: string;
   url: string;
   imageUrl?: string;
   style?: CardStyle;
+  wanted?: WantedData | null;
 }): Promise<StatusCardShareResult> {
   try {
     const canvas = document.createElement('canvas');
@@ -1397,7 +1793,9 @@ export async function shareStatusCard({
 
     const { kicker, details } = splitText(text, url);
     const photo =
-      (style === 'photo' || style === 'showcase') && imageUrl ? await loadCardImage(imageUrl) : null;
+      (style === 'photo' || style === 'showcase' || style === 'wanted') && imageUrl
+        ? await loadCardImage(imageUrl)
+        : null;
     // Draw with the webfont in place, so the raster is not made from a
     // fallback face that would look rougher than the on-screen preview.
     try {
@@ -1408,7 +1806,7 @@ export async function shareStatusCard({
     ctx.setTransform(EXPORT_SCALE, 0, 0, EXPORT_SCALE, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    drawCard(ctx, style, title, kicker, details, url, photo);
+    drawCard(ctx, style, title, kicker, details, url, photo, null, wanted);
 
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob((b) => resolve(b), 'image/png');
@@ -1433,10 +1831,10 @@ export async function shareStatusCard({
   }
 }
 
-export default function StatusCardStudio({ open, onClose, title, text, url, imageUrl, showcase }: StatusCardStudioProps) {
-  // The Story design is the default whenever the card has the facts for it;
-  // everything else starts on the Classic poster.
-  const [style, setStyle] = useState<CardStyle>(showcase ? 'showcase' : 'classic');
+export default function StatusCardStudio({ open, onClose, title, text, url, imageUrl, showcase, wanted }: StatusCardStudioProps) {
+  // Story is the default whenever the card has the facts for it: the Wanted
+  // poster for a vehicle enquiry, else the listing Showcase, else Classic.
+  const [style, setStyle] = useState<CardStyle>(wanted ? 'wanted' : showcase ? 'showcase' : 'classic');
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
@@ -1452,9 +1850,12 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
   const styles = useMemo(
     () =>
       STYLES.filter(
-        (s) => (s.id !== 'photo' || !!imageUrl) && (s.id !== 'showcase' || !!showcase)
+        (s) =>
+          (s.id !== 'photo' || !!imageUrl) &&
+          (s.id !== 'showcase' || !!showcase) &&
+          (s.id !== 'wanted' || !!wanted)
       ),
-    [imageUrl, showcase]
+    [imageUrl, showcase, wanted]
   );
 
   useEffect(() => {
@@ -1481,14 +1882,14 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
     if (!open) return;
     // Every time the sheet opens, land on Story again rather than whatever was
     // picked last time.
-    setStyle(showcase ? 'showcase' : 'classic');
+    setStyle(wanted ? 'wanted' : showcase ? 'showcase' : 'classic');
     if (!justOpenedRef.current) justOpenedRef.current = Date.now();
     // The first tap that opened the sheet must not immediately close it.
     const closeGuard = setTimeout(() => {
       justOpenedRef.current = 0;
     }, 400);
     return () => clearTimeout(closeGuard);
-  }, [open]);
+  }, [open, wanted, showcase]);
 
   useEffect(() => {
     if (!open) return;
@@ -1499,7 +1900,7 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
     ctx.setTransform(EXPORT_SCALE, 0, 0, EXPORT_SCALE, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    drawCard(ctx, style, title, kicker, details, url, photo, showcase ?? null);
+    drawCard(ctx, style, title, kicker, details, url, photo, showcase ?? null, wanted ?? null);
     setFile(null);
     const timer = setTimeout(() => {
       canvas.toBlob((blob) => {
@@ -1509,7 +1910,7 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
       }, 'image/png');
     }, 60);
     return () => clearTimeout(timer);
-  }, [open, style, title, kicker, details, url, photo, showcase]);
+  }, [open, style, title, kicker, details, url, photo, showcase, wanted]);
 
   if (!open) return null;
 

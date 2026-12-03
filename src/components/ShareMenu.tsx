@@ -6,6 +6,7 @@ import { toast } from '@/hooks/use-toast';
 import { shareToTarget } from '@/lib/socialShare';
 import type { SocialShareTarget } from '@/lib/socialShare';
 import StatusCardStudio from '@/components/StatusCardStudio';
+import type { WantedData } from '@/components/StatusCardStudio';
 
 interface ShareMenuProps {
   open: boolean;
@@ -19,6 +20,8 @@ interface ShareMenuProps {
   imageUrl?: string;
   /** Optional callback fired after the user picks any target (e.g. to bump a share counter). */
   onShared?: () => void;
+  /** Vehicle-enquiry facts — turns on the full-photo Wanted story poster. */
+  wanted?: WantedData | null;
 }
 
 /**
@@ -71,7 +74,7 @@ export function ShareRow({
   );
 }
 
-export default function ShareMenu({ open, onClose, anchorRef, title, text, url, imageUrl, onShared }: ShareMenuProps) {
+export default function ShareMenu({ open, onClose, anchorRef, title, text, url, imageUrl, onShared, wanted }: ShareMenuProps) {
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [studioOpen, setStudioOpen] = useState(false);
@@ -302,6 +305,7 @@ export default function ShareMenu({ open, onClose, anchorRef, title, text, url, 
       text={text}
       url={url}
       imageUrl={imageUrl}
+      wanted={wanted ?? undefined}
     />
     </>,
     document.body

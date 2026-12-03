@@ -1,4 +1,6 @@
 import { ACCOMMODATION_SUBTYPES } from '@/constants/categories';
+import type { WantedData } from '@/components/StatusCardStudio';
+import { modelImageUrl } from '@/constants/modelImages';
 
 interface ShareableEnquiry {
   id?: string;
@@ -284,4 +286,71 @@ export const buildEnquiryShareText = (enquiry: ShareableEnquiry, url: string): s
   parts.push(url);
 
   return parts.join('\n');
+};
+
+/** "within 21 days" → "Within 21 days". */
+const sentenceCase = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+/**
+ * Facts for the Wanted story poster — the full-photo enquiry card. Built only
+ * for vehicle enquiries (a brand is always picked there), so every other kind
+ * of enquiry keeps the posters it already had. Returns null when the enquiry
+ * has nothing to draw a vehicle card from.
+ */
+export const buildWantedCard = (enquiry: ShareableEnquiry): WantedData | null => {
+  const d: any = enquiry.details || {};
+  if (!d.brand || !enquiry.title) return null;
+
+  const place = locationStateOnly(enquiry.location) || undefined;
+  const budget = enquiry.budgetOpenToDiscussion
+    ? 'Open to discussion'
+    : formatBudget(enquiry.budget) || null;
+  const needed = formatDeadline(enquiry.deadline);
+  const year = d.year ? String(d.year) : null;
+
+  // The right-hand column shows the budget, or the year when the budget takes
+  // the blue tile instead.
+  const figure = budget
+    ? { label: "Buyer's budget", value: budget }
+    : year
+      ? { label: 'Model year', value: year }
+      : undefined;
+
+  const accent = needed
+    ? { label: 'Needed', value: sentenceCase(needed), icon: 'clock' as const }
+    : budget && year
+      ? { label: "Buyer's budget", value: budget }
+      : undefined;
+
+  const chips: NonNullable<WantedData['chips']> = [];
+  const make = [d.brand, d.model].filter(Boolean).join(' · ');
+  // (vehicles save the model in `variant`)
+  if (make) chips.push({ label: 'Make', value: make, icon: 'car' });
+  if (year) chips.push({ label: 'Model year', value: year, icon: 'calendar' });
+  if (d.engine) chips.push({ label: 'Engine', value: String(d.engine), icon: 'engine' });
+  const fuel = [d.fuelType, d.transmission].filter(Boolean).join(' · ');
+  if (fuel) chips.push({ label: 'Fuel · Gearbox', value: fuel, icon: 'fuel' });
+
+  const model = d.variant || enquiry.title;
+
+  return {
+    title: enquiry.title,
+    location: place,
+    lead: d.brand,
+    rest: place ? `${model} wanted in ${place}` : `${model} wanted`,
+    figure,
+    accent,
+    chips: chips.slice(0, 3),
+  };
+};
+
+/**
+ * The picture the Wanted poster draws: the buyer's own attachment first, then
+ * the registered model photo. Null means no photo — the card draws plain.
+ */
+export const wantedPhoto = (enquiry: any): string | undefined => {
+  const attached = enquiry?.referenceImages?.[0];
+  if (attached) return attached;
+  const d = enquiry?.details || {};
+  return modelImageUrl(d.brand, d.variant || d.model) ?? undefined;
 };
