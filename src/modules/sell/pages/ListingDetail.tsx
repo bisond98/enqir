@@ -944,9 +944,9 @@ export default function ListingDetail() {
                   type="button"
                   onClick={() => setActiveImage((p) => (p === listing.images.length - 1 ? 0 : p + 1))}
                   aria-label="Next photo"
-                  className="absolute bottom-3 right-3 grid h-[34px] w-[34px] place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-transform active:scale-95"
+                  className="absolute right-2 top-[42%] grid -translate-y-1/2 place-items-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] transition-transform active:scale-95"
                 >
-                  <ChevronRight className="h-[18px] w-[18px]" strokeWidth={2.4} />
+                  <ChevronRight className="h-[24px] w-[24px]" strokeWidth={2.6} />
                 </button>
               )}
             </div>
