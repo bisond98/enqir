@@ -949,10 +949,10 @@ export default function ListingDetail() {
                       key={url}
                       onClick={() => setActiveImage(idx)}
                       aria-label={`Photo ${idx + 1}`}
-                      className={`relative h-[76px] w-[64px] flex-shrink-0 overflow-hidden rounded-[16px] border-2 bg-white transition-all ${
+                      className={`relative h-[76px] w-[64px] flex-shrink-0 overflow-hidden rounded-[16px] bg-white transition-all ${
                         idx === activeImage
-                          ? 'border-[#0866F5] shadow-[0_8px_18px_-10px_rgba(8,102,245,0.75)]'
-                          : 'border-[#E5EAF2] opacity-80'
+                          ? 'border-[3px] border-black shadow-[0_6px_14px_-8px_rgba(0,0,0,0.5)]'
+                          : 'border-2 border-black opacity-75'
                       }`}
                     >
                       <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
