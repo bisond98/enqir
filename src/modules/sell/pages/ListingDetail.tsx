@@ -986,7 +986,7 @@ export default function ListingDetail() {
             {/* Thumbnail strip with the photo counter sitting beside it, off the image. */}
             <div className="mt-4 flex items-center gap-2">
               {listing.images.length > 1 && (
-                <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                <div className="ml-auto flex min-w-0 gap-2 overflow-x-auto pb-1 scrollbar-hide">
                   {listing.images.map((url, idx) => (
                     <button
                       key={url}
@@ -994,8 +994,8 @@ export default function ListingDetail() {
                       aria-label={`Photo ${idx + 1}`}
                       className={`relative h-[44px] w-[64px] flex-shrink-0 overflow-hidden rounded-[12px] bg-white transition-all ${
                         idx === activeImage
-                          ? 'border-[3px] border-black shadow-[0_6px_14px_-8px_rgba(0,0,0,0.5)]'
-                          : 'border-2 border-black opacity-75'
+                          ? 'shadow-[0_4px_10px_-6px_rgba(0,0,0,0.45)]'
+                          : 'opacity-60'
                       }`}
                     >
                       <img
