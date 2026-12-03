@@ -1215,7 +1215,7 @@ export default function ListingDetail() {
                         {card.label && (
                           <p className="text-[9.5px] font-semibold leading-[1.2] text-[#0B1730]">{card.label}</p>
                         )}
-                        <p className="break-words text-[11.5px] font-normal leading-[1.25] text-[#080D19]">{card.value}</p>
+                        <p className="break-words text-[11.5px] font-medium leading-[1.25] text-[#080D19]">{card.value}</p>
                       </div>
                     </div>
                   ))}
