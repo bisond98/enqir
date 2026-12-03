@@ -1320,19 +1320,57 @@ function drawWanted(
     ctx.fillStyle = 'rgba(247,245,240,0.82)';
     ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-    // Hero layer: the whole vehicle, fitted to the width and sitting on the
-    // foot of the card, so a landscape photo is never cropped into a door.
-    const boxTop = 720;
+    // Hero layer: the vehicle fills the foot of the card. Portrait shots (the
+    // editorial ones) crop from the sky, landscape shots crop from the sides,
+    // so the car itself is never cut down to a door.
+    const boxTop = 700;
     const boxH = CARD_H - boxTop;
-    const fit = Math.min(CARD_W / photo.width, boxH / photo.height);
+    const fit = Math.max(CARD_W / photo.width, boxH / photo.height);
     const pw = photo.width * fit;
     const ph = photo.height * fit;
     const px = (CARD_W - pw) / 2;
     const py = CARD_H - ph;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, boxTop, CARD_W, boxH);
+    ctx.clip();
+
+    // Cinematic grade: a touch more contrast and a slightly held-back
+    // saturation, then cool shadows and warm light over the top, a vignette
+    // and fine grain — so a plain daylight snapshot reads like an editorial
+    // photograph rather than a phone picture.
+    try {
+      ctx.filter = 'contrast(1.16) saturate(0.92) brightness(0.95)';
+    } catch {
+      /* filter unsupported — draw ungraded */
+    }
     ctx.drawImage(photo, px, py, pw, ph);
+    ctx.filter = 'none';
+
+    const cool = ctx.createLinearGradient(0, boxTop, CARD_W * 0.6, CARD_H);
+    cool.addColorStop(0, 'rgba(14,26,38,0.26)');
+    cool.addColorStop(0.55, 'rgba(12,20,30,0.10)');
+    cool.addColorStop(1, 'rgba(38,22,12,0.18)');
+    ctx.fillStyle = cool;
+    ctx.fillRect(0, boxTop, CARD_W, boxH);
+
+    const vig = ctx.createRadialGradient(
+      CARD_W / 2,
+      boxTop + boxH * 0.55,
+      boxH * 0.22,
+      CARD_W / 2,
+      boxTop + boxH * 0.55,
+      boxH * 0.82
+    );
+    vig.addColorStop(0, 'rgba(8,10,14,0)');
+    vig.addColorStop(1, 'rgba(8,10,14,0.55)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, boxTop, CARD_W, boxH);
+
+    ctx.restore();
 
     // The hero melts into the page along its top edge, so there is no seam.
-    const fade = ctx.createLinearGradient(0, py - 40, 0, py + 200);
+    const fade = ctx.createLinearGradient(0, boxTop - 40, 0, boxTop + 200);
     fade.addColorStop(0, 'rgba(247,245,240,0.96)');
     fade.addColorStop(1, 'rgba(247,245,240,0)');
     ctx.fillStyle = fade;

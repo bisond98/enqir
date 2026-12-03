@@ -16,6 +16,7 @@ const images: Record<string, string> = {
   'toyota|land cruiser prado': '/model-images/toyota__land-cruiser-prado.jpg',
   'toyota|prado': '/model-images/toyota__land-cruiser-prado.jpg',
   'toyota|prado j120': '/model-images/toyota__land-cruiser-prado.jpg',
+  'maruti suzuki|swift': '/model-images/maruti-suzuki__swift.jpg',
 };
 
 const norm = (s?: string) =>
