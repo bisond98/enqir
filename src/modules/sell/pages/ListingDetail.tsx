@@ -986,7 +986,7 @@ export default function ListingDetail() {
             {/* Thumbnail strip with the photo counter sitting beside it, off the image. */}
             <div className="mt-4 flex items-center gap-2">
               {listing.images.length > 1 && (
-                <div className="ml-auto flex min-w-0 gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                <div className="mx-auto flex min-w-0 gap-2 overflow-x-auto pb-1 scrollbar-hide">
                   {listing.images.map((url, idx) => (
                     <button
                       key={url}
