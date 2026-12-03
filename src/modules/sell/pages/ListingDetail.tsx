@@ -992,7 +992,7 @@ export default function ListingDetail() {
                       key={url}
                       onClick={() => setActiveImage(idx)}
                       aria-label={`Photo ${idx + 1}`}
-                      className={`relative h-[56px] w-[64px] flex-shrink-0 overflow-hidden rounded-[16px] bg-white transition-all ${
+                      className={`relative h-[44px] w-[64px] flex-shrink-0 overflow-hidden rounded-[12px] bg-white transition-all ${
                         idx === activeImage
                           ? 'border-[3px] border-black shadow-[0_6px_14px_-8px_rgba(0,0,0,0.5)]'
                           : 'border-2 border-black opacity-75'
