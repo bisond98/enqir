@@ -162,7 +162,7 @@ export default function ListingDetail() {
   // "Show More / Show Less" for the description card (display only).
   const [descOpen, setDescOpen] = useState(false);
 
-  // Overflow (⋯) menu — holds Save & Flag under the share button
+  // Overflow (⋯) menu — holds Save & Flag; opened from the header and the card
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [deletingListing, setDeletingListing] = useState(false);
   // Fixed screen coords for the ⋯ menu, so the card's overflow can't clip it.
@@ -173,6 +173,7 @@ export default function ListingDetail() {
     if (!moreMenuOpen) return;
     const onDown = (e: MouseEvent | TouchEvent) => {
       const t = e.target as Node;
+      if ((t as Element).closest?.('[data-more-btn]')) return;
       if (moreBtnRef.current?.contains(t) || moreMenuRef.current?.contains(t)) return;
       setMoreMenuOpen(false);
     };
@@ -253,6 +254,21 @@ export default function ListingDetail() {
       console.error('Failed to update saved listings:', err);
       setSaved(!next);
     }
+  };
+  // Opens the ⋯ menu under whichever trigger was tapped (header or card)
+  const openMoreMenu = (rect: DOMRect) => {
+    if (moreMenuOpen) {
+      setMoreMenuOpen(false);
+      return;
+    }
+    const width = 192;
+    const menuHeight = 176; // 3 rows incl. padding (owner: Save / Panel / Delete)
+    const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+    const opensUp = rect.bottom + menuHeight + 8 > window.innerHeight && rect.top > menuHeight + 8;
+    const desiredTop = opensUp ? rect.top - menuHeight - 6 : rect.bottom + 6;
+    const top = Math.max(8, Math.min(desiredTop, window.innerHeight - menuHeight - 8));
+    setMoreMenuPos({ top, left });
+    setMoreMenuOpen(true);
   };
   const [paymentDone, setPaymentDone] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
@@ -911,6 +927,18 @@ export default function ListingDetail() {
             >
               <Bookmark className={`h-[16px] w-[16px] ${saved ? 'fill-white' : ''}`} strokeWidth={2} />
             </button>
+            {/* More actions (Save listing / Panel / Flag) — beside the save button */}
+            <button
+              type="button"
+              data-more-btn
+              onClick={(e) => openMoreMenu(e.currentTarget.getBoundingClientRect())}
+              aria-label="More actions"
+              aria-expanded={moreMenuOpen}
+              title="More"
+              className="grid h-[31px] w-[31px] shrink-0 place-items-center rounded-full border border-white/25 bg-white/[0.06] text-white transition-transform active:scale-95"
+            >
+              <MoreHorizontal className="h-[16px] w-[16px]" strokeWidth={2} />
+            </button>
           </div>
         </div>
       </div>
@@ -1326,25 +1354,8 @@ export default function ListingDetail() {
               {/* More actions — plain black dots beside the title */}
               <button
                 ref={moreBtnRef}
-                onClick={() => {
-                  if (moreMenuOpen) {
-                    setMoreMenuOpen(false);
-                    return;
-                  }
-                  const rect = moreBtnRef.current?.getBoundingClientRect();
-                  if (!rect) {
-                    setMoreMenuOpen(true);
-                    return;
-                  }
-                  const width = 192;
-                  const menuHeight = 176; // 3 rows incl. padding (owner: Save / Panel / Delete)
-                  const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
-                  const opensUp = rect.bottom + menuHeight + 8 > window.innerHeight && rect.top > menuHeight + 8;
-                  const desiredTop = opensUp ? rect.top - menuHeight - 6 : rect.bottom + 6;
-                  const top = Math.max(8, Math.min(desiredTop, window.innerHeight - menuHeight - 8));
-                  setMoreMenuPos({ top, left });
-                  setMoreMenuOpen(true);
-                }}
+                data-more-btn
+                onClick={(e) => openMoreMenu(e.currentTarget.getBoundingClientRect())}
                 aria-label="More actions"
                 aria-expanded={moreMenuOpen}
                 title="More"
