@@ -5464,7 +5464,7 @@ const DEADLINE_STEP = 5;
                           {vehicleDetails.model && <PreviewChip icon={Car} label="Vehicle model">{vehicleDetails.model}</PreviewChip>}
                           {vehicleDetails.year && <PreviewChip icon={CalendarIcon} label="Vehicle year">{vehicleDetails.year}</PreviewChip>}
                           {vehicleDetails.variant && <PreviewChip icon={Tag} label="Variant">{vehicleDetails.variant}</PreviewChip>}
-                          {vehicleDetails.transmission && <PreviewChip icon={Zap} label="Transmission">{vehicleDetails.transmission}</PreviewChip>}
+                          {vehicleDetails.transmission && <PreviewChip icon={GearShifterIcon} label="Transmission">{vehicleDetails.transmission}</PreviewChip>}
                           {vehicleDetails.fuelType && <PreviewChip icon={Fuel} label="Fuel">{vehicleDetails.fuelType}</PreviewChip>}
                           {mobileDetails.brand && <PreviewChip icon={Smartphone} label="Mobile brand">{mobileDetails.brand}</PreviewChip>}
                           {mobileDetails.model && <PreviewChip icon={Smartphone} label="Mobile model">{mobileDetails.model}</PreviewChip>}
