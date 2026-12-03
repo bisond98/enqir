@@ -955,7 +955,13 @@ export default function ListingDetail() {
                           : 'border-2 border-black opacity-75'
                       }`}
                     >
-                      <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        src={url}
+                        alt=""
+                        className={`h-full w-full object-cover ${idx === activeImage ? '' : 'blur-[0.7px]'}`}
+                      />
                       {idx === activeImage && (
                         <span className="pointer-events-none absolute bottom-1 right-1 rounded-full bg-black/60 px-1.5 py-[2px] text-[9px] font-semibold leading-none text-white">
                           {idx + 1}/{listing.images.length}
