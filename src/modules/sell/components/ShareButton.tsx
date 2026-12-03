@@ -244,10 +244,15 @@ export default function ShareButton({ listing, variant = 'icon', className = '' 
             onClick={() => handleShare('whatsapp')}
           />
           <ShareRow
-            icon={<WhatsAppIcon className="h-[18px] w-[18px] text-white" />}
-            tile="bg-[#128C7E]"
-            label="WhatsApp Status"
-            hint="Post it as an image card"
+            icon={
+              <span className="flex items-center gap-[3px]">
+                <WhatsAppIcon className="h-[13px] w-[13px] text-white" />
+                <InstagramIcon className="h-[13px] w-[13px] text-white" />
+              </span>
+            }
+            tile="bg-gradient-to-br from-[#25D366] via-[#25D366] to-[#C13584]"
+            label="Share as status"
+            hint="WhatsApp or Instagram story"
             badge="Card"
             onClick={() => handleShare('whatsapp_status')}
           />
