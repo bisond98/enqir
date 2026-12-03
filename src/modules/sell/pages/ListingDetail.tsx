@@ -1339,9 +1339,10 @@ export default function ListingDetail() {
                   </span>
                 )}
                 <div className="relative w-full flex flex-row-reverse items-center justify-between gap-2.5 sm:w-auto sm:flex-col sm:items-start sm:justify-start sm:mx-0 sm:ml-auto">
+                  {/* Share & more-actions now live in the header — hidden here, spacing kept */}
                   <ShareButton
                     listing={listing}
-                    className="[&>svg]:!h-6 [&>svg]:!w-6 [&>svg]:!text-white !text-white !bg-black hover:!bg-neutral-900 !w-14 !h-14 !p-0 !rounded-full !border-[1.5px] !border-black !shadow-none flex items-center justify-center"
+                    className="invisible [&>svg]:!h-6 [&>svg]:!w-6 [&>svg]:!text-white !text-white !bg-black hover:!bg-neutral-900 !w-14 !h-14 !p-0 !rounded-full !border-[1.5px] !border-black !shadow-none flex items-center justify-center"
                   />
               {/* More actions — plain black dots beside the title */}
               <button
@@ -1351,7 +1352,8 @@ export default function ListingDetail() {
                 aria-label="More actions"
                 aria-expanded={moreMenuOpen}
                 title="More"
-                className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-[1.5px] border-black bg-white text-black transition-colors hover:bg-neutral-100 active:scale-95 touch-manipulation"
+                aria-hidden="true"
+                className="invisible grid h-14 w-14 shrink-0 place-items-center rounded-full border-[1.5px] border-black bg-white text-black transition-colors hover:bg-neutral-100 active:scale-95 touch-manipulation"
               >
                 <MoreHorizontal className="h-[19px] w-[19px]" strokeWidth={2.2} />
               </button>
