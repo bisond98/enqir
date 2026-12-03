@@ -992,7 +992,7 @@ export default function ListingDetail() {
                       key={url}
                       onClick={() => setActiveImage(idx)}
                       aria-label={`Photo ${idx + 1}`}
-                      className={`relative h-[76px] w-[64px] flex-shrink-0 overflow-hidden rounded-[16px] bg-white transition-all ${
+                      className={`relative h-[58px] w-[48px] flex-shrink-0 overflow-hidden rounded-[12px] bg-white transition-all ${
                         idx === activeImage
                           ? 'border-[3px] border-black shadow-[0_6px_14px_-8px_rgba(0,0,0,0.5)]'
                           : 'border-2 border-black opacity-75'
@@ -1006,7 +1006,7 @@ export default function ListingDetail() {
                         className={`h-full w-full object-cover ${idx === activeImage ? '' : 'blur-[0.7px]'}`}
                       />
                       {idx === activeImage && (
-                        <span className="pointer-events-none absolute bottom-1 right-1 rounded-full bg-black/60 px-1.5 py-[2px] text-[9px] font-semibold leading-none text-white">
+                        <span className="pointer-events-none absolute bottom-0.5 right-0.5 rounded-full bg-black/60 px-1 py-[2px] text-[8px] font-semibold leading-none text-white">
                           {idx + 1}/{listing.images.length}
                         </span>
                       )}
