@@ -1619,6 +1619,10 @@ export default function CreateListing() {
                         .filter((field) => !isFieldHiddenForDetails(field, details))
                         .filter((field) => !field.typeable && field.type !== 'text' && field.type !== 'number').length;
                       const hugText = isDropdown && titleDropdowns <= 1;
+                      // Collectibles gets a full-size picker on the Title tab: the
+                      // subcategory and die-cast type read as full-width fields
+                      // rather than the small hugs-text pill.
+                      const bigTitleSelect = isDropdown && category === 'collectibles';
                       // A picked car brand shows its logo in the dropdown instead of
                       // the name, matching the Post Enquiry brand picker.
                       const pickedBrandLogo = (category === 'car' || category === 'vehicles') && f.key === 'brand' && details['brand'] && details['brand'] !== 'Other'
@@ -1630,7 +1634,7 @@ export default function CreateListing() {
                       // pushed to the right edge with the rest of the row.
                       // Dropdowns sit a touch lower than the field above them, moved
                       // with a transform so the rows above and below stay put.
-                      <div key={f.key} className={`relative ${isDropdown ? 'translate-y-[28px]' : ''} ${category === 'pets' ? (f.key === 'petBreed' ? 'w-[62%]' : 'w-[47%]') : f.key === 'subcategory' ? 'max-w-full' : 'w-[48%]'} max-w-full`} style={category === 'bicycles' && (f.key === 'subcategory' || f.key === 'year') ? { marginLeft: 'auto', marginRight: 'auto' } : hugText ? { width: '70%', maxWidth: '360px', marginLeft: 'auto', marginRight: 'auto', marginTop: '1rem' } : f.key === 'repairType' ? { marginLeft: 'auto' } : titleDropdowns === 3 && fieldIdx === 2 ? { marginLeft: 'auto', marginRight: 'auto' } : undefined}>
+                      <div key={f.key} className={`relative ${isDropdown ? 'translate-y-[28px]' : ''} ${bigTitleSelect ? 'w-full' : category === 'pets' ? (f.key === 'petBreed' ? 'w-[62%]' : 'w-[47%]') : f.key === 'subcategory' ? 'max-w-full' : 'w-[48%]'} max-w-full`} style={bigTitleSelect ? { width: '100%', maxWidth: '100%', marginTop: '1rem' } : category === 'bicycles' && (f.key === 'subcategory' || f.key === 'year') ? { marginLeft: 'auto', marginRight: 'auto' } : hugText ? { width: '70%', maxWidth: '360px', marginLeft: 'auto', marginRight: 'auto', marginTop: '1rem' } : f.key === 'repairType' ? { marginLeft: 'auto' } : titleDropdowns === 3 && fieldIdx === 2 ? { marginLeft: 'auto', marginRight: 'auto' } : undefined}>
                         {f.key !== 'brand' && f.key !== 'model' && f.key !== 'storage' && f.key !== 'subcategory' && f.key !== 'repairType' && f.key !== 'transmission' && f.key !== 'vehicleType' && f.key !== 'cleaningTypes' && category !== 'pets' && !((category === 'car' || category === 'bike') && f.key === 'year') && (
                           // The bicycle year and the jobs "Listing for" pick add no
                           // label: their placeholder names them, and the node stays in
@@ -1864,7 +1868,7 @@ export default function CreateListing() {
                                   }
                                 }
                               }}
-                              className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${details[f.key] ? `!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 ${pickedBrandLogo ? '!text-transparent' : '!text-white'} !border-blue-700 !shadow-none` : '!bg-black !bg-none !border-black'} ${!details[f.key] ? (category === 'pets' ? 'text-[11px] sm:text-xs text-transparent' : 'text-[10px] text-transparent') : `text-[11px] sm:text-xs !font-bold ${pickedBrandLogo ? '!text-transparent' : '!text-white'}`}`}
+                              className={`w-full appearance-none ${bigTitleSelect ? 'rounded-3xl h-14 sm:h-16' : 'rounded-2xl h-12 sm:h-14'} font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white ${bigTitleSelect ? 'pl-5 pr-14' : 'pl-4 pr-9'} shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${details[f.key] ? `!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 ${pickedBrandLogo ? '!text-transparent' : '!text-white'} !border-blue-700 !shadow-none` : '!bg-black !bg-none !border-black'} ${!details[f.key] ? (bigTitleSelect ? 'text-sm sm:text-base text-transparent' : category === 'pets' ? 'text-[11px] sm:text-xs text-transparent' : 'text-[10px] text-transparent') : `${bigTitleSelect ? 'text-sm sm:text-base' : 'text-[11px] sm:text-xs'} !font-bold ${pickedBrandLogo ? '!text-transparent' : '!text-white'}`}`}
                             >
                               <option value="">Cancel</option>
                               {fieldOptions.map((opt) => (
@@ -1886,7 +1890,7 @@ export default function CreateListing() {
                               </span>
                             )}
                             {!details[f.key] && (
-                              <span className="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 truncate px-4 pr-12 text-center text-[10px] font-semibold text-white">
+                              <span className={`pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 truncate px-4 pr-12 text-center font-semibold text-white ${bigTitleSelect ? 'text-sm sm:text-base' : 'text-[10px]'}`}>
                                 {f.placeholder ?? 'Select'}
                               </span>
                             )}
