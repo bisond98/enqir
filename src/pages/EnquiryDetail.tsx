@@ -1301,11 +1301,11 @@ const EnquiryDetail = () => {
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
                         </span>
-                        <h3 className="min-w-0 truncate text-[15px] font-bold leading-tight text-[#080D19]">
+                        <h3 className="min-w-0 truncate font-jakarta text-[15px] font-extrabold leading-tight tracking-[-0.01em] text-[#080D19]">
                           About this enquiry
                         </h3>
                       </div>
-                      <p className={`mt-3 whitespace-pre-wrap break-words text-[13.5px] font-bold leading-[1.5] text-[#16233B] ${descOpen ? '' : 'line-clamp-4'}`}>{descriptionText}</p>
+                      <p className={`mt-3 whitespace-pre-wrap break-words font-read text-[13.5px] font-medium leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}>{descriptionText}</p>
                       {descriptionText.length > 160 && (
                         <div className="mt-2 flex justify-end">
                           <button
