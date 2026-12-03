@@ -178,6 +178,18 @@ function drawCta(
   }
 }
 
+/**
+ * Posters set type, not emoji. Emoji advances differ from the glyphs the
+ * browser actually paints (especially the ❗ and pin marks), which pushes a
+ * centred line off centre and can clip it at the card edge.
+ */
+function plainText(text: string): string {
+  return text
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function ctaAndBody(details: string[]) {
   const i = details.findIndex((d) => d.includes('\uD83D\uDC47'));
   const cta = (i >= 0 ? details[i].replace(/\uD83D\uDC47/g, '') : 'Click here to close the deal').trim();
@@ -510,35 +522,56 @@ function drawPaper(ctx: CanvasRenderingContext2D, title: string, kicker: string,
   ctx.stroke();
 
   const { cta, body } = ctaAndBody(details);
-  const head = fitHeadline(ctx, (kicker || title).toUpperCase(), innerW, 92, 4);
-  const headLead = Math.round(head.size * 1.14);
-  let y = 660;
+
+  // ---- Measure the stack, then centre it between the shield and the bottom
+  // margin so nothing sits against the frame.
+  const head = fitHeadline(ctx, plainText(kicker || title).toUpperCase(), innerW, 92, 4);
+  const headLead = Math.round(head.size * 1.16);
+  ctx.font = `400 44px ${FONT}`;
+  const detailLines: string[] = [];
+  for (const d of body) detailLines.push(...wrap(ctx, plainText(d), innerW));
+  const detailSize = 44;
+  const detailLead = 68;
+  const ctaSize = 50;
+  const boxH = 118;
+  const detailGap = 52;
+  const ctaGap = 88;
+  const boxGap = 44;
+
+  const textH =
+    head.lines.length * headLead +
+    (detailLines.length ? detailGap + detailLines.length * detailLead : 0);
+  const stackH = textH + ctaGap + boxGap + boxH;
+
+  const zoneTop = 470;
+  const zoneBottom = CARD_H - 110;
+  const top = Math.min(
+    Math.max(zoneTop, Math.round((CARD_H - stackH) / 2)),
+    Math.max(zoneTop, zoneBottom - stackH)
+  );
+
   ctx.textAlign = 'center';
   ctx.fillStyle = '#111827';
   ctx.font = `800 ${head.size}px ${FONT}`;
-  for (const line of head.lines) {
-    ctx.fillText(line, CARD_W / 2, y);
-    y += headLead;
-  }
+  head.lines.forEach((line, i) =>
+    ctx.fillText(line, CARD_W / 2, top + head.size + i * headLead)
+  );
 
-  y += 74;
-  ctx.font = `400 44px ${FONT}`;
-  ctx.fillStyle = '#4b5563';
-  const detailLines: string[] = [];
-  for (const d of body) detailLines.push(...wrap(ctx, d, innerW));
-  const room = Math.max(0, Math.floor((CARD_H - 500 - y) / 66) + 1);
-  for (const line of detailLines.slice(0, Math.min(9, room))) {
-    ctx.fillText(line, CARD_W / 2, y);
-    y += 66;
+  if (detailLines.length) {
+    const detailTop = top + head.lines.length * headLead + detailGap;
+    ctx.font = `400 ${detailSize}px ${FONT}`;
+    ctx.fillStyle = '#4b5563';
+    detailLines.forEach((line, i) =>
+      ctx.fillText(line, CARD_W / 2, detailTop + detailSize + i * detailLead)
+    );
   }
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#111827';
-  drawCta(ctx, cta, m, CARD_H - 400, innerW, 50, 700, FONT);
+  drawCta(ctx, cta, m, top + textH + ctaGap, innerW, ctaSize, 700, FONT);
 
   // Black link box with white type
-  const boxTop = CARD_H - 330;
-  const boxH = 118;
+  const boxTop = top + textH + ctaGap + boxGap;
   ctx.fillStyle = '#111827';
   ctx.fillRect(m, boxTop, innerW, boxH);
   const link = url.replace(/^https?:\/\//, '');
@@ -579,66 +612,76 @@ function drawClassic(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
-  // Headline — share text's first line already reads "WANTED: …"
-  const headline = (kicker || title || '').toUpperCase();
-  let size = 92;
-  ctx.font = `800 ${size}px ${FONT}`;
-  let lines = wrap(ctx, headline, maxW);
-  while (lines.length > 4 && size > 54) {
-    size -= 6;
-    ctx.font = `800 ${size}px ${FONT}`;
-    lines = wrap(ctx, headline, maxW);
-  }
-  let y = 700;
-  const lead = Math.round(size * 1.16);
-  ctx.fillStyle = '#ffffff';
-  for (const line of lines.slice(0, 5)) {
-    ctx.fillText(line, CARD_W / 2, y);
-    y += lead;
-  }
+  const m = 90;
 
   // Closing call to action travels with the share text; the reference wording
   // is the fallback.
   const { cta, body } = ctaAndBody(details);
 
-  // Detail lines
-  y += 74;
+  // ---- Measure the stack (headline, details, call to action, link box) so it
+  // can be centred between the shield and the bottom margin.
+  const head = fitHeadline(ctx, plainText(kicker || title || '').toUpperCase(), maxW, 96, 4);
+  const headLead = Math.round(head.size * 1.18);
   ctx.font = `400 46px ${FONT}`;
-  ctx.fillStyle = 'rgba(255,255,255,0.92)';
   const detailLines: string[] = [];
-  for (const raw of body) detailLines.push(...wrap(ctx, raw, maxW));
-  // Never let the details run into the call to action and the link box.
-  const roomForDetails = Math.max(0, Math.floor((CARD_H - 470 - y) / 72) + 1);
-  for (const line of detailLines.slice(0, Math.min(10, roomForDetails))) {
-    ctx.fillText(line, CARD_W / 2, y);
-    y += 72;
+  for (const raw of body) detailLines.push(...wrap(ctx, plainText(raw), maxW));
+  const detailSize = 46;
+  const detailLead = 74;
+  const ctaSize = 54;
+  const boxH = 132;
+  const detailGap = 56;
+  const ctaGap = 92;
+  const boxGap = 48;
+
+  const textH =
+    head.lines.length * headLead +
+    (detailLines.length ? detailGap + detailLines.length * detailLead : 0);
+  const stackH = textH + ctaGap + boxGap + boxH;
+
+  const zoneTop = 430;
+  const zoneBottom = CARD_H - 100;
+  const top = Math.min(
+    Math.max(zoneTop, Math.round((CARD_H - stackH) / 2)),
+    Math.max(zoneTop, zoneBottom - stackH)
+  );
+
+  // Headline
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `800 ${head.size}px ${FONT}`;
+  head.lines.forEach((line, i) =>
+    ctx.fillText(line, CARD_W / 2, top + head.size + i * headLead)
+  );
+
+  // Detail lines
+  if (detailLines.length) {
+    const detailTop = top + head.lines.length * headLead + detailGap;
+    ctx.font = `400 ${detailSize}px ${FONT}`;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    detailLines.forEach((line, i) =>
+      ctx.fillText(line, CARD_W / 2, detailTop + detailSize + i * detailLead)
+    );
   }
 
-  // Call to action, left aligned above the link box
+  // Call to action, left aligned below the details
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  drawCta(ctx, cta, 90, CARD_H - 400, CARD_W - 180, 54, 700, FONT);
+  drawCta(ctx, cta, m, top + textH + ctaGap, maxW, ctaSize, 700, FONT);
 
   // Link in a white box
-  const boxTop = CARD_H - 330;
-  const boxH = 132;
+  const boxTop = top + textH + ctaGap + boxGap;
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(90, boxTop, CARD_W - 180, boxH);
+  ctx.fillRect(m, boxTop, maxW, boxH);
   const link = url.replace(/^https?:\/\//, '');
-  let linkSize = 40;
-  ctx.font = `500 ${linkSize}px ${MONO}`;
-  while (ctx.measureText(link).width > CARD_W - 260 && linkSize > 22) {
-    linkSize -= 2;
-    ctx.font = `500 ${linkSize}px ${MONO}`;
-  }
+  const linkSize = fitLine(ctx, link, maxW - 64, 40, 500, MONO);
   ctx.fillStyle = '#000000';
-  ctx.fillText(link, 128, boxTop + boxH / 2 + linkSize * 0.36);
+  ctx.font = `500 ${linkSize}px ${MONO}`;
+  ctx.fillText(link, m + 32, boxTop + boxH / 2 + linkSize * 0.36);
 
   // Wordmark
   ctx.textAlign = 'right';
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.font = `500 46px ${MONO}`;
-  ctx.fillText('enqir.in', CARD_W - 90, CARD_H - 150);
+  ctx.font = `500 44px ${MONO}`;
+  ctx.fillText('enqir.in', CARD_W - m, CARD_H - 110);
 }
 
 /** Break a line into lines that fit `maxWidth` at the given font. */
@@ -676,12 +719,38 @@ function drawPost(
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-  const contentW = CARD_W - 200;
+  const m = 96;
+  const contentW = CARD_W - m * 2;
 
-  // ---- Header: avatar + name + verified tick + handle, as one centred group
+  // ---- Measure the whole stack (header, message, link, wordmark) so it can be
+  // centred in the card with real margins on every side.
+  const head = fitHeadline(ctx, plainText(kicker || title), contentW, 64, 4, 700);
+  const headLead = Math.round(head.size * 1.2);
+  ctx.font = `400 40px ${FONT}`;
+  const detailLines: string[] = [];
+  for (const raw of details.filter(Boolean)) {
+    detailLines.push(...wrap(ctx, plainText(raw), contentW));
+  }
+  const detailSize = 40;
+  const detailLead = 60;
+
+  const avatar = 108;
+  const headGap = 78;
+  const detailGap = 46;
+  const linkGap = 96;
+  const wordGap = 58;
+  const linkH = 30;
+  const wordH = 28;
+
+  const textH =
+    head.lines.length * headLead +
+    (detailLines.length ? detailGap + detailLines.length * detailLead : 0);
+  const stackH = avatar + headGap + textH + linkGap + linkH + wordGap + wordH;
+  const top = Math.max(m, Math.round((CARD_H - stackH) / 2));
+
+  // ---- Header: avatar + name + verified tick + handle
   const name = 'Enqir.in';
   const handle = '@enqir.in';
-  const avatar = 108;
   const gap = 28;
   ctx.font = `700 38px ${FONT}`;
   const nameW = ctx.measureText(name).width;
@@ -689,9 +758,8 @@ function drawPost(
   const handleW = ctx.measureText(handle).width;
   const blockW = Math.max(nameW + 44, handleW);
   const groupX = (CARD_W - (avatar + gap + blockW)) / 2;
-  const groupY = 640;
+  const groupY = top;
 
-  // Avatar disc with the shield mark
   ctx.fillStyle = '#0f1419';
   ctx.beginPath();
   ctx.arc(groupX + avatar / 2, groupY + avatar / 2, avatar / 2, 0, Math.PI * 2);
@@ -708,7 +776,6 @@ function drawPost(
   ctx.font = `700 38px ${FONT}`;
   ctx.fillText(name, groupX + avatar + gap, groupY + 50);
 
-  // Blue verified tick after the name
   const tickX = groupX + avatar + gap + nameW + 14;
   const tickY = groupY + 34;
   ctx.fillStyle = '#1d9bf0';
@@ -729,32 +796,34 @@ function drawPost(
   ctx.font = `400 28px ${FONT}`;
   ctx.fillText(handle, groupX + avatar + gap, groupY + 88);
 
-  // ---- Body: the share message, centred — headline first, then every detail
-  let y = groupY + avatar + 110;
+  // ---- Message: the first share line as the headline, the rest below it
+  const messageTop = top + avatar + headGap;
   ctx.textAlign = 'center';
   ctx.fillStyle = '#0f1419';
-  ctx.font = `400 34px ${FONT}`;
-  const lines: string[] = [];
-  for (const raw of [kicker, ...details].filter(Boolean)) {
-    lines.push(...wrap(ctx, raw, contentW));
-  }
-  const lead = 52;
-  const footerRoom = 340;
-  const maxLines = Math.max(1, Math.floor((CARD_H - footerRoom - y) / lead));
-  for (const line of lines.slice(0, maxLines)) {
-    ctx.fillText(line, CARD_W / 2, y);
-    y += lead;
+  ctx.font = `700 ${head.size}px ${FONT}`;
+  head.lines.forEach((line, i) =>
+    ctx.fillText(line, CARD_W / 2, messageTop + head.size + i * headLead)
+  );
+
+  if (detailLines.length) {
+    const detailTop = messageTop + head.lines.length * headLead + detailGap;
+    ctx.fillStyle = '#3f4750';
+    ctx.font = `400 ${detailSize}px ${FONT}`;
+    detailLines.forEach((line, i) =>
+      ctx.fillText(line, CARD_W / 2, detailTop + detailSize + i * detailLead)
+    );
   }
 
-  // ---- Foot: link + wordmark
+  // ---- Foot: link then wordmark, right under the message
+  const linkTop = top + avatar + headGap + textH + linkGap;
   ctx.fillStyle = '#536471';
   ctx.font = `500 28px ${FONT}`;
-  ctx.fillText(url.replace(/^https?:\/\//, ''), CARD_W / 2, CARD_H - 210);
+  ctx.fillText(url.replace(/^https?:\/\//, ''), CARD_W / 2, linkTop + linkH);
 
   ctx.fillStyle = '#9ca3af';
   ctx.font = `600 26px ${FONT}`;
   ctx.letterSpacing = '6px';
-  ctx.fillText('ENQIR.IN', CARD_W / 2, CARD_H - 150);
+  ctx.fillText('ENQIR.IN', CARD_W / 2, linkTop + linkH + wordGap + wordH);
   ctx.letterSpacing = '0px';
 }
 
