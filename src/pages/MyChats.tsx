@@ -719,7 +719,7 @@ export default function MyChats() {
                     : "List products for sale to start chatting with buyers."}
                 </p>
                 <Link to={viewMode === 'buyer' ? '/post-enquiry' : viewMode === 'seller' ? '/enquiries' : '/sell/new'}>
-                  <Button className="bg-black text-white border border-black font-black text-xs sm:text-sm rounded-xl px-5 py-2.5 shadow-[0_4px_0_0_rgba(0,0,0,0.2)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.2)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.2)] active:translate-y-0.5 transition-all">
+                  <Button className="bg-black text-white !border-0 !shadow-none hover:!shadow-none active:!shadow-none font-black text-xs sm:text-sm rounded-xl px-5 py-2.5 transition-all">
                     {viewMode === 'buyer' ? 'Post an Enquiry' : viewMode === 'seller' ? 'Browse Enquiries' : 'Create Listing'}
                   </Button>
                 </Link>
