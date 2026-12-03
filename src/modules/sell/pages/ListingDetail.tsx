@@ -1274,15 +1274,17 @@ export default function ListingDetail() {
                   {listing.description}
                 </p>
                 {listing.description.length > 160 && (
-                  <button
-                    type="button"
-                    onClick={() => setDescOpen((v) => !v)}
-                    aria-expanded={descOpen}
-                    className="mt-2 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0866F5]"
-                  >
-                    {descOpen ? 'Read Less' : 'Read More'}
-                    <ChevronDown className={`h-4 w-4 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
-                  </button>
+                  <div className="mt-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setDescOpen((v) => !v)}
+                      aria-expanded={descOpen}
+                      className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#0866F5]"
+                    >
+                      {descOpen ? 'Read Less' : 'Read More'}
+                      <ChevronDown className={`h-4 w-4 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
+                    </button>
+                  </div>
                 )}
               </div>
             )}

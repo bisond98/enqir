@@ -1290,22 +1290,26 @@ const EnquiryDetail = () => {
                   {plainLayout ? (
                     <div className="relative mx-3 mt-3 rounded-[22px] border border-[#E0E7F0] bg-white p-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                       <div className="flex items-center gap-3">
-                        <FileText className="h-[22px] w-[22px] shrink-0 text-[#0B1730]" aria-hidden="true" strokeWidth={2} />
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
+                          <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
+                        </span>
                         <h3 className="min-w-0 truncate text-[15px] font-bold leading-tight text-[#080D19]">
-                          About this {enquiry.title}
+                          About this enquiry
                         </h3>
                       </div>
                       <p className={`mt-3 whitespace-pre-wrap break-words text-[13.5px] font-bold leading-[1.5] text-[#16233B] ${descOpen ? '' : 'line-clamp-4'}`}>{descriptionText}</p>
                       {descriptionText.length > 160 && (
-                        <button
-                          type="button"
-                          onClick={() => setDescOpen((v) => !v)}
-                          aria-expanded={descOpen}
-                          className="mt-2 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0866F5]"
-                        >
-                          {descOpen ? 'Read Less' : 'Read More'}
-                          <ChevronDown className={`h-4 w-4 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
-                        </button>
+                        <div className="mt-2 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => setDescOpen((v) => !v)}
+                            aria-expanded={descOpen}
+                            className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#0866F5]"
+                          >
+                            {descOpen ? 'Read Less' : 'Read More'}
+                            <ChevronDown className={`h-4 w-4 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
+                          </button>
+                        </div>
                       )}
                     </div>
                   ) : (
