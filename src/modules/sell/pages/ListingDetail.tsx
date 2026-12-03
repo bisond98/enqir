@@ -887,9 +887,9 @@ export default function ListingDetail() {
             type="button"
             onClick={goBack}
             aria-label="Back"
-            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-white/25 bg-white/[0.06] text-white transition-transform active:scale-95"
+            className="grid h-[31px] w-[31px] shrink-0 place-items-center rounded-full border border-white/25 bg-white/[0.06] text-white transition-transform active:scale-95"
           >
-            <ArrowLeft className="h-5 w-5" strokeWidth={2.1} />
+            <ArrowLeft className="h-[15px] w-[15px]" strokeWidth={2.1} />
           </button>
           {/* Same lockup as the Marketplace band: blue tag glyph + gradient title. */}
           <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -901,15 +901,15 @@ export default function ListingDetail() {
           <div className="flex items-center gap-2">
             <ShareButton
               listing={listing}
-              className="!flex !h-[46px] !w-[46px] !items-center !justify-center !rounded-full !border !border-white/25 !bg-white/[0.06] !p-0 !text-white !shadow-none hover:!bg-white/10 [&>svg]:!h-[21px] [&>svg]:!w-[21px]"
+              className="!flex !h-[31px] !w-[31px] !items-center !justify-center !rounded-full !border !border-white/25 !bg-white/[0.06] !p-0 !text-white !shadow-none hover:!bg-white/10 [&>svg]:!h-[16px] [&>svg]:!w-[16px]"
             />
             <button
               type="button"
               onClick={toggleSave}
               aria-label={saved ? 'Remove from saved' : 'Save listing'}
-              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-white/25 bg-white/[0.06] text-white transition-transform active:scale-95"
+              className="grid h-[31px] w-[31px] shrink-0 place-items-center rounded-full border border-white/25 bg-white/[0.06] text-white transition-transform active:scale-95"
             >
-              <Bookmark className={`h-[21px] w-[21px] ${saved ? 'fill-white' : ''}`} strokeWidth={2} />
+              <Bookmark className={`h-[16px] w-[16px] ${saved ? 'fill-white' : ''}`} strokeWidth={2} />
             </button>
           </div>
         </div>
