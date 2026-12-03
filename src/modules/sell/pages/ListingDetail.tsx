@@ -891,8 +891,12 @@ export default function ListingDetail() {
           >
             <ArrowLeft className="h-5 w-5" strokeWidth={2.1} />
           </button>
-          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[19px] font-semibold leading-none tracking-[-0.01em] text-white">
-            For Sale
+          {/* Same lockup as the Marketplace band: blue tag glyph + gradient title. */}
+          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <h1 className="inline-flex items-center gap-2 text-lg font-black tracking-tighter text-white drop-shadow-2xl dashboard-header-no-emoji">
+              <Tag className="h-3 w-3 flex-shrink-0 text-blue-400" />
+              <span className="bg-gradient-to-r from-white via-white to-blue-300 bg-clip-text text-transparent">For Sale.</span>
+            </h1>
           </div>
           <div className="flex items-center gap-2">
             <ShareButton
