@@ -5363,9 +5363,11 @@ export default function EnquiryWall() {
               }}
               aria-label="Back"
               title="Back"
-              className="absolute left-3 top-2 z-20 inline-flex items-center justify-center p-2 hover:bg-white/10 rounded-xl text-white border border-white/20 active:scale-95 transition-colors touch-manipulation select-none"
+              className="group absolute left-3 top-2 z-20 flex h-[38px] w-[38px] items-center justify-center rounded-full active:scale-95 transition-transform touch-manipulation select-none"
             >
-              <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+              <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] transition-colors group-hover:bg-[#132241]">
+                <ArrowLeft className="h-[15px] w-[15px] text-white" />
+              </span>
             </button>
             {/* Page heading — same treatment as the Marketplace / For Sale header title */}
             <div className="relative z-10 flex justify-center items-center pointer-events-none">
