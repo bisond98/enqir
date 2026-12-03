@@ -705,19 +705,11 @@ export default function MyChats() {
               ))}
             </div>
           ) : chats.length === 0 ? (
-            <div className="border border-black rounded-2xl overflow-hidden shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.5)]">
-              {/* Black header */}
-              <div className="bg-black p-4 sm:p-6">
-                <div className="flex items-center justify-center gap-2">
-                  <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
-                  <h3 className="text-sm sm:text-base font-bold text-white">Your Chats</h3>
-                </div>
+            <div className="flex min-h-[45vh] flex-col items-center justify-center px-4 py-6 text-center sm:py-10">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 text-white ring-1 ring-inset ring-white/25 shadow-[0_10px_24px_-10px_rgba(37,99,235,0.75)] sm:h-20 sm:w-20">
+                <MessageSquare className="h-7 w-7 text-white sm:h-9 sm:w-9" />
               </div>
-              {/* Empty state body */}
-              <div className="bg-white p-6 sm:p-10 text-center">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-black/10">
-                  <MessageSquare className="h-7 w-7 sm:h-9 sm:w-9 text-gray-400" />
-                </div>
+              <div className="text-center">
                 <p className="text-base sm:text-lg font-black text-black mb-1">No chats yet</p>
                 <p className="text-[11px] sm:text-xs text-gray-500 max-w-xs mx-auto leading-relaxed mb-5">
                   {viewMode === 'buyer' 
