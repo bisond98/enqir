@@ -621,7 +621,10 @@ export default function MyCalls() {
               {error}
             </div>
           ) : rows.length === 0 ? (
-            <div className="py-6 text-center sm:py-10">
+            <div className="flex min-h-[45vh] flex-col items-center justify-center px-4 py-6 text-center sm:py-10">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 border-2 border-black/10 sm:h-20 sm:w-20">
+                <Phone className="h-7 w-7 text-gray-400 sm:h-9 sm:w-9" />
+              </div>
               <p className="text-base sm:text-lg font-black text-black mb-1">
                 {searchTerm ? "No matches" : "No numbers yet"}
               </p>
