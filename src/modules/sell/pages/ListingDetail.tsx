@@ -1065,7 +1065,10 @@ export default function ListingDetail() {
 
                 <div className="flex max-w-[46%] shrink-0 flex-col items-end text-right">
                   {(listing as any).priceType === 'discussion' && (
-                    <IndianRupee className="mb-1 h-[18px] w-[18px] self-center text-[#080D19]" strokeWidth={2.4} aria-hidden="true" />
+                    <span className="mb-0.5 flex items-center gap-1 self-center text-[#64748B]">
+                      <IndianRupee className="h-[11px] w-[11px]" strokeWidth={2.4} aria-hidden="true" />
+                      <span className="text-[9px] font-bold uppercase tracking-[0.06em]">Budget</span>
+                    </span>
                   )}
                   <p className={`${(listing as any).priceType === 'discussion' ? 'text-[15px]' : 'text-[29px]'} font-['Inter',sans-serif] font-extrabold leading-[1.05] tracking-[-0.035em] text-[#080D19]`}>
                     {(listing as any).priceType === 'discussion' ? 'Open to discussion' : formatPrice(listing)}
