@@ -576,6 +576,28 @@ export const CHILDCARE_SUBCATEGORIES: string[] = [
   'Other Childcare Services',
 ];
 
+// The Collectibles subcategory that owns its own second dropdown: picking it
+// in the Sell form (Title tab) or Post Enquiry form (Description tab) reveals
+// the die-cast / scale-model types below, stored as details.diecastType.
+export const DIECAST_MODELS_SUBCATEGORY = 'Die-Cast Models & Miniatures';
+
+// Die-cast & scale-model types — the second dropdown under that subcategory:
+// what the model actually is (die-cast car, aircraft, model kit, RC …).
+export const DIECAST_MODEL_TYPES: string[] = [
+  'Die-Cast Cars',
+  'Scale Model Cars',
+  'Scale Model Motorcycles',
+  'Scale Model Trucks & Buses',
+  'Aircraft Models',
+  'Train Models',
+  'Ship & Boat Models',
+  'Military Vehicle Models',
+  'Model Kits (DIY / Assembly)',
+  'RC Vehicles',
+  'Miniature Models',
+  'Other Die-Cast & Scale Models',
+];
+
 // Collectibles subcategory — the dropdown shown in the Description step of both
 // forms when Collectibles is the chosen category. Stored as details.subcategory.
 export const COLLECTIBLES_SUBCATEGORIES: string[] = [

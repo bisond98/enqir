@@ -1209,6 +1209,7 @@ export default function ListingDetail() {
                 thriftType: 'Type',
                 thriftItem: 'Item',
                 thriftSize: 'Size',
+                diecastType: 'Die-cast type',
               };
               const entries = Object.entries(listing.details || {}).filter(
                 ([key, val]) => !!val && !key.includes('Area') && !['listingFor', 'houseBhk', 'cleaningTypes'].includes(key),

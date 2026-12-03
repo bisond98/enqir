@@ -38,7 +38,7 @@ import VerificationStatus from "@/components/VerificationStatus";
 import TimeLimitSelector from "@/components/TimeLimitSelector";
 import { PAYMENT_PLANS, PaymentPlan } from "@/config/paymentPlans";
 import { PET_TYPES, PET_TRAINING_OPTIONS, petBreedsFor, OFFICE_SUPPLIES_SUBCATEGORIES } from "@/constants/petsCatalog";
-import { APP_CATEGORIES, filterCategoriesBySearch, ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, ACCOMMODATION_GENDER_OPTIONS, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES, PHOTOGRAPHY_SUBCATEGORIES, REAL_ESTATE_SERVICES_SUBCATEGORIES, RENEWABLE_ENERGY_SUBCATEGORIES, SECURITY_SUBCATEGORIES, SOUVENIRS_SUBCATEGORIES, SPORTS_SUBCATEGORIES, TECHNOLOGY_SUBCATEGORIES, TOOLS_EQUIPMENT_SUBCATEGORIES, TRANSPORTATION_SUBCATEGORIES, TRAVEL_SUBCATEGORIES, TUTORING_SUBCATEGORIES, VINTAGE_SUBCATEGORIES, WASTE_MANAGEMENT_SUBCATEGORIES, WEDDING_SUBCATEGORIES, DIGITAL_IT_SUBCATEGORIES } from "@/constants/categories";
+import { APP_CATEGORIES, filterCategoriesBySearch, ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, ACCOMMODATION_GENDER_OPTIONS, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, DIECAST_MODEL_TYPES, DIECAST_MODELS_SUBCATEGORY, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES, PHOTOGRAPHY_SUBCATEGORIES, REAL_ESTATE_SERVICES_SUBCATEGORIES, RENEWABLE_ENERGY_SUBCATEGORIES, SECURITY_SUBCATEGORIES, SOUVENIRS_SUBCATEGORIES, SPORTS_SUBCATEGORIES, TECHNOLOGY_SUBCATEGORIES, TOOLS_EQUIPMENT_SUBCATEGORIES, TRANSPORTATION_SUBCATEGORIES, TRAVEL_SUBCATEGORIES, TUTORING_SUBCATEGORIES, VINTAGE_SUBCATEGORIES, WASTE_MANAGEMENT_SUBCATEGORIES, WEDDING_SUBCATEGORIES, DIGITAL_IT_SUBCATEGORIES } from "@/constants/categories";
 import { THRIFT_GENDERS, THRIFT_TYPES, thriftItemsFor, thriftSizesFor } from "@/constants/thriftClothing";
 import { categoriesRequireImage } from "@/lib/imageRequiredCategories";
 import { MOBILE_OTHER, getMobileModels } from "@/constants/mobileCatalog";
@@ -461,6 +461,9 @@ const DEADLINE_STEP = 5;
   // Subcategory for the main categories that have their own list (Electronics,
   // Agriculture). The list follows the chosen category and a switch clears it.
   const [subcategory, setSubcategory] = useState('');
+  // Die-cast / scale-model type — only for the Collectibles subcategory
+  // "Die-Cast Models & Miniatures", shown under it on the description tab.
+  const [diecastType, setDiecastType] = useState('');
   const isElectronics = selectedCategories.includes('electronics') || (category || '').toLowerCase() === 'electronics';
   // Laptops: the description step cascades brand -> model -> processor -> storage,
   // each list narrowed by the choice above it. Switching category clears the chain.
@@ -772,6 +775,7 @@ const DEADLINE_STEP = 5;
   const [petTraining, setPetTraining] = useState('');
   useEffect(() => {
     setSubcategory('');
+    setDiecastType('');
     setPetBreed('');
     setPetTraining('');
   }, [isDigitalIT, isPets, isOfficeSupplies, isElectronics, isAgriculture, isAntiques, isAppliances, isArt, isBabyKids, isBagsLuggage, isBeauty, isBicycles, isBooks, isChildcare, isCollectibles, isConstruction, isEducation, isEntertainment, isEvents, isFashion, isFitness, isFood, isFurniture, isGaming, isGarden, isGovernment, isHealth, isHome, isIndustrial, isInsurance, isJewellery, isKitchenDining, isLegal, isMarketing, isMedicalEquipment, isMemorabilia, isMusicalAccessories, isMusicalInstruments, isMusicalServices, isNonProfit, isPhotographyServices, isRealEstateServices, isRenewableEnergy, isSecurity, isSouvenirs, isSports, isTechnology, isToolsEquipment, isTransportation, isTravel, isTutoring, isVintage, isWasteManagement, isWedding]);
@@ -1722,6 +1726,7 @@ const DEADLINE_STEP = 5;
             ...(isThriftEnquiry && thriftSize && { thriftSize }),
             ...(repairType && { repairType }),
             ...(subcategory && subcategoryOptions && { subcategory }),
+            ...(diecastType && { diecastType }),
             ...(isPets && petBreed && { petBreed }),
             ...(isPets && petTraining && { petTraining }),
             ...(laptopDetails.brand && { laptopBrand: laptopDetails.brand }),
@@ -1912,6 +1917,7 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+          ...(diecastType && { diecastType }),
           ...(isPets && petBreed && { petBreed }),
           ...(isPets && petTraining && { petTraining }),
           ...(laptopDetails.brand && { laptopBrand: laptopDetails.brand }),
@@ -2129,6 +2135,7 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+          ...(diecastType && { diecastType }),
           ...(isPets && petBreed && { petBreed }),
           ...(isPets && petTraining && { petTraining }),
           ...(laptopDetails.brand && { laptopBrand: laptopDetails.brand }),
@@ -2920,6 +2927,7 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+          ...(diecastType && { diecastType }),
           ...(isPets && petBreed && { petBreed }),
           ...(isPets && petTraining && { petTraining }),
           ...(laptopDetails.brand && { laptopBrand: laptopDetails.brand }),
@@ -4216,6 +4224,8 @@ const DEADLINE_STEP = 5;
                                 // A new pet type owns a different breed list. Training
                                 // stands on its own, so it is left alone.
                                 setPetBreed('');
+                                // Only the die-cast subcategory has a type list.
+                                setDiecastType('');
                               }}
                               className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${subcategory
                                 ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
@@ -4260,6 +4270,34 @@ const DEADLINE_STEP = 5;
                             <span
                               aria-hidden="true"
                               className={`pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${petBreed ? 'bg-white text-black' : 'bg-black text-white'}`}
+                            >
+                              <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                      {/* Die-cast & scale models — the type list belongs to the
+                          Collectibles subcategory "Die-Cast Models & Miniatures". */}
+                      {isCollectibles && subcategory === DIECAST_MODELS_SUBCATEGORY && (
+                        <div className="mb-4">
+                          <div className="relative">
+                            <select
+                              id="enquiry-diecast-type"
+                              aria-label="Choose a die-cast or scale-model type"
+                              value={diecastType}
+                              onChange={(e) => setDiecastType(e.target.value)}
+                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${diecastType
+                                ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
+                                : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
+                            >
+                              <option value="">Select type</option>
+                              {DIECAST_MODEL_TYPES.map((t) => (
+                                <option key={t} value={t} className="bg-white text-black">{t}</option>
+                              ))}
+                            </select>
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${diecastType ? 'bg-white text-black' : 'bg-black text-white'}`}
                             >
                               <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
                             </span>
@@ -5418,6 +5456,7 @@ const DEADLINE_STEP = 5;
                           {watchModelValue && <PreviewChip icon={Watch} label="Watch model">{watchModelValue}</PreviewChip>}
                           {isPets && petTraining && <PreviewChip icon={GraduationCap} label="Training">{petTraining}</PreviewChip>}
                           {subcategoryOptions && !isBicycles && subcategory && <PreviewChip icon={LayoutGrid} label="Type">{subcategory}</PreviewChip>}
+                          {diecastType && <PreviewChip icon={LayoutGrid} label="Die-cast type">{diecastType}</PreviewChip>}
                           {isPets && petBreed && (
                             <PreviewChip icon={PawPrint} label={subcategory === 'Pet Food & Supplies' ? 'Supply type' : subcategory === 'Fish' ? 'Fish type' : subcategory === 'Bird' ? 'Bird species' : 'Breed'}>{petBreed}</PreviewChip>
                           )}

@@ -1563,7 +1563,7 @@ export default function CreateListing() {
                 {/* Tabs holding a single dropdown lose the gap under the row so the
                     dropdown can sit lower without moving the title field. */}
                 {fieldsForCategoryStep(category, 'title').length > 0 && (
-                  <div className="order-first flex flex-wrap items-center justify-end gap-3 -mt-1" style={{ marginBottom: fieldsForCategoryStep(category, 'title').filter((field) => !field.typeable && field.type !== 'text' && field.type !== 'number').length === 1 ? 0 : '1rem' }}>
+                  <div className="order-first flex flex-wrap items-center justify-end gap-3 -mt-1" style={{ marginBottom: fieldsForCategoryStep(category, 'title').filter((field) => !isFieldHiddenForDetails(field, details)).filter((field) => !field.typeable && field.type !== 'text' && field.type !== 'number').length === 1 ? 0 : '1rem' }}>
                     {fieldsForCategoryStep(category, 'title').map((f, fieldIdx) => {
                       // Pets keep the breed/training pickers hidden until a pet type
                       // is chosen (same gating the Description-step fields use).
@@ -1616,6 +1616,7 @@ export default function CreateListing() {
                       // treatment; tabs with several (car, vehicles, bike) keep
                       // their normal even widths.
                       const titleDropdowns = fieldsForCategoryStep(category, 'title')
+                        .filter((field) => !isFieldHiddenForDetails(field, details))
                         .filter((field) => !field.typeable && field.type !== 'text' && field.type !== 'number').length;
                       const hugText = isDropdown && titleDropdowns <= 1;
                       // A picked car brand shows its logo in the dropdown instead of
