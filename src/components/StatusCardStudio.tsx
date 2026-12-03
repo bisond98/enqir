@@ -1307,28 +1307,43 @@ function drawWanted(
   // page showing and the type in ink — the card never gets an empty band.
   const hasPhoto = !!(photo && photo.width && photo.height);
   if (hasPhoto && photo) {
-    const scale = Math.max(CARD_W / photo.width, CARD_H / photo.height);
-    const pw = photo.width * scale;
-    const ph = photo.height * scale;
-    ctx.drawImage(photo, (CARD_W - pw) / 2, (CARD_H - ph) / 2, pw, ph);
+    // Ambient layer: the same picture filling the card, washed almost to paper,
+    // so the top of the poster has the colour of the scene without hiding type.
+    const cover = Math.max(CARD_W / photo.width, CARD_H / photo.height);
+    ctx.drawImage(
+      photo,
+      (CARD_W - photo.width * cover) / 2,
+      (CARD_H - photo.height * cover) / 2,
+      photo.width * cover,
+      photo.height * cover
+    );
+    ctx.fillStyle = 'rgba(247,245,240,0.82)';
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-    // Pale wash: paper at the top so the black type reads, the photo untouched
-    // by the time it reaches the chips.
-    const veil = ctx.createLinearGradient(0, 0, 0, 1560);
-    veil.addColorStop(0, 'rgba(247,245,240,0.95)');
-    veil.addColorStop(0.34, 'rgba(247,245,240,0.90)');
-    veil.addColorStop(0.6, 'rgba(247,245,240,0.64)');
-    veil.addColorStop(0.82, 'rgba(247,245,240,0.26)');
-    veil.addColorStop(1, 'rgba(247,245,240,0)');
-    ctx.fillStyle = veil;
-    ctx.fillRect(0, 0, CARD_W, 1560);
+    // Hero layer: the whole vehicle, fitted to the width and sitting on the
+    // foot of the card, so a landscape photo is never cropped into a door.
+    const boxTop = 720;
+    const boxH = CARD_H - boxTop;
+    const fit = Math.min(CARD_W / photo.width, boxH / photo.height);
+    const pw = photo.width * fit;
+    const ph = photo.height * fit;
+    const px = (CARD_W - pw) / 2;
+    const py = CARD_H - ph;
+    ctx.drawImage(photo, px, py, pw, ph);
+
+    // The hero melts into the page along its top edge, so there is no seam.
+    const fade = ctx.createLinearGradient(0, py - 40, 0, py + 200);
+    fade.addColorStop(0, 'rgba(247,245,240,0.96)');
+    fade.addColorStop(1, 'rgba(247,245,240,0)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, Math.max(0, py - 40), CARD_W, 240);
 
     // Foot shade so the white call to action reads over any picture.
-    const shade = ctx.createLinearGradient(0, 1580, 0, CARD_H);
+    const shade = ctx.createLinearGradient(0, 1600, 0, CARD_H);
     shade.addColorStop(0, 'rgba(11,15,20,0)');
-    shade.addColorStop(1, 'rgba(11,15,20,0.55)');
+    shade.addColorStop(1, 'rgba(11,15,20,0.6)');
     ctx.fillStyle = shade;
-    ctx.fillRect(0, 1580, CARD_W, CARD_H - 1580);
+    ctx.fillRect(0, 1600, CARD_W, CARD_H - 1600);
   }
 
   // Without a photograph the middle of the card would sit empty, so it takes a
