@@ -979,9 +979,11 @@ const EnquiryDetail = () => {
             type="button"
             onClick={() => navigate(-1)}
             aria-label="Go back"
-            className="absolute left-[21px] top-[16px] z-50 flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] transition-colors hover:bg-[#132241]"
+            className="absolute left-[21px] top-[16px] z-50 flex h-[38px] w-[38px] items-center justify-center rounded-full !p-0"
           >
-            <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
+            <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] transition-colors group-hover:bg-[#132241]">
+              <ArrowLeft className="h-[15px] w-[15px] text-white" />
+            </span>
           </Button>
           {/* Right action group — share, save, more. Same 38px circles as the back button. */}
           <div className="absolute right-[21px] top-[16px] z-50 flex items-center gap-[12px]">
@@ -990,17 +992,21 @@ const EnquiryDetail = () => {
               onClick={() => openShareMenu()}
               aria-label="Share enquiry"
               title="Share"
-              className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors hover:bg-[#132241] active:scale-95 touch-manipulation"
+              className="group flex h-[38px] w-[38px] items-center justify-center rounded-full active:scale-95 touch-manipulation"
             >
-              <Share2 className="h-[20px] w-[20px]" strokeWidth={2} />
+              <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors group-hover:bg-[#132241]">
+                <Share2 className="h-[16px] w-[16px]" strokeWidth={2} />
+              </span>
             </button>
             <button
               onClick={handleSave}
               aria-label={savedEnquiries.includes(enquiry.id) ? 'Remove from saved' : 'Save enquiry'}
               title="Save"
-              className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors hover:bg-[#132241] active:scale-95 touch-manipulation"
+              className="group flex h-[38px] w-[38px] items-center justify-center rounded-full active:scale-95 touch-manipulation"
             >
-              <Bookmark className={`h-[19px] w-[19px] ${savedEnquiries.includes(enquiry.id) ? 'fill-white' : ''}`} strokeWidth={2} />
+              <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors group-hover:bg-[#132241]">
+                <Bookmark className={`h-[16px] w-[16px] ${savedEnquiries.includes(enquiry.id) ? 'fill-white' : ''}`} strokeWidth={2} />
+              </span>
             </button>
             <div className="relative">
               <button
@@ -1009,9 +1015,11 @@ const EnquiryDetail = () => {
                 aria-label="More actions"
                 aria-expanded={moreMenuOpen}
                 title="More"
-                className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors hover:bg-[#132241] active:scale-95 touch-manipulation"
+                className="group flex h-[38px] w-[38px] items-center justify-center rounded-full active:scale-95 touch-manipulation"
               >
-                <MoreHorizontal className="h-[20px] w-[20px]" strokeWidth={2.2} />
+                <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors group-hover:bg-[#132241]">
+                  <MoreHorizontal className="h-[16px] w-[16px]" strokeWidth={2.2} />
+                </span>
               </button>
               {moreMenuOpen && (
                 <div ref={moreMenuRef} className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-white/10 bg-[#0D182D] py-1 shadow-xl">
