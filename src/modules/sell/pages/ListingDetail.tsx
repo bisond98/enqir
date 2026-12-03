@@ -938,6 +938,18 @@ export default function ListingDetail() {
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
 
+              {/* Bare previous control, shown only once the first photo is behind us. */}
+              {listing.images.length > 1 && activeImage > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveImage((p) => Math.max(0, p - 1))}
+                  aria-label="Previous photo"
+                  className="absolute left-2 top-[42%] grid -translate-y-1/2 place-items-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] transition-transform active:scale-95"
+                >
+                  <ChevronLeft className="h-[24px] w-[24px]" strokeWidth={2.6} />
+                </button>
+              )}
+
               {/* Small next-photo control — swipes and the thumbnails still work. */}
               {listing.images.length > 1 && (
                 <button
