@@ -633,7 +633,7 @@ export function MapLocationPicker({
         Or tap the map / drag the pin or type your location then confirm.
       </p>      <div
         className={cn(
-          "relative w-full overflow-hidden rounded-none border border-black bg-slate-100",
+          "relative w-full overflow-hidden rounded-none bg-slate-100",
           "flex-1 min-h-[120px] sm:min-h-0 sm:flex-none sm:h-[360px]"
         )}
       >
@@ -669,7 +669,7 @@ export function MapLocationPicker({
             onFocus={() => { if (placeResults.length > 0) setPlaceOpen(true); }}
             placeholder="Search for a place (e.g., MVP Colony, Visakhapatnam)…"
             autoComplete="off"
-            className="rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full pl-10 pr-9 text-base font-medium bg-white border-[1.5px] border-slate-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900"
+            className="rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full pl-10 pr-9 text-base font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900"
           />
           {placeQuery && (
             <button
