@@ -712,8 +712,8 @@ export function MapLocationPicker({
   const footer = (
     <div className="flex flex-col gap-2">
       {pinAtDefault && (
-        <p className="text-[11px] sm:text-xs font-semibold text-center text-amber-600 leading-snug">
-          Your location isn't set yet — tap "Use my location", search a place, or tap the map.
+        <p className="text-[11px] sm:text-xs font-semibold text-center text-amber-600 leading-snug whitespace-nowrap">
+          Tap the map or Use my location to set it.
         </p>
       )}
       <Button
