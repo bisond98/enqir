@@ -630,7 +630,7 @@ export function MapLocationPicker({
         {geoError ? <p className="text-[11px] sm:text-xs text-red-600 font-medium leading-snug">{geoError}</p> : null}
       </div>
       <p className="text-[10px] sm:text-xs text-muted-foreground leading-relaxed">
-        Or tap the map / drag the pin, then confirm.
+        Or tap the map / drag the pin or type your location then confirm.
       </p>      <div
         className={cn(
           "relative w-full overflow-hidden rounded-none border border-black bg-slate-100",
