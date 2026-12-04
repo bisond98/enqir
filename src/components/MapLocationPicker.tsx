@@ -711,11 +711,6 @@ export function MapLocationPicker({
 
   const footer = (
     <div className="flex flex-col gap-2">
-      {pinAtDefault && (
-        <p className="text-[11px] sm:text-xs font-semibold text-center text-amber-600 leading-snug whitespace-nowrap">
-          Tap the map or Use my location to set it.
-        </p>
-      )}
       <Button
         type="button"
         className="!w-full !h-14 sm:!h-16 !text-base !font-black !bg-blue-600 hover:!bg-blue-700 !text-white !rounded-2xl !border-0 !shadow-none !transition-all !duration-150 disabled:!opacity-50 !transform !relative !overflow-hidden group touch-manipulation select-none"
