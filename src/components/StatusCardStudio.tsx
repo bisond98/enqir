@@ -2053,9 +2053,9 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
         aria-modal="true"
         aria-label="Share to WhatsApp Status"
         onClick={(e) => e.stopPropagation()}
-        className="sheet-rise flex max-h-[94vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[26px] bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.22)] sm:max-h-[88vh] sm:max-w-3xl sm:rounded-3xl"
+        className="sheet-rise flex max-h-[calc(100dvh-24px)] w-full max-w-lg flex-col overflow-hidden rounded-t-[26px] bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.22)] sm:max-h-[88vh] sm:max-w-3xl sm:rounded-3xl"
       >
-        <div className="flex items-start justify-between gap-3 px-5 pb-1 pt-4">
+        <div className="flex shrink-0 items-start justify-between gap-3 bg-white px-5 pb-1 pt-4">
           <div>
             <h3 className="text-[15px] font-semibold tracking-tight text-gray-900">Share to Status</h3>
             <p className="mt-0.5 text-[11px] text-gray-500">1080 × 1920 — the full-screen size WhatsApp Status uses</p>
@@ -2070,7 +2070,7 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
           </button>
         </div>
 
-        <div className="grid gap-5 overflow-y-auto px-5 pb-5 pt-3 sm:grid-cols-[240px_1fr] sm:items-start">
+        <div className="grid min-h-0 gap-5 overflow-y-auto overscroll-contain px-5 pb-5 pt-3 sm:grid-cols-[240px_1fr] sm:items-start">
           <div className="mx-auto w-full max-w-[210px] sm:max-w-none">
             <div className="overflow-hidden rounded-2xl bg-black ring-1 ring-black/10">
               <canvas ref={canvasRef} width={CARD_W * EXPORT_SCALE} height={CARD_H * EXPORT_SCALE} className="block h-auto w-full" />
