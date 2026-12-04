@@ -746,10 +746,13 @@ export function MapLocationPicker({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="bottom"
-          className="!z-[70] h-[92vh] max-h-[92vh] rounded-t-2xl border-t-2 border-black p-3 sm:p-5 flex flex-col gap-2 overflow-hidden pb-[calc(0.75rem+env(safe-area-inset-bottom))] [&>button:last-child]:!top-0 [&>button:last-child]:!right-2"
+          className="!z-[70] h-[86vh] max-h-[86vh] rounded-t-2xl border-t-2 border-black px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top,0px))] sm:p-5 flex flex-col gap-2 overflow-hidden [&>button:last-child]:!top-3 [&>button:last-child]:!right-3 [&>button:last-child]:!h-7 [&>button:last-child]:!w-7 [&>button:last-child]:!rounded-full [&>button:last-child]:!bg-slate-100 [&>button:last-child]:!text-slate-600 [&>button:last-child>svg]:!h-3.5 [&>button:last-child>svg]:!w-3.5"
         >
-          <SheetHeader className="text-left space-y-1 pr-8">
-            <SheetTitle className="text-base font-semibold tracking-tight text-gray-900">{title}</SheetTitle>
+          {/* Grab handle — the sheet sits below the browser's own top bar now,
+              so this reads as a sheet rather than a cut-off page. */}
+          <span aria-hidden="true" className="mx-auto -mt-0.5 h-1 w-9 flex-shrink-0 rounded-full bg-slate-300" />
+          <SheetHeader className="text-left space-y-0.5 pr-10">
+            <SheetTitle className="text-[15px] font-semibold leading-tight tracking-tight text-gray-900">{title}</SheetTitle>
             <SheetDescription className="sr-only">
               Use my location or pick a point on the map, then confirm.
             </SheetDescription>
