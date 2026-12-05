@@ -1,3 +1,4 @@
+import { sortAlpha } from '@/lib/sortAlpha';
 import { TOOLS_EQUIPMENT_SUBCATEGORIES, DIGITAL_IT_SUBCATEGORIES } from '@/constants/categories';
 import { AUDIO_BRAND_OPTIONS } from '@/constants/audioCatalog';
 import { TRANSPORTATION_SUBCATEGORIES } from '@/constants/categories';
@@ -576,7 +577,14 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
 
 export function fieldsForCategoryStep(category: string | undefined, step: CategoryDetailsStep): CategoryDetailField[] {
   if (!category) return [];
-  return (CATEGORY_DETAILS[category] ?? []).filter((f) => f.step === step);
+  return (CATEGORY_DETAILS[category] ?? [])
+    .filter((f) => f.step === step)
+    // Every dropdown reads A-Z with its "Other ..." catch-all last. Two-option
+    // fields are left alone: they are rendered as a yes/no switch whose two
+    // labels are positional, not a list the seller scans.
+    .map((f) =>
+      f.options && f.options.length > 2 ? { ...f, options: sortAlpha(f.options) } : f
+    );
 }
 
 /**

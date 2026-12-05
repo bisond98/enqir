@@ -76,6 +76,7 @@ import { verifyIdNumberMatch } from '@/services/ai/idVerification';
 import { improveDescription, isVehicleCategory } from '@/services/ai/descriptionAssistant';
 import { canAutoScroll, canAutoFocus, resetAutoScrollGuard, revealNewPageTop, revealNewStep, revealStepTop } from '@/utils/autoScrollGuard';
 import { prefetchCategoryTiles } from '@/utils/prefetchCategoryTiles';
+import { sortAlpha } from '@/lib/sortAlpha';
 import { useToast } from "@/components/ui/use-toast";
 import { LoadingAnimation } from "@/components/LoadingAnimation";
 // 2D doodles (buyer cartoon, price tag, coin, stars) — shared components in
@@ -3962,7 +3963,7 @@ const DEADLINE_STEP = 5;
                               className={`w-full appearance-none rounded-full h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!repairType ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none'}`}
                             >
                               <option value="">Select</option>
-                              {REPAIR_TYPES.map((t) => (
+                              {sortAlpha(REPAIR_TYPES).map((t) => (
                                 <option key={t} value={t}>{t}</option>
                               ))}
                             </select>
@@ -3998,7 +3999,7 @@ const DEADLINE_STEP = 5;
                                   className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${field.value ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Cancel</option>
-                                  {field.options.map((o) => (
+                                  {sortAlpha(field.options).map((o) => (
                                     <option key={o} value={o}>{o}</option>
                                   ))}
                                 </select>
@@ -4066,7 +4067,7 @@ const DEADLINE_STEP = 5;
                                   className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${(field.value) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Cancel</option>
-                                  {field.options.map((o) => (
+                                  {sortAlpha(field.options).map((o) => (
                                     <option key={o} value={o}>{o}</option>
                                   ))}
                                 </select>
@@ -4121,7 +4122,7 @@ const DEADLINE_STEP = 5;
                                   className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${(field.value) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Cancel</option>
-                                  {field.options.map((o) => (
+                                  {sortAlpha(field.options).map((o) => (
                                     <option key={o} value={o}>{o}</option>
                                   ))}
                                 </select>
@@ -4167,7 +4168,7 @@ const DEADLINE_STEP = 5;
                                   className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${(field.value) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value=""></option>
-                                  {field.options.map((o) => (
+                                  {sortAlpha(field.options).map((o) => (
                                     <option key={o} value={o}>{o}</option>
                                   ))}
                                 </select>
@@ -4215,7 +4216,7 @@ const DEADLINE_STEP = 5;
                                 : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
                             >
                               <option value="">Trainings</option>
-                              {PET_TRAINING_OPTIONS.map((t) => (
+                              {sortAlpha(PET_TRAINING_OPTIONS).map((t) => (
                                 <option key={t} value={t} className="bg-white text-black">{t}</option>
                               ))}
                             </select>
@@ -4290,7 +4291,7 @@ const DEADLINE_STEP = 5;
                                 : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
                             >
                               <option value="">{isPets ? 'Pets' : 'Select'}</option>
-                              {subcategoryOptions.map((s) => (
+                              {sortAlpha(subcategoryOptions).map((s) => (
                                 <option key={s} value={s} className="bg-white text-black">{s}</option>
                               ))}
                             </select>
@@ -4349,7 +4350,7 @@ const DEADLINE_STEP = 5;
                                 : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
                             >
                               <option value="">Select type</option>
-                              {DIECAST_MODEL_TYPES.map((t) => (
+                              {sortAlpha(DIECAST_MODEL_TYPES).map((t) => (
                                 <option key={t} value={t} className="bg-white text-black">{t}</option>
                               ))}
                             </select>
@@ -4459,7 +4460,7 @@ const DEADLINE_STEP = 5;
                                   className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-3 pr-9 ${!vehicleDetails.variant ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.variant) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Variant</option>
-                                  {carVariantOptions.map((v) => (
+                                  {sortAlpha(carVariantOptions).map((v) => (
                                     <option key={v} value={v}>{v}</option>
                                   ))}
                                   <option value="Other">Other</option>
@@ -4495,7 +4496,7 @@ const DEADLINE_STEP = 5;
                                       className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.type ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs !font-bold text-black'}${(vehicleDetails.type) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                     >
                                       <option value="">Type</option>
-                                      {VEHICLE_TYPES.map((t) => (
+                                      {sortAlpha(VEHICLE_TYPES).map((t) => (
                                         <option key={t} value={t}>{t}</option>
                                       ))}
                                     </select>
@@ -4703,7 +4704,7 @@ const DEADLINE_STEP = 5;
                                   className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!mobileDetails.ram ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs text-black'}${(mobileDetails.ram) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">RAM</option>
-                                  {RAM_OPTIONS.map((r) => (
+                                  {sortAlpha(RAM_OPTIONS).map((r) => (
                                     <option key={r} value={r}>{r}</option>
                                   ))}
                                 </select>
@@ -4717,7 +4718,7 @@ const DEADLINE_STEP = 5;
                                   className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!mobileDetails.memory ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs text-black'}${(mobileDetails.memory) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Memory</option>
-                                  {MEMORY_OPTIONS.map((m) => (
+                                  {sortAlpha(MEMORY_OPTIONS).map((m) => (
                                     <option key={m} value={m}>{m}</option>
                                   ))}
                                 </select>
@@ -4763,7 +4764,7 @@ const DEADLINE_STEP = 5;
                                   className={`${selCls(bicycleDetails[p.key])} ${p.disabled ? 'bg-slate-100' : ''}`}
                                 >
                                   <option value="">{p.label}</option>
-                                  {p.options.map((o) => (
+                                  {sortAlpha(p.options).map((o) => (
                                     <option key={o} value={o}>{o}</option>
                                   ))}
                                 </select>
@@ -4782,7 +4783,7 @@ const DEADLINE_STEP = 5;
                                     className={`${selCls(bicycleDetails[p.key])} ${p.disabled ? 'bg-slate-100' : ''}`}
                                   >
                                     <option value="">{p.label}</option>
-                                    {p.options.map((o) => (
+                                    {sortAlpha(p.options).map((o) => (
                                       <option key={o} value={o}>{o}</option>
                                     ))}
                                   </select>
@@ -4825,7 +4826,7 @@ const DEADLINE_STEP = 5;
                                   className={selCls(bicycleDetails[key])}
                                 >
                                   <option value="">{label}</option>
-                                  {options.map((o) => (
+                                  {sortAlpha(options).map((o) => (
                                     <option key={o} value={o}>{o}</option>
                                   ))}
                                 </select>
@@ -4881,7 +4882,7 @@ const DEADLINE_STEP = 5;
                                         className={`${pillCls(!!sneakerBrand)} ${sneakerLogo ? 'pl-10' : ''}`}
                                       >
                                         <option value="">Brand</option>
-                                        {brandOptions.map((b) => (
+                                        {sortAlpha(brandOptions).map((b) => (
                                           <option key={b} value={b}>{b}</option>
                                         ))}
                                         <option value="Other">Other</option>
@@ -4961,7 +4962,7 @@ const DEADLINE_STEP = 5;
                                   className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${!thriftType ? 'text-[11px] font-semibold text-gray-900 font-semibold' : 'text-[11px] sm:text-xs text-black'}${(thriftType) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="" disabled>Select type</option>
-                                  {THRIFT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                                  {sortAlpha(THRIFT_TYPES).map((t) => <option key={t} value={t}>{t}</option>)}
                                   <option value="">Cancel</option>
                                 </select>
                                 <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-800 pointer-events-none" />
@@ -5063,7 +5064,7 @@ const DEADLINE_STEP = 5;
                                   )}
                                 >
                                   <option value="" disabled hidden>Select property type</option>
-                                  {TYPES.map((t) => (
+                                  {[...TYPES].sort((a, b) => a.label.localeCompare(b.label)).map((t) => (
                                     <option key={t.key} value={t.key}>{t.label}</option>
                                   ))}
                                   <option value="">Cancel</option>
@@ -5668,8 +5669,8 @@ const DEADLINE_STEP = 5;
                 {/* Contact Mobile Number (optional) — shown only to paid users via the call icon popup */}
                 <div className={step === totalSteps - 1 ? 'mt-6' : 'hidden'}>
                   <Label htmlFor="enquiry-mobile" className="text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
-                    <Phone className="h-3 w-3" />
-                    Mobile Number <span className="text-slate-400 font-normal">(Optional)</span>
+                    <Phone className="h-3.5 w-3.5 fill-black text-black" strokeWidth={2.5} />
+                    <span className="text-[9px] font-medium text-slate-500">(Optional)</span>
                   </Label>
                   <div className="flex gap-1.5 mt-1.5">
                     {/* India only — the country code is fixed, not selectable */}

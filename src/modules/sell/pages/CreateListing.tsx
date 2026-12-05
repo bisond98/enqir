@@ -153,6 +153,7 @@ import { splitE164Phone, formatNationalForInput } from '@/lib/phonePrefill';
 import { db } from '@/firebase';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { firestoreWrite } from '@/lib/firestoreSafe';
+import { sortAlpha } from '@/lib/sortAlpha';
 import type { LucideIcon } from 'lucide-react';
 import { friendlyError } from '@/utils/friendlyError';
 
@@ -1884,7 +1885,7 @@ export default function CreateListing() {
                               className={`w-full appearance-none ${bigTitleSelect ? 'rounded-full h-12 sm:h-14 pl-5 pr-14 border-2' : 'rounded-2xl h-12 sm:h-14 pl-4 pr-9 border-[1.5px]'} font-medium border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${details[f.key] ? (bigTitleSelect ? '!bg-gradient-to-r !from-blue-600 !to-blue-700 !text-white text-sm sm:text-base !font-bold !border-blue-700 !shadow-none' : `!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 ${pickedBrandLogo ? '!text-transparent' : '!text-white'} !border-blue-700 !shadow-none`) : (bigTitleSelect ? '!bg-gradient-to-b !from-white !to-slate-50 !border-slate-200 text-xs sm:text-sm font-bold text-slate-900' : '!bg-black !bg-none !border-black')} ${!details[f.key] ? (bigTitleSelect ? '' : category === 'pets' ? 'text-[11px] sm:text-xs text-transparent' : 'text-[10px] text-transparent') : `${bigTitleSelect ? 'text-sm sm:text-base' : 'text-[11px] sm:text-xs'} !font-bold ${pickedBrandLogo ? '!text-transparent' : '!text-white'}`}`}
                             >
                               <option value="">{bigTitleSelect ? (f.placeholder ?? 'Select') : 'Cancel'}</option>
-                              {fieldOptions.map((opt) => (
+                              {sortAlpha(fieldOptions).map((opt) => (
                                 <option key={opt} value={opt}>{opt}</option>
                               ))}
                             </select>
@@ -2002,7 +2003,7 @@ export default function CreateListing() {
                                   className={`${pillCls(!!sneakerBrandVal)} ${sneakerLogo ? 'pl-10' : ''}`}
                                 >
                                   <option value="">Brand</option>
-                                  {brandOptions.map((b) => (
+                                  {sortAlpha(brandOptions).map((b) => (
                                     <option key={b} value={b}>{b}</option>
                                   ))}
                                   <option value="Other">Other</option>
@@ -2125,7 +2126,7 @@ export default function CreateListing() {
                             )}
                           >
                             <option value="" disabled hidden>Select property type</option>
-                            {TYPES.map((t) => (
+                            {[...TYPES].sort((a, b) => a.label.localeCompare(b.label)).map((t) => (
                               <option key={t.key} value={t.key}>{t.label}</option>
                             ))}
                             <option value="">Cancel</option>
@@ -2203,7 +2204,7 @@ export default function CreateListing() {
                                 className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${!details['thriftType'] ? 'text-[11px] font-semibold text-gray-900 font-semibold' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none'}`}
                               >
                                 <option value="" disabled>Select type</option>
-                                {THRIFT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                                {sortAlpha(THRIFT_TYPES).map((t) => <option key={t} value={t}>{t}</option>)}
                                 <option value="">Cancel</option>
                               </select>
                               <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-800 pointer-events-none" />
@@ -2682,7 +2683,7 @@ export default function CreateListing() {
                         className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${details['damageType'] ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'} ${!details['damageType'] ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs !font-bold !text-white'}`}
                       >
                         <option value="" disabled>Damage Type</option>
-                        {damageTypeOptions.map((d) => (
+                        {sortAlpha(damageTypeOptions).map((d) => (
                           <option key={d} value={d}>{d}</option>
                         ))}
                         <option value="">Cancel</option>
@@ -2720,7 +2721,7 @@ export default function CreateListing() {
                         className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${details['functionalStatus'] ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'} ${!details['functionalStatus'] ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs !font-bold !text-white'}`}
                       >
                         <option value="" disabled>Functional Status</option>
-                        {functionalStatusOptions.map((f) => (
+                        {sortAlpha(functionalStatusOptions).map((f) => (
                           <option key={f} value={f}>{f}</option>
                         ))}
                         <option value="">Cancel</option>
@@ -3136,8 +3137,8 @@ export default function CreateListing() {
           {step === totalSteps - 1 && (
             <div className="mt-6">
               <Label htmlFor="listing-mobile" className="text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
-                <Phone className="h-3 w-3" />
-                Mobile Number <span className="text-slate-400 font-normal">(Optional)</span>
+                <Phone className="h-3.5 w-3.5 fill-black text-black" strokeWidth={2.5} />
+                <span className="text-[9px] font-medium text-slate-500">(Optional)</span>
               </Label>
               <div className="flex gap-1.5 mt-1.5">
                 {/* India only — the country code is fixed, not selectable */}
