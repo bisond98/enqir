@@ -72,6 +72,7 @@ import {
   HandHeart,
   HardHat,
   HeartPulse,
+  Droplet,
   Home,
   IndianRupee,
   Landmark,
@@ -188,6 +189,7 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
   'gaming-recreation': Gamepad2,
   'government-public': Building2,
   'health-beauty': HeartPulse,
+  blood: Droplet,
   'insurance-services': ShieldCheck,
   jobs: Briefcase,
   'jewelry-accessories': Gem,
@@ -1638,7 +1640,7 @@ export default function CreateListing() {
                           // The bicycle year and the jobs "Listing for" pick add no
                           // label: their placeholder names them, and the node stays in
                           // place so the spacing does not move.
-                          <p className={`absolute left-0 right-0 top-full text-[8px] font-bold text-black mt-1 text-center pointer-events-none tracking-wide ${(category === 'bicycles' && f.key === 'year') || f.key === 'jobListingFor' || f.key === 'diecastType' ? 'invisible' : ''}`}>{f.label}</p>
+                          <p className={`absolute left-0 right-0 top-full text-[8px] font-bold text-black mt-1 text-center pointer-events-none tracking-wide ${(category === 'bicycles' && f.key === 'year') || f.key === 'jobListingFor' || f.key === 'diecastType' || f.key === 'bloodGroup' ? 'invisible' : ''}`}>{f.label}</p>
                         )}
                         {f.key === 'cleaningTypes' ? (() => {
                           // A native dropdown (so it pops open like Brand/Model)
@@ -1795,6 +1797,12 @@ export default function CreateListing() {
                                   setDetail('storage', '');
                                   const unknownMobile = e.target.value === MOBILE_OTHER || details['brand'] === MOBILE_OTHER;
                                   setTitle(unknownMobile ? '' : [details['brand'], e.target.value].filter(Boolean).join(' '));
+                                }
+                                // Blood: the picked group names the listing —
+                                // "Available A+ blood type" — and clearing it
+                                // empties the title again.
+                                if (f.key === 'bloodGroup' && category === 'blood') {
+                                  setTitle(e.target.value ? `Available ${e.target.value} blood type` : '');
                                 }
                                 // Bicycles: type -> brand -> model, and the picks name
                                 // the listing the way laptop brand and model do.

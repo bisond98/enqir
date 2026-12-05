@@ -12,7 +12,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { MapLocationPickerLazy as MapLocationPicker } from "@/components/MapLocationPickerLazy";
 import type { MapLocationAddress } from "@/types/mapLocation";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CalendarIcon, Shield, CheckCircle, ArrowLeft, Crown, Send, Upload, ChevronDown, X, Bot, Loader2, Pen, Rocket, Check, Briefcase, User, Wrench, Tractor, Landmark, Palette, Car, Baby, BookOpen, Flower2, Bike, Users, Smartphone, Trophy, HardHat, GraduationCap, Monitor, Headphones, Film, PartyPopper, Shirt, UtensilsCrossed, Gamepad2, Building2, HeartPulse, Sofa, ShieldCheck, Gem, Scale, Megaphone, Stamp, HandHeart, PawPrint, Factory, Home, Truck, Zap, Lock, MapPin, Mic, Camera, Dumbbell, TreePine, FileText, Sparkles, MoreHorizontal, Music, ChevronRight, ChevronLeft, IndianRupee, Search, Type, AlignLeft, LayoutGrid, Package, Tag, CheckCircle2, LogIn, UserPlus, UserSearch, Phone, Fuel, Footprints, Globe, Watch, Laptop } from "lucide-react";
+import { CalendarIcon, Shield, CheckCircle, ArrowLeft, Crown, Send, Upload, ChevronDown, X, Bot, Loader2, Pen, Rocket, Check, Briefcase, User, Wrench, Tractor, Landmark, Palette, Car, Baby, BookOpen, Flower2, Bike, Users, Smartphone, Trophy, HardHat, GraduationCap, Monitor, Headphones, Film, PartyPopper, Shirt, UtensilsCrossed, Gamepad2, Building2, HeartPulse, Droplet, Sofa, ShieldCheck, Gem, Scale, Megaphone, Stamp, HandHeart, PawPrint, Factory, Home, Truck, Zap, Lock, MapPin, Mic, Camera, Dumbbell, TreePine, FileText, Sparkles, MoreHorizontal, Music, ChevronRight, ChevronLeft, IndianRupee, Search, Type, AlignLeft, LayoutGrid, Package, Tag, CheckCircle2, LogIn, UserPlus, UserSearch, Phone, Fuel, Footprints, Globe, Watch, Laptop } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -38,7 +38,7 @@ import VerificationStatus from "@/components/VerificationStatus";
 import TimeLimitSelector from "@/components/TimeLimitSelector";
 import { PAYMENT_PLANS, PaymentPlan } from "@/config/paymentPlans";
 import { PET_TYPES, PET_TRAINING_OPTIONS, petBreedsFor, OFFICE_SUPPLIES_SUBCATEGORIES } from "@/constants/petsCatalog";
-import { APP_CATEGORIES, filterCategoriesBySearch, ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, ACCOMMODATION_GENDER_OPTIONS, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, DIECAST_MODEL_TYPES, DIECAST_MODELS_SUBCATEGORY, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES, PHOTOGRAPHY_SUBCATEGORIES, REAL_ESTATE_SERVICES_SUBCATEGORIES, RENEWABLE_ENERGY_SUBCATEGORIES, SECURITY_SUBCATEGORIES, SOUVENIRS_SUBCATEGORIES, SPORTS_SUBCATEGORIES, TECHNOLOGY_SUBCATEGORIES, TOOLS_EQUIPMENT_SUBCATEGORIES, TRANSPORTATION_SUBCATEGORIES, TRAVEL_SUBCATEGORIES, TUTORING_SUBCATEGORIES, VINTAGE_SUBCATEGORIES, WASTE_MANAGEMENT_SUBCATEGORIES, WEDDING_SUBCATEGORIES, DIGITAL_IT_SUBCATEGORIES } from "@/constants/categories";
+import { APP_CATEGORIES, filterCategoriesBySearch, BLOOD_GROUPS, ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, ACCOMMODATION_GENDER_OPTIONS, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, DIECAST_MODEL_TYPES, DIECAST_MODELS_SUBCATEGORY, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES, PHOTOGRAPHY_SUBCATEGORIES, REAL_ESTATE_SERVICES_SUBCATEGORIES, RENEWABLE_ENERGY_SUBCATEGORIES, SECURITY_SUBCATEGORIES, SOUVENIRS_SUBCATEGORIES, SPORTS_SUBCATEGORIES, TECHNOLOGY_SUBCATEGORIES, TOOLS_EQUIPMENT_SUBCATEGORIES, TRANSPORTATION_SUBCATEGORIES, TRAVEL_SUBCATEGORIES, TUTORING_SUBCATEGORIES, VINTAGE_SUBCATEGORIES, WASTE_MANAGEMENT_SUBCATEGORIES, WEDDING_SUBCATEGORIES, DIGITAL_IT_SUBCATEGORIES } from "@/constants/categories";
 import { THRIFT_GENDERS, THRIFT_TYPES, thriftItemsFor, thriftSizesFor } from "@/constants/thriftClothing";
 import { categoriesRequireImage } from "@/lib/imageRequiredCategories";
 import { MOBILE_OTHER, getMobileModels } from "@/constants/mobileCatalog";
@@ -385,6 +385,8 @@ const DEADLINE_STEP = 5;
     return () => clearInterval(t);
   }, [title]);
   const [description, setDescription] = useState("");
+  // Blood: the group picked on the Description step (blood category only).
+  const [bloodGroup, setBloodGroup] = useState("");
   const [category, setCategory] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [categoriesPopoverOpen, setCategoriesPopoverOpen] = useState(false);
@@ -570,6 +572,7 @@ const DEADLINE_STEP = 5;
     selectedCategories.includes('government-public') ||
     (category || '').toLowerCase().includes('government');
   const isHealth = selectedCategories.includes('health-beauty') || (category || '').toLowerCase() === 'health-beauty';
+  const isBlood = selectedCategories.includes('blood') || (category || '').toLowerCase() === 'blood';
   const isHome = selectedCategories.includes('home') || (category || '').toLowerCase() === 'home';
   const isIndustrial =
     selectedCategories.includes('raw-materials-industrial') ||
@@ -1728,6 +1731,8 @@ const DEADLINE_STEP = 5;
             ...(diecastType && { diecastType }),
             ...(isPets && petBreed && { petBreed }),
             ...(isPets && petTraining && { petTraining }),
+          ...(isBlood && bloodGroup && { bloodGroup }),
+            ...(isBlood && bloodGroup && { bloodGroup }),
             ...(laptopDetails.brand && { laptopBrand: laptopDetails.brand }),
             ...(laptopModelValue && { laptopModel: laptopModelValue }),
             ...(watchBrandValue && { watchBrand: watchBrandValue }),
@@ -1919,6 +1924,7 @@ const DEADLINE_STEP = 5;
           ...(diecastType && { diecastType }),
           ...(isPets && petBreed && { petBreed }),
           ...(isPets && petTraining && { petTraining }),
+          ...(isBlood && bloodGroup && { bloodGroup }),
           ...(laptopDetails.brand && { laptopBrand: laptopDetails.brand }),
           ...(laptopModelValue && { laptopModel: laptopModelValue }),
           ...(watchBrandValue && { watchBrand: watchBrandValue }),
@@ -2137,6 +2143,7 @@ const DEADLINE_STEP = 5;
           ...(diecastType && { diecastType }),
           ...(isPets && petBreed && { petBreed }),
           ...(isPets && petTraining && { petTraining }),
+          ...(isBlood && bloodGroup && { bloodGroup }),
           ...(laptopDetails.brand && { laptopBrand: laptopDetails.brand }),
           ...(laptopModelValue && { laptopModel: laptopModelValue }),
           ...(watchBrandValue && { watchBrand: watchBrandValue }),
@@ -2461,6 +2468,7 @@ const DEADLINE_STEP = 5;
     "gaming-recreation": Gamepad2,
     "government-public": Building2,
     "health-beauty": HeartPulse,
+    "blood": Droplet,
     "home-furniture": Sofa,
     "insurance-services": ShieldCheck,
     "jobs": Briefcase,
@@ -2539,6 +2547,7 @@ const DEADLINE_STEP = 5;
     setDeadline(null);
     setNotes('');
     setSubcategory('');
+    setBloodGroup('');
     setVehicleDetails({ type: '', brand: '', model: '', year: '', variant: '', transmission: '', fuelType: '' });
     setMobileDetails({ brand: '', model: '', ram: '', memory: '' });
     setBicycleDetails({ subcategory: '', brand: '', model: '', year: '', frames: '', parts: '', accessories: '', storage: '', repair: '' });
@@ -2929,6 +2938,7 @@ const DEADLINE_STEP = 5;
           ...(diecastType && { diecastType }),
           ...(isPets && petBreed && { petBreed }),
           ...(isPets && petTraining && { petTraining }),
+          ...(isBlood && bloodGroup && { bloodGroup }),
           ...(laptopDetails.brand && { laptopBrand: laptopDetails.brand }),
           ...(laptopModelValue && { laptopModel: laptopModelValue }),
           ...(watchBrandValue && { watchBrand: watchBrandValue }),
@@ -4208,6 +4218,45 @@ const DEADLINE_STEP = 5;
                           </div>
                         </div>
                       )}
+                      {/* Blood: the group the enquiry is for, picked on the
+                          Description step. Stored as details.bloodGroup. */}
+                      {isBlood && (
+                        <div className="mb-4">
+                          <div className="relative">
+                            <select
+                              id="enquiry-blood-group"
+                              aria-label="Choose a blood group"
+                              value={bloodGroup}
+                              onChange={(e) => {
+                                const group = e.target.value;
+                                setBloodGroup(group);
+                                // The pick names the enquiry — "Need A+ blood type".
+                                setTitle(group ? `Need ${group} blood type` : '');
+                                // And writes the requirement into the description box;
+                                // anything the buyer typed there is left alone.
+                                const line = group ? `Needed ${group} blood type` : '';
+                                setDescription((prev) =>
+                                  !prev.trim() || /^Needed .+ blood type$/.test(prev.trim()) ? line : prev
+                                );
+                              }}
+                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${bloodGroup
+                                ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
+                                : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
+                            >
+                              <option value="">Blood group</option>
+                              {BLOOD_GROUPS.map((g) => (
+                                <option key={g} value={g} className="bg-white text-black">{g}</option>
+                              ))}
+                            </select>
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${bloodGroup ? 'bg-white text-black' : 'bg-black text-white'}`}
+                            >
+                              <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
+                            </span>
+                          </div>
+                        </div>
+                      )}
                       {/* Subcategory — Electronics / Agriculture (description step).
                           Bicycles skip it: their own "Bicycle type" picker below
                           already carries the same list and drives brand/model. */}
@@ -5097,7 +5146,7 @@ const DEADLINE_STEP = 5;
                                   : 'Specifications, requirements, timeline...'
                               }
                               maxLength={MAX_DESC_CHARS}
-                              className="wizard-desc-box rounded-[12px] min-h-[128px] sm:min-h-[148px] text-base bg-white border-[1.5px] border-slate-200 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 min-touch pl-4 pr-14 py-3 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] resize-y"
+                              className={`wizard-desc-box rounded-[12px] min-h-[128px] sm:min-h-[148px] text-base bg-white border-[1.5px] border-slate-200 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 min-touch pl-4 pr-14 py-3 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] resize-y ${bloodGroup ? '!font-bold' : ''}`}
                               autoFocus={canAutoFocus()}
                             />
                           </div>

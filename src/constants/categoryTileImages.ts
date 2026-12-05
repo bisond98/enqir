@@ -35,6 +35,7 @@ export const CATEGORY_TILE_IMAGES: Record<string, string> = {
   'garden-outdoor': '/images/categories/garden-outdoor-dark.jpg',
   'government-public': '/images/categories/government-public-dark.jpg',
   'health-beauty': '/images/categories/health-beauty-dark.jpg',
+  'blood': '/images/categories/blood-dark.jpg',
   'home': '/images/categories/home-dark.jpg',
   'raw-materials-industrial': '/images/categories/raw-materials-industrial-dark.jpg',
   'insurance-services': '/images/categories/insurance-services-dark.jpg',

@@ -51,6 +51,7 @@ export const APP_CATEGORIES: AppCategory[] = [
   { value: 'gaming-recreation', label: 'Gaming' },
   { value: 'government-public', label: 'Government' },
   { value: 'health-beauty', label: 'Health' },
+  { value: 'blood', label: 'Blood' },
   { value: 'insurance-services', label: 'Insurance' },
   { value: 'jobs', label: 'Jobs' },
   { value: 'jewelry-accessories', label: 'Jewelry' },
@@ -1138,6 +1139,8 @@ export const GOVERNMENT_SUBCATEGORIES: string[] = [
   'Government Events & Public Consultations',
   'Other Government Services & Opportunities',
 ];
+
+export const BLOOD_GROUPS: string[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Rh-null'];
 
 // Health subcategory — the dropdown shown in the Description step of both forms
 // when Health is the chosen category. Stored as details.subcategory.

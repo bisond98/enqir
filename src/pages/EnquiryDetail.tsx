@@ -119,7 +119,7 @@ interface Enquiry {
   idBackImage?: string;
   isProfileVerified?: boolean;
   userVerified?: boolean;
-  details?: { brand?: string; year?: string; variant?: string; transmission?: string; fuelType?: string; mobileBrand?: string; mobileModel?: string; ram?: string; memory?: string; jobDirection?: string; skills?: string; experience?: string; jobType?: string; workMode?: string; education?: string; stream?: string; listingType?: string; landArea?: string; builtUpArea?: string; houseArea?: string; houseBhk?: string; subcategory?: string; diecastType?: string; petBreed?: string; petTraining?: string; laptopBrand?: string; laptopModel?: string; laptopProcessor?: string; laptopStorage?: string; cameraBrand?: string; cameraModel?: string; audioBrand?: string; audioModel?: string; sneakerBrand?: string; sneakerAudience?: string; sneakerModel?: string; sneakerSize?: string } | null;
+  details?: { brand?: string; year?: string; variant?: string; transmission?: string; fuelType?: string; mobileBrand?: string; mobileModel?: string; ram?: string; memory?: string; jobDirection?: string; skills?: string; experience?: string; jobType?: string; workMode?: string; education?: string; stream?: string; listingType?: string; landArea?: string; builtUpArea?: string; houseArea?: string; houseBhk?: string; subcategory?: string; diecastType?: string; petBreed?: string; petTraining?: string; bloodGroup?: string; laptopBrand?: string; laptopModel?: string; laptopProcessor?: string; laptopStorage?: string; cameraBrand?: string; cameraModel?: string; audioBrand?: string; audioModel?: string; sneakerBrand?: string; sneakerAudience?: string; sneakerModel?: string; sneakerSize?: string } | null;
 }
 
 interface UserProfile {
@@ -718,7 +718,7 @@ const EnquiryDetail = () => {
     if (!deadline) return null;
     try {
       const deadlineDate = deadline.toDate ? deadline.toDate() : new Date(deadline);
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       const month = months[deadlineDate.getMonth()];
       const day = deadlineDate.getDate();
       const year = deadlineDate.getFullYear();
@@ -948,8 +948,6 @@ const EnquiryDetail = () => {
   const locationLine = enquiryAddressText || enquiry.location || '';
   // Collapse runs of blank lines so long, pasted descriptions stay readable.
   const descriptionText = String(enquiry.description ?? '').replace(/\n{3,}/g, '\n\n').trim();
-  // Same name the posted-by tile shows — used to personalise the Connect button.
-  const posterHandle = posterProfile?.username?.trim() || shortUserId(enquiry.userId);
   const locationMapsUrl = hasMapPoint
     ? `https://www.google.com/maps/search/?api=1&query=${mapLat},${mapLng}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enquiry.location || locationLine)}`;
@@ -1196,6 +1194,7 @@ const EnquiryDetail = () => {
                         // Pets: the breed (no label, like the pet type) and the training.
                         d.petBreed && { label: null, value: String(d.petBreed), subcategory: true },
                         d.petTraining && { label: 'Training', value: String(d.petTraining) },
+                        d.bloodGroup && { label: 'Blood group', value: String(d.bloodGroup), highlight: true },
                       ].filter(Boolean) as any[];
                       if (chips.length === 0) return null;
                       const GearShifterIcon = ({ className = "" }: { className?: string }) => (
@@ -1333,9 +1332,9 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? 'relative mx-3 mt-3 flex items-center rounded-full bg-[#E3EDFF] px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-[#2F7CF6]/10' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative mx-3 mt-3 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-[#CFE2FB] px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-[#2F7CF6]/15' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
-                    <div className={plainLayout ? 'flex min-w-0 flex-1 items-center gap-4' : 'flex items-center gap-3'}>
+                    <div className={plainLayout ? 'flex min-w-0 items-center gap-4' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
                         <span className={discCls}>
                         <IndianRupee className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
@@ -1345,7 +1344,7 @@ const EnquiryDetail = () => {
                         {plainLayout && (
                           <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-transparent px-0 py-0 font-chip text-[8.5px] font-semibold uppercase leading-none tracking-[0.1em] text-black shadow-none">{budgetLabel}</span>
                         )}
-                        <p className={plainLayout ? 'ml-auto min-w-0 whitespace-nowrap text-right font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
+                        <p className={plainLayout ? 'min-w-0 whitespace-nowrap text-left font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
                         </p>
                       </div>
@@ -1408,43 +1407,28 @@ const EnquiryDetail = () => {
                   </div>
 
                   {/* Posted + expiry — one bar, two halves split by a hairline */}
-                  <div className={plainLayout ? "mx-3 mt-3 rounded-[24px] bg-white p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-inset ring-black/[0.22]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
-                    <div className="grid grid-cols-2 divide-x divide-black/[0.07]">
-                      {/* Posted On */}
-                      <div className="flex items-start gap-2 px-2 py-2">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_4px_10px_-4px_rgba(225,29,46,0.7)]">
-                          <Calendar className="h-[17px] w-[17px] text-white" aria-hidden="true" strokeWidth={2} />
-                        </span>
-                        <div className="min-w-0 pt-[11px]">
-                          <p className="text-[10.5px] font-medium leading-none tracking-[-0.005em] text-black/50">Posted On</p>
-                          <p className="mt-1.5 whitespace-nowrap text-[11.5px] font-bold leading-[1.3] tracking-[-0.01em] text-black" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
-                            {enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}
-                          </p>
-                        </div>
-                      </div>
-
+                  <div className={plainLayout ? "mx-3 mt-3 rounded-[24px] bg-[#B3121F] p-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)] ring-1 ring-inset ring-white/25" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
+                    <div className="grid grid-cols-1">
                       {/* Expires In — deadline date above the live countdown */}
-                      <div className="flex items-start gap-2 px-2 py-2">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_4px_10px_-4px_rgba(225,29,46,0.7)]">
-                          <Clock className="h-[17px] w-[17px] text-white" aria-hidden="true" strokeWidth={2} />
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-2">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_10px_-4px_rgba(0,0,0,0.35)]">
+                          <Clock className="h-[17px] w-[17px] text-[#B3121F]" aria-hidden="true" strokeWidth={2.2} />
                         </span>
-                        <div className="min-w-0 pt-[11px]">
-                          <p className="text-[10.5px] font-medium leading-none tracking-[-0.005em] text-black/50">Expires In</p>
-                          {enquiry.deadline ? (
-                            <>
-                              <p className="mt-1.5 whitespace-nowrap text-[11.5px] font-bold leading-[1.3] tracking-[-0.01em] text-black">{formatDeadlineReadable(enquiry.deadline)}</p>
-                              <div className="mt-1.5">
-                                <CountdownTimer
-                                  deadline={enquiry.deadline}
-                                  showIcon={false}
-                                  className="[&>div]:!rounded-full [&>div]:!border-0 [&>div]:!bg-[#B3121F] [&>div]:!px-2.5 [&>div]:!py-1 [&>div]:!text-[11px] [&>div]:!font-bold [&>div]:!text-white"
-                                />
-                              </div>
-                            </>
-                          ) : (
-                            <p className="mt-2 text-[12.5px] font-medium leading-[1.25] text-black/45">No deadline</p>
-                          )}
-                        </div>
+                        <p className="text-[11px] font-bold leading-none tracking-[0.01em] text-white">Expires In</p>
+                        {enquiry.deadline ? (
+                          <>
+                            <p className="min-w-0 flex-1 whitespace-nowrap px-1 text-center text-[11.5px] font-bold leading-[1.3] tracking-[-0.01em] text-white">{formatDeadlineReadable(enquiry.deadline)}</p>
+                            <div className="shrink-0">
+                              <CountdownTimer
+                                deadline={enquiry.deadline}
+                                showIcon={false}
+                                className="[&>div]:!rounded-full [&>div]:!border-0 [&>div]:!bg-white [&>div]:!px-2.5 [&>div]:!py-1 [&>div]:!text-[11px] [&>div]:!font-bold [&>div]:!text-[#B3121F]"
+                              />
+                            </div>
+                          </>
+                        ) : (
+                          <p className="text-[12.5px] font-medium leading-[1.25] text-white/80">No deadline</p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1519,18 +1503,23 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Posted by + share — row of the card, above the Connect block */}
-                  <div className="relative mx-3 mt-3 flex items-center justify-between gap-2">
-                    <div className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-white px-3 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/[0.22]">
-                      <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
+                  <div className="relative mx-3 mt-3 flex items-center justify-end gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-neutral-200 px-2 py-2 text-[9px] font-medium tracking-[0.01em] text-neutral-600 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/25" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
+                      Posted On <span className="ml-1 font-semibold text-neutral-900">{enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}</span>
+                    </span>
+                    <div className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-neutral-200 px-2 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/25">
+                      <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                         {posterProfile?.profilePicture ? (
                           <img loading="lazy" decoding="async" src={posterProfile.profilePicture} alt="" className="h-full w-full object-cover" />
                         ) : (
-                          <User className="h-[10px] w-[10px] text-white fill-white" />
+                          <User className="h-[8px] w-[8px] text-white fill-white" />
                         )}
                       </span>
-                      <p className="min-w-0 truncate text-[11px] font-normal tracking-[0.01em] text-neutral-500">
-                        Posted by <span className="font-semibold text-neutral-900">{posterProfile?.username?.trim() || shortUserId(enquiry.userId)}</span>
+                      <p className="min-w-0 truncate text-[9px] font-normal tracking-[0.01em] text-neutral-600">
+                        Posted by <span className="font-semibold text-neutral-800">{posterProfile?.username?.trim() || shortUserId(enquiry.userId)}</span>
                       </p>
+                    </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {enquiry.status && enquiry.status !== 'live' && <span className="scale-90">{getStatusBadge(enquiry.status)}</span>}
@@ -1539,9 +1528,9 @@ const EnquiryDetail = () => {
                         onClick={(e) => openShareMenu(e.currentTarget)}
                         aria-label="Share enquiry"
                         title="Share"
-                        className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#14532D] text-white transition-colors hover:bg-[#1A6B3A] active:scale-95 touch-manipulation"
+                        className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#14532D] text-white transition-colors hover:bg-[#1A6B3A] active:scale-95 touch-manipulation"
                       >
-                        <Share2 className="h-[15px] w-[15px] text-white" strokeWidth={2} />
+                        <Share2 className="h-[19px] w-[19px] text-white" strokeWidth={2} />
                       </button>
                     </div>
                   </div>
@@ -1632,7 +1621,7 @@ const EnquiryDetail = () => {
                               </div>
                             ) : (
                               <div className="flex items-center justify-center space-x-2 relative z-10">
-                                <span className="max-w-[240px] truncate text-white">{isExpired ? 'Enquiry Expired' : `Connect ${posterHandle}`}</span>
+                                <span className="max-w-[240px] truncate text-white">{isExpired ? 'Enquiry Expired' : 'Connect'}</span>
                               </div>
                             )}
                           </Button>

@@ -7,7 +7,8 @@ import {
   Film, PartyPopper, Shirt, UtensilsCrossed, Gamepad2, Building2, HeartPulse,
   ShieldCheck, Gem, Scale, Megaphone, Stamp, HandHeart, PawPrint, Factory,
   Home, Zap, Lock, MapPin, Dumbbell, Truck, Mic, Camera, TreePine, FileText,
-  Sparkles, Music, MoreHorizontal, LayoutGrid, Footprints, Watch, Headphones} from "lucide-react";
+  Sparkles, Music, MoreHorizontal, LayoutGrid, Footprints, Watch, Headphones,
+  Droplet} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -44,6 +45,7 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   "gaming-recreation": Gamepad2,
   "government-public": Building2,
   "health-beauty": HeartPulse,
+  "blood": Droplet,
   "home-furniture": Sofa,
   "insurance-services": ShieldCheck,
   "jobs": Briefcase,

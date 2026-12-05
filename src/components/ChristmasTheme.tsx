@@ -1,8 +1,7 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 
 export const ChristmasTheme = ({ children }: { children: React.ReactNode }) => {
   const [isActive, setIsActive] = useState(false);
-  const [isLandingPage, setIsLandingPage] = useState(false);
 
   useEffect(() => {
     // Auto-activate between Dec 1 - Jan 7
@@ -20,79 +19,9 @@ export const ChristmasTheme = ({ children }: { children: React.ReactNode }) => {
     } else {
       setIsActive(computeActive());
     }
-    
-    // Check if we're on landing page using window.location
-    const checkLandingPage = () => {
-      setIsLandingPage(window.location.pathname === '/');
-    };
-    
-    checkLandingPage();
-    
-    // Listen for route changes
-    const handlePopState = () => {
-      checkLandingPage();
-    };
-    
-    window.addEventListener('popstate', handlePopState);
-    
-    // Check periodically in case of programmatic navigation (reduced from 100ms to save battery/CPU)
-    const interval = setInterval(checkLandingPage, 10000);
-    
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-      clearInterval(interval);
-    };
   }, []);
-
-  // Memoize snowflake data to ensure consistency across environments
-  // Use a seeded random function for consistent results
-  const seededRandom = (seed: number) => {
-    let value = seed;
-    return () => {
-      value = (value * 9301 + 49297) % 233280;
-      return value / 233280;
-    };
-  };
-
-  const landingSnowflakes = useMemo(() => {
-    const random = seededRandom(54321); // Fixed seed for consistency (different from header)
-    return [...Array(50)].map((_, i) => ({
-      id: i,
-      left: random() * 100,
-      animationDelay: random() * 5,
-      animationDuration: 3 + random() * 5,
-      fontSize: 2 + random() * 2 // Reduced to 2-4px
-    }));
-  }, []); // Empty dependency array - only generate once
 
   if (!isActive) return <>{children}</>;
 
-  return (
-    <div className={`christmas-theme ${isLandingPage ? 'full-screen-snow' : 'header-only-snow'}`}>
-      {/* Full screen snowflakes - only on landing page */}
-      {isLandingPage && (
-        <div className="snowflakes" aria-hidden="true">
-          {landingSnowflakes.map((snowflake) => (
-            <div 
-              key={snowflake.id} 
-              className="snowflake" 
-              style={{
-                left: `${snowflake.left}%`,
-                animationDelay: `${snowflake.animationDelay}s`,
-                animationDuration: `${snowflake.animationDuration}s`,
-                fontSize: `${snowflake.fontSize}px`
-              }}
-            >
-              ❄
-            </div>
-          ))}
-        </div>
-      )}
-      
-      {/* Subtle border decorations */}
-      
-      {children}
-    </div>
-  );
+  return <div className="christmas-theme">{children}</div>;
 };
-
