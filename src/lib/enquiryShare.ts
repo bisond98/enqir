@@ -59,6 +59,12 @@ const isPetEnquiry = (enquiry: ShareableEnquiry): boolean =>
     (c) => c && c.toLowerCase().includes('pet')
   );
 
+/** Blood enquiries are always urgent — the ask is for a donor right now. */
+const isBloodEnquiry = (enquiry: ShareableEnquiry): boolean =>
+  [enquiry.category, ...(enquiry.categories || [])].some(
+    (c) => c === 'blood' || (c || '').toLowerCase().includes('blood')
+  );
+
 /** Accommodation enquiries are stays — rent-style wording fits best. */
 const isAccommodationEnquiry = (enquiry: ShareableEnquiry): boolean =>
   [enquiry.category, ...(enquiry.categories || [])].some(
@@ -240,17 +246,19 @@ export const buildEnquiryShareText = (enquiry: ShareableEnquiry, url: string): s
   const parts: string[] = [];
   const job = isJobEnquiry(enquiry);
   const seeking = job && enquiry.details?.jobDirection === 'seeking';
+  // A blood ask always carries URGENT, whether or not the poster flagged it
+  const urgent = enquiry.isUrgent || isBloodEnquiry(enquiry);
 
   // Headline: jobs get direction-specific prefixes; everything else is WANTED
   if (seeking) {
-    parts.push(`${enquiry.isUrgent ? '⚡ URGENT — ' : ''}💼 SEEKING WORK: ${enquiry.title}`);
+    parts.push(`${urgent ? '⚡ URGENT — ' : ''}💼 SEEKING WORK: ${enquiry.title}`);
   } else if (job) {
-    parts.push(`${enquiry.isUrgent ? '⚡ URGENT — ' : ''}👋 HIRING: ${enquiry.title}`);
+    parts.push(`${urgent ? '⚡ URGENT — ' : ''}👋 HIRING: ${enquiry.title}`);
   } else if (isThriftEnquiry(enquiry)) {
     // Thrift wants read as a hunt for a second-hand find, not a plain WANTED ad
-    parts.push(`${enquiry.isUrgent ? '⚡ URGENT — ' : ''}LOOKING TO THRIFT: ${enquiry.title}`);
+    parts.push(`${urgent ? '⚡ URGENT — ' : ''}LOOKING TO THRIFT: ${enquiry.title}`);
   } else {
-    parts.push(`${enquiry.isUrgent ? '⚡ URGENT — ' : ''}🔎 WANTED: ${enquiry.title}${estateDealSuffix(enquiry)}`);
+    parts.push(`${urgent ? '⚡ URGENT — ' : ''}🔎 WANTED: ${enquiry.title}${estateDealSuffix(enquiry)}`);
   }
 
   const facts: string[] = [];

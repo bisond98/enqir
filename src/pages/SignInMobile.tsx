@@ -513,7 +513,7 @@ const SignInMobile = () => {
                       setPhoneDigits(formatDigits(digits));
                     }}
                     onKeyDown={(e) => { if (e.key === 'Enter') handleSendOtp(); }}
-                    className="w-full h-12 sm:h-14 min-h-[48px] rounded-[12px] border-[1.5px] border-slate-200 bg-white pl-11 pr-4 text-base font-medium text-slate-900 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] focus:outline-none transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] placeholder:text-center"
+                    className="w-full h-[50px] sm:h-[52px] min-h-[50px] rounded-[12px] border-[1.5px] border-black/30 bg-white pl-11 pr-4 text-base font-medium text-slate-900 shadow-none hover:border-black/50 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus:outline-none transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] placeholder:text-center"
                     style={{ fontSize: '16px' }}
                     autoFocus
                   />
@@ -524,7 +524,7 @@ const SignInMobile = () => {
               <button
                 onClick={handleSendOtp}
                 disabled={loading || phoneDigits.replace(/\D/g, "").length !== maxDigits}
-                className="w-full h-14 sm:h-16 min-h-[52px] flex items-center justify-center gap-3 border border-slate-300 bg-gradient-to-b from-blue-500 to-blue-700 text-white font-bold text-base sm:text-lg rounded-xl shadow-[0_4px_0_0_rgba(0,0,0,0.18),0_6px_12px_rgba(0,0,0,0.10)] hover:shadow-[0_5px_0_0_rgba(0,0,0,0.18),0_8px_16px_rgba(0,0,0,0.12)] hover:translate-y-[-1px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.18),0_3px_6px_rgba(0,0,0,0.10)] active:translate-y-[2px] transition-all duration-200 transform disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                className="w-full h-14 sm:h-16 min-h-[52px] flex items-center justify-center gap-3 border border-slate-300 bg-gradient-to-b from-blue-500 to-blue-700 text-white font-bold text-base sm:text-lg rounded-xl shadow-none hover:shadow-none active:shadow-none transition-colors duration-200 transform disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
               >
                 {loading ? (
                   <>
