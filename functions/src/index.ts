@@ -12,7 +12,7 @@ const initializeSendGrid = (): boolean => {
   if (sendGridInitialized) return true;
   
   try {
-    const sendGridApiKey = functions.config().sendgrid?.api_key;
+    const sendGridApiKey = process.env.SENDGRID_API_KEY;
     if (sendGridApiKey) {
       sgMail.setApiKey(sendGridApiKey);
       sendGridInitialized = true;
@@ -34,14 +34,15 @@ const Razorpay = require("razorpay");
 // Initialize Razorpay lazily (only when needed)
 const getRazorpayInstance = (): any => {
   try {
-    const razorpayConfig = functions.config().razorpay;
-    if (!razorpayConfig || !razorpayConfig.key_id || !razorpayConfig.key_secret) {
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keyId || !keySecret) {
       console.error("❌ Razorpay credentials not configured in Firebase Functions");
-      throw new Error("Razorpay credentials not configured. Please run: firebase functions:config:set razorpay.key_id=\"YOUR_KEY\" razorpay.key_secret=\"YOUR_SECRET\"");
+      throw new Error("Razorpay credentials not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in functions/.env");
     }
     const razorpay = new Razorpay({
-      key_id: razorpayConfig.key_id,
-      key_secret: razorpayConfig.key_secret,
+      key_id: keyId,
+      key_secret: keySecret,
     });
     console.log("✅ Razorpay initialized successfully");
     return razorpay;
@@ -351,8 +352,15 @@ export const verifyRazorpayPayment = functions.https.onRequest(async (req, res):
       return;
     }
 
-    // Get Razorpay key secret from functions config
-    const razorpayKeySecret = functions.config().razorpay.key_secret;
+    // Get Razorpay key secret from the functions environment
+    const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!razorpayKeySecret) {
+      res.status(500).json({
+        success: false,
+        error: "Razorpay credentials are not configured on the server",
+      });
+      return;
+    }
 
     // Verify signature
     const text = `${razorpay_order_id}|${razorpay_payment_id}`;
