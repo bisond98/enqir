@@ -607,7 +607,7 @@ export function MapLocationPicker({
         <Button
           type="button"
           variant="outline"
-          className="!w-full !h-14 sm:!h-16 !text-base !font-black !bg-green-600 hover:!bg-green-700 !text-white !rounded-2xl !border-0 !shadow-none !transition-all !duration-150 disabled:!opacity-50 !transform !relative !overflow-hidden group touch-manipulation select-none"
+          className="!w-full !h-14 sm:!h-16 !text-base !font-black !bg-[#16663A] hover:!bg-[#1A7544] !text-white !rounded-2xl !border-0 !shadow-none !transition-all !duration-150 disabled:!opacity-50 !transform !relative !overflow-hidden group touch-manipulation select-none"
           onClick={handleUseMyLocation}
           disabled={geoLoading || confirming}
         >
@@ -640,7 +640,7 @@ export function MapLocationPicker({
         {open ? (            <MapContainer
               key={mapKey}
               center={position}
-              zoom={13}
+              zoom={defaultLocation ? 13 : 4}
             className="h-full w-full z-0"
             scrollWheelZoom
             preferCanvas
@@ -750,14 +750,14 @@ export function MapLocationPicker({
             {/* The sheet's own floating close button is hidden — it sat over the
                 Use my location button. This one lives in the title row instead. */}
             <div className="flex items-center justify-between gap-3">
-              <SheetTitle className="min-w-0 truncate text-[15px] font-semibold leading-tight tracking-tight text-gray-900">{title}</SheetTitle>
+              <SheetTitle className="min-w-0 truncate text-[19px] font-black leading-tight tracking-[-0.02em] text-black">{title}</SheetTitle>
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
                 aria-label="Close"
-                className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors active:scale-95 active:bg-slate-200"
+                className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-black transition-colors active:scale-95 active:bg-slate-200"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4 text-black" strokeWidth={3} />
               </button>
             </div>
             <SheetDescription className="sr-only">
@@ -773,9 +773,9 @@ export function MapLocationPicker({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl w-[calc(100%-2rem)] sm:w-full border-2 border-black rounded-2xl p-4 sm:p-6 gap-3 [&>button:last-child]:!top-0 [&>button:last-child]:!right-2">
+      <DialogContent className="max-w-2xl w-[calc(100%-2rem)] sm:w-full border-2 border-black rounded-2xl p-4 sm:p-6 gap-3 [&>button:last-child]:!top-0 [&>button:last-child]:!right-2 [&>button:last-child]:!text-black [&>button:last-child>svg]:!opacity-100 [&>button:last-child>svg]:stroke-[3]">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold tracking-tight">{title}</DialogTitle>
+          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-black">{title}</DialogTitle>
           <DialogDescription className="sr-only">
             Use my location or pick a point on the map, then confirm.
           </DialogDescription>
