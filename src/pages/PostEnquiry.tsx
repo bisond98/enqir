@@ -389,6 +389,8 @@ const DEADLINE_STEP = 5;
   const [bloodGroup, setBloodGroup] = useState("");
   const [category, setCategory] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  // Blood asks carry no budget: the tab is hidden and its step skipped.
+  const isBloodEnquiry = category === 'blood' || selectedCategories.includes('blood');
   const [categoriesPopoverOpen, setCategoriesPopoverOpen] = useState(false);
   const [categoriesSheetOpen, setCategoriesSheetOpen] = useState(false);
   const [budget, setBudget] = useState("");
@@ -1369,12 +1371,20 @@ const DEADLINE_STEP = 5;
       }
     }
     setAnimDir('up');
-    setStep((prev) => Math.min(prev + 1, totalSteps - 1));
+    setStep((prev) => {
+      let next = prev + 1;
+      while (next < totalSteps - 1 && isBloodEnquiry && next === 4) next += 1;
+      return Math.min(next, totalSteps - 1);
+    });
   };
 
   const goBack = () => {
     setAnimDir('down');
-    setStep((prev) => Math.max(prev - 1, 0));
+    setStep((prev) => {
+      let next = prev - 1;
+      while (next > 0 && isBloodEnquiry && next === 4) next -= 1;
+      return Math.max(next, 0);
+    });
   };
 
   // Real-time ID number validation
@@ -2747,7 +2757,7 @@ const DEADLINE_STEP = 5;
     // Payment required for all enquiries (no free tier)
 
     // Validate required fields
-    if (!title.trim() || !description.trim() || (selectedCategories.length === 0 && !category) || (!budget.trim() && !budgetOpenToDiscussion) || !location.trim()) {
+    if (!title.trim() || !description.trim() || (selectedCategories.length === 0 && !category) || (!isBloodEnquiry && !budget.trim() && !budgetOpenToDiscussion) || !location.trim()) {
       alert('Please fill in all required fields (title, description, categories, budget, location).');
       return;
     }
@@ -3388,7 +3398,7 @@ const DEADLINE_STEP = 5;
                 <div
                   className="h-full rounded-full transition-all duration-500 ease-out"
                   style={{
-                    width: `${((step + 1) / totalSteps) * 100}%`,
+                    width: `${((step + 1) / (isBloodEnquiry ? totalSteps - 1 : totalSteps)) * 100}%`,
                     backgroundColor: '#15803d'
                   }}
                 />
@@ -5593,9 +5603,11 @@ const DEADLINE_STEP = 5;
                           {/* Tab 3 — Location */}
                           <PreviewChip icon={MapPin}>{location || '—'}</PreviewChip>
                           {/* Tab 4 — Budget / Salary */}
-                          <PreviewChip icon={IndianRupee} label={isJobEnquiry(selectedCategories, category) ? 'Salary' : 'Budget'} strokeWidth={3.2}>
-                            {budget ? '₹' + budget : budgetOpenToDiscussion ? 'Open to discussion' : '—'}
-                          </PreviewChip>
+                          {!isBloodEnquiry && (
+                            <PreviewChip icon={IndianRupee} label={isJobEnquiry(selectedCategories, category) ? 'Salary' : 'Budget'} strokeWidth={3.2}>
+                              {budget ? '₹' + budget : budgetOpenToDiscussion ? 'Open to discussion' : '—'}
+                            </PreviewChip>
+                          )}
                           {/* Tab 5 — Deadline & Notes */}
                           {deadline && (
                             <PreviewChip icon={CalendarIcon} label="Deadline">

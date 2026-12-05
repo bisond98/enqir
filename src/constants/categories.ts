@@ -2015,6 +2015,7 @@ export const JEWELLERY_SUBCATEGORIES: string[] = [
 // pure services and perishables. The Sell form hides its condition selector
 // for these and stores condition as empty.
 export const NO_CONDITION_CATEGORIES = new Set([
+  'blood',
   'real-estate',
   'service',
   'services',

@@ -405,8 +405,12 @@ export default function CreateListing() {
   // — Service, Musical Services, Real Estate Services, Cleaning Services
   // (New/Used makes no sense there and the step has no other fields for them).
   const CONDITION_SKIP_CATEGORIES = ['service', 'musical-services', 'real-estate-services', 'cleaning-services'];
-  const skipDetailsStep = CONDITION_SKIP_CATEGORIES.includes(category) && !isDeadlineCategory;
-  const isSkippedStep = (s: number) => skipDetailsStep && s === 4;
+  // Blood listings carry no price and no condition: the price controls are
+  // hidden (the photos on that tab stay) and the Condition tab is skipped.
+  const isBloodListing = category === 'blood' || selectedCats.includes('blood');
+  const skipDetailsStep = (CONDITION_SKIP_CATEGORIES.includes(category) || isBloodListing) && !isDeadlineCategory;
+  // Blood also skips Price & Photos: no price, and the photos tab is hidden too.
+  const isSkippedStep = (s: number) => (skipDetailsStep && s === 4) || (isBloodListing && s === 5);
   const [priceType, setPriceType] = useState<ListingPriceType>('fixed');
   const [price, setPrice] = useState<string>('');
   const [priceMin, setPriceMin] = useState<string>('');
@@ -784,8 +788,9 @@ export default function CreateListing() {
   }
 
   const totalSteps = STEPS.length;
-  // Visible steps exclude the Condition step when it's skipped (service category)
-  const visibleSteps = skipDetailsStep ? totalSteps - 1 : totalSteps;
+  // Visible steps exclude the Condition step (service category, blood) and the
+  // Price & Photos step (blood) when they are skipped.
+  const visibleSteps = totalSteps - (skipDetailsStep ? 1 : 0) - (isBloodListing ? 1 : 0);
   const progressPct = ((step + 1) / visibleSteps) * 100;
 
   const onAddImages = async (files: FileList | null) => {
@@ -863,6 +868,7 @@ export default function CreateListing() {
   };
 
   const validatePriceFields = (): boolean => {
+    if (isBloodListing) return true;
     if (priceOption === 'discussion') return true;
     if (priceType === 'discussion') return true;
     if (priceType === 'fixed') {
@@ -2818,7 +2824,7 @@ export default function CreateListing() {
                     ))}
                   </div>
                 </div>
-                <div className="relative -top-3 space-y-2">
+                <div className={`relative -top-3 space-y-2 ${isBloodListing ? 'hidden' : ''}`}>
                   {/* Hidden by request; the label keeps its space so the field
                       and everything under it stay exactly where they were. */}
                   <Label htmlFor="price-fixed" aria-hidden="true" className="invisible text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-2 ml-1">
@@ -2845,7 +2851,7 @@ export default function CreateListing() {
                 {/* Open to discussion — alternative to entering a specific price.
                     Lifted by the height the price capsule gained, so the picker
                     keeps the gap it had under the field. */}
-                <div className="relative -top-4 sm:-top-2 flex items-center justify-end gap-3">
+                <div className={`relative -top-4 sm:-top-2 flex items-center justify-end gap-3 ${isBloodListing ? 'hidden' : ''}`}>
                   {/* Short capsule that hugs its prompt instead of the full row. */}
                   <div className="relative ml-auto w-full max-w-[240px]">
                     <select
@@ -3034,9 +3040,11 @@ export default function CreateListing() {
                           <span aria-hidden="true" className="mx-auto mt-2 block h-[2px] w-9 rounded-full bg-[#B3121F]" />
                         </div>
                         <div className="flex flex-wrap items-start gap-1.5">
-                          <SellPreviewChip icon={IndianRupee} label={category === 'jobs' ? 'Salary' : 'Price'} strokeWidth={3.2}>
-                            {priceOption === 'discussion' ? 'Open to discussion' : price ? '₹' + price : 'Price not set'}
-                          </SellPreviewChip>
+                          {!isBloodListing && (
+                            <SellPreviewChip icon={IndianRupee} label={category === 'jobs' ? 'Salary' : 'Price'} strokeWidth={3.2}>
+                              {priceOption === 'discussion' ? 'Open to discussion' : price ? '₹' + price : 'Price not set'}
+                            </SellPreviewChip>
+                          )}
                           <SellPreviewChip icon={CATEGORY_ICON[category] ?? LayoutGrid}>
                             {SELL_CATEGORIES.find((c) => c.value === category)?.label ?? category}
                           </SellPreviewChip>
