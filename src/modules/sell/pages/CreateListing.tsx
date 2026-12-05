@@ -236,12 +236,12 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
 
 // The listing preview's chips wear the same white card, red round glyph and
 // soft depth as the enquiry form's preview, so both forms end on the same note.
-const SellPreviewChip = ({ icon: Icon, children, multiline }: { icon: LucideIcon; label?: string; children: ReactNode; multiline?: boolean }) => (
-  <span className="inline-flex max-w-full items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
-    <span className="grid h-6 w-6 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white">
-      <Icon className="h-3 w-3 text-white" />
+const SellPreviewChip = ({ icon: Icon, children, multiline, strokeWidth = 2.4 }: { icon: LucideIcon; label?: string; children: ReactNode; multiline?: boolean; strokeWidth?: number }) => (
+  <span className="inline-flex max-w-full items-center gap-1.5 rounded-[10px] border border-black/20 bg-[#FBFCFE] px-2 py-1">
+    <span className="grid h-4 w-4 flex-shrink-0 place-items-center rounded-full bg-[#B3121F] text-white">
+      <Icon className="h-[9px] w-[9px] text-white" strokeWidth={strokeWidth} />
     </span>
-    <span className={`min-w-0 break-words text-[11.5px] font-medium leading-[1.25] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
+    <span className={`min-w-0 break-words text-[11px] font-semibold leading-[1.35] tracking-[-0.005em] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
   </span>
 );
 
@@ -2532,7 +2532,7 @@ export default function CreateListing() {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgba(15,23,42,0.08)_1px,transparent_1px)] bg-[length:12px_12px] opacity-60"
                   />
-                  <div className="relative z-10 w-9 h-9 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0">
+                  <div className="relative z-10 w-9 h-9 rounded-full bg-[#B3121F] flex items-center justify-center flex-shrink-0">
                     <MapPin className="h-4 w-4 text-white" />
                   </div>
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
@@ -2543,7 +2543,7 @@ export default function CreateListing() {
                     </p>
                   </div>
                   {/* Globe counterpart on the right edge — same size as the red location circle */}
-                  <div className="relative z-10 ml-auto w-9 h-9 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0">
+                  <div className="relative z-10 ml-auto w-9 h-9 rounded-full bg-[#B3121F] flex items-center justify-center flex-shrink-0">
                     <Globe className="h-4 w-4 text-white" />
                   </div>
                 </button>
@@ -2837,7 +2837,7 @@ export default function CreateListing() {
                       placeholder="Your price (INR)"
                       inputMode="decimal"
                       maxLength={13}
-                      className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-normal bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 text-left placeholder:text-left placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900"
+                      className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 text-left placeholder:text-left placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
                       autoFocus={canAutoFocus()}
                     />
                   </div>
@@ -3007,8 +3007,15 @@ export default function CreateListing() {
                       {/* Preview — the same grey panel and chips as the enquiry
                           form's final tab: the title pill on top, then every
                           answer as its own chip. */}
-                      <div className="rounded-2xl border border-slate-400 bg-slate-200 p-4 sm:p-5 space-y-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                        <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-slate-500">Preview</p>
+                      <div className="-mx-2 overflow-hidden rounded-2xl border border-black/40 bg-white shadow-[0_2px_10px_-6px_rgba(8,13,25,0.35)] sm:-mx-6">
+                        <div className="flex items-center justify-between gap-3 border-b border-black/[0.08] bg-[#F7F9FC] px-4 py-2.5 sm:px-5">
+                          <p className="flex items-center gap-1.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#0B1730]">
+                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#B3121F]" />
+                            Preview
+                          </p>
+                          <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-slate-500">As buyers see it</span>
+                        </div>
+                        <div className="space-y-3 px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5">
                         {hasPhoto ? (
                           <div className="relative overflow-hidden rounded-lg">
                             <img loading="lazy" decoding="async" src={images[0]} alt="Listing" className="w-full h-40 sm:h-48 object-cover" />
@@ -3022,14 +3029,12 @@ export default function CreateListing() {
                             <span className="text-[9px] text-gray-400 font-medium">No reference uploaded</span>
                           </div>
                         )}
-                        <div className="flex flex-wrap items-start">
-                          <span className="inline-flex max-w-full items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-3.5 py-2 text-left shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
-                            <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white"><Type className="h-3.5 w-3.5 text-white" /></span>
-                            <span className="break-words text-[15px] sm:text-lg font-bold tracking-tight leading-snug text-[#080D19]">{title || 'Untitled listing'}</span>
-                          </span>
+                        <div className="px-1 text-center">
+                          <p className="break-words text-[17px] font-extrabold leading-[1.25] tracking-[-0.02em] text-[#080D19] sm:text-[19px]">{title || 'Untitled listing'}</p>
+                          <span aria-hidden="true" className="mx-auto mt-2 block h-[2px] w-9 rounded-full bg-[#B3121F]" />
                         </div>
                         <div className="flex flex-wrap items-start gap-1.5">
-                          <SellPreviewChip icon={IndianRupee} label={category === 'jobs' ? 'Salary' : 'Price'}>
+                          <SellPreviewChip icon={IndianRupee} label={category === 'jobs' ? 'Salary' : 'Price'} strokeWidth={3.2}>
                             {priceOption === 'discussion' ? 'Open to discussion' : price ? '₹' + price : 'Price not set'}
                           </SellPreviewChip>
                           <SellPreviewChip icon={CATEGORY_ICON[category] ?? LayoutGrid}>
@@ -3069,6 +3074,7 @@ export default function CreateListing() {
                               </SellPreviewChip>
                             );
                           })}
+                        </div>
                         </div>
                       </div>
                     </>

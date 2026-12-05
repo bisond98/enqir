@@ -165,12 +165,12 @@ const ENQUIRY_STORAGE_KEY = 'post_enquiry_draft';
 
 // Every answer on the enquiry preview wears the same pill as the location and
 // description chips: white capsule, red round glyph, soft depth.
-const PreviewChip = ({ icon: Icon, children, multiline }: { icon: React.ComponentType<{ className?: string }>; label?: string; children: React.ReactNode; multiline?: boolean }) => (
-  <span className="inline-flex max-w-full items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
-    <span className="grid h-6 w-6 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white">
-      <Icon className="h-3 w-3 text-white" />
+const PreviewChip = ({ icon: Icon, children, multiline, strokeWidth = 2.4 }: { icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label?: string; children: React.ReactNode; multiline?: boolean; strokeWidth?: number }) => (
+  <span className="inline-flex max-w-full items-center gap-1.5 rounded-[10px] border border-black/20 bg-[#FBFCFE] px-2 py-1">
+    <span className="grid h-4 w-4 flex-shrink-0 place-items-center rounded-full bg-[#B3121F] text-white">
+      <Icon className="h-[9px] w-[9px] text-white" strokeWidth={strokeWidth} />
     </span>
-    <span className={`min-w-0 break-words text-[11.5px] font-medium leading-[1.25] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
+    <span className={`min-w-0 break-words text-[11px] font-semibold leading-[1.35] tracking-[-0.005em] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
   </span>
 );
 
@@ -5189,7 +5189,7 @@ const DEADLINE_STEP = 5;
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgba(15,23,42,0.08)_1px,transparent_1px)] bg-[length:12px_12px] opacity-60"
                         />
-                        <div className="relative z-10 w-9 h-9 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0">
+                        <div className="relative z-10 w-9 h-9 rounded-full bg-[#B3121F] flex items-center justify-center flex-shrink-0">
                           <MapPin className="h-4 w-4 text-white" />
                         </div>
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
@@ -5200,7 +5200,7 @@ const DEADLINE_STEP = 5;
                           </p>
                         </div>
                         {/* Globe counterpart on the right edge — same size as the red location circle */}
-                        <div className="relative z-10 ml-auto w-9 h-9 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0">
+                        <div className="relative z-10 ml-auto w-9 h-9 rounded-full bg-[#B3121F] flex items-center justify-center flex-shrink-0">
                           <Globe className="h-4 w-4 text-white" />
                         </div>
                       </button>
@@ -5279,7 +5279,7 @@ const DEADLINE_STEP = 5;
                             }}
                             placeholder="Budget (INR)"
                             inputMode="decimal"
-                            className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-normal bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900"
+                            className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
                             autoFocus={canAutoFocus()}
                           />
                         </div>
@@ -5452,18 +5452,23 @@ const DEADLINE_STEP = 5;
 
 
                       {/* Enquiry Preview */}
-                      <div className="rounded-2xl border border-slate-400 bg-slate-200 p-4 sm:p-5 space-y-3.5 -mt-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                        <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-slate-500">Preview</p>
+                      <div className="-mx-2 -mt-1 overflow-hidden rounded-2xl border border-black/40 bg-white shadow-[0_2px_10px_-6px_rgba(8,13,25,0.35)] sm:-mx-6">
+                        <div className="flex items-center justify-between gap-3 border-b border-black/[0.08] bg-[#F7F9FC] px-4 py-2.5 sm:px-5">
+                          <p className="flex items-center gap-1.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#0B1730]">
+                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#B3121F]" />
+                            Preview
+                          </p>
+                          <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-slate-500">As sellers see it</span>
+                        </div>
+                        <div className="space-y-3 px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5">
                         {/* Every answer, top to bottom in the order the tabs ask
                             for it: Title → Category → Description (and the picks
                             that sit on that tab) → Location → Budget → Deadline
                             & Notes → Photos & Verify. */}
                         {/* The title wears the same pill, one size up. */}
-                        <div className="flex flex-wrap items-start">
-                          <span className="inline-flex max-w-full items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-3.5 py-2 text-left shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
-                            <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white"><Type className="h-3.5 w-3.5 text-white" /></span>
-                            <span className="break-words text-[15px] sm:text-lg font-bold tracking-tight leading-snug text-[#080D19]">{title || 'Your enquiry title'}</span>
-                          </span>
+                        <div className="px-1 text-center">
+                          <p className="break-words text-[17px] font-extrabold leading-[1.25] tracking-[-0.02em] text-[#080D19] sm:text-[19px]">{title || 'Your enquiry title'}</p>
+                          <span aria-hidden="true" className="mx-auto mt-2 block h-[2px] w-9 rounded-full bg-[#B3121F]" />
                         </div>
                         <div className="flex flex-wrap items-start gap-1.5">
                           {/* Tab 1 — Category */}
@@ -5578,17 +5583,17 @@ const DEADLINE_STEP = 5;
                           )}
                           {/* Tab 2 — the description box, last on that tab */}
                           {description.trim() && (
-                            <span className="inline-flex max-w-full items-start gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
-                              <span className="mt-0.5 grid h-6 w-6 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white">
-                                <FileText className="h-3 w-3 text-white" />
+                            <span className="inline-flex max-w-full items-start gap-1.5 rounded-[10px] border border-black/20 bg-[#FBFCFE] px-2 py-1.5">
+                              <span className="mt-[1px] grid h-4 w-4 flex-shrink-0 place-items-center rounded-full bg-[#B3121F] text-white">
+                                <FileText className="h-[9px] w-[9px] text-white" />
                               </span>
-                              <span className="min-w-0 whitespace-pre-wrap break-words text-left text-[11.5px] font-medium leading-relaxed text-[#080D19]">{description}</span>
+                              <span className="min-w-0 whitespace-pre-wrap break-words text-left text-[11px] font-semibold leading-[1.5] text-[#080D19]">{description}</span>
                             </span>
                           )}
                           {/* Tab 3 — Location */}
                           <PreviewChip icon={MapPin}>{location || '—'}</PreviewChip>
                           {/* Tab 4 — Budget / Salary */}
-                          <PreviewChip icon={IndianRupee} label={isJobEnquiry(selectedCategories, category) ? 'Salary' : 'Budget'}>
+                          <PreviewChip icon={IndianRupee} label={isJobEnquiry(selectedCategories, category) ? 'Salary' : 'Budget'} strokeWidth={3.2}>
                             {budget ? '₹' + budget : budgetOpenToDiscussion ? 'Open to discussion' : '—'}
                           </PreviewChip>
                           {/* Tab 5 — Deadline & Notes */}
@@ -5602,6 +5607,7 @@ const DEADLINE_STEP = 5;
                           {referenceImageUrls.length > 0 && (
                             <PreviewChip icon={Camera} label="Photos">{referenceImageUrls.length + ' added'}</PreviewChip>
                           )}
+                        </div>
                         </div>
                       </div>
 

@@ -863,7 +863,6 @@ export default function ListingDetail() {
         : isDealCategory && dealType === 'Lease'
           ? 'For Lease'
           : 'For Sale';
-  const showDealChip = (['real-estate', 'real-estate-services', 'accommodations'].includes(listing.category || '') && !!detailsRec.listingFor);
 
   return (
     <SellShell title={headerTitle} hidePanel compactHeader enquirySizedHeader hideQuickNav hideHeader>
@@ -1073,12 +1072,6 @@ export default function ListingDetail() {
                   <p className={`${(listing as any).priceType === 'discussion' ? 'text-[15px]' : 'text-[29px]'} font-['Inter',sans-serif] font-extrabold leading-[1.05] tracking-[-0.035em] text-[#080D19]`}>
                     {(listing as any).priceType === 'discussion' ? 'Open to discussion' : formatPrice(listing)}
                   </p>
-                  {showDealChip && (listing as any).priceType !== 'discussion' && (
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#EAF2FF] px-2.5 py-1 text-[12px] font-semibold text-[#0866F5]">
-                      <Tag className="h-3.5 w-3.5" strokeWidth={2.1} />
-                      {detailsRec.listingFor}
-                    </span>
-                  )}
                 </div>
               </div>
               {/* Location — centred under the title and the amount, with the pin. */}
