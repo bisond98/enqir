@@ -3013,13 +3013,12 @@ export default function CreateListing() {
                       {/* Preview — the same grey panel and chips as the enquiry
                           form's final tab: the title pill on top, then every
                           answer as its own chip. */}
-                      <div className="-mx-2 overflow-hidden rounded-2xl border border-black/40 bg-white shadow-[0_2px_10px_-6px_rgba(8,13,25,0.35)] sm:-mx-6">
-                        <div className="flex items-center justify-between gap-3 border-b border-black/[0.08] bg-[#F7F9FC] px-4 py-2.5 sm:px-5">
-                          <p className="flex items-center gap-1.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#0B1730]">
+                      <div className="-mx-2 overflow-hidden rounded-2xl border-2 border-black bg-white shadow-[0_2px_10px_-6px_rgba(8,13,25,0.35)] sm:-mx-6">
+                        <div className="flex items-center justify-between gap-3 border-b border-black/[0.08] bg-black px-4 py-2.5 sm:px-5">
+                          <p className="flex items-center gap-1.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-white">
                             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#B3121F]" />
                             Preview
                           </p>
-                          <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-slate-500">As buyers see it</span>
                         </div>
                         <div className="space-y-3 px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5">
                         {hasPhoto ? (
@@ -3144,7 +3143,7 @@ export default function CreateListing() {
                 {/* India only — the country code is fixed, not selectable */}
                 <span
                   aria-label="Country code India +91"
-                  className="!h-16 shrink-0 !w-[76px] inline-flex items-center justify-center !rounded-full !border !border-[#0f172a] bg-white text-black !text-[11px] !font-bold select-none !shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                  className="!h-16 !w-[88px] shrink-0 inline-flex items-center justify-center !rounded-full !border !border-black bg-slate-100 text-black !text-[14px] !font-bold select-none !shadow-none"
                 >
                   🇮🇳 +91
                 </span>
