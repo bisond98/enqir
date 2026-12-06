@@ -5,7 +5,7 @@
 export const CAR_BRANDS = [
   'Alfa Romeo', 'Aston Martin', 'Audi', 'Audi RS', 'Austin', 'Bentley', 'BMW',
   'BMW M', 'Bugatti', 'BYD', 'Cadillac', 'Chevrolet', 'Chrysler', 'Citroën',
-  'Daewoo', 'Datsun', 'Dodge', 'Ferrari', 'Fiat', 'Force', 'Ford', 'GMC',
+  'Chinkara', 'Daewoo', 'Datsun', 'DC Design', 'Dodge', 'Ferrari', 'Fiat', 'Force', 'Ford', 'GMC',
   'Hillman', 'Hindustan Motors', 'Honda', 'Hummer', 'Hyundai', 'Ineos', 'Isuzu',
   'Jaecoo', 'Jaguar', 'Jeep', 'Kia', 'Koenigsegg', 'Lamborghini', 'Land Rover',
   'Lexus', 'Lotus', 'Mahindra', 'Maruti Suzuki', 'Maserati', 'Maybach',
@@ -13,7 +13,7 @@ export const CAR_BRANDS = [
   'Morris', 'Nissan', 'Omoda', 'Opel', 'Pagani', 'Peugeot', 'Porsche', 'Premier',
   'Renault', 'Rolls-Royce', 'Rover', 'Saab', 'San Motors', 'Shelby', 'Simca',
   'Sipani', 'Skoda', 'Standard', 'Tata', 'Tesla', 'Toyota', 'Triumph', 'Vauxhall',
-  'VinFast', 'Volkswagen', 'Volvo', 'Wiesmann', 'Wolseley', 'Other',
+  'VinFast', 'Volkswagen', 'Volvo', 'Wiesmann', 'Willys', 'Wolseley', 'Other',
 ];
 
 export const BIKE_BRANDS = [

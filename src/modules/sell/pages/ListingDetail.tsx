@@ -22,7 +22,7 @@ import { suggestEnquiriesForListing } from '../services/aiMatching';
 import { processPayment } from '@/services/paymentService';
 import { PAYMENT_PLANS } from '@/config/paymentPlans';
 import { uploadToCloudinaryAuto } from '@/integrations/cloudinary';
-import { getCarBrandLogoUrl } from '@/lib/carBrandLogos';
+import { getCarBrandLogoUrl, getBikeBrandLogoUrl } from '@/lib/carBrandLogos';
 import { getMobileBrandLogoUrl } from '@/lib/mobileBrandLogos';
 import { getAudioBrandLogoUrl } from '@/lib/audioBrandLogos';
 import { getSneakerBrandLogoUrl } from '@/lib/sneakerBrandLogos';
@@ -1219,7 +1219,7 @@ export default function ListingDetail() {
                   : key === 'mobileBrand' || (key === 'brand' && ['mobiles', 'laptops'].includes(listing.category || '')) ? getMobileBrandLogoUrl(String(val))
                   // Audio & Headphones picks resolve to their own brand marks.
                   : key === 'brand' && listing.category === 'audio-headphones' ? getAudioBrandLogoUrl(String(val))
-                  : key === 'brand' ? getCarBrandLogoUrl(String(val)) : null;
+                  : key === 'brand' ? (listing.category === 'bike' ? getBikeBrandLogoUrl(String(val)) : getCarBrandLogoUrl(String(val))) : null;
                 return {
                   key: `${key}-${i}`,
                   field: key,

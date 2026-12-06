@@ -19,6 +19,7 @@ import { MOBILE_OTHER, getMobileModels, getMobileStorageOptions } from '@/consta
 import { getBicycleBrands, getBicycleModels } from '@/constants/bicycleCatalog';
 import { AUDIO_OTHER, getAudioModels } from '@/constants/audioCatalog';
 import { CAR_MODEL_OTHER, getCarModels, getCarVariants } from '@/constants/carCatalog';
+import { YearPicker } from '@/components/YearPicker';
 import { BIKE_MODEL_OTHER, getBikeModels } from '@/constants/bikeCatalog';
 import { getVehicleBrandsForType } from '../categoryBrands';
 import { VEHICLE_MODEL_OTHER, getVehicleModels } from '@/constants/vehicleCatalog';
@@ -27,7 +28,7 @@ import { getCameraModels } from '@/constants/cameraCatalog';
 import { SNEAKER_AUDIENCES, getSneakerBrands, getSneakerModels } from '@/constants/sneakerCatalog';
 import { THRIFT_GENDERS, THRIFT_TYPES, thriftItemsFor, thriftSizesFor } from '@/constants/thriftClothing';
 import { getSneakerBrandLogoUrl } from '@/lib/sneakerBrandLogos';
-import { getCarBrandLogoUrl } from '@/lib/carBrandLogos';
+import { getCarBrandLogoUrl, getBikeBrandLogoUrl } from '@/lib/carBrandLogos';
 import type { ListingCondition, ListingPriceType } from '../types';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MapLocationPickerLazy as MapLocationPicker } from '@/components/MapLocationPickerLazy';
@@ -1631,10 +1632,11 @@ export default function CreateListing() {
                       // subcategory and die-cast type read as full-width fields
                       // rather than the small hugs-text pill.
                       const bigTitleSelect = isDropdown && category === 'collectibles';
-                      // A picked car brand shows its logo in the dropdown instead of
-                      // the name, matching the Post Enquiry brand picker.
-                      const pickedBrandLogo = (category === 'car' || category === 'vehicles') && f.key === 'brand' && details['brand'] && details['brand'] !== 'Other'
-                        ? getCarBrandLogoUrl(details['brand'])
+                      // A picked car or motorcycle brand shows its logo in the
+                      // dropdown instead of the name, matching the Post Enquiry
+                      // brand picker.
+                      const pickedBrandLogo = (category === 'car' || category === 'vehicles' || category === 'bike') && f.key === 'brand' && details['brand'] && details['brand'] !== 'Other'
+                        ? (category === 'bike' ? getBikeBrandLogoUrl(details['brand']) : getCarBrandLogoUrl(details['brand']))
                         : null;
                       return (
                       // A tab with exactly three dropdowns leaves the third one alone on
@@ -1717,6 +1719,16 @@ export default function CreateListing() {
                             onChange={(e) => setDetail(f.key, e.target.value)}
                             placeholder={f.placeholder ?? 'Type here'}
                             className="w-full rounded-2xl h-12 sm:h-14 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 bg-white pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200"
+                          />
+                        ) : category === 'bicycles' && f.key === 'year' ? (
+                          <YearPicker
+                            value={details[f.key] ?? ''}
+                            onChange={(v) => setDetail(f.key, v)}
+                            wrapperClassName="relative w-full"
+                            placeholder={f.placeholder ?? 'Year'}
+                            ariaLabel={f.label}
+                            chevronClassName="right-2 h-4 w-4"
+                            className={(picked) => `w-full appearance-none rounded-2xl h-12 sm:h-14 border-[1.5px] pl-4 pr-9 font-medium transition-all duration-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 ${picked ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white text-[11px] sm:text-xs !font-bold !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black text-center text-[10px] font-semibold text-white placeholder:text-white'}`}
                           />
                         ) : (
                           <>
@@ -1885,7 +1897,9 @@ export default function CreateListing() {
                               className={`w-full appearance-none ${bigTitleSelect ? 'rounded-full h-12 sm:h-14 pl-5 pr-14 border-2' : 'rounded-2xl h-12 sm:h-14 pl-4 pr-9 border-[1.5px]'} font-medium border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${details[f.key] ? (bigTitleSelect ? '!bg-gradient-to-r !from-blue-600 !to-blue-700 !text-white text-sm sm:text-base !font-bold !border-blue-700 !shadow-none' : `!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 ${pickedBrandLogo ? '!text-transparent' : '!text-white'} !border-blue-700 !shadow-none`) : (bigTitleSelect ? '!bg-gradient-to-b !from-white !to-slate-50 !border-slate-200 text-xs sm:text-sm font-bold text-slate-900' : '!bg-black !bg-none !border-black')} ${!details[f.key] ? (bigTitleSelect ? '' : category === 'pets' ? 'text-[11px] sm:text-xs text-transparent' : 'text-[10px] text-transparent') : `${bigTitleSelect ? 'text-sm sm:text-base' : 'text-[11px] sm:text-xs'} !font-bold ${pickedBrandLogo ? '!text-transparent' : '!text-white'}`}`}
                             >
                               <option value="">{bigTitleSelect ? (f.placeholder ?? 'Select') : 'Cancel'}</option>
-                              {sortAlpha(fieldOptions).map((opt) => (
+                              {/* Years keep their newest-first order instead of the
+                                  A-Z every word list gets. */}
+                              {(category === 'bicycles' && f.key === 'year' ? fieldOptions : sortAlpha(fieldOptions)).map((opt) => (
                                 <option key={opt} value={opt}>{opt}</option>
                               ))}
                             </select>
@@ -1911,12 +1925,12 @@ export default function CreateListing() {
                             {bigTitleSelect ? (
                               <span
                                 aria-hidden="true"
-                                className={`pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${details[f.key] ? 'bg-white text-black' : 'bg-black text-white'}`}
+                                className={`pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${details[f.key] ? 'bg-white text-black' : 'bg-black text-white'}`}
                               >
                                 <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                               </span>
                             ) : (
-                              <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                              <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
                                 <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                               </span>
                             )}
@@ -2306,7 +2320,7 @@ export default function CreateListing() {
                                 // are the exception: their variant leads the tab.
                                 <div
                                   key={f.key}
-                                  className={`space-y-2 ${category === 'bicycles' && f.key === 'bicycleRepair' ? 'col-span-2' : category === 'bicycles' && f.key === 'year' ? 'order-first col-span-2' : f.key === 'year' && category !== 'vehicles' && category !== 'car' ? 'order-first sm:order-none' : ''} ${category === 'car' && (f.key === 'variant' || f.key === 'year') ? 'sm:col-span-2' : ''} ${category === 'vehicles' && (f.type === 'text' || f.type === 'number') ? 'col-span-2' : ''} ${f.key === 'diecastType' ? 'col-span-2' : ''}`}
+                                  className={`space-y-2 ${category === 'bicycles' && f.key === 'bicycleRepair' ? 'col-span-2' : category === 'bicycles' && f.key === 'year' ? 'order-first col-span-2' : f.key === 'year' && category !== 'vehicles' && category !== 'car' ? 'order-first sm:order-none' : ''} ${category === 'car' && (f.key === 'variant' || f.key === 'year') ? 'sm:col-span-2' : ''} ${category === 'vehicles' && (f.type === 'text' || f.type === 'number' || f.key === 'year') ? 'col-span-2' : ''} ${f.key === 'diecastType' ? 'col-span-2' : ''}`}
                                   style={category === 'bicycles' && f.key === 'bicycleRepair'
                                     ? { width: 'calc(50% - 0.375rem)', marginLeft: 'auto', marginRight: 'auto' }
                                     : selectFields.length === 1 && f.type !== 'text' && f.type !== 'number' && f.key !== 'diecastType'
@@ -2331,7 +2345,7 @@ export default function CreateListing() {
                                           Model
                                         </span>
                                       )}
-                                      <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                                      <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
                                         <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                                       </span>
                                     </div>
@@ -2353,7 +2367,7 @@ export default function CreateListing() {
                                           Variant
                                         </span>
                                       )}
-                                      <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                                      <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
                                         <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                                       </span>
                                     </div>
@@ -2369,6 +2383,16 @@ export default function CreateListing() {
                                         : category === 'jobs' && f.key === 'skills' && details.jobListingFor === 'To apply' ? 'Your skills'
                                         : f.placeholder ?? 'Type here'}
                                       className={`w-full rounded-2xl h-12 sm:h-14 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 pl-4 pr-4 ${f.key === 'skills' ? 'skills-hint' : 'placeholder:text-gray-400 placeholder:font-medium placeholder:text-[11px]'} shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${(category === 'car' || category === 'vehicles') && f.key === 'year' && (details[f.key] ?? '').length === 4 ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !placeholder:text-white !border-blue-700 !shadow-none' : ''}`}
+                                    />
+                                  ) : (category === 'car' || category === 'vehicles') && f.key === 'year' ? (
+                                    <YearPicker
+                                      value={details[f.key] ?? ''}
+                                      onChange={(v) => setDetail(f.key, v)}
+                                      wrapperClassName="relative"
+                                      placeholder={f.placeholder ?? 'Year'}
+                                      ariaLabel={f.label}
+                                      chevronClassName="right-2 h-4 w-4"
+                                      className={(picked) => `w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] pl-4 pr-9 transition-all duration-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 ${picked ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white text-[11px] sm:text-xs !font-bold !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black text-center text-[10px] font-semibold text-white placeholder:text-white'}`}
                                     />
                                   ) : (
                                   <div className="relative">
@@ -2416,7 +2440,7 @@ export default function CreateListing() {
                                         : f.placeholder ?? 'Select'}
                                       </span>
                                     )}
-                                    <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                                    <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
                                       <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                                     </span>
                                   </div>
@@ -2445,21 +2469,18 @@ export default function CreateListing() {
                 )}
                 {(category !== 'real-estate' || estateType) && (
                   <>
-                    {/* Motorcycle: the year box sits directly above the description. */}
+                    {/* Motorcycle: the year picker sits directly above the description. */}
                     {category === 'bike' && (
                       <div className="mb-3 flex justify-center">
                         {/* Small capsule sized for a 4-digit year. */}
-                        <div className="w-24">
-                          <Input
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={4}
-                            value={details['year'] ?? ''}
-                            onChange={(e) => setDetail('year', e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
-                            placeholder="Year"
-                            className={`w-full rounded-full text-sm font-medium bg-white px-1 py-0 text-center placeholder:text-black placeholder:opacity-100 placeholder:font-semibold placeholder:text-[11px] transition-all duration-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] ${details['year']?.length === 4 ? '!h-10 !min-h-0 !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !placeholder:text-white !border-blue-700 !shadow-none' : '!h-10 !min-h-0 border-[1.5px] border-slate-200 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
-                          />
-                        </div>
+                        <YearPicker
+                          value={details['year'] ?? ''}
+                          onChange={(v) => setDetail('year', v)}
+                          wrapperClassName="relative w-24"
+                          ariaLabel="Year of manufacture"
+                          chevronClassName="right-2 h-3 w-3"
+                          className={(picked) => `w-full appearance-none rounded-full text-[11px] font-medium bg-white pl-1 pr-5 py-0 text-center [text-align-last:center] transition-all duration-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] ${picked ? '!h-10 !min-h-0 !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!h-10 !min-h-0 border-[1.5px] border-slate-200 font-semibold text-black focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
+                        />
                       </div>
                     )}
                     {/* A little air between the last dropdown row and the description box.
@@ -2653,7 +2674,7 @@ export default function CreateListing() {
                       {!details['productCondition'] && (
                         <span className="pointer-events-none absolute left-0 right-0 top-1/2 flex -translate-y-1/2 items-center justify-center px-4 pr-12 text-center text-[10px] font-semibold text-white">Product Condition</span>
                       )}
-                      <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                      <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
                         <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                       </span>
                     </div>
@@ -2672,7 +2693,7 @@ export default function CreateListing() {
                       {!details['visibleDamage'] && (
                         <span className="pointer-events-none absolute left-0 right-0 top-1/2 flex -translate-y-1/2 items-center justify-center px-4 pr-12 text-center text-[10px] font-semibold text-white">Visible damage?</span>
                       )}
-                      <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                      <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
                         <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                       </span>
                     </div>
@@ -2691,7 +2712,7 @@ export default function CreateListing() {
                       {!details['damageType'] && (
                         <span className="pointer-events-none absolute left-0 right-0 top-1/2 flex -translate-y-1/2 items-center justify-center px-4 pr-12 text-center text-[10px] font-semibold text-white">Damage Type</span>
                       )}
-                      <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                      <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
                         <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                       </span>
                     </div>
@@ -2710,7 +2731,7 @@ export default function CreateListing() {
                       {!details['damageSeverity'] && (
                         <span className="pointer-events-none absolute left-0 right-0 top-1/2 flex -translate-y-1/2 items-center justify-center px-4 pr-12 text-center text-[10px] font-semibold text-white">Damage Severity</span>
                       )}
-                      <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                      <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
                         <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                       </span>
                     </div>
@@ -2729,7 +2750,7 @@ export default function CreateListing() {
                       {!details['functionalStatus'] && (
                         <span className="pointer-events-none absolute left-0 right-0 top-1/2 flex -translate-y-1/2 items-center justify-center px-4 pr-12 text-center text-[10px] font-semibold text-white">Functional Status</span>
                       )}
-                      <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                      <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
                         <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                       </span>
                     </div>
@@ -2756,7 +2777,7 @@ export default function CreateListing() {
                               {f.placeholder ?? 'Select'}
                             </span>
                           )}
-                          <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                          <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
                             <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
                           </span>
                         </>

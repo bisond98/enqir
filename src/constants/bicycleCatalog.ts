@@ -6,9 +6,18 @@ export const BICYCLE_OTHER = 'Other';
 
 export const BICYCLE_TYPE_BRANDS: Record<string, string[]> = {
   'BMX Bicycles': [
+    // Modern + old-school names, then the collector/vintage makers people
+    // restore and trade, then the everyday Indian bikes.
     'Haro', 'Mongoose', 'GT', 'Redline', 'SE Bikes', 'Sunday', 'We The People',
     'Cult', 'Fit Bike Co', 'Kink', 'Subrosa', 'Eastern', 'Hoffman', 'Schwinn',
-    'Hero', 'Firefox', 'Btwin', 'Polygon', 'Ninety One', 'Montra', 'Other',
+    'Kuwahara', 'Hutch', 'Skyway', 'Diamondback', 'Dyno', 'Torker', 'Race Inc',
+    'Robinson', 'JMC', 'CW', 'GHP', 'Patterson Racing', 'General Bicycles',
+    'Revcore', 'Ozone', 'Air Uni', 'Pro-Lite', 'Curtis', 'ELF', 'S&M Bikes',
+    'Standard Byke', 'Terrible One', 'Homeless Bikes', 'Metal Bikes',
+    'Federal Bike Co', 'Mutiny', 'Colony', 'Stolen', 'Verde', 'MirraCo',
+    'DK Bicycles', 'Free Agent', 'Blackeye', 'United', 'Tall Order', 'BSD',
+    'Fiend', 'Stranger', 'Ikonix', 'Hero', 'Firefox', 'Btwin', 'Polygon',
+    'Ninety One', 'Montra', 'Other',
   ],
   'Mountain Bicycles (MTB)': [
     'Trek', 'Giant', 'Scott', 'Merida', 'Cannondale', 'Specialized', 'Santa Cruz',
@@ -48,12 +57,13 @@ export const BICYCLE_TYPE_BRANDS: Record<string, string[]> = {
 };
 
 export const BICYCLE_BRAND_MODELS: Record<string, string[]> = {
-  // BMX
-  Haro: ['Freestyler Master', 'Lineage Ground Master', 'Downtown DLX', 'Boulevard 24', 'Raceline', 'Annex', 'Other'],
-  Mongoose: ['Legion L100', 'Legion L60', 'Title Elite', 'Title Pro', 'Guide', 'Fraction', 'Other'],
-  GT: ['Performer', 'Performer Pro', 'Aggressor', 'Avalanche', 'Grade', 'Other'],
-  Redline: ['Random', 'Roam', 'RL 275', 'MX', 'Other'],
-  'SE Bikes': ['PK Ripper', 'Big Ripper 29', 'OM Flyer', 'Blocks Flyer', 'So Cal Flyer', 'Other'],
+  // BMX — the modern completes first, then the old-school and collector models
+  // that get restored, displayed and traded.
+  Haro: ['Freestyler Master', 'Master', 'Sport', 'FST', 'Team Master', 'Group 1', 'Lineage Ground Master', 'Downtown DLX', 'Boulevard 24', 'Raceline', 'Annex', 'Other'],
+  Mongoose: ['Californian', 'Supergoose', 'Motomag', 'FS-1', 'Decade', 'Decade Pro', 'Legion L100', 'Legion L60', 'Title Elite', 'Title Pro', 'Guide', 'Fraction', 'Other'],
+  GT: ['Performer', 'Pro Performer', 'Performer Pro', 'Mach One', 'Pro World Tour', 'Pro Freestyle Tour', 'Vertigo', 'Aggressor', 'Avalanche', 'Grade', 'Other'],
+  Redline: ['Squareback', 'MX-II', 'Proline II', 'PL-20 Carrera', 'PL-20', 'RL-20 Prostyler', 'MX', 'Random', 'Roam', 'RL 275', 'Other'],
+  'SE Bikes': ['PK Ripper', 'Quadangle', 'OM Flyer', 'Kos Kruiser', 'Monster Ripper', 'Floval Flyer', 'Big Ripper 29', 'Blocks Flyer', 'So Cal Flyer', 'Other'],
   Sunday: ['Forecaster', 'Scout', 'Primer', 'High C', 'Model C', 'Other'],
   'We The People': ['Crysis', 'Arcade', 'Nova', 'Justice', 'Reason', 'Other'],
   Cult: ['Access', 'Devotion', 'Gateway', 'Crew', 'Other'],
@@ -62,7 +72,46 @@ export const BICYCLE_BRAND_MODELS: Record<string, string[]> = {
   Subrosa: ['Malum', 'Tiro', 'Letum', 'Other'],
   Eastern: ['Nightwasp', 'Grim Reaper', 'Shovelhead', 'Other'],
   Hoffman: ['Condor', 'Taj', 'Other'],
-  Schwinn: ['Sting-Ray', 'Cruiser', 'Krate', 'Other'],
+  Schwinn: ['Sting-Ray', 'Krate', 'Predator Freeform', 'Cruiser', 'Other'],
+  Kuwahara: ['KE-01 E.T. 40th Anniversary', 'E.T. 1982', 'KZ-1', 'KZ-2', 'KZ-3', 'KM-1', 'Laserlite', 'Survivor', 'Bravo', 'Exhibitionist', 'Apollo', 'Nova', 'Trial KN', 'Other'],
+  Hutch: ['Trick Star', 'Pro Racer', 'Pro Star', 'Windstyler', 'LiL Hole Shot', 'Other'],
+  Skyway: ['T/A', 'Street Beat', 'Street Styler', '280TA', '300TA', 'Other'],
+  Diamondback: ['Harry Leary Turbo', 'Viper', 'Silver Streak', 'Pro Star', 'Mr. Lucky 7', 'Strike Zone', 'Reactor', 'Pro', 'Other'],
+  Dyno: ['Compe', 'Pro Compe', 'Detour', 'Zone', 'Other'],
+  Torker: ['LP', '280', '540', 'Air Zone', 'Torker 2', 'Other'],
+  'Race Inc': ['RA-7', 'RA-5', 'Other'],
+  Robinson: ['Pro', 'Expert', 'Cruiser', 'Other'],
+  JMC: ['Shadow', 'Darrell Young', 'Long', 'Racing', 'Other'],
+  CW: ['Pistol Pete', 'California Freeformer', 'Phaze 1', 'ZX', 'Other'],
+  GHP: ['Pro', 'Pro XL', 'Cruiser 24', 'Other'],
+  'Patterson Racing': ['Patterson 24', 'Pro', 'Long', 'Other'],
+  'General Bicycles': ['Osborn Pro', 'Other'],
+  Revcore: ['Freestyler', 'Other'],
+  Ozone: ['Method One', 'Other'],
+  'Air Uni': ['U2', 'Other'],
+  'Pro-Lite': ['Craig Campbell', 'Freestyler', 'Other'],
+  Curtis: ['Freestyler', 'Other'],
+  ELF: ['Double Cross', 'Pro', 'Other'],
+  'S&M Bikes': ['Holmes', 'Dirt Bike', 'Next Gen', 'ATF', 'BTM', 'Other'],
+  'Standard Byke': ['STA-500', 'Trailboss', 'Lengthy', 'Other'],
+  'Terrible One': ['Barcode', 'Ruben', 'Other'],
+  'Homeless Bikes': ['Mack', 'Other'],
+  'Metal Bikes': ['Keroppi', 'Bonedeth', 'Other'],
+  'Federal Bike Co': ['Motion', 'Hamilton', 'Twilight', 'Other'],
+  Mutiny: ['Loosefer', 'Cosmotron', 'BBS', 'Other'],
+  Colony: ['Endeavour', 'Sweet Tooth', 'Other'],
+  Stolen: ['Saint', 'Sinner', 'Stereo', 'Wrap', 'Other'],
+  Verde: ['Radia', 'Cadet', 'Other'],
+  MirraCo: ['Black Pearl', '20Forty', 'Other'],
+  'DK Bicycles': ['General Lee', 'Fury', 'Cygnus', 'Sprint', 'Other'],
+  'Free Agent': ['Maverick', 'Airborne', 'Other'],
+  Blackeye: ['Killorado', 'Other'],
+  United: ['Supreme SU2', 'Majestik', 'Other'],
+  'Tall Order': ['247', 'Other'],
+  BSD: ['ALVX', 'Safari', 'Passport', 'Other'],
+  Fiend: ['Type A', 'Bonesaw', 'Other'],
+  Stranger: ['Crux', 'Other'],
+  Ikonix: ['FS1 Prototype', 'FS1', 'Other'],
 
   // MTB / hybrid / road
   Trek: ['Marlin 5', 'Marlin 7', 'X-Caliber 8', 'Fuel EX 8', 'FX 3', 'Domane AL 2', 'Émonda ALR 5', 'Checkpoint ALR 5', 'Other'],

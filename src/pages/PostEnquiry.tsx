@@ -59,7 +59,8 @@ const MAX_DESC_CHARS = 60000;
 const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 const withinDescLimit = (text: string) => text.length <= MAX_DESC_CHARS && countWords(text) <= MAX_DESC_WORDS;
 import { getSneakerBrandLogoUrl } from "@/lib/sneakerBrandLogos";
-import { getCarBrandLogoUrl } from "@/lib/carBrandLogos";
+import { getCarBrandLogoUrl, getBikeBrandLogoUrl } from "@/lib/carBrandLogos";
+import { YearPicker } from "@/components/YearPicker";
 import { SNEAKER_SIZES_ADULTS, SNEAKER_SIZES_KIDS } from "@/modules/sell/categoryDetails";
 import { SNEAKER_AUDIENCES, getSneakerBrands, getSneakerModels } from "@/constants/sneakerCatalog";
 import {
@@ -4222,7 +4223,7 @@ const DEADLINE_STEP = 5;
                             </select>
                             <span
                               aria-hidden="true"
-                              className={`pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${petTraining ? 'bg-white text-black' : 'bg-black text-white'}`}
+                              className={`pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${petTraining ? 'bg-white text-black' : 'bg-black text-white'}`}
                             >
                               <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
                             </span>
@@ -4261,7 +4262,7 @@ const DEADLINE_STEP = 5;
                             </select>
                             <span
                               aria-hidden="true"
-                              className={`pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${bloodGroup ? 'bg-white text-black' : 'bg-black text-white'}`}
+                              className={`pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${bloodGroup ? 'bg-white text-black' : 'bg-black text-white'}`}
                             >
                               <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
                             </span>
@@ -4298,7 +4299,7 @@ const DEADLINE_STEP = 5;
                             {/* Soft round handle on the right — hints that the pill opens a list */}
                             <span
                               aria-hidden="true"
-                              className={`pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${subcategory ? 'bg-white text-black' : 'bg-black text-white'}`}
+                              className={`pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${subcategory ? 'bg-white text-black' : 'bg-black text-white'}`}
                             >
                               <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
                             </span>
@@ -4328,7 +4329,7 @@ const DEADLINE_STEP = 5;
                             </select>
                             <span
                               aria-hidden="true"
-                              className={`pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${petBreed ? 'bg-white text-black' : 'bg-black text-white'}`}
+                              className={`pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${petBreed ? 'bg-white text-black' : 'bg-black text-white'}`}
                             >
                               <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
                             </span>
@@ -4356,7 +4357,7 @@ const DEADLINE_STEP = 5;
                             </select>
                             <span
                               aria-hidden="true"
-                              className={`pointer-events-none absolute right-1.5 top-1/2 flex h-9 w-9 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${diecastType ? 'bg-white text-black' : 'bg-black text-white'}`}
+                              className={`pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${diecastType ? 'bg-white text-black' : 'bg-black text-white'}`}
                             >
                               <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
                             </span>
@@ -4387,9 +4388,10 @@ const DEADLINE_STEP = 5;
                         if (!isCarLike && !isBike) return null;
                         // Brand sits first for Car/Motorcycle and last for Vehicles, so it is
                         // built once and placed by the field order below.
-                        // A picked brand shows its logo in the dropdown instead of the name.
+                        // A picked brand shows its logo in the dropdown instead of the
+                        // name — a motorcycle's own mark, never the car's.
                         const pickedBrandLogo = vehicleDetails.brand && vehicleDetails.brand !== 'Other'
-                          ? getCarBrandLogoUrl(vehicleDetails.brand)
+                          ? (isBike ? getBikeBrandLogoUrl(vehicleDetails.brand) : getCarBrandLogoUrl(vehicleDetails.brand))
                           : null;
                         const brandField = (
                           <div className="flex-1 min-w-0">
@@ -4436,15 +4438,27 @@ const DEADLINE_STEP = 5;
                             {/* The wrapper carries the width, so the box is exactly as
                                 big as a 4-digit year needs — nothing can stretch it. */}
                             <div className={isBike && !isCarLike ? 'w-24' : 'w-full'}>
-                              <Input
-                                type="text"
-                                inputMode="numeric"
-                                maxLength={4}
-                                value={vehicleDetails.year}
-                                onChange={(e) => setVehicleDetails(v => ({ ...v, year: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) }))}
-                                placeholder="Year"
-                                className={`w-full rounded-[10px] text-sm font-medium border-[1.5px] border-gray-800 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus:outline-none transition-all duration-200 text-black placeholder:text-black placeholder:font-semibold placeholder:text-[11px] ${isBike && !isCarLike ? '!h-10 !min-h-0 px-1 py-0 text-center' : 'h-12 sm:h-14 min-h-[48px] pl-4 pr-4'}${vehicleDetails.year.length === 4 ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !placeholder:text-white !border-blue-700 !shadow-none' : ''}`}
-                              />
+                              {/* Cars and bikes pick the year from the list; trucks keep
+                                  the 4-digit box. */}
+                              {isCar || isBike ? (
+                                <YearPicker
+                                  value={vehicleDetails.year}
+                                  onChange={(year) => setVehicleDetails(v => ({ ...v, year }))}
+                                  ariaLabel="Year"
+                                  chevronClassName={isBike && !isCarLike ? 'right-2 h-3 w-3' : 'right-3 h-4 w-4'}
+                                  className={(picked) => `w-full appearance-none font-medium border-[1.5px] border-gray-800 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus:outline-none transition-all duration-200 ${isBike && !isCarLike ? 'rounded-full !h-10 !min-h-0 pl-1 pr-5 text-center [text-align-last:center]' : 'rounded-[10px] h-12 sm:h-14 pl-4 pr-9'} ${picked ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none text-[11px] font-bold' : 'text-[10px] font-semibold text-black'}`}
+                                />
+                              ) : (
+                                /* Commercial vehicles: the same picker, so every year
+                                    in the app is chosen the same way. */
+                                <YearPicker
+                                  value={vehicleDetails.year}
+                                  onChange={(year) => setVehicleDetails(v => ({ ...v, year }))}
+                                  ariaLabel="Year"
+                                  chevronClassName="right-3 h-4 w-4"
+                                  className={(picked) => `w-full appearance-none rounded-[10px] h-12 sm:h-14 pl-4 pr-9 font-medium border-[1.5px] border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus:outline-none transition-all duration-200 placeholder:font-semibold placeholder:text-[11px] ${picked ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : 'bg-white text-black text-[10px] font-semibold'}`}
+                                />
+                              )}
                             </div>
                             <div className="h-3">
                             </div>
@@ -4791,19 +4805,16 @@ const DEADLINE_STEP = 5;
                                 </div>
                               ))}
                             </div>
-                            {/* Year — a Brand-sized input, centred like Model, with
+                            {/* Year — a Brand-sized dropdown, centred like Model, with
                                 the same space above it as below it. */}
                             <div className="grid grid-cols-6 gap-3" style={{ marginTop: '1.75rem' }}>
                             <div className="relative col-span-2 col-start-3">
-                              <input
-                                type="number"
-                                inputMode="numeric"
-                                min={1950}
-                                max={new Date().getFullYear()}
+                              <YearPicker
                                 value={bicycleDetails.year}
-                                onChange={(e) => setB({ year: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) })}
-                                placeholder="Year"
-                                className={`${BICYCLE_CLS} !rounded-full !border-0 text-center shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] placeholder:text-center placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${bicycleDetails.year.length === 4 ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !placeholder:text-white' : ''}`}
+                                onChange={(year) => setB({ year })}
+                                ariaLabel="Year"
+                                chevronClassName="right-3 h-4 w-4"
+                                className={(picked) => `${selCls(picked ? '2020' : '')} !rounded-full text-center`}
                               />
                             </div>
                             </div>

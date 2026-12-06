@@ -12,7 +12,7 @@ const CAR_MODELS: Record<string, string[]> = {
     'Baleno', 'Fronx', 'Brezza', 'Ertiga', 'XL6', 'Grand Vitara', 'Invicto',
     'Jimny', 'Ciaz', 'Ignis', 'Eeco', 'e Vitara', 'Victoris', 'Tour S', 'Ritz',
     'Estilo', 'Zen Estilo', 'Zen', 'Esteem', 'Gypsy', 'Versa', 'Maruti 1000',
-    'Maruti 800', 'Omni',
+    'Maruti 800', 'Omni', 'Gypsy King',
   ],
   Hyundai: [
     'Santro', 'Grand i10', 'Grand i10 Nios', 'i10 Nios', 'Aura', 'Exter', 'Venue',
@@ -32,6 +32,9 @@ const CAR_MODELS: Record<string, string[]> = {
     'Scorpio N', 'XUV300', 'XUV 3XO', 'XUV 3XO EV', 'XUV400', 'XUV 7XO',
     'XUV500', 'XUV700', 'Thar', 'Thar Roxx', 'BE 6', 'XEV 9e', 'XEV 9S',
     'Marazzo', 'Alturas G4', 'KUV100', 'Verito', 'Xylo', 'TUV300',
+    // The jeeps collectors hunt for, all built on the Willys licence.
+    'Willys Jeep', 'CJ 3A', 'CJ 3B', 'CJ 340', 'CJ 500', 'MM540', 'MM550',
+    'Commander 650', 'Armada', 'Classic', 'Major',
   ],
   Honda: [
     'Brio', 'Jazz', 'Amaze', 'City', 'City Hybrid', 'Elevate', 'WR-V', 'BR-V',
@@ -70,16 +73,24 @@ const CAR_MODELS: Record<string, string[]> = {
     'Beat', 'Spark', 'Sail', 'Aveo', 'Cruze', 'Enjoy', 'Tavera', 'Captiva',
     'Trailblazer', 'Optra',
   ],
-  Fiat: ['Punto', 'Linea', 'Palio', 'Avventura', 'Urban Cross', 'Abarth Punto'],
+  Fiat: [
+    'Punto', 'Linea', 'Palio', 'Avventura', 'Urban Cross', 'Abarth Punto',
+    // The Indian 1100 line, still the most traded vintage car here.
+    '1100 Millecento', '1100 Elegant', '1100 Select', '1100 Super Select',
+    '1100 Delight', '1100D',
+  ],
   Datsun: ['Go', 'Go+', 'redi-GO'],
   Mitsubishi: [
     'Lancer', 'Lancer Evolution', 'Pajero', 'Pajero Sport', 'Outlander',
     'Montero', 'Cedia',
   ],
   Isuzu: ['D-Max', 'V-Cross', 'MU-X', 'S-Cab'],
-  Force: ['Gurkha', 'Trax', 'Traveller'],
-  'Hindustan Motors': ['Ambassador', 'Contessa', 'Trekker'],
-  Premier: ['Padmini', 'Rio', '118 NE'],
+  Force: ['Gurkha', 'Trax', 'Traveller', 'Matador', 'Matador F307'],
+  'Hindustan Motors': [
+    'Ambassador', 'Contessa', 'Trekker', 'Landmaster', 'Ambassador Mark I',
+    'Ambassador Mark II', 'Ambassador Mark III', 'Ambassador Mark IV',
+  ],
+  Premier: ['Padmini', 'Rio', '118 NE', 'President', '137D', 'Safari'],
   Opel: ['Astra', 'Corsa', 'Vectra', 'Sail'],
   // ---- Premium / luxury ----
   BMW: [
@@ -191,11 +202,21 @@ const CAR_MODELS: Record<string, string[]> = {
     'A90 Westminster', 'Montego',
   ],
   Wolseley: ['4/44', '1500', '6/90', '6/110', '15/50'],
-  Standard: ['Eight', 'Ten', 'Pennant', 'Herald', 'Gazel', 'Vanguard', 'Triumph Roadster'],
+  Standard: [
+    'Eight', 'Ten', 'Pennant', 'Herald', 'Gazel', 'Vanguard', 'Triumph Roadster',
+    // The Rover SD1-based luxury sedan Standard built in Madras, 1985-88.
+    'Standard 2000',
+  ],
   Hillman: ['Minx', 'Super Minx', 'Hunter', 'Imp', 'Avenger'],
   Vauxhall: ['Wyvern', 'Velox', 'Cresta', 'Victor', 'Viva'],
   Simca: ['Ariane', '1100', '1300'],
   Sipani: ['Dolphin', 'Badger', 'Montana'],
+  // The original Willys jeeps that came here after the war, before Mahindra
+  // took over the licence.
+  Willys: ['Jeep CJ-2A', 'Jeep CJ-3A', 'Jeep CJ-3B', 'Jeep Station Wagon', 'Jeepster'],
+  // India's own tiny-output makes — a handful of cars each, all collector bait.
+  Chinkara: ['Roadster 1.8S'],
+  'DC Design': ['Avanti'],
   'Alfa Romeo': [
     'Giulia', 'Giulia Quadrifoglio', 'Giulietta', '159', 'Brera', 'Spider',
     'Stelvio', 'Tonale',

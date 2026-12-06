@@ -28,6 +28,7 @@ import { ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, REPAIR_SER
 import { THRIFT_GENDERS, THRIFT_TYPES } from '@/constants/thriftClothing';
 import { PET_TYPES, PET_TRAINING_OPTIONS, petBreedsFor, OFFICE_SUPPLIES_SUBCATEGORIES } from '@/constants/petsCatalog';
 import { BICYCLE_FRAME_TYPES, BICYCLE_PART_TYPES, BICYCLE_ACCESSORY_TYPES, BICYCLE_STORAGE_TYPES, BICYCLE_REPAIR_TYPES } from '@/constants/bicycleCatalog';
+import { YEAR_OPTIONS } from '@/constants/years';
 
 // Sneaker sizes — US and UK scales. Adults get the full run; Kids get the
 // children's range. 'Other' always last so users can enter odd sizes.
@@ -198,8 +199,8 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
     // Variant leads the Description tab, so the trim can be picked right after
     // the model before the year and fuel boxes.
     { key: 'variant', label: 'Variant', type: 'text', placeholder: 'e.g., VXI, ZXI (O), LXI CNG', step: 'description' },
-    // Year sits directly under the variant pick.
-    { key: 'year', label: 'Year of manufacture', type: 'number', placeholder: 'e.g., 2021', min: 1950, step: 'description' },
+    // Year sits directly under the variant pick, picked from the year list.
+    { key: 'year', label: 'Year of manufacture', type: 'select', options: [...YEAR_OPTIONS], placeholder: 'Year of manufacture', step: 'description' },
     { key: 'transmission', label: 'Transmission', type: 'select', options: ['Manual', 'Automatic'], placeholder: 'Transmission', step: 'description' },
     { key: 'fuel', label: 'Fuel type', type: 'select', options: ['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid'], placeholder: 'Fuel type', step: 'description' },
     { key: 'kmsDriven', label: 'Kilometers driven', type: 'number', placeholder: 'Kilometers driven', suffix: 'km', min: 0, step: 'details' },
@@ -217,8 +218,8 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
     // Year and variant sit on the Description tab; the Title tab keeps only the
     // vehicle's identity — type and brand.
     { key: 'variant', label: 'Variant', type: 'text', placeholder: 'e.g., variants of lorry, pickup, truck', step: 'description' },
-    // Typed year, not a dropdown: a 4-digit box on the Description tab.
-    { key: 'year', label: 'Year of manufacture', type: 'number', placeholder: 'e.g., 2021', min: 1950, step: 'description' },
+    // Year on the Description tab, picked the same way as every other year.
+    { key: 'year', label: 'Year of manufacture', type: 'select', options: [...YEAR_OPTIONS], placeholder: 'Year of manufacture', step: 'description' },
     { key: 'transmission', label: 'Transmission', type: 'select', options: ['Manual', 'Automatic'], placeholder: 'Transmission', step: 'description' },
     { key: 'fuel', label: 'Fuel type', type: 'select', options: ['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid'], placeholder: 'Fuel type', step: 'description' },
     { key: 'kmsDriven', label: 'Kilometers driven', type: 'number', placeholder: 'Kilometers driven', suffix: 'km', min: 0, step: 'details' },
@@ -231,8 +232,9 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
     // Model options follow the picked brand (Royal Enfield -> Classic 350 …);
     // CreateListing resolves them with getBikeModels().
     { key: 'model', label: 'Model', type: 'select', options: [], placeholder: 'Select model', step: 'title' },
-    // Year moved down to the Description tab, directly above the description box.
-    { key: 'year', label: 'Year of manufacture', type: 'number', placeholder: 'Year', min: 1950, step: 'description' },
+    // Year moved down to the Description tab, directly above the description box,
+    // and is picked from the year list rather than typed.
+    { key: 'year', label: 'Year of manufacture', type: 'select', options: [...YEAR_OPTIONS], placeholder: 'Year', step: 'description' },
     { key: 'kmsDriven', label: 'Kilometers driven', type: 'number', placeholder: 'Kilometers driven', suffix: 'km', min: 0, step: 'details' },
     { key: 'ownership', label: 'Ownership', type: 'select', options: ['1st owner', '2nd owner', '3rd owner', '4+ owner'], placeholder: 'Select owner', step: 'details' },
     { key: 'accidentHistory', label: 'Accident history', type: 'select', options: ['No accidents', 'Minor accidents', 'Major accidents'], placeholder: 'Select accident history', step: 'details' },
@@ -461,7 +463,8 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
     { key: 'brand', label: 'Brand', type: 'select', options: [], placeholder: 'Select brand', step: 'title' },
     { key: 'model', label: 'Model', type: 'select', options: [], placeholder: 'Select model', step: 'title' },
     // Year rides with the title in this form; Description keeps the parts pickers.
-    { key: 'year', label: 'Year', type: 'number', placeholder: 'Year', min: 1950, step: 'title' },
+    // It is a picker rather than a typed box: bicycles are dated by model year.
+    { key: 'year', label: 'Year', type: 'select', options: [...YEAR_OPTIONS], placeholder: 'Year', step: 'title' },
     { key: 'bicycleFrames', label: 'Frames & framesets', type: 'select', options: [...BICYCLE_FRAME_TYPES], placeholder: 'Frames & framesets', step: 'description' },
     { key: 'bicycleParts', label: 'Parts & components', type: 'select', options: [...BICYCLE_PART_TYPES], placeholder: 'Parts & components', step: 'description' },
     { key: 'bicycleAccessories', label: 'Accessories', type: 'select', options: [...BICYCLE_ACCESSORY_TYPES], placeholder: 'Accessories', step: 'description' },
