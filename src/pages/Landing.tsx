@@ -2154,7 +2154,7 @@ const Landing = () => {
           {/* Hero tagline — fills the logo's old space; absolute so no other element moves */}
           <div className="pointer-events-none absolute inset-x-0 top-4 z-40 px-3 text-left sm:top-6 sm:px-6">
             <div aria-hidden className="pointer-events-none absolute -left-16 -top-10 h-52 w-52 rounded-full bg-[#1F6BFF]/10 blur-3xl" />
-            <h1 className="relative font-medium leading-[1.02] tracking-[-0.03em] text-[#0B1220] text-[37px] sm:text-[46px]">
+            <h1 className="relative pl-5 font-[450] leading-[1.22] tracking-[-0.03em] text-[#0B1220] text-[37px] sm:text-[46px]">
               {/* bevelled 3D backing behind the headline (no shadow) */}
               <span
                 aria-hidden
@@ -2164,17 +2164,16 @@ const Landing = () => {
             </h1>
             <Search
               aria-hidden
-              className="pointer-events-none absolute -top-4 right-6 h-40 w-40 text-[#1F6BFF]"
+              className="pointer-events-none absolute -top-4 right-6 h-40 w-40 text-black"
               strokeWidth={1}
             />
-            <p className="absolute right-2.5 top-[52px] text-right text-[7.5px] font-semibold uppercase leading-[12px] tracking-[0.13em] text-slate-500">Find · Enquire · Connect</p>
             {/* Search bar — opens the same live-results search as the mobile header icon */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 openHeroSearch();
               }}
-              className="pointer-events-auto relative mx-auto mt-[42px] flex h-[54px] w-[86%] cursor-text items-center gap-2.5 overflow-hidden rounded-[18px] border border-white/80 bg-white/95 px-4 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.45),0_2px_6px_rgba(15,23,42,0.06)] backdrop-blur transition-shadow focus-within:shadow-[0_20px_44px_-16px_rgba(31,107,255,0.55),0_2px_6px_rgba(15,23,42,0.06)]"
+              className="pointer-events-auto relative mx-auto mt-[20px] flex h-[54px] w-[86%] cursor-text items-center gap-2.5 overflow-hidden rounded-[18px] border border-white/80 bg-white/95 px-4 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.45),0_2px_6px_rgba(15,23,42,0.06)] backdrop-blur transition-shadow focus-within:shadow-[0_20px_44px_-16px_rgba(31,107,255,0.55),0_2px_6px_rgba(15,23,42,0.06)]"
             >
               <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-black">
                 <ShoppingBag className="h-3.5 w-3.5 text-white" />
@@ -2187,7 +2186,7 @@ const Landing = () => {
                   openHeroSearch(e.target.value);
                 }}
                 onClick={() => openHeroSearch()}
-                placeholder="Explore enqir.in"
+                placeholder="Find · Enquire · Connect"
                 aria-label="Search Enqir.in"
                 className="h-full min-h-0 min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] leading-none text-slate-900 placeholder:text-[13px] placeholder:text-slate-400 focus:outline-none focus:ring-0"
               />
