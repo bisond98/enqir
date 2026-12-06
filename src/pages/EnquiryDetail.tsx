@@ -1332,15 +1332,15 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? 'relative mx-3 mt-3 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-white px-4 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/[0.22]' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative mx-3 mt-3 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-white px-4 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/[0.22]' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
-                    <div className={plainLayout ? 'flex min-w-0 items-center gap-4' : 'flex items-center gap-3'}>
+                    <div className={plainLayout ? 'flex min-w-0 items-center gap-1.5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1557D6]">
-                        <IndianRupee className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1557D6]">
+                        <IndianRupee className={`h-4 w-4 ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
                         </span>
                       </div>
-                      <div className="flex min-w-0 flex-1 items-center gap-2 pl-1 pr-1">
+                      <div className="flex min-w-0 flex-1 items-center gap-2 pr-1">
                         {plainLayout && (
                           <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-transparent px-0 py-0 font-chip text-[8.5px] font-semibold uppercase leading-none tracking-[0.1em] text-black shadow-none">{budgetLabel}</span>
                         )}
@@ -1372,7 +1372,7 @@ const EnquiryDetail = () => {
                         </div>
                         {locationLine && (
                           <div className="relative isolate shrink-0 self-center">
-                            <div className="relative z-0 h-[112px] w-[104px] overflow-hidden rounded-[16px] bg-[#EDEFF3] ring-1 ring-black/[0.08]">
+                            <div className="relative z-0 h-[88px] w-[92px] overflow-hidden rounded-[16px] bg-[#EDEFF3] ring-1 ring-black/[0.08]">
                               {hasMapPoint ? (
                                 <EnquiryLocationMap lat={mapLat} lng={mapLng} zoom={16} className="h-full w-full" />
                               ) : (
