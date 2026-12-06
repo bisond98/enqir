@@ -5,6 +5,7 @@ import { ArrowRight, Shield, Search, Users, CheckCircle, Clock, Heart, BarChart3
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Layout from "@/components/Layout";
 import newLogo from "@/assets/new-logo.webp";
+import enqirShield from "@/assets/enqir-shield.png";
 import worldMapSvg from "@/assets/World_map_-_low_resolution.svg";
 import { useAuth } from "@/contexts/AuthContext";
 import { trustedName } from "@/lib/userDisplayName";
@@ -2154,18 +2155,20 @@ const Landing = () => {
           {/* Hero tagline — fills the logo's old space; absolute so no other element moves */}
           <div className="pointer-events-none absolute inset-x-0 top-4 z-40 px-3 text-left sm:top-6 sm:px-6">
             <div aria-hidden className="pointer-events-none absolute -left-16 -top-10 h-52 w-52 rounded-full bg-[#1F6BFF]/10 blur-3xl" />
-            <h1 className="relative pl-5 font-[450] leading-[1.22] tracking-[-0.03em] text-[#0B1220] text-[37px] sm:text-[46px]">
+            <h1 className="relative pl-5 font-[450] leading-[1.15] tracking-[-0.035em] text-[#0B1220] text-[27px] sm:text-[36px]">
               {/* bevelled 3D backing behind the headline (no shadow) */}
               <span
                 aria-hidden
                 className="pointer-events-none absolute -inset-x-2 -top-3 -bottom-6 rounded-2xl"
               />
-              <span className="relative">What in the<br />world are you<br /><span className="bg-gradient-to-r from-[#2E7BFF] to-[#0B4FD1] bg-clip-text text-transparent">looking for?</span></span>
+              <span className="relative">What in the<br />world are you<br /><span className="font-[500] text-[#1F6BFF]">looking for?</span></span>
             </h1>
-            <Search
+            <img
+              src={enqirShield}
+              alt=""
               aria-hidden
-              className="pointer-events-none absolute -top-4 right-6 h-40 w-40 text-black"
-              strokeWidth={1}
+              draggable={false}
+              className="pointer-events-none absolute -top-1 right-4 h-[112px] w-auto select-none sm:-top-3 sm:right-6 sm:h-[150px]"
             />
             {/* Search bar — opens the same live-results search as the mobile header icon */}
             <form
@@ -2173,7 +2176,7 @@ const Landing = () => {
                 e.preventDefault();
                 openHeroSearch();
               }}
-              className="pointer-events-auto relative mx-auto mt-[20px] flex h-[54px] w-[86%] cursor-text items-center gap-2.5 overflow-hidden rounded-[18px] border border-white/80 bg-white/95 px-4 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.45),0_2px_6px_rgba(15,23,42,0.06)] backdrop-blur transition-shadow focus-within:shadow-[0_20px_44px_-16px_rgba(31,107,255,0.55),0_2px_6px_rgba(15,23,42,0.06)]"
+              className="pointer-events-auto relative mx-auto mt-[62px] sm:mt-[58px] flex h-[54px] w-[86%] cursor-text items-center gap-2.5 overflow-hidden rounded-[18px] border border-black bg-white/95 px-4 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.45),0_2px_6px_rgba(15,23,42,0.06)] backdrop-blur transition-shadow focus-within:shadow-[0_20px_44px_-16px_rgba(31,107,255,0.55),0_2px_6px_rgba(15,23,42,0.06)]"
             >
               <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-black">
                 <ShoppingBag className="h-3.5 w-3.5 text-white" />
