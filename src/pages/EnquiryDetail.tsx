@@ -1109,7 +1109,7 @@ const EnquiryDetail = () => {
                           type="button"
                           onClick={() => setLightboxImage(enquiry.referenceImages![0])}
                           aria-label="View reference image larger"
-                          className="mb-9 shrink-0 self-end overflow-hidden rounded-2xl transition-all active:scale-[0.98] active:opacity-80 shadow-[0_10px_20px_-14px_rgba(0,0,0,0.9)]"
+                          className="mb-0 shrink-0 translate-y-3 self-end overflow-hidden rounded-2xl transition-all active:scale-[0.98] active:opacity-80 shadow-[0_10px_20px_-14px_rgba(0,0,0,0.9)]"
                         >
                           <img decoding="async" src={enquiry.referenceImages[0]}
                             alt=""
@@ -1239,7 +1239,7 @@ const EnquiryDetail = () => {
                         const isLogo = (icon === 'brand' || icon === 'mobileBrand' || icon === 'sneakerBrand') && !!logoUrl;
                         // Logos keep their own aspect ratio so wide marks (Bentley,
                         // Land Rover) stay legible instead of shrinking into a square.
-                        if (isLogo) return <img decoding="async" src={logoUrl as string} alt="" className="h-5 w-auto max-w-[64px] shrink-0 object-contain brightness-0 invert" loading="lazy" />;
+                        if (isLogo) return <img decoding="async" src={logoUrl as string} alt="" className="h-5 w-auto max-w-[64px] shrink-0 object-contain brightness-0" loading="lazy" />;
                         if (icon === 'dog') return <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-red-700 bg-red-700 text-white"><Dog className="h-[10px] w-[10px]" strokeWidth={2.4} /></span>;
                         if (icon === 'nopets') return <NoPetsIcon className="h-3.5 w-3.5 shrink-0" />;
                         const glyph = icon === 'gear' ? <GearShifterIcon className="h-[10px] w-[10px]" />
@@ -1252,7 +1252,7 @@ const EnquiryDetail = () => {
                           // so things like stay type, gender, area and condition get an icon.
                           const Icon = pickChipGlyph(text);
                           return (
-                            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-white">
+                            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[#080D19]">
                               <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
                             </span>
                           );
@@ -1264,11 +1264,11 @@ const EnquiryDetail = () => {
                           {chips.map((c: any) => (
                             <span
                               key={c.label || c.value}
-                              className="relative inline-flex max-w-full items-center gap-2 overflow-hidden rounded-full border border-white/15 bg-[linear-gradient(120deg,rgba(18,18,20,0.94)_0%,rgba(12,12,14,0.9)_46%,rgba(8,8,10,0.86)_100%)] px-2.5 py-[5px] text-left backdrop-blur-[6px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),inset_0_0_0_1px_rgba(255,255,255,0.05),0_10px_22px_-14px_rgba(0,0,0,0.9)] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1/2 before:bg-[linear-gradient(180deg,rgba(255,255,255,0.18)_0%,rgba(255,255,255,0.04)_55%,rgba(255,255,255,0)_100%)] before:content-[''] after:pointer-events-none after:absolute after:-right-6 after:-top-8 after:h-14 after:w-14 after:rounded-full after:bg-[radial-gradient(circle,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0)_70%)] after:content-['']"
+                              className="relative inline-flex max-w-full items-center gap-2 rounded-full bg-white px-2.5 py-[5px] text-left shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-inset ring-black/[0.10]"
                             >
                               <span className="relative z-10"><ChipIcon icon={c.icon} logoUrl={c.logoUrl} text={String(c.label ? c.label + ' ' : '') + String(c.value)} /></span>
                               <span className="relative z-10 flex min-w-0 flex-col">
-                                <span className={`min-w-0 break-words font-chip text-[11.5px] font-semibold leading-snug text-white ${c.big ? 'uppercase tracking-[0.02em]' : ''}`}>{c.value}</span>
+                                <span className={`min-w-0 break-words font-chip text-[11.5px] font-semibold leading-snug text-[#080D19] ${c.big ? 'uppercase tracking-[0.02em]' : ''}`}>{c.value}</span>
                               </span>
                             </span>
                           ))}
@@ -1306,7 +1306,7 @@ const EnquiryDetail = () => {
                           About this enquiry
                         </h3>
                       </div>
-                      <p className={`mt-3 whitespace-pre-wrap break-words font-read text-[13.5px] font-semibold leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}>{descriptionText}</p>
+                      <p className={`mt-3 whitespace-pre-wrap break-words font-read text-[12.5px] font-semibold leading-[1.55] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}>{descriptionText}</p>
                       {descriptionText.length > 160 && (
                         <div className="mt-2 flex justify-end">
                           <button
@@ -1332,19 +1332,19 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? 'relative mx-3 mt-3 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-white px-4 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/[0.22]' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative mx-3 mt-3 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-white px-3 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/[0.22]' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
                     <div className={plainLayout ? 'flex min-w-0 items-center gap-1.5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1557D6]">
-                        <IndianRupee className={`h-4 w-4 ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1557D6]">
+                        <IndianRupee className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
                         </span>
                       </div>
                       <div className="flex min-w-0 flex-1 items-center gap-2 pr-1">
                         {plainLayout && (
                           <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-transparent px-0 py-0 font-chip text-[8.5px] font-semibold uppercase leading-none tracking-[0.1em] text-black shadow-none">{budgetLabel}</span>
                         )}
-                        <p className={plainLayout ? 'min-w-0 whitespace-nowrap text-left font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
+                        <p className={plainLayout ? 'min-w-0 whitespace-nowrap text-left font-jakarta text-[15px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[16.5px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
                         </p>
                       </div>
@@ -1411,8 +1411,8 @@ const EnquiryDetail = () => {
                     <div className="grid grid-cols-1">
                       {/* Expires In — deadline date above the live countdown */}
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-2">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_10px_-4px_rgba(0,0,0,0.35)]">
-                          <Clock className="h-[17px] w-[17px] text-[#B3121F]" aria-hidden="true" strokeWidth={2.2} />
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_10px_-4px_rgba(0,0,0,0.35)]">
+                          <Clock className="h-[18px] w-[18px] text-[#B3121F]" aria-hidden="true" strokeWidth={2.2} />
                         </span>
                         <p className="text-[11px] font-bold leading-none tracking-[0.01em] text-white">Expires In</p>
                         {enquiry.deadline ? (
@@ -1436,10 +1436,10 @@ const EnquiryDetail = () => {
                   {/* Reference images — card row, between Posted and Additional notes */}
                   {enquiry.referenceImages && enquiry.referenceImages.length > 0 && (
                     plainLayout ? (
-                      <div className={`${plainSectionCls} !ring-0`}>
+                      <div className="relative mx-3 mt-3 rounded-[22px] bg-white px-3.5 py-3.5">
                         <div className="flex items-center gap-3">
                         <div className="flex flex-col items-center justify-center self-center">
-                          <span className={discCls}>
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <ImageIcon className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                           </span>
                         </div>
