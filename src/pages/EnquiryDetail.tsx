@@ -1280,7 +1280,7 @@ const EnquiryDetail = () => {
         {/* Content - Inside Container */}
         {/* Lifted so the enquiry card overlaps the black band, exactly like the
             For Sale listing detail card sits on its header. */}
-        <div className="relative z-10 mx-auto -mt-10 max-w-[95rem] rounded-t-[40px] bg-white pb-28 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8">
+        <div className={`relative z-10 mx-auto -mt-10 max-w-[95rem] rounded-t-[40px] pb-28 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 ${plainLayout ? 'bg-[#F0F1F3]' : 'bg-white'}`}>
           {enquiry.status === 'live' && (
             <span
               title="Live"
@@ -1297,7 +1297,7 @@ const EnquiryDetail = () => {
                   <div className="relative z-10 px-1.5 pb-2 pt-3">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className="relative mx-3 mt-3 rounded-[22px] border-0 bg-white p-4">
+                    <div className="relative mx-3 mt-3 rounded-[22px] border-x-[0.5px] border-t-[0.5px] border-black/[0.22] bg-white p-4">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
@@ -1332,7 +1332,7 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? 'relative mx-3 mt-3 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-white px-3 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/[0.22]' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-x-[0.5px] border-black/[0.22] bg-white px-3 py-1.5' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
                     <div className={plainLayout ? 'flex min-w-0 items-center gap-1.5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
@@ -1358,7 +1358,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-3 mt-3 cursor-pointer rounded-[26px] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-inset ring-black/[0.22] transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50'}`}
+                    className={`${plainLayout ? 'mx-3 mt-0 cursor-pointer rounded-[26px] border-x-[0.5px] border-t-[0.5px] border-black/[0.22] bg-white p-3.5 shadow-none ring-0 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-center gap-3">
@@ -1407,7 +1407,7 @@ const EnquiryDetail = () => {
                   </div>
 
                   {/* Posted + expiry — one bar, two halves split by a hairline */}
-                  <div className={plainLayout ? "mx-3 mt-3 rounded-[24px] bg-[#B3121F] p-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)] ring-1 ring-inset ring-white/25" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
+                  <div className={plainLayout ? "mx-3 mt-0 rounded-[24px] bg-[#B3121F] p-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)] ring-1 ring-inset ring-white/25" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
                     <div className="grid grid-cols-1">
                       {/* Expires In — deadline date above the live countdown */}
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-2">
@@ -1436,7 +1436,7 @@ const EnquiryDetail = () => {
                   {/* Reference images — card row, between Posted and Additional notes */}
                   {enquiry.referenceImages && enquiry.referenceImages.length > 0 && (
                     plainLayout ? (
-                      <div className="relative mx-3 mt-3 rounded-[22px] bg-white px-3.5 py-3.5">
+                      <div className="relative mx-3 mt-0 rounded-[22px] bg-white px-3.5 py-3.5">
                         <div className="flex items-center gap-3">
                         <div className="flex flex-col items-center justify-center self-center">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
