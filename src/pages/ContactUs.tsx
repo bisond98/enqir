@@ -4,6 +4,7 @@ import Layout from '@/components/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Mail, MessageSquare, Shield, CreditCard, AlertCircle, HelpCircle, Clock, Check, ArrowLeft, type LucideIcon } from 'lucide-react';
+import LogoHomeLink from '@/components/LogoHomeLink';
 
 // The same six support channels the page has always listed — only the vessel
 // around them changed.
@@ -63,8 +64,8 @@ const ContactUs = () => {
     <Layout>
       <div className="min-h-screen bg-slate-200">
         <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 max-w-4xl">
-          {/* Back to wherever the reader came from. */}
-          <div className="mb-2 flex items-center">
+          {/* Back to wherever the reader came from, with the Enqir logo centred above the page. */}
+          <div className="mb-5 sm:mb-6 grid grid-cols-[2.25rem_1fr_2.25rem] items-center">
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -74,6 +75,9 @@ const ContactUs = () => {
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={2.25} />
             </button>
+            <div className="flex items-center justify-center">
+              <LogoHomeLink />
+            </div>
           </div>
           <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_44px_-30px_rgba(15,23,42,0.35)]">
             <CardHeader className="bg-black px-4 py-4 sm:px-5 sm:py-5">

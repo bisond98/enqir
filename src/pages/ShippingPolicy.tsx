@@ -1,10 +1,14 @@
 import Layout from '@/components/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import LogoHomeLink from '@/components/LogoHomeLink';
 
 const ShippingPolicy = () => {
   return (
     <Layout>
-      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 max-w-4xl">
+      <div className="container mx-auto px-3 sm:px-4 py-2 sm:py-4 max-w-4xl">
+        <div className="mb-5 sm:mb-6 flex items-center justify-center">
+          <LogoHomeLink />
+        </div>
         <Card className="shadow-xl border-2 border-gray-200 rounded-2xl sm:rounded-3xl overflow-hidden">
           <CardHeader className="bg-black text-white p-2 sm:p-3 md:p-4">
             <CardTitle className="text-base sm:text-lg md:text-xl font-bold">

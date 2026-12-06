@@ -1,5 +1,6 @@
 import Layout from '@/components/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import LogoHomeLink from '@/components/LogoHomeLink';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { RefreshCw, CheckCircle, XCircle, Clock } from 'lucide-react';
 
@@ -7,6 +8,9 @@ const RefundPolicy = () => {
   return (
     <Layout>
       <div className="container mx-auto px-2 sm:px-4 py-2 sm:py-4 max-w-4xl">
+        <div className="mb-5 sm:mb-6 flex items-center justify-center">
+          <LogoHomeLink />
+        </div>
         <Card className="shadow-2xl border-0 overflow-hidden rounded-2xl sm:rounded-3xl">
           <CardHeader className="bg-black p-2 sm:p-3 md:p-4">
             <div className="flex items-center gap-2 sm:gap-3">
