@@ -1109,7 +1109,7 @@ const EnquiryDetail = () => {
                           type="button"
                           onClick={() => setLightboxImage(enquiry.referenceImages![0])}
                           aria-label="View reference image larger"
-                          className="mb-9 shrink-0 self-end overflow-hidden rounded-2xl border border-white/25 transition-all active:scale-[0.98] active:opacity-80 shadow-[0_10px_20px_-14px_rgba(0,0,0,0.9)]"
+                          className="mb-9 shrink-0 self-end overflow-hidden rounded-2xl transition-all active:scale-[0.98] active:opacity-80 shadow-[0_10px_20px_-14px_rgba(0,0,0,0.9)]"
                         >
                           <img decoding="async" src={enquiry.referenceImages[0]}
                             alt=""
@@ -1313,10 +1313,10 @@ const EnquiryDetail = () => {
                             type="button"
                             onClick={() => setDescOpen((v) => !v)}
                             aria-expanded={descOpen}
-                            className="read-more-toggle inline-flex items-center gap-1 text-[14px] font-semibold text-[#0866F5]"
+                            className="read-more-toggle inline-flex items-center gap-0.5 text-[11.5px] font-semibold text-[#0866F5]"
                           >
                             {descOpen ? 'Show Less' : 'Show More'}
-                            <ChevronDown className={`h-4 w-4 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
+                            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
                           </button>
                         </div>
                       )}
@@ -1332,7 +1332,7 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? 'relative mx-3 mt-3 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-[#CFE2FB] px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-[#2F7CF6]/15' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative mx-3 mt-3 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-gradient-to-b from-[#2F7CF6] to-[#1557D6] px-4 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-white/20' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
                     <div className={plainLayout ? 'flex min-w-0 items-center gap-4' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
@@ -1342,9 +1342,9 @@ const EnquiryDetail = () => {
                       </div>
                       <div className="flex min-w-0 flex-1 items-center gap-2 pl-1 pr-1">
                         {plainLayout && (
-                          <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-transparent px-0 py-0 font-chip text-[8.5px] font-semibold uppercase leading-none tracking-[0.1em] text-black shadow-none">{budgetLabel}</span>
+                          <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-transparent px-0 py-0 font-chip text-[8.5px] font-semibold uppercase leading-none tracking-[0.1em] text-white shadow-none">{budgetLabel}</span>
                         )}
-                        <p className={plainLayout ? 'min-w-0 whitespace-nowrap text-left font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
+                        <p className={plainLayout ? 'min-w-0 whitespace-nowrap text-left font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-white tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
                         </p>
                       </div>
@@ -1361,11 +1361,11 @@ const EnquiryDetail = () => {
                     className={`${plainLayout ? 'mx-3 mt-3 cursor-pointer rounded-[26px] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-inset ring-black/[0.22] transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50'}`}
                   >
                     {plainLayout ? (
-                      <div className="flex items-start gap-3">
-                        <span className="mt-[1px] flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_6px_14px_-5px_rgba(225,29,46,0.55)]">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_6px_14px_-5px_rgba(225,29,46,0.55)]">
                           <MapPin className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2.2} />
                         </span>
-                        <div className="min-w-0 flex-1 pt-[9px] text-left">
+                        <div className="min-w-0 flex-1 text-left">
                           <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
                             <span className="font-bold">At</span> {locationLine}
                           </p>
@@ -1436,15 +1436,15 @@ const EnquiryDetail = () => {
                   {/* Reference images — card row, between Posted and Additional notes */}
                   {enquiry.referenceImages && enquiry.referenceImages.length > 0 && (
                     plainLayout ? (
-                      <div className={plainSectionCls}>
-                        <div className="flex items-center gap-5">
+                      <div className={`${plainSectionCls} !ring-0`}>
+                        <div className="flex items-center gap-3">
                         <div className="flex flex-col items-center justify-center self-center">
                           <span className={discCls}>
                           <ImageIcon className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={1.9} />
                           </span>
                         </div>
-                        <div className="min-w-0 flex-1 pl-1">
-                          <div className="mx-auto flex w-fit max-w-full gap-2.5 overflow-x-auto pb-1">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex w-fit max-w-full gap-2.5 overflow-x-auto pb-1">
                             {enquiry.referenceImages.map((imageUrl, index) => (
                               <button
                                 key={index}

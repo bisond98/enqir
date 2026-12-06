@@ -1289,13 +1289,16 @@ export default function Layout({ children, showNavigation = true }: { children: 
                       e.preventDefault();
                       setShowActionMenu(!showActionMenu);
                     }}
-                    className={`flex flex-col items-center justify-center p-2 rounded-lg transition-colors min-w-0 flex-1 cursor-pointer ${
+                    className={`relative flex flex-col items-center justify-center p-2 rounded-lg transition-colors min-w-0 flex-1 cursor-pointer ${
                       showActionMenu
                         ? "text-pal-blue bg-pal-blue/10"
                         : "text-gray-900 hover:text-black hover:bg-gray-100"
                     }`}
                   >
-                    <Icon className="h-7 w-7" strokeWidth={3} />
+                    {/* Absolutely centred so the big circled + never grows the footer bar. */}
+                    <span className="absolute left-1/2 top-1/2 flex h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black bg-background">
+                      <Icon className="h-7 w-7" strokeWidth={3} />
+                    </span>
                   </div>
                 ) : (
                   (item as any).isGlobalSearch ? (

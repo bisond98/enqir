@@ -14,7 +14,6 @@ import { APP_CATEGORIES, categoryForQuery, postInCategory } from "@/constants/ca
 import { SlidersHorizontal, IndianRupee, LayoutGrid, Map as MapIcon, Navigation } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/Layout";
-import HeaderPoster from "@/components/headerPoster";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -5342,18 +5341,6 @@ export default function EnquiryWall() {
       >
         {/* Header - Matching Seller Form Background - Full Width - Dark High Depth Black */}
         <div className="bg-black text-white py-4 min-h-[116px] sm:min-h-[124px] relative overflow-hidden flex items-center justify-center px-4">
-            {/* Photographic trust poster filling the band behind the title — verified
-                buyers, real deals. Absolutely positioned, so the band keeps its height. */}
-            <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0">
-              <HeaderPoster
-                word="ENQIR"
-                chip="REAL BUYERS"
-                caption="VERIFIED ENQUIRIES"
-                tagLabel="VERIFIED"
-                className="absolute inset-0 h-full w-full"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-black/55" />
-            </div>
             {/* Back — returns to wherever the user came from */}
             <button
               type="button"
@@ -5497,7 +5484,7 @@ export default function EnquiryWall() {
                               onChange={(e) => setBudgetMin(e.target.value.replace(/[^0-9]/g, ''))}
                               placeholder="e.g., 5,000"
                               style={{ paddingLeft: '2.25rem', paddingRight: '0.5rem' }}
-                              className="w-full h-10 sm:h-11 text-sm font-bold border-[1.5px] border-black !rounded-xl bg-gradient-to-br from-white to-slate-50/50 shadow-[0_4px_0_0_rgba(0,0,0,0.15)] focus:outline-none focus:border-[4px] placeholder:text-gray-400 placeholder:font-normal placeholder:text-[10px]"
+                              className="w-full h-10 sm:h-11 text-sm font-bold border-[1.5px] border-black !rounded-xl bg-gradient-to-br from-white to-slate-50/50 focus:outline-none focus:border-[4px] placeholder:text-gray-400 placeholder:font-normal placeholder:text-[10px]"
                             />
                           </div>
                         </div>
@@ -5512,7 +5499,7 @@ export default function EnquiryWall() {
                               onChange={(e) => setBudgetMax(e.target.value.replace(/[^0-9]/g, ''))}
                               placeholder="e.g., 50,000"
                               style={{ paddingLeft: '2.25rem', paddingRight: '0.5rem' }}
-                              className="w-full h-10 sm:h-11 text-sm font-bold border-[1.5px] border-black !rounded-xl bg-gradient-to-br from-white to-slate-50/50 shadow-[0_4px_0_0_rgba(0,0,0,0.15)] focus:outline-none focus:border-[4px] placeholder:text-gray-400 placeholder:font-normal placeholder:text-[10px]"
+                              className="w-full h-10 sm:h-11 text-sm font-bold border-[1.5px] border-black !rounded-xl bg-gradient-to-br from-white to-slate-50/50 focus:outline-none focus:border-[4px] placeholder:text-gray-400 placeholder:font-normal placeholder:text-[10px]"
                             />
                           </div>
                         </div>
@@ -5532,7 +5519,7 @@ export default function EnquiryWall() {
                   <button onClick={() => { setBudgetMin(''); setBudgetMax(''); setShowTrustBadgeOnly(false); }} className="flex items-center justify-center gap-1 px-3 py-2 text-[10px] font-bold text-black bg-white border border-black !rounded-xl hover:bg-gray-50 transition-colors">
                     Reset
                   </button>
-                  <button onClick={() => setFilterPanelOpen(false)} className="flex-1 h-10 flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm rounded-xl border border-black !shadow-[0_6px_0_0_rgba(37,99,235,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] active:!shadow-[0_2px_0_0_rgba(37,99,235,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] active:!translate-y-[2px] transition-all duration-200">
+                  <button onClick={() => setFilterPanelOpen(false)} className="flex-1 h-10 flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm rounded-xl border border-black transition-all duration-200">
                     <Search className="h-4 w-4 mr-1.5" />Show results
                   </button>
                 </div>
@@ -5620,7 +5607,7 @@ export default function EnquiryWall() {
                               }
                             }}
                             placeholder="Location"
-                            className="w-full h-9 rounded-lg border-[0.5px] border-black bg-white pl-8 pr-7 text-[11px] font-bold text-black placeholder:text-[9px] placeholder:text-slate-400 placeholder:font-semibold shadow-[0_3px_0_0_rgba(0,0,0,0.15)] focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1"
+                            className="w-full h-9 rounded-lg border-[1.5px] border-black bg-white pl-8 pr-7 text-[11px] font-bold text-black placeholder:text-[9px] placeholder:text-slate-400 placeholder:font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1"
                           />
                           {locationDraft && (
                             <button
@@ -5658,7 +5645,7 @@ export default function EnquiryWall() {
                     </div>
                     <button
                       type="button"
-                      className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-black bg-slate-50 shadow-[0_3px_0_0_rgba(0,0,0,0.2)] active:translate-y-px active:shadow-none transition-all touch-manipulation h-8 px-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                      className="w-full flex items-center justify-center gap-1.5 rounded-lg border-[0.5px] border-black bg-gray-300 transition-all touch-manipulation h-8 px-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
                       onClick={() => {
                         // Opening the map picker invalidates any typed location (mutually exclusive)
                         if (locationDraft || locationFilterQuery) {
@@ -5703,7 +5690,7 @@ export default function EnquiryWall() {
                         setShowLocationSuggestions(false);
                         setSortDropdownOpen(false);
                       }}
-                      className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 border-[0.5px] border-blue-700 text-white text-[10px] font-black h-8 shadow-[0_3px_0_0_rgba(37,99,235,0.4),inset_0_1px_2px_rgba(0,0,0,0.2)] active:shadow-[0_1px_0_0_rgba(37,99,235,0.4)] active:translate-y-px active:shadow-none transition-all touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                      className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 border-[0.5px] border-blue-700 text-white text-[10px] font-black h-8 transition-all touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                     >
                       Submit
                     </button>
@@ -5724,8 +5711,8 @@ export default function EnquiryWall() {
                         }}
                         className={`cursor-pointer rounded-lg px-2 py-2 text-[9px] sm:text-[10px] font-black transition-all duration-200 min-h-[44px] relative overflow-hidden flex items-center justify-center text-center ${
                           sortBy === "nearest"
-                            ? "bg-blue-600 border-[0.5px] border-blue-700 text-white shadow-[0_3px_0_0_rgba(37,99,235,0.35)]"
-                            : "bg-white border-[0.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.2)]"
+                            ? "bg-blue-600 border-[0.5px] border-blue-700 text-white"
+                            : "bg-white border-[0.5px] border-black"
                         }`}
                       >
                         Nearest
@@ -5744,7 +5731,7 @@ export default function EnquiryWall() {
                           setSearchTerm('');
                           setSortDropdownOpen(false);
                         }}
-                        className="cursor-pointer rounded-lg px-2 py-2 text-[9px] sm:text-[10px] font-black transition-all duration-200 [&>span.absolute]:hidden min-h-[44px] relative overflow-hidden flex items-center justify-center text-center bg-red-500 border-[0.5px] border-red-600 text-white shadow-[0_3px_0_0_rgba(220,38,38,0.35)] active:translate-y-px active:shadow-none"
+                        className="cursor-pointer rounded-lg px-2 py-2 text-[9px] sm:text-[10px] font-black transition-all duration-200 [&>span.absolute]:hidden min-h-[44px] relative overflow-hidden flex items-center justify-center text-center bg-red-500 border-[0.5px] border-red-600 text-white"
                       >
                         Clear all
                       </button>
@@ -5777,7 +5764,7 @@ export default function EnquiryWall() {
                           setShowLocationSuggestions(false);
                           setSortDropdownOpen(false);
                         }}
-                        className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 border-[0.5px] border-blue-700 text-white text-[10px] font-black h-8 shadow-[0_3px_0_0_rgba(37,99,235,0.4),inset_0_1px_2px_rgba(0,0,0,0.2)] active:shadow-[0_1px_0_0_rgba(37,99,235,0.4)] active:translate-y-px active:shadow-none transition-all touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                        className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 border-[0.5px] border-blue-700 text-white text-[10px] font-black h-8 transition-all touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                       >
                         Submit
                       </button>
@@ -5835,7 +5822,7 @@ export default function EnquiryWall() {
                       }, 150);
                     }
                   }}
-                    className="w-full min-h-[48px] pl-11 sm:pl-12 pr-[4.5rem] sm:pr-[5.25rem] py-3.5 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 rounded-[12px] bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus:outline-none focus:border-black focus:ring-3 focus:ring-black/15 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:ring-offset-0 hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-[11px] placeholder:text-gray-400 placeholder:font-semibold text-slate-900 text-left leading-tight sm:leading-normal relative z-10"
+                    className="w-full min-h-[48px] pl-11 sm:pl-12 pr-[4.5rem] sm:pr-[5.25rem] py-3.5 text-sm sm:text-base font-medium border-[1.5px] border-black rounded-[12px] bg-white focus:outline-none focus:border-black focus:ring-3 focus:ring-black/15 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:ring-offset-0 transition-all duration-200 placeholder:text-[11px] placeholder:text-gray-400 placeholder:font-semibold text-slate-900 text-left leading-tight sm:leading-normal relative z-10"
                   style={{ 
                     fontSize: '16px', // Prevents zoom on iOS
                     lineHeight: '1.5',
@@ -6030,7 +6017,7 @@ export default function EnquiryWall() {
                     setBudgetMin('');
                     setBudgetMax('');
                   }}
-                  className="flex items-center justify-center h-[50px] sm:h-[54px] px-4 sm:px-5 !bg-[#7a1c1c] hover:!bg-[#8f2323] !text-white !rounded-2xl border-[1.5px] border-black !font-black text-[15px] sm:text-base tracking-wide !shadow-[0_5px_0_0_rgba(0,0,0,0.85)] active:!shadow-[0_1px_0_0_rgba(0,0,0,0.85)] active:!translate-y-[4px] !transition-all !duration-150 !transform touch-manipulation select-none flex-shrink-0"
+                  className="flex items-center justify-center h-[50px] sm:h-[54px] px-4 sm:px-5 !bg-[#7a1c1c] hover:!bg-[#8f2323] !text-white !rounded-2xl border-[1.5px] border-black !font-black text-[12px] sm:text-[13px] tracking-wide !transition-all !duration-150 !transform touch-manipulation select-none flex-shrink-0"
                 >
                   <X className="h-4 w-4 mr-1.5" />Clear filters
                 </button>

@@ -948,7 +948,7 @@ export default function Marketplace() {
               load();
             }}
             aria-label="Search listings"
-            className="relative pl-10 pr-10 min-h-[48px] h-[50px] sm:h-[54px] text-sm sm:text-base font-medium font-medium bg-white border-[1.5px] border-slate-200 rounded-[12px] shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus:border-black focus:ring-3 focus:ring-black/15 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:ring-offset-0 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-[11px] placeholder:text-gray-400 placeholder:font-semibold text-slate-900 text-left overflow-hidden"
+            className="relative pl-10 pr-10 min-h-[48px] h-[50px] sm:h-[54px] text-sm sm:text-base font-medium font-medium bg-white border-[1.5px] border-black rounded-[12px] focus:outline-none focus:border-black focus:ring-3 focus:ring-black/15 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:ring-offset-0 transition-all duration-200 placeholder:text-[11px] placeholder:text-gray-400 placeholder:font-semibold text-slate-900 text-left overflow-hidden"
           />
           {/* Rotating placeholder — category hints roll down from the top every 2s */}
           {!search && (
@@ -1045,7 +1045,7 @@ export default function Marketplace() {
           {hasFilters && (
             <button
               onClick={() => { setCategory('all'); setLocation('all'); setLocSearch(''); setSearch(''); setPriceMin(''); setPriceMax(''); setTrustBadgeOnly(false); setNearRef(null); setNearDraft(null); setNearStep(false); nlSuppressRef.current = null; setNlFilters(null); setNlSuggestion(null); }}
-              className="flex items-center gap-1 px-3 py-1.5 text-[10px] font-bold text-white bg-[#7a1c1c] border border-black/60 rounded-full hover:bg-[#8f2323] transition-colors flex-shrink-0 shadow-[0_4px_0_0_rgba(0,0,0,0.3)] active:shadow-[0_1px_0_0_rgba(0,0,0,0.3)] active:translate-y-[2px]"
+              className="flex items-center gap-1 px-3 py-1.5 text-[10px] font-bold text-white bg-[#7a1c1c] border border-black/60 rounded-full hover:bg-[#8f2323] transition-colors flex-shrink-0"
             >
               <X className="h-3 w-3" />Clear filters
             </button>

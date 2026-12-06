@@ -1294,11 +1294,12 @@ export default function CreateListing() {
                       <Search className="h-4 w-4 text-black flex-shrink-0" />
                     </div>
                     <input
+                      id="category-search"
                       type="text"
                       value={catSearch}
                       onChange={(e) => { setCatSearch(e.target.value); setCatPage(0); }}
                       placeholder="Search categories..."
-                      className="w-full h-12 sm:h-14 min-h-[48px] pr-10 rounded-[12px] border border-black bg-white text-sm font-medium text-slate-900 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] focus:outline-none transition-all duration-200 placeholder:text-black placeholder:font-semibold placeholder:text-[11px]"
+                      className="w-full h-12 sm:h-14 min-h-[48px] pr-10 rounded-[12px] border border-black bg-white text-sm font-medium text-slate-900 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus:outline-none transition-all duration-200 placeholder:text-black placeholder:font-semibold placeholder:text-[11px]"
                       style={{ paddingLeft: '2.75rem' }}
                     />
                     {catSearch && (
@@ -1311,9 +1312,6 @@ export default function CreateListing() {
                       </button>
                     )}
                   </div>
-
-                  {/* Caption removed by request; the spacer keeps the grid where it was. */}
-                  <div aria-hidden="true" className="mb-3 h-[13px] sm:h-[14px]" />
 
                   {/* Category grid */}
                   <div className="grid grid-cols-2 gap-2 sm:gap-3">

@@ -2935,6 +2935,12 @@ body {
   box-shadow: none !important;
 }
 
+/* Sell form, Category tab: the search bar is a closed capsule too, so it keeps
+   its bottom edge instead of the shared rule's open bottom. */
+.sell-form-card #category-search {
+  border: 1.5px solid #000 !important;
+}
+
 /* Sell form, last tab: the contact number field wears the same closed capsule
    as the enquiry form's mobile field — a hairline on all four sides, and a
    heavier black edge while focused. */
