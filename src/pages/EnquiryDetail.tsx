@@ -810,10 +810,10 @@ const EnquiryDetail = () => {
   // step so they do not run to four or five lines.
   const heroTitleLength = String(enquiry?.title ?? '').trim().length;
   const heroTitleSizeCls = heroTitleLength > 52
-    ? 'text-[26px] leading-[34px] tracking-[-1.1px] min-[412px]:text-[30px] min-[412px]:leading-[39px]'
+    ? 'text-[24px] leading-[31px] tracking-[-1px] min-[412px]:text-[27px] min-[412px]:leading-[35px]'
     : heroTitleLength > 34
-      ? 'text-[30px] leading-[37px] tracking-[-1.2px] min-[412px]:text-[34px] min-[412px]:leading-[42px]'
-      : 'text-[36px] leading-[43px] tracking-[-1.4px] min-[412px]:text-[40px] min-[412px]:leading-[47px]';
+      ? 'text-[27px] leading-[34px] tracking-[-1.1px] min-[412px]:text-[31px] min-[412px]:leading-[38px]'
+      : 'text-[32px] leading-[39px] tracking-[-1.3px] min-[412px]:text-[36px] min-[412px]:leading-[42px]';
   const plainLayout = true;
   // Divider between rows is an inset hairline (via ::before) so it stops short
   // of the card's left and right edges instead of running edge to edge.
@@ -1264,11 +1264,11 @@ const EnquiryDetail = () => {
                           {chips.map((c: any) => (
                             <span
                               key={c.label || c.value}
-                              className="relative inline-flex max-w-full items-center gap-2.5 overflow-hidden rounded-full border border-white/15 bg-[linear-gradient(120deg,rgba(18,18,20,0.94)_0%,rgba(12,12,14,0.9)_46%,rgba(8,8,10,0.86)_100%)] px-3 py-[7px] text-left backdrop-blur-[6px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),inset_0_0_0_1px_rgba(255,255,255,0.05),0_10px_22px_-14px_rgba(0,0,0,0.9)] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1/2 before:bg-[linear-gradient(180deg,rgba(255,255,255,0.18)_0%,rgba(255,255,255,0.04)_55%,rgba(255,255,255,0)_100%)] before:content-[''] after:pointer-events-none after:absolute after:-right-6 after:-top-8 after:h-14 after:w-14 after:rounded-full after:bg-[radial-gradient(circle,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0)_70%)] after:content-['']"
+                              className="relative inline-flex max-w-full items-center gap-2 overflow-hidden rounded-full border border-white/15 bg-[linear-gradient(120deg,rgba(18,18,20,0.94)_0%,rgba(12,12,14,0.9)_46%,rgba(8,8,10,0.86)_100%)] px-2.5 py-[5px] text-left backdrop-blur-[6px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),inset_0_0_0_1px_rgba(255,255,255,0.05),0_10px_22px_-14px_rgba(0,0,0,0.9)] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1/2 before:bg-[linear-gradient(180deg,rgba(255,255,255,0.18)_0%,rgba(255,255,255,0.04)_55%,rgba(255,255,255,0)_100%)] before:content-[''] after:pointer-events-none after:absolute after:-right-6 after:-top-8 after:h-14 after:w-14 after:rounded-full after:bg-[radial-gradient(circle,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0)_70%)] after:content-['']"
                             >
                               <span className="relative z-10"><ChipIcon icon={c.icon} logoUrl={c.logoUrl} text={String(c.label ? c.label + ' ' : '') + String(c.value)} /></span>
                               <span className="relative z-10 flex min-w-0 flex-col">
-                                <span className={`min-w-0 break-words font-chip text-[12.5px] font-semibold leading-snug text-white ${c.big ? 'uppercase tracking-[0.02em]' : ''}`}>{c.value}</span>
+                                <span className={`min-w-0 break-words font-chip text-[11.5px] font-semibold leading-snug text-white ${c.big ? 'uppercase tracking-[0.02em]' : ''}`}>{c.value}</span>
                               </span>
                             </span>
                           ))}
@@ -1332,19 +1332,19 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? 'relative mx-3 mt-3 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-gradient-to-b from-[#2F7CF6] to-[#1557D6] px-4 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-white/20' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative mx-3 mt-3 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-white px-4 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/[0.22]' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
                     <div className={plainLayout ? 'flex min-w-0 items-center gap-4' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
-                        <span className={discCls}>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1557D6]">
                         <IndianRupee className={`h-[18px] w-[18px] ${glyphCls}`} aria-hidden="true" strokeWidth={2} />
                         </span>
                       </div>
                       <div className="flex min-w-0 flex-1 items-center gap-2 pl-1 pr-1">
                         {plainLayout && (
-                          <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-transparent px-0 py-0 font-chip text-[8.5px] font-semibold uppercase leading-none tracking-[0.1em] text-white shadow-none">{budgetLabel}</span>
+                          <span className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-0 bg-transparent px-0 py-0 font-chip text-[8.5px] font-semibold uppercase leading-none tracking-[0.1em] text-black shadow-none">{budgetLabel}</span>
                         )}
-                        <p className={plainLayout ? 'min-w-0 whitespace-nowrap text-left font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-white tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
+                        <p className={plainLayout ? 'min-w-0 whitespace-nowrap text-left font-jakarta text-[17px] font-bold leading-[1.15] tracking-[-0.025em] text-black tabular-nums antialiased sm:text-[19px]' : 'mt-2 break-words text-[19px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900'}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
                         </p>
                       </div>
