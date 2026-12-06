@@ -1098,7 +1098,7 @@ export default function Marketplace() {
 
         {/* LIST VIEW */}
         {viewMode === 'list' && pagedListings.map((l) => (
-          <div key={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="block border border-black/25 rounded-2xl hover:border-black hover:shadow-md transition-all bg-white shadow-[0_2px_0_0_rgba(0,0,0,0.05)] cursor-pointer">
+          <div key={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="block border border-black/45 rounded-2xl hover:border-black/70 hover:shadow-md transition-all bg-[#E6E8EB] shadow-[0_2px_0_0_rgba(0,0,0,0.05)] cursor-pointer">
             <div className="flex gap-3 p-3">
               <div className="flex flex-col items-center gap-1 flex-shrink-0">
                 {l.images?.[0] ? (
@@ -1148,11 +1148,6 @@ export default function Marketplace() {
                       FOR {l.details.listingFor.toUpperCase()}
                     </span>
                   )}
-                  {l.condition && !NO_CONDITION_CATEGORIES.has(l.category || '') && l.category !== 'jobs' && !/-services$/.test(l.category || '') && (
-                    <span className="text-[9px] font-black text-black bg-white border border-black !rounded-2xl px-2.5 py-1 flex-shrink-0 !shadow-[0_6px_0_0_rgba(0,0,0,0.15)] uppercase">
-                      {l.condition}
-                    </span>
-                  )}
                   <span className="text-[9px] font-black text-black bg-white border border-black !rounded-2xl px-2.5 py-1 !shadow-[0_6px_0_0_rgba(0,0,0,0.15)] flex items-center gap-0.5 max-w-full overflow-hidden">
                     <MapPin className="h-2.5 w-2.5 text-red-500 flex-shrink-0" /><span className="truncate">{l.location && l.location.length > 15 ? l.location.slice(0, 15) + '...' : l.location}</span>
                   </span>
@@ -1189,7 +1184,7 @@ export default function Marketplace() {
         {viewMode === 'grid' && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {pagedListings.map((l) => (
-              <div key={l.id} data-tile={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="relative block border border-black/25 rounded-2xl hover:border-black hover:shadow-md transition-all bg-white shadow-[0_2px_0_0_rgba(0,0,0,0.05)] cursor-pointer overflow-visible">
+              <div key={l.id} data-tile={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="relative block border border-black/45 rounded-2xl hover:border-black/70 hover:shadow-md transition-all bg-[#E6E8EB] shadow-[0_2px_0_0_rgba(0,0,0,0.05)] cursor-pointer overflow-visible">
                 {stackedSaveIds.has(l.id) ? (
                   /* Wide price chip would overlap a top-left save — stack save above share instead */
                   <div className="absolute bottom-1 right-1 z-10 flex flex-col items-center gap-1">
@@ -1258,11 +1253,6 @@ export default function Marketplace() {
                     {['real-estate', 'real-estate-services'].includes(l.category) && l.details?.listingFor && (
                       <span className={`text-[8px] font-black text-white !rounded-2xl px-2 py-0.5 flex-shrink-0 !shadow-[0_3px_0_0_rgba(0,0,0,0.10)] ${l.details.listingFor === 'Rent' ? 'bg-emerald-600' : l.details.listingFor === 'Lease' ? 'bg-purple-600' : 'bg-blue-600'}`}>
                         FOR {l.details.listingFor.toUpperCase()}
-                      </span>
-                    )}
-                    {l.condition && !NO_CONDITION_CATEGORIES.has(l.category || '') && l.category !== 'jobs' && !/-services$/.test(l.category || '') && (
-                      <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-2 py-0.5 flex-shrink-0 !shadow-[0_3px_0_0_rgba(0,0,0,0.10)] uppercase">
-                        {l.condition}
                       </span>
                     )}
                     <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-1.5 py-0.5 !shadow-[0_3px_0_0_rgba(0,0,0,0.10)] inline-flex items-center gap-0.5 max-w-full overflow-hidden">
