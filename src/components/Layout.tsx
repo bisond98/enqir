@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useTheme } from "next-themes";
 import { Menu, X, Home, Search, Plus, User, Settings, LogOut, BarChart3, FileText, MessageSquare, MessageCircle, Phone, ChevronDown, Crown, Moon, Sun, Store, Heart, Tag, ShoppingBag } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import logoWordmark from "@/assets/new-logo-wordmark.png";
 import { lazy, Suspense } from "react";
 // Lazy load heavy non-critical components to reduce initial bundle size
 const Footer = lazy(() => import("./Footer"));
@@ -1000,6 +1001,17 @@ export default function Layout({ children, showNavigation = true }: { children: 
             <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 safe-area-top">
         <div className="max-w-4xl mx-auto pl-3 pr-1 sm:pr-3 md:pr-6 lg:pr-8 safe-area-left safe-area-right">
           <div className="relative flex h-14 sm:h-20 items-center justify-between gap-2 sm:gap-3 md:gap-4 min-w-0">
+            {/* Mobile home-screen logo — top-left of the static header */}
+            {isMobile && location.pathname === '/' && (
+              <Link to="/" aria-label="Enqir.in home" className="md:hidden flex items-center flex-shrink-0 pl-2">
+                <img
+                  src={logoWordmark}
+                  alt="Enqir.in"
+                  draggable={false}
+                  className="h-5 sm:h-7 w-auto object-contain select-none"
+                />
+              </Link>
+            )}
             {/* Desktop Navigation */}
             {showNavigation && !isMobile && (
               <nav className="hidden md:flex items-center gap-1.5 md:gap-2 flex-shrink-0 overflow-hidden">

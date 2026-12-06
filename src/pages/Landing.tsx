@@ -756,6 +756,13 @@ const Landing = () => {
     setTimeout(() => globalSearchInputRef.current?.focus(), 150);
   };
 
+  // Hero search bar opens the same live-results popup as the mobile header search icon
+  const openHeroSearch = (prefill?: string) => {
+    setGlobalSearchTerm((prefill ?? searchTerm) || '');
+    setGlobalSearchOpen(true);
+    setTimeout(() => globalSearchInputRef.current?.focus(), 150);
+  };
+
   // Footer Search icon asks the home page to open the popup (works even when
   // the user is on another route — Layout navigates to '/' first)
   useEffect(() => {
@@ -2144,14 +2151,53 @@ const Landing = () => {
 
         {/* Content */}
         <div className="relative z-10 text-center px-3 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
+          {/* Hero tagline — fills the logo's old space; absolute so no other element moves */}
+          <div className="pointer-events-none absolute inset-x-0 top-4 z-40 px-3 text-left sm:top-6 sm:px-6">
+            <div aria-hidden className="pointer-events-none absolute -left-16 -top-10 h-52 w-52 rounded-full bg-[#1F6BFF]/10 blur-3xl" />
+            <h1 className="relative font-semibold leading-[1.02] tracking-[-0.03em] text-[#0B1220] text-[37px] sm:text-[46px]">
+              What in the<br />world are you<br /><span className="bg-gradient-to-r from-[#2E7BFF] to-[#0B4FD1] bg-clip-text text-transparent">looking for?</span>
+            </h1>
+            <p className="absolute right-3 top-[52px] text-right text-[7.5px] font-semibold uppercase leading-[12px] tracking-[0.13em] text-slate-500">Find · Enquire · Connect</p>
+            {/* Search bar — opens the same live-results search as the mobile header icon */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                openHeroSearch();
+              }}
+              className="pointer-events-auto relative mt-[42px] flex h-[54px] w-full cursor-text items-center gap-2.5 overflow-hidden rounded-[18px] border border-white/80 bg-white/95 px-4 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.45),0_2px_6px_rgba(15,23,42,0.06)] backdrop-blur transition-shadow focus-within:shadow-[0_20px_44px_-16px_rgba(31,107,255,0.55),0_2px_6px_rgba(15,23,42,0.06)]"
+            >
+              <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-black">
+                <ShoppingBag className="h-3.5 w-3.5 text-white" />
+              </span>
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  openHeroSearch(e.target.value);
+                }}
+                onClick={() => openHeroSearch()}
+                placeholder="Explore enqir.in"
+                aria-label="Search Enqir.in"
+                className="h-full min-h-0 min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] leading-none text-slate-900 placeholder:text-[13px] placeholder:text-slate-400 focus:outline-none focus:ring-0"
+              />
+              <button
+                type="submit"
+                aria-label="Search"
+                className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2E7BFF] to-[#0B4FD1] text-white shadow-[0_6px_14px_rgba(31,107,255,0.45)] transition-transform active:scale-95"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
           {/* Logo with Cartoon Story Around It */}
           <div className="mb-3 sm:mb-4 animate-slide-up text-center">
             <div className="relative inline-block -m-1 sm:-m-2">
-              <img loading="eager" fetchPriority="high" src={newLogo} alt="Enqir.in" width={1024} height={1024} decoding="async" className="h-64 sm:h-72 md:h-80 lg:h-96 xl:h-[28rem] 2xl:h-[32rem] w-auto animate-float drop-shadow-2xl block relative z-50" style={{ display: 'block', visibility: 'visible', opacity: 1, background: 'transparent', padding: 0, margin: 0, border: 'none', outline: 'none', objectFit: 'contain', objectPosition: 'center', filter: 'drop-shadow(0 0 20px rgba(59, 130, 246, 0.3)) drop-shadow(0 0 40px rgba(59, 130, 246, 0.2))' }} />
+              <img loading="eager" fetchPriority="high" src={newLogo} alt="Enqir.in" width={1024} height={1024} decoding="async" className="h-64 sm:h-72 md:h-80 lg:h-96 xl:h-[28rem] 2xl:h-[32rem] w-auto animate-float drop-shadow-2xl block relative z-50" style={{ display: 'block', visibility: 'hidden', opacity: 1, background: 'transparent', padding: 0, margin: 0, border: 'none', outline: 'none', objectFit: 'contain', objectPosition: 'center', filter: 'drop-shadow(0 0 20px rgba(59, 130, 246, 0.3)) drop-shadow(0 0 40px rgba(59, 130, 246, 0.2))' }} />
               <div className="absolute inset-0 bg-gradient-radial from-white/20 to-transparent blur-2xl z-0 pointer-events-none"></div>
               
               {/* MINIMAL PROFESSIONAL SKETCH IN LOGO PADDING */}
-              <div className="absolute inset-0 pointer-events-none opacity-30 z-10">
+              <div className="pointer-events-none absolute inset-0 hidden opacity-30 z-10">
                 <svg className="w-full h-full min-w-full min-h-full" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
                   {/* Central Hub - Logo Area */}
                   <g transform="translate(200, 200)" opacity="0.8">
