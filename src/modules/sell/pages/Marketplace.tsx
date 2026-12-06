@@ -1098,7 +1098,7 @@ export default function Marketplace() {
 
         {/* LIST VIEW */}
         {viewMode === 'list' && pagedListings.map((l) => (
-          <div key={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="block border border-black/45 rounded-2xl hover:border-black/70 hover:shadow-md transition-all bg-[#E6E8EB] shadow-[0_2px_0_0_rgba(0,0,0,0.05)] cursor-pointer">
+          <div key={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="block border border-black/45 rounded-2xl hover:border-black/70 hover:shadow-md transition-all bg-white shadow-[0_2px_0_0_rgba(0,0,0,0.05)] cursor-pointer">
             <div className="flex gap-3 p-3">
               <div className="flex flex-col items-center gap-1 flex-shrink-0">
                 {l.images?.[0] ? (
@@ -1184,7 +1184,7 @@ export default function Marketplace() {
         {viewMode === 'grid' && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {pagedListings.map((l) => (
-              <div key={l.id} data-tile={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="relative block border border-black/45 rounded-2xl hover:border-black/70 hover:shadow-md transition-all bg-[#E6E8EB] shadow-[0_2px_0_0_rgba(0,0,0,0.05)] cursor-pointer overflow-visible">
+              <div key={l.id} data-tile={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="relative block border border-black/45 rounded-2xl hover:border-black/70 hover:shadow-md transition-all bg-white shadow-[0_2px_0_0_rgba(0,0,0,0.05)] cursor-pointer overflow-visible">
                 {stackedSaveIds.has(l.id) ? (
                   /* Wide price chip would overlap a top-left save — stack save above share instead */
                   <div className="absolute bottom-1 right-1 z-10 flex flex-col items-center gap-1">
@@ -1217,9 +1217,9 @@ export default function Marketplace() {
                 )}
                 <div className="p-2.5 pb-0">
                 {l.images?.[0] ? (
-                  <img src={l.images[0]} alt="" loading="lazy" decoding="async" className="w-full aspect-square object-cover !rounded-2xl !border-[0.5px] !border-black/20 !shadow-[0_6px_0_0_rgba(0,0,0,0.15)]" />
+                  <img src={l.images[0]} alt="" loading="lazy" decoding="async" className="w-full aspect-square object-cover !rounded-2xl !border-[0.5px] !border-black/20 !shadow-none" />
                 ) : (
-                  <div className="w-full aspect-square !rounded-2xl bg-gray-100 flex items-center justify-center !border-[0.5px] !border-black/20 !shadow-[0_6px_0_0_rgba(0,0,0,0.15)]">
+                  <div className="w-full aspect-square !rounded-2xl bg-gray-100 flex items-center justify-center !border-[0.5px] !border-black/20 !shadow-none">
                     <ListingCategoryIcon listing={l} className="h-12 w-12 sm:h-14 sm:w-14 text-gray-400" />
                   </div>
                 )}
@@ -1255,22 +1255,22 @@ export default function Marketplace() {
                         FOR {l.details.listingFor.toUpperCase()}
                       </span>
                     )}
-                    <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-1.5 py-0.5 !shadow-[0_3px_0_0_rgba(0,0,0,0.10)] inline-flex items-center gap-0.5 max-w-full overflow-hidden">
+                    <span className="text-[8px] font-black text-black bg-white border-[0.5px] border-black/80 !rounded-2xl px-1.5 py-0.5 !shadow-[0_3px_0_0_rgba(0,0,0,0.10)] inline-flex items-center gap-0.5 max-w-full overflow-hidden">
                       <MapPin className="h-1.5 w-1.5 text-red-500 flex-shrink-0" /><span className="truncate">{l.location && l.location.length > 15 ? l.location.slice(0, 15) + '...' : l.location}</span>
                     </span>
 
                   </div>
                   {l.details?.year && (
-                    <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
+                    <span className="text-[8px] font-black text-black bg-white border-[0.5px] border-black/80 !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
                       {l.details.year}
                     </span>
                   )}
                   {l.details?.kmsDriven ? (
-                    <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
+                    <span className="text-[8px] font-black text-black bg-white border-[0.5px] border-black/80 !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
                       {l.details.kmsDriven} km
                     </span>
                   ) : !l.details?.year && formatPostedDate(l.createdAt) && (
-                    <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
+                    <span className="text-[8px] font-black text-black bg-white border-[0.5px] border-black/80 !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
                       Posted on {formatPostedDate(l.createdAt)}
                     </span>
                   )}
