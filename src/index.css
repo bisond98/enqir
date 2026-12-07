@@ -3294,14 +3294,54 @@ body {
 .poster-slide-4 { animation-delay: -15s; }
 .poster-slide-5 { animation-delay: -20s; }
 
-/* Header poster cycle — instant switch, each poster 5s, no blend */
-@keyframes posterCycle {
-  0%     { opacity: 1; }
-  33.32% { opacity: 1; }
-  33.33% { opacity: 0; }
-  99.99% { opacity: 0; }
-  100%   { opacity: 1; }
+/* Header poster cycle — left-to-right slide between posters.
+   15.5s loop: clip 1 (0–3.5s), clip 2 (3.5–7s), clip 3 (7–10.5s),
+   car grid (10.5–13s), bike grid (13–15.5s); each change is a 0.35s slide
+   where the outgoing poster travels right while the next enters from the left. */
+@keyframes posterSlide1 {
+  0%     { transform: translateX(0); }
+  20.32% { transform: translateX(0); }
+  22.58% { transform: translateX(100%); }
+  97.74% { transform: translateX(100%); }
+  97.75% { transform: translateX(-100%); }
+  100%   { transform: translateX(0); }
 }
-.poster-cycle { animation: posterCycle 15s linear infinite; }
-.poster-cycle-2 { animation-delay: -10s; }
-.poster-cycle-3 { animation-delay: -5s; }
+@keyframes posterSlide2 {
+  0%     { transform: translateX(-100%); }
+  20.32% { transform: translateX(-100%); }
+  22.58% { transform: translateX(0); }
+  42.90% { transform: translateX(0); }
+  45.16% { transform: translateX(100%); }
+  45.17% { transform: translateX(-100%); }
+  100%   { transform: translateX(-100%); }
+}
+@keyframes posterSlide3 {
+  0%     { transform: translateX(-100%); }
+  42.90% { transform: translateX(-100%); }
+  45.16% { transform: translateX(0); }
+  65.48% { transform: translateX(0); }
+  67.74% { transform: translateX(100%); }
+  67.75% { transform: translateX(-100%); }
+  100%   { transform: translateX(-100%); }
+}
+@keyframes posterSlideGrid {
+  0%     { transform: translateX(-100%); }
+  65.48% { transform: translateX(-100%); }
+  67.74% { transform: translateX(0); }
+  81.61% { transform: translateX(0); }
+  83.87% { transform: translateX(100%); }
+  83.88% { transform: translateX(-100%); }
+  100%   { transform: translateX(-100%); }
+}
+@keyframes posterSlideBikes {
+  0%     { transform: translateX(-100%); }
+  81.61% { transform: translateX(-100%); }
+  83.87% { transform: translateX(0); }
+  97.74% { transform: translateX(0); }
+  100%   { transform: translateX(100%); }
+}
+.poster-cycle { animation: posterSlide1 15.5s linear infinite; }
+.poster-cycle-2 { animation: posterSlide2 15.5s linear infinite; }
+.poster-cycle-3 { animation: posterSlide3 15.5s linear infinite; }
+.poster-cycle-4 { animation: posterSlideGrid 15.5s linear infinite; }
+.poster-cycle-5 { animation: posterSlideBikes 15.5s linear infinite; }

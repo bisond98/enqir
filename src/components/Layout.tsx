@@ -1008,9 +1008,15 @@ export default function Layout({ children, showNavigation = true }: { children: 
                   src={enqirShield}
                   alt="Enqir.in"
                   draggable={false}
-                  className="h-5 sm:h-7 w-auto object-contain select-none"
+                  className="h-4 sm:h-5 w-auto object-contain select-none"
                 />
               </Link>
+            )}
+            {/* Signed-out mobile title — centred in the static header, absolutely placed so nothing moves */}
+            {!user && isMobile && location.pathname === '/' && (
+              <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap font-['DM_Sans','SF_Pro_Display',-apple-system,sans-serif] text-[13px] font-[450] leading-none tracking-[0.01em] text-black md:hidden">
+                enqir<span className="text-[#1F6BFF]">.in</span>
+              </span>
             )}
             {/* Desktop Navigation */}
             {showNavigation && !isMobile && (

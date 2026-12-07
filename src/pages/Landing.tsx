@@ -23,6 +23,15 @@ import enqirPosterQuestion from "@/assets/enqir-poster-question.webp";
 import heroPosterVideo from "@/assets/hero-poster.mp4";
 import heroPosterVideo2 from "@/assets/hero-poster-2.mp4";
 import heroPosterVideo3 from "@/assets/hero-poster-3.mp4";
+import heroGrid1 from "@/assets/hero-grid-1.jpg";
+import heroGrid2 from "@/assets/hero-grid-2.jpg";
+import heroGrid3 from "@/assets/hero-grid-3.jpg";
+import heroGrid4 from "@/assets/hero-grid-4.jpg";
+import heroGrid5 from "@/assets/hero-grid-5.jpg";
+import heroGrid6 from "@/assets/hero-grid-6.jpg";
+import heroBike1 from "@/assets/hero-bike-1.jpg";
+import heroBike2 from "@/assets/hero-bike-2.jpg";
+import heroBike3 from "@/assets/hero-bike-3.jpg";
 
 /* ── Mobile home "Enquiries" section: floating title capsules + magnifier glass ──
    Presentation only — reuses the same 3 enquiries the card deck shows.
@@ -2238,6 +2247,40 @@ const Landing = () => {
                 aria-hidden
                 className="poster-cycle poster-cycle-3 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
               />
+              {/* last slide: the poster stills shown small together in a grid, same poster size */}
+              <div
+                aria-hidden
+                className="poster-cycle poster-cycle-4 absolute inset-0 grid h-full w-full grid-cols-3 grid-rows-2 gap-[2px] bg-black p-[2px]"
+              >
+                {[heroGrid1, heroGrid2, heroGrid3, heroGrid4, heroGrid5, heroGrid6].map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt=""
+                    draggable={false}
+                    loading="eager"
+                    decoding="async"
+                    className="block h-full w-full rounded-[4px] object-cover object-center"
+                  />
+                ))}
+              </div>
+              {/* next slide: the bike posters, same grid/poster size */}
+              <div
+                aria-hidden
+                className="poster-cycle poster-cycle-5 absolute inset-0 grid h-full w-full grid-cols-3 grid-rows-1 gap-[2px] bg-black p-[2px]"
+              >
+                {[heroBike1, heroBike2, heroBike3].map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt=""
+                    draggable={false}
+                    loading="eager"
+                    decoding="async"
+                    className="block h-full w-full rounded-[4px] object-cover object-center"
+                  />
+                ))}
+              </div>
             </div>
           </div>
           {/* Logo with Cartoon Story Around It */}
@@ -2393,7 +2436,7 @@ const Landing = () => {
 
           {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-center mb-6 sm:mb-16 animate-slide-up px-1 sm:px-0 relative" style={{ animationDelay: '0.4s', overflow: 'visible', zIndex: 50 }}>
-            <div className="flex flex-col items-center justify-center gap-3 rounded-[52px] border border-black/10 bg-white px-6 py-6 -mx-[25px] -my-[25px] sm:flex-row sm:gap-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),inset_0_-10px_16px_rgba(255,255,255,0.45),0_16px_28px_-14px_rgba(125,145,185,0.55)]">
+            <div className="flex flex-col items-center justify-center gap-3 rounded-[52px] border border-black/10 bg-gray-400 px-6 py-6 -mx-[25px] -my-[25px] sm:flex-row sm:gap-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),inset_0_-10px_16px_rgba(255,255,255,0.45),0_16px_28px_-14px_rgba(125,145,185,0.55)]">
             <div className="flex items-center justify-center gap-3 sm:gap-4">
             <Link to="/post-enquiry" className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
             <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)]" style={{ overflow: 'visible' }}>
