@@ -3293,3 +3293,15 @@ body {
 .poster-slide-3 { animation-delay: -10s; }
 .poster-slide-4 { animation-delay: -15s; }
 .poster-slide-5 { animation-delay: -20s; }
+
+/* Header poster cycle — instant switch, each poster 5s, no blend */
+@keyframes posterCycle {
+  0%     { opacity: 1; }
+  33.32% { opacity: 1; }
+  33.33% { opacity: 0; }
+  99.99% { opacity: 0; }
+  100%   { opacity: 1; }
+}
+.poster-cycle { animation: posterCycle 15s linear infinite; }
+.poster-cycle-2 { animation-delay: -10s; }
+.poster-cycle-3 { animation-delay: -5s; }

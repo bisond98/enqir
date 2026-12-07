@@ -21,6 +21,8 @@ import { buildEnquiryShareText } from "@/lib/enquiryShare";
 import ShareMenu from "@/components/ShareMenu";
 import enqirPosterQuestion from "@/assets/enqir-poster-question.webp";
 import heroPosterVideo from "@/assets/hero-poster.mp4";
+import heroPosterVideo2 from "@/assets/hero-poster-2.mp4";
+import heroPosterVideo3 from "@/assets/hero-poster-3.mp4";
 
 /* ── Mobile home "Enquiries" section: floating title capsules + magnifier glass ──
    Presentation only — reuses the same 3 enquiries the card deck shows.
@@ -2197,6 +2199,14 @@ const Landing = () => {
             </form>
             {/* Poster — absolute so no other element moves; sits just above the round buttons */}
             <div className="pointer-events-none absolute -top-4 left-1/2 h-[300px] w-full -translate-x-1/2 select-none overflow-hidden rounded-2xl sm:-top-6 sm:h-auto sm:max-w-[420px]">
+              {/* always-visible base: the poster still, so the slot is never empty while clips load or between slides */}
+              <img
+                src={enqirPosterQuestion}
+                alt=""
+                aria-hidden
+                draggable={false}
+                className="absolute inset-0 block h-full w-full object-cover object-top"
+              />
               <video
                 src={heroPosterVideo}
                 poster={enqirPosterQuestion}
@@ -2206,7 +2216,27 @@ const Landing = () => {
                 playsInline
                 preload="auto"
                 aria-label="What in the world are you looking for?"
-                className="block h-full w-full object-cover object-top sm:h-auto sm:object-contain"
+                className="poster-cycle block h-full w-full object-cover object-top sm:h-auto sm:object-contain"
+              />
+              <video
+                src={heroPosterVideo2}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden
+                className="poster-cycle poster-cycle-2 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+              />
+              <video
+                src={heroPosterVideo3}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden
+                className="poster-cycle poster-cycle-3 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
               />
             </div>
           </div>
@@ -2363,27 +2393,27 @@ const Landing = () => {
 
           {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-center mb-6 sm:mb-16 animate-slide-up px-1 sm:px-0 relative" style={{ animationDelay: '0.4s', overflow: 'visible', zIndex: 50 }}>
-            <div className="flex flex-col items-center justify-center gap-3 rounded-[32px] border border-black/10 bg-white p-6 -m-[25px] sm:flex-row sm:gap-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),inset_0_-10px_16px_rgba(255,255,255,0.45),0_16px_28px_-14px_rgba(125,145,185,0.55)]">
+            <div className="flex flex-col items-center justify-center gap-3 rounded-[52px] border border-black/10 bg-white px-6 py-6 -mx-[25px] -my-[25px] sm:flex-row sm:gap-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),inset_0_-10px_16px_rgba(255,255,255,0.45),0_16px_28px_-14px_rgba(125,145,185,0.55)]">
             <div className="flex items-center justify-center gap-3 sm:gap-4">
             <Link to="/post-enquiry" className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
-            <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)]" style={{ overflow: 'visible' }}>
+            <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)]" style={{ overflow: 'visible' }}>
               <span className="text-[10px] leading-[1] relative z-10 text-center">Post a Need</span>
               <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
             </button>
           </Link>
           <Link to="/enquiries" className="w-auto group">
-            <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)] overflow-hidden">
+            <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
               <span className="text-[10px] leading-[1] relative z-10 text-center">All Enquiries</span>
             </button>
             </Link>
             <Link to="/sell/new" className="w-auto group hidden md:block">
-              <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)] overflow-hidden">
+              <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10 text-center">Sell</span>
                 <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
               </button>
             </Link>
             <Link to="/sell/marketplace" className="w-auto group hidden md:block">
-              <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)] overflow-hidden">
+              <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10 text-center">For Sale</span>
               </button>
             </Link>
@@ -2391,14 +2421,14 @@ const Landing = () => {
             {/* Sell Row - Mobile Only */}
             <div className="flex items-center justify-center gap-3 sm:hidden">
               <Link to="/sell/new" className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
-              <button className="w-40 h-40 border border-black bg-black text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)]" style={{ overflow: 'visible' }}>
+              <button className="w-40 h-40 border border-black bg-black text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)]" style={{ overflow: 'visible' }}>
                 <span className="text-[10px] leading-[1] relative z-10">Sell</span>
                 <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
               </button>
             </Link>
             {/* For Sale Button - Mobile Only */}
             <Link to="/sell/marketplace" className="w-auto group relative">
-              <button className="w-40 h-40 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)] overflow-hidden">
+              <button className="w-40 h-40 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10">For Sale</span>
               </button>
             </Link>
