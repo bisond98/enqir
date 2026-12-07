@@ -32,6 +32,9 @@ import heroGrid6 from "@/assets/hero-grid-6.jpg";
 import heroBike1 from "@/assets/hero-bike-1.jpg";
 import heroBike2 from "@/assets/hero-bike-2.jpg";
 import heroBike3 from "@/assets/hero-bike-3.jpg";
+import heroBike4 from "@/assets/hero-bike-4.jpg";
+import heroBike5 from "@/assets/hero-bike-5.jpg";
+import heroBike6 from "@/assets/hero-bike-6.jpg";
 import heroWatch1 from "@/assets/hero-watch-1.jpg";
 import heroWatch2 from "@/assets/hero-watch-2.jpg";
 import heroWatch3 from "@/assets/hero-watch-3.jpg";
@@ -2270,9 +2273,9 @@ const Landing = () => {
               {/* next slide: the bike posters, same grid/poster size */}
               <div
                 aria-hidden
-                className="poster-cycle poster-cycle-5 absolute inset-0 grid h-full w-full grid-cols-3 grid-rows-1 gap-[2px] bg-black p-[2px]"
+                className="poster-cycle poster-cycle-5 absolute inset-0 grid h-full w-full grid-cols-3 grid-rows-2 gap-[2px] bg-black p-[2px]"
               >
-                {[heroBike1, heroBike2, heroBike3].map((src, i) => (
+                {[heroBike1, heroBike2, heroBike3, heroBike4, heroBike5, heroBike6].map((src, i) => (
                   <img
                     key={i}
                     src={src}
