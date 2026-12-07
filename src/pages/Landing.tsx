@@ -5,8 +5,6 @@ import { ArrowRight, Shield, Search, Users, CheckCircle, Clock, Heart, BarChart3
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Layout from "@/components/Layout";
 import newLogo from "@/assets/new-logo.webp";
-import enqirPoster from "@/assets/enqir-poster.webp";
-import enqirPoster2 from "@/assets/enqir-poster-2.webp";
 import worldMapSvg from "@/assets/World_map_-_low_resolution.svg";
 import { useAuth } from "@/contexts/AuthContext";
 import { trustedName } from "@/lib/userDisplayName";
@@ -21,6 +19,8 @@ import { formatIndianCurrency } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { buildEnquiryShareText } from "@/lib/enquiryShare";
 import ShareMenu from "@/components/ShareMenu";
+import enqirPosterQuestion from "@/assets/enqir-poster-question.webp";
+import heroPosterVideo from "@/assets/hero-poster.mp4";
 
 /* ── Mobile home "Enquiries" section: floating title capsules + magnifier glass ──
    Presentation only — reuses the same 3 enquiries the card deck shows.
@@ -2195,74 +2195,19 @@ const Landing = () => {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
-            {/* Poster carousel — absolute so no other element moves; sits just above the round buttons */}
-            <div className="pointer-events-none absolute -top-4 left-1/2 w-full -translate-x-1/2 select-none overflow-hidden rounded-2xl sm:-top-6 sm:max-w-[440px]">
-              <img
-                src={enqirPoster}
-                alt="What in the world are you looking for?"
-                draggable={false}
-                className="poster-slide block h-auto w-full object-contain"
+            {/* Poster — absolute so no other element moves; sits just above the round buttons */}
+            <div className="pointer-events-none absolute -top-4 left-1/2 h-[300px] w-full -translate-x-1/2 select-none overflow-hidden rounded-2xl sm:-top-6 sm:h-auto sm:max-w-[420px]">
+              <video
+                src={heroPosterVideo}
+                poster={enqirPosterQuestion}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-label="What in the world are you looking for?"
+                className="block h-full w-full object-cover object-top sm:h-auto sm:object-contain"
               />
-              <img
-                src={enqirPoster2}
-                alt=""
-                aria-hidden
-                draggable={false}
-                className="poster-slide poster-slide-2 absolute inset-0 block h-full w-full object-contain"
-              />
-              {/* Info posters — inline at the same 2:1 size so they scale with the carousel */}
-              <svg viewBox="0 0 1200 600" aria-hidden focusable="false" className="poster-slide poster-slide-3 absolute inset-0 h-full w-full">
-                <rect width="1200" height="600" fill="#FBF3E6" />
-                <circle cx="920" cy="300" r="225" fill="none" stroke="#3A1220" strokeWidth="2" strokeDasharray="4 12" opacity="0.45" />
-                <circle cx="920" cy="300" r="150" fill="#D9612B" />
-                <circle cx="985" cy="255" r="150" fill="#FBF3E6" opacity="0.16" />
-                <text x="70" y="86" fontFamily="Helvetica, Arial, sans-serif" fontSize="22" fontWeight="700" letterSpacing="9" fill="#3A1220">enqir</text>
-                <text x="68" y="210" fontFamily="Georgia, 'Times New Roman', serif" fontSize="58" fill="#3A1220">Post what you need.</text>
-                <text x="68" y="278" fontFamily="Georgia, 'Times New Roman', serif" fontStyle="italic" fontSize="58" fill="#D9612B">Sellers come to you.</text>
-                <text x="70" y="362" fontFamily="Helvetica, Arial, sans-serif" fontSize="21" fill="#3A1220"><tspan fill="#D9612B" fontWeight="700">01  </tspan>Post your need in under a minute</text>
-                <text x="70" y="404" fontFamily="Helvetica, Arial, sans-serif" fontSize="21" fill="#3A1220"><tspan fill="#D9612B" fontWeight="700">02  </tspan>AI matches you with the right sellers</text>
-                <text x="70" y="446" fontFamily="Helvetica, Arial, sans-serif" fontSize="21" fill="#3A1220"><tspan fill="#D9612B" fontWeight="700">03  </tspan>Chat anonymously, agree the price, close it</text>
-                <rect x="68" y="486" width="286" height="56" rx="28" fill="#3A1220" />
-                <text x="211" y="521" textAnchor="middle" fontFamily="Helvetica, Arial, sans-serif" fontSize="20" fontWeight="700" fill="#FBF3E6">Post a need →</text>
-              </svg>
-              <svg viewBox="0 0 1200 600" aria-hidden focusable="false" className="poster-slide poster-slide-4 absolute inset-0 h-full w-full">
-                <rect width="1200" height="600" fill="#FBF3E6" />
-                <circle cx="915" cy="275" r="150" fill="none" stroke="#3A1220" strokeWidth="16" />
-                <line x1="1025" y1="385" x2="1090" y2="450" stroke="#3A1220" strokeWidth="26" strokeLinecap="round" />
-                <circle cx="915" cy="275" r="118" fill="#2C7A6B" opacity="0.18" />
-                <circle cx="880" cy="250" r="46" fill="#D9612B" opacity="0.9" />
-                <circle cx="950" cy="300" r="34" fill="#2C7A6B" opacity="0.8" />
-                <rect x="838" y="198" width="26" height="118" rx="13" fill="#3A1220" opacity="0.75" transform="rotate(45 851 257)" />
-                <rect x="946" y="238" width="26" height="118" rx="13" fill="#3A1220" opacity="0.75" transform="rotate(45 959 297)" />
-                <text x="70" y="86" fontFamily="Helvetica, Arial, sans-serif" fontSize="22" fontWeight="700" letterSpacing="9" fill="#3A1220">enqir</text>
-                <text x="68" y="206" fontFamily="Georgia, 'Times New Roman', serif" fontSize="58" fill="#3A1220">Verified people.</text>
-                <text x="68" y="274" fontFamily="Georgia, 'Times New Roman', serif" fontStyle="italic" fontSize="58" fill="#D9612B">Anonymous chat.</text>
-                <text x="70" y="342" fontFamily="Helvetica, Arial, sans-serif" fontSize="21" fill="#3A1220">ID-verified users, private chat and admin moderation</text>
-                <text x="70" y="378" fontFamily="Helvetica, Arial, sans-serif" fontSize="21" fill="#3A1220">keep scams out of every deal.</text>
-                <rect x="68" y="424" width="322" height="56" rx="28" fill="none" stroke="#3A1220" strokeWidth="2" />
-                <text x="229" y="459" textAnchor="middle" fontFamily="Helvetica, Arial, sans-serif" fontSize="20" fontWeight="700" fill="#3A1220">Browse enquiries →</text>
-              </svg>
-              <svg viewBox="0 0 1200 600" aria-hidden focusable="false" className="poster-slide poster-slide-5 absolute inset-0 h-full w-full">
-                <rect width="1200" height="600" fill="#FBF3E6" />
-                <rect x="0" y="0" width="1200" height="600" fill="none" stroke="#3A1220" strokeOpacity="0.25" strokeWidth="4" />
-                <text x="70" y="86" fontFamily="Helvetica, Arial, sans-serif" fontSize="22" fontWeight="700" letterSpacing="9" fill="#3A1220">enqir</text>
-                <text x="68" y="176" fontFamily="Georgia, 'Times New Roman', serif" fontSize="54" fill="#3A1220">One place for</text>
-                <text x="68" y="240" fontFamily="Georgia, 'Times New Roman', serif" fontStyle="italic" fontSize="54" fill="#D9612B">everything you need.</text>
-                <text x="70" y="292" fontFamily="Helvetica, Arial, sans-serif" fontSize="21" fill="#6B5548">Post a need or sell an item — AI curates the best matches.</text>
-                <rect x="68" y="330" width="270" height="62" rx="31" fill="none" stroke="#3A1220" strokeWidth="2" />
-                <rect x="366" y="330" width="270" height="62" rx="31" fill="none" stroke="#3A1220" strokeWidth="2" />
-                <rect x="664" y="330" width="270" height="62" rx="31" fill="none" stroke="#3A1220" strokeWidth="2" />
-                <rect x="68" y="412" width="270" height="62" rx="31" fill="none" stroke="#3A1220" strokeWidth="2" />
-                <rect x="366" y="412" width="270" height="62" rx="31" fill="none" stroke="#3A1220" strokeWidth="2" />
-                <rect x="664" y="412" width="270" height="62" rx="31" fill="none" stroke="#3A1220" strokeWidth="2" />
-                <text x="203" y="370" textAnchor="middle" fontFamily="Helvetica, Arial, sans-serif" fontSize="24" fill="#3A1220">Mobiles</text>
-                <text x="501" y="370" textAnchor="middle" fontFamily="Helvetica, Arial, sans-serif" fontSize="24" fill="#3A1220">Fashion</text>
-                <text x="799" y="370" textAnchor="middle" fontFamily="Helvetica, Arial, sans-serif" fontSize="24" fill="#3A1220">Homes</text>
-                <text x="203" y="452" textAnchor="middle" fontFamily="Helvetica, Arial, sans-serif" fontSize="24" fill="#3A1220">Bikes</text>
-                <text x="501" y="452" textAnchor="middle" fontFamily="Helvetica, Arial, sans-serif" fontSize="24" fill="#3A1220">Jobs</text>
-                <text x="799" y="452" textAnchor="middle" fontFamily="Helvetica, Arial, sans-serif" fontSize="24" fill="#3A1220">Services</text>
-                <text x="70" y="545" fontFamily="Helvetica, Arial, sans-serif" fontSize="17" letterSpacing="5" fill="#3A1220" opacity="0.8">BUY  ·  SELL  ·  ENQUIRE</text>
-              </svg>
             </div>
           </div>
           {/* Logo with Cartoon Story Around It */}
@@ -2417,27 +2362,28 @@ const Landing = () => {
 
 
           {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-center mb-6 sm:mb-16 animate-slide-up px-1 sm:px-0 relative" style={{ animationDelay: '0.4s', overflow: 'visible', zIndex: 10 }}>
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-center mb-6 sm:mb-16 animate-slide-up px-1 sm:px-0 relative" style={{ animationDelay: '0.4s', overflow: 'visible', zIndex: 50 }}>
+            <div className="flex flex-col items-center justify-center gap-3 rounded-[32px] border border-black/10 bg-white p-6 -m-[25px] sm:flex-row sm:gap-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),inset_0_-10px_16px_rgba(255,255,255,0.45),0_16px_28px_-14px_rgba(125,145,185,0.55)]">
             <div className="flex items-center justify-center gap-3 sm:gap-4">
             <Link to="/post-enquiry" className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
-            <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black text-white font-black p-0 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95 relative" style={{ overflow: 'visible' }}>
+            <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)]" style={{ overflow: 'visible' }}>
               <span className="text-[10px] leading-[1] relative z-10 text-center">Post a Need</span>
               <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
             </button>
           </Link>
           <Link to="/enquiries" className="w-auto group">
-            <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-0 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95 relative overflow-hidden">
+            <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)] overflow-hidden">
               <span className="text-[10px] leading-[1] relative z-10 text-center">All Enquiries</span>
             </button>
             </Link>
             <Link to="/sell/new" className="w-auto group hidden md:block">
-              <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-0 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95 relative overflow-hidden">
+              <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10 text-center">Sell</span>
                 <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
               </button>
             </Link>
             <Link to="/sell/marketplace" className="w-auto group hidden md:block">
-              <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-0 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95 relative overflow-hidden">
+              <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10 text-center">For Sale</span>
               </button>
             </Link>
@@ -2445,17 +2391,18 @@ const Landing = () => {
             {/* Sell Row - Mobile Only */}
             <div className="flex items-center justify-center gap-3 sm:hidden">
               <Link to="/sell/new" className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
-              <button className="w-40 h-40 border border-black bg-black text-white font-black p-0 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95 relative" style={{ overflow: 'visible' }}>
+              <button className="w-40 h-40 border border-black bg-black text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)]" style={{ overflow: 'visible' }}>
                 <span className="text-[10px] leading-[1] relative z-10">Sell</span>
                 <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
               </button>
             </Link>
             {/* For Sale Button - Mobile Only */}
             <Link to="/sell/marketplace" className="w-auto group relative">
-              <button className="w-40 h-40 border border-black bg-black hover:bg-gray-900 text-white font-black p-0 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95 relative overflow-hidden">
+              <button className="w-40 h-40 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-gradient-to-b from-neutral-700 via-black to-black shadow-[inset_0_2px_1px_rgba(255,255,255,0.32),inset_0_-10px_16px_rgba(255,255,255,0.05),0_12px_22px_-8px_rgba(125,145,185,0.6)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10">For Sale</span>
               </button>
             </Link>
+            </div>
             </div>
           </div>
           {/* Tagline above the desktop "Why Enqir" features grid — same style and
