@@ -3297,58 +3297,59 @@ body {
 /* Header poster cycle — left-to-right slide between posters.
    18s loop: clip 1 (0–3.5s), clip 2 (3.5–7s), clip 3 (7–10.5s),
    car grid (10.5–13s), bike grid (13–15.5s), watch grid (15.5–18s);
-   each change is a 0.35s slide where the outgoing poster travels right
-   while the next enters from the left. */
+   each change is a 0.35s slide that begins exactly when a poster's time is up,
+   so every poster keeps its full slot before moving. */
 @keyframes posterSlide1 {
-  0%     { transform: translateX(0); }
-  17.50% { transform: translateX(0); }
-  19.44% { transform: translateX(100%); }
-  98.05% { transform: translateX(100%); }
-  98.06% { transform: translateX(-100%); }
-  100%   { transform: translateX(0); }
+  0%     { transform: translateX(-100%); }
+  1.94%  { transform: translateX(0); }
+  19.44% { transform: translateX(0); }
+  21.39% { transform: translateX(100%); }
+  21.40% { transform: translateX(-100%); }
+  100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlide2 {
   0%     { transform: translateX(-100%); }
-  17.50% { transform: translateX(-100%); }
-  19.44% { transform: translateX(0); }
-  36.94% { transform: translateX(0); }
-  38.89% { transform: translateX(100%); }
-  38.90% { transform: translateX(-100%); }
+  19.44% { transform: translateX(-100%); }
+  21.39% { transform: translateX(0); }
+  38.89% { transform: translateX(0); }
+  40.83% { transform: translateX(100%); }
+  40.84% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlide3 {
   0%     { transform: translateX(-100%); }
-  36.94% { transform: translateX(-100%); }
-  38.89% { transform: translateX(0); }
-  56.39% { transform: translateX(0); }
-  58.33% { transform: translateX(100%); }
-  58.34% { transform: translateX(-100%); }
+  38.89% { transform: translateX(-100%); }
+  40.83% { transform: translateX(0); }
+  58.33% { transform: translateX(0); }
+  60.28% { transform: translateX(100%); }
+  60.29% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlideGrid {
   0%     { transform: translateX(-100%); }
-  56.39% { transform: translateX(-100%); }
-  58.33% { transform: translateX(0); }
-  70.28% { transform: translateX(0); }
-  72.22% { transform: translateX(100%); }
-  72.23% { transform: translateX(-100%); }
+  58.33% { transform: translateX(-100%); }
+  60.28% { transform: translateX(0); }
+  72.22% { transform: translateX(0); }
+  74.17% { transform: translateX(100%); }
+  74.18% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlideBikes {
   0%     { transform: translateX(-100%); }
-  70.28% { transform: translateX(-100%); }
-  72.22% { transform: translateX(0); }
-  84.17% { transform: translateX(0); }
-  86.11% { transform: translateX(100%); }
-  86.12% { transform: translateX(-100%); }
+  72.22% { transform: translateX(-100%); }
+  74.17% { transform: translateX(0); }
+  86.11% { transform: translateX(0); }
+  88.06% { transform: translateX(100%); }
+  88.07% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlideWatches {
-  0%     { transform: translateX(-100%); }
-  84.17% { transform: translateX(-100%); }
-  86.11% { transform: translateX(0); }
-  98.05% { transform: translateX(0); }
-  100%   { transform: translateX(100%); }
+  0%     { transform: translateX(0); }
+  1.94%  { transform: translateX(100%); }
+  1.95%  { transform: translateX(-100%); }
+  86.11% { transform: translateX(-100%); }
+  88.06% { transform: translateX(0); }
+  100%   { transform: translateX(0); }
 }
 .poster-cycle { animation: posterSlide1 18s linear infinite; }
 .poster-cycle-2 { animation: posterSlide2 18s linear infinite; }
