@@ -52,6 +52,26 @@ import heroWatch8 from "@/assets/hero-watch-8.jpg";
 const MOBILE_CAPSULE_TOPS = ['32%', '46%', '60%'];
 // Decorative only: 40 thin micro-pills scattered at seeded-random positions
 // (deterministic so it renders identically every time — no state, no logic)
+// Hero poster grids — the three non-video slides. Their order across the three
+// grid slots is shuffled every cycle so the header never repeats the same run.
+const POSTER_GRID_SLIDES = [
+  {
+    key: "cars",
+    layout: "grid-cols-3 grid-rows-2",
+    images: [heroGrid1, heroGrid2, heroGrid3, heroGrid4, heroGrid5, heroGrid6],
+  },
+  {
+    key: "bikes",
+    layout: "grid-cols-3 grid-rows-2",
+    images: [heroBike1, heroBike2, heroBike3, heroBike4, heroBike5, heroBike6],
+  },
+  {
+    key: "watches",
+    layout: "grid-cols-4 grid-rows-2",
+    images: [heroWatch1, heroWatch2, heroWatch3, heroWatch4, heroWatch5, heroWatch6, heroWatch7, heroWatch8],
+  },
+];
+
 const CAPSULE_SPECKS = (() => {
   let seed = 20261021;
   const rand = () => {
@@ -414,6 +434,51 @@ const Landing = () => {
   useEffect(() => {
     const id = setInterval(() => setFeatureIdx((i) => (i + 1) % features.length), 4900);
     return () => clearInterval(id);
+  }, []);
+
+  // Hero poster grids: which grid sits in each of the three grid slots. Re-shuffled
+  // once per 22.5s cycle, and never left in the same order as the cycle before.
+  const [posterGridOrder, setPosterGridOrder] = useState([0, 1, 2]);
+  useEffect(() => {
+    const id = setInterval(() => {
+      setPosterGridOrder((prev) => {
+        const next = [...prev];
+        for (let i = next.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [next[i], next[j]] = [next[j], next[i]];
+        }
+        if (next.every((v, i) => v === prev[i])) [next[0], next[1], next[2]] = [next[1], next[2], next[0]];
+        return next;
+      });
+    }, 22500);
+    return () => clearInterval(id);
+  }, []);
+
+  // Kick the hero clips: a muted play() on mount and a few retries, so a phone
+  // that refused the initial autoplay starts playing on the first touch.
+  useEffect(() => {
+    const kick = () => {
+      document
+        .querySelectorAll<HTMLVideoElement>("video.poster-cycle, video.poster-cycle-2, video.poster-cycle-3")
+        .forEach((v) => {
+          v.muted = true;
+          if (v.paused) void v.play().catch(() => {});
+        });
+    };
+    kick();
+    let tries = 0;
+    const id = setInterval(() => {
+      kick();
+      tries += 1;
+      if (tries > 8) clearInterval(id);
+    }, 1500);
+    window.addEventListener("touchstart", kick, { passive: true });
+    window.addEventListener("click", kick);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("touchstart", kick);
+      window.removeEventListener("click", kick);
+    };
   }, []);
 
   // All categories from enquiry form
@@ -2258,57 +2323,29 @@ const Landing = () => {
                 aria-hidden
                 className="poster-cycle poster-cycle-3 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
               />
-              {/* last slide: the poster stills shown small together in a grid, same poster size */}
-              <div
-                aria-hidden
-                className="poster-cycle poster-cycle-4 absolute inset-0 grid h-full w-full grid-cols-3 grid-rows-2 gap-[2px] bg-black p-[2px]"
-              >
-                {[heroGrid1, heroGrid2, heroGrid3, heroGrid4, heroGrid5, heroGrid6].map((src, i) => (
-                  <img
-                    key={i}
-                    src={src}
-                    alt=""
-                    draggable={false}
-                    loading="eager"
-                    decoding="async"
-                    className="block h-full w-full rounded-[4px] object-cover object-center"
-                  />
-                ))}
-              </div>
-              {/* next slide: the bike posters, same grid/poster size */}
-              <div
-                aria-hidden
-                className="poster-cycle poster-cycle-5 absolute inset-0 grid h-full w-full grid-cols-3 grid-rows-2 gap-[2px] bg-black p-[2px]"
-              >
-                {[heroBike1, heroBike2, heroBike3, heroBike4, heroBike5, heroBike6].map((src, i) => (
-                  <img
-                    key={i}
-                    src={src}
-                    alt=""
-                    draggable={false}
-                    loading="eager"
-                    decoding="async"
-                    className="block h-full w-full rounded-[4px] object-cover object-center"
-                  />
-                ))}
-              </div>
-              {/* next slide: the watch posters, same grid/poster size */}
-              <div
-                aria-hidden
-                className="poster-cycle poster-cycle-6 absolute inset-0 grid h-full w-full grid-cols-4 grid-rows-2 gap-[2px] bg-black p-[2px]"
-              >
-                {[heroWatch1, heroWatch2, heroWatch3, heroWatch4, heroWatch5, heroWatch6, heroWatch7, heroWatch8].map((src, i) => (
-                  <img
-                    key={i}
-                    src={src}
-                    alt=""
-                    draggable={false}
-                    loading="eager"
-                    decoding="async"
-                    className="block h-full w-full rounded-[4px] object-cover object-center"
-                  />
-                ))}
-              </div>
+              {/* the three grid slides: same poster size, contents shuffled each cycle */}
+              {[4, 5, 6].map((slot, slotIndex) => {
+                const grid = POSTER_GRID_SLIDES[posterGridOrder[slotIndex] ?? slotIndex];
+                return (
+                  <div
+                    key={slot}
+                    aria-hidden
+                    className={`poster-cycle poster-cycle-${slot} absolute inset-0 grid h-full w-full ${grid.layout} gap-[2px] bg-black p-[2px]`}
+                  >
+                    {grid.images.map((src, i) => (
+                      <img
+                        key={i}
+                        src={src}
+                        alt=""
+                        draggable={false}
+                        loading="eager"
+                        decoding="async"
+                        className="block h-full w-full rounded-[4px] object-cover object-center"
+                      />
+                    ))}
+                  </div>
+                );
+              })}
             </div>
           </div>
           {/* Logo with Cartoon Story Around It */}
