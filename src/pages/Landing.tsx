@@ -38,6 +38,11 @@ import heroBike6 from "@/assets/hero-bike-6.jpg";
 import heroWatch1 from "@/assets/hero-watch-1.jpg";
 import heroWatch2 from "@/assets/hero-watch-2.jpg";
 import heroWatch3 from "@/assets/hero-watch-3.jpg";
+import heroWatch4 from "@/assets/hero-watch-4.jpg";
+import heroWatch5 from "@/assets/hero-watch-5.jpg";
+import heroWatch6 from "@/assets/hero-watch-6.jpg";
+import heroWatch7 from "@/assets/hero-watch-7.jpg";
+import heroWatch8 from "@/assets/hero-watch-8.jpg";
 
 /* ── Mobile home "Enquiries" section: floating title capsules + magnifier glass ──
    Presentation only — reuses the same 3 enquiries the card deck shows.
@@ -2290,9 +2295,9 @@ const Landing = () => {
               {/* next slide: the watch posters, same grid/poster size */}
               <div
                 aria-hidden
-                className="poster-cycle poster-cycle-6 absolute inset-0 grid h-full w-full grid-cols-3 grid-rows-1 gap-[2px] bg-black p-[2px]"
+                className="poster-cycle poster-cycle-6 absolute inset-0 grid h-full w-full grid-cols-4 grid-rows-2 gap-[2px] bg-black p-[2px]"
               >
-                {[heroWatch1, heroWatch2, heroWatch3].map((src, i) => (
+                {[heroWatch1, heroWatch2, heroWatch3, heroWatch4, heroWatch5, heroWatch6, heroWatch7, heroWatch8].map((src, i) => (
                   <img
                     key={i}
                     src={src}
