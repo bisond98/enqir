@@ -5,7 +5,8 @@ import { ArrowRight, Shield, Search, Users, CheckCircle, Clock, Heart, BarChart3
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Layout from "@/components/Layout";
 import newLogo from "@/assets/new-logo.webp";
-import enqirShield from "@/assets/enqir-shield.png";
+import enqirPoster from "@/assets/enqir-poster.webp";
+import enqirPoster2 from "@/assets/enqir-poster-2.webp";
 import worldMapSvg from "@/assets/World_map_-_low_resolution.svg";
 import { useAuth } from "@/contexts/AuthContext";
 import { trustedName } from "@/lib/userDisplayName";
@@ -2163,13 +2164,6 @@ const Landing = () => {
               />
               <span className="relative">What in the<br />world are you<br /><span className="font-[500] text-[#1F6BFF]">looking for?</span></span>
             </h1>
-            <img
-              src={enqirShield}
-              alt=""
-              aria-hidden
-              draggable={false}
-              className="pointer-events-none absolute left-1/2 top-16 h-[84px] w-auto -translate-x-1/2 select-none sm:top-20 sm:h-[110px]"
-            />
             {/* Search bar — opens the same live-results search as the mobile header icon */}
             <form
               onSubmit={(e) => {
@@ -2201,6 +2195,22 @@ const Landing = () => {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
+            {/* Poster carousel — absolute so no other element moves; sits just above the round buttons */}
+            <div className="pointer-events-none absolute left-1/2 top-0 w-[92%] max-w-[440px] -translate-x-1/2 select-none sm:top-2">
+              <img
+                src={enqirPoster}
+                alt="What in the world are you looking for?"
+                draggable={false}
+                className="poster-slide block h-auto w-full object-contain"
+              />
+              <img
+                src={enqirPoster2}
+                alt=""
+                aria-hidden
+                draggable={false}
+                className="poster-slide poster-slide-late absolute inset-0 block h-full w-full object-contain"
+              />
+            </div>
           </div>
           {/* Logo with Cartoon Story Around It */}
           <div className="mb-3 sm:mb-4 animate-slide-up text-center">
