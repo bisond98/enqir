@@ -3279,14 +3279,17 @@ body {
   content: ":";
 }
 
-/* Home hero poster carousel — the second poster slides in after the first */
+/* Home hero poster carousel — one poster slides in after the last */
 @keyframes posterSlide {
   0%    { opacity: 1; transform: translateX(0); }
-  46%   { opacity: 1; transform: translateX(0); }
-  52%   { opacity: 0; transform: translateX(-10%); }
-  52.1% { opacity: 0; transform: translateX(10%); }
-  96%   { opacity: 0; transform: translateX(10%); }
+  17%   { opacity: 1; transform: translateX(0); }
+  21%   { opacity: 0; transform: translateX(-10%); }
+  21.1% { opacity: 0; transform: translateX(10%); }
+  95%   { opacity: 0; transform: translateX(10%); }
   100%  { opacity: 1; transform: translateX(0); }
 }
-.poster-slide { animation: posterSlide 12s ease-in-out infinite; }
-.poster-slide-late { animation-delay: -6s; }
+.poster-slide { animation: posterSlide 25s ease-in-out infinite; }
+.poster-slide-2 { animation-delay: -5s; }
+.poster-slide-3 { animation-delay: -10s; }
+.poster-slide-4 { animation-delay: -15s; }
+.poster-slide-5 { animation-delay: -20s; }
