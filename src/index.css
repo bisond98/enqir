@@ -3420,3 +3420,21 @@ body {
 .poster-cycle-10 { animation: posterSlide6 64s linear infinite; }
 .poster-cycle-11 { animation: posterSlide7 64s linear infinite; }
 .poster-cycle-12 { animation: posterSlide8 64s linear infinite; }
+
+/* Poster clips never show the browser's own play button: iOS paints a large
+   one over any video whose autoplay it refused. Controls are stripped away
+   here, and a clip stays invisible until it is genuinely playing, so a slow
+   or blocked load falls back to the still poster underneath. */
+video.poster-cycle { opacity: 0; }
+video.poster-cycle[data-ready="true"] { opacity: 1; }
+video.poster-cycle::-webkit-media-controls,
+video.poster-cycle::-webkit-media-controls-enclosure,
+video.poster-cycle::-webkit-media-controls-panel,
+video.poster-cycle::-webkit-media-controls-play-button,
+video.poster-cycle::-webkit-media-controls-start-playback-button,
+video.poster-cycle::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

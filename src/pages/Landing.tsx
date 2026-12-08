@@ -489,16 +489,32 @@ const Landing = () => {
   const posterGridOrder = usePosterGridRotation();
 
   // Kick the hero clips: a muted play() on mount and a few retries, so a phone
-  // that refused the initial autoplay starts playing on the first touch.
+  // that refused the initial autoplay starts playing on the first touch. Every
+  // poster clip is included, and a clip only becomes visible once it is really
+  // playing — on a slow link (or when playback is blocked outright) the still
+  // poster underneath shows instead, and no play button is ever painted.
   useEffect(() => {
-    const kick = () => {
-      document
-        .querySelectorAll<HTMLVideoElement>("video.poster-cycle, video.poster-cycle-3, video.poster-cycle-5")
-        .forEach((v) => {
-          v.muted = true;
-          if (v.paused) void v.play().catch(() => {});
-        });
+    const clips = () => Array.from(document.querySelectorAll<HTMLVideoElement>("video.poster-cycle"));
+    const markReady = (v: HTMLVideoElement) => {
+      if (!v.paused && v.readyState >= 2) v.setAttribute("data-ready", "true");
     };
+    const onPlaying = (event: Event) => {
+      const v = event.currentTarget as HTMLVideoElement;
+      if (!v.paused) v.setAttribute("data-ready", "true");
+    };
+    const kick = () => {
+      clips().forEach((v) => {
+        v.muted = true;
+        if (v.paused) void v.play().catch(() => {});
+        markReady(v);
+      });
+    };
+    const attached = clips();
+    attached.forEach((v) => {
+      v.addEventListener("playing", onPlaying);
+      v.addEventListener("timeupdate", onPlaying);
+      markReady(v);
+    });
     kick();
     let tries = 0;
     const id = setInterval(() => {
@@ -512,6 +528,10 @@ const Landing = () => {
       clearInterval(id);
       window.removeEventListener("touchstart", kick);
       window.removeEventListener("click", kick);
+      attached.forEach((v) => {
+        v.removeEventListener("playing", onPlaying);
+        v.removeEventListener("timeupdate", onPlaying);
+      });
     };
   }, []);
 
