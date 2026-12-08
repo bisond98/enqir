@@ -2430,7 +2430,8 @@ const Landing = () => {
                 playsInline
                 preload="auto"
                 aria-hidden
-                className="poster-cycle poster-cycle-11 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+                style={{ objectFit: "contain", backgroundColor: "#000", translate: "0 -8px" }}
+                className="poster-cycle poster-cycle-11 absolute inset-0 block h-full w-full"
               />
               </div>
             </div>
