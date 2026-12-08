@@ -1001,17 +1001,6 @@ export default function Layout({ children, showNavigation = true }: { children: 
             <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 safe-area-top">
         <div className="max-w-4xl mx-auto pl-3 pr-1 sm:pr-3 md:pr-6 lg:pr-8 safe-area-left safe-area-right">
           <div className="relative flex h-14 sm:h-20 items-center justify-between gap-2 sm:gap-3 md:gap-4 min-w-0">
-            {/* Mobile home-screen logo — top-left of the static header */}
-            {isMobile && location.pathname === '/' && (
-              <Link to="/" aria-label="Enqir.in home" className="md:hidden flex items-center flex-shrink-0 pl-3.5">
-                <img
-                  src={enqirShield}
-                  alt="Enqir.in"
-                  draggable={false}
-                  className="h-4 sm:h-5 w-auto object-contain select-none"
-                />
-              </Link>
-            )}
             {/* Signed-out mobile title — centred in the static header, absolutely placed so nothing moves */}
             {!user && isMobile && location.pathname === '/' && (
               <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap font-['DM_Sans','SF_Pro_Display',-apple-system,sans-serif] text-[13px] font-[450] leading-none tracking-[0.01em] text-black md:hidden">
@@ -1199,7 +1188,7 @@ export default function Layout({ children, showNavigation = true }: { children: 
                           window.dispatchEvent(new Event('open-global-search'));
                         }}
                       >
-                        <Search className="h-4 w-4 sm:h-5 sm:w-5" />
+                        <img src={enqirShield} alt="" aria-hidden draggable={false} className="h-4 w-auto sm:h-5 object-contain select-none" />
                       </Button>
                     )}
                   </div>
@@ -1225,7 +1214,7 @@ export default function Layout({ children, showNavigation = true }: { children: 
                         window.dispatchEvent(new Event('open-global-search'));
                       }}
                     >
-                      <Search className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <img src={enqirShield} alt="" aria-hidden draggable={false} className="h-4 w-auto sm:h-5 object-contain select-none" />
                     </Button>
                   )}
                 </div>

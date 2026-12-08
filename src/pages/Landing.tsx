@@ -2319,7 +2319,9 @@ const Landing = () => {
               </button>
             </form>
             {/* Poster — absolute so no other element moves; sits just above the round buttons */}
-            <div className="pointer-events-none absolute -top-4 left-1/2 h-[300px] w-full -translate-x-1/2 select-none overflow-hidden rounded-2xl sm:-top-6 sm:h-auto sm:max-w-[420px]">
+            <div className="pointer-events-none absolute -top-4 left-1/2 h-[300px] w-full -translate-x-1/2 select-none rounded-2xl bg-black p-px pt-1 sm:-top-6 sm:h-auto sm:max-w-[420px]">
+              {/* poster frame: 1px on the sides/bottom, a 4px top edge that follows both top corners */}
+              <div className="relative h-full w-full overflow-hidden rounded-[15px] sm:h-auto">
               {/* always-visible base: the poster still, so the slot is never empty while clips load or between slides */}
               <img
                 src={enqirPosterQuestion}
@@ -2392,6 +2394,7 @@ const Landing = () => {
                   </div>
                 );
               })}
+              </div>
             </div>
           </div>
           {/* Logo with Cartoon Story Around It */}
