@@ -26,6 +26,7 @@ import heroPosterVideo3 from "@/assets/hero-poster-3.mp4";
 import heroPosterVideo4 from "@/assets/hero-poster-4.mp4";
 import heroPosterVideo5 from "@/assets/hero-poster-5.mp4";
 import heroPosterVideo6 from "@/assets/hero-poster-6.mp4";
+import heroPosterVideo7 from "@/assets/hero-poster-7.mp4";
 import heroGrid1 from "@/assets/hero-grid-1.jpg";
 import heroGrid2 from "@/assets/hero-grid-2.jpg";
 import heroGrid3 from "@/assets/hero-grid-3.jpg";
@@ -2420,6 +2421,16 @@ const Landing = () => {
                 preload="auto"
                 aria-hidden
                 className="poster-cycle poster-cycle-10 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+              />
+              <video
+                src={heroPosterVideo7}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden
+                className="poster-cycle poster-cycle-11 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
               />
               </div>
             </div>
