@@ -89,6 +89,39 @@ const POSTER_GRID_SLIDES = [
   },
 ];
 
+// Rotates the image-poster pool through the three image slots: each cycle deals
+// three posters from a shuffled deck, so every poster in the pool gets its turn
+// instead of some being skipped for many cycles.
+const usePosterGridRotation = () => {
+  const [order, setOrder] = useState<number[]>([0, 1, 2]);
+  const deck = useRef<number[]>([]);
+  useEffect(() => {
+    const total = POSTER_GRID_SLIDES.length;
+    const shuffle = (items: number[]) => {
+      const next = [...items];
+      for (let i = next.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return next;
+    };
+    if (!deck.current.length) {
+      deck.current = shuffle(Array.from({ length: total }, (_, i) => i).filter((i) => i > 2));
+    }
+    const id = setInterval(() => {
+      if (deck.current.length < 3) {
+        const held = deck.current;
+        const rest = shuffle(Array.from({ length: total }, (_, i) => i).filter((i) => !held.includes(i)));
+        deck.current = [...held, ...rest];
+      }
+      const next = deck.current.splice(0, 3);
+      if (next.length === 3) setOrder(next);
+    }, 30000);
+    return () => clearInterval(id);
+  }, []);
+  return order;
+};
+
 const CAPSULE_SPECKS = (() => {
   let seed = 20261021;
   const rand = () => {
@@ -455,21 +488,7 @@ const Landing = () => {
 
   // Hero poster grids: which grid sits in each of the three grid slots. Re-shuffled
   // once per 30s cycle, and never left in the same order as the cycle before.
-  const [posterGridOrder, setPosterGridOrder] = useState([0, 1, 2]);
-  useEffect(() => {
-    const id = setInterval(() => {
-      setPosterGridOrder((prev) => {
-        const next = [...prev];
-        for (let i = next.length - 1; i > 0; i -= 1) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [next[i], next[j]] = [next[j], next[i]];
-        }
-        if (next.every((v, i) => v === prev[i])) [next[0], next[1], next[2]] = [next[1], next[2], next[0]];
-        return next;
-      });
-    }, 30000);
-    return () => clearInterval(id);
-  }, []);
+  const posterGridOrder = usePosterGridRotation();
 
   // Kick the hero clips: a muted play() on mount and a few retries, so a phone
   // that refused the initial autoplay starts playing on the first touch.
