@@ -78,13 +78,13 @@ const POSTER_GRID_SLIDES = [
   {
     key: "icons",
     layout: "grid-cols-1 grid-rows-1",
-    contain: true,
+    contain: false,
     images: [heroIconsSheet],
   },
   {
     key: "skincare",
     layout: "grid-cols-1 grid-rows-1",
-    contain: true,
+    contain: false,
     images: [heroSkincareSheet],
   },
 ];
@@ -2376,11 +2376,7 @@ const Landing = () => {
                         draggable={false}
                         loading="eager"
                         decoding="async"
-                        className={
-                          grid.contain
-                            ? "block h-full w-full rounded-[4px] bg-white object-contain p-6"
-                            : "block h-full w-full rounded-[4px] object-cover object-center"
-                        }
+                                                  className="block h-full w-full rounded-[4px] object-cover object-center"
                       />
                     ))}
                     {/* dimmer so the wordmark reads as the subject of the image posters */}
