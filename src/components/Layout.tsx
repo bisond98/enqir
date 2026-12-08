@@ -999,7 +999,7 @@ export default function Layout({ children, showNavigation = true }: { children: 
     <div className="flex flex-col">
             {/* Header */}
             <header className={`sticky top-0 z-50 w-full border-b safe-area-top ${
-              isMobile
+              isMobile && location.pathname === '/'
                 ? "mobile-app-header border-[#1f1f1f] bg-black"
                 : "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
             }`}>
