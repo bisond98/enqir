@@ -1192,9 +1192,9 @@ export default function Marketplace() {
                       onClick={(e) => toggleSaveListing(e, l.id)}
                       aria-label={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
                       title={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
-                      className="w-7 h-7 rounded-full bg-white/90 flex items-center justify-center shadow-md active:scale-95 transition-all"
+                      className="w-5 h-5 rounded-full bg-white/90 flex items-center justify-center shadow-sm active:scale-95 transition-all"
                     >
-                      <Bookmark className={`h-3.5 w-3.5 ${savedListingIds.has(l.id) ? 'fill-black text-black' : 'text-gray-600'}`} />
+                      <Bookmark className={`h-2.5 w-2.5 ${savedListingIds.has(l.id) ? 'fill-black text-black' : 'text-gray-600'}`} />
                     </button>
                     <span className="translate-x-1"><ShareButton listing={l} /></span>
                   </div>
@@ -1205,9 +1205,9 @@ export default function Marketplace() {
                         onClick={(e) => toggleSaveListing(e, l.id)}
                         aria-label={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
                         title={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
-                        className="w-7 h-7 rounded-full bg-white/90 flex items-center justify-center shadow-md active:scale-95 transition-all"
+                        className="w-5 h-5 rounded-full bg-white/90 flex items-center justify-center shadow-sm active:scale-95 transition-all"
                       >
-                        <Bookmark className={`h-3.5 w-3.5 ${savedListingIds.has(l.id) ? 'fill-black text-black' : 'text-gray-600'}`} />
+                        <Bookmark className={`h-2.5 w-2.5 ${savedListingIds.has(l.id) ? 'fill-black text-black' : 'text-gray-600'}`} />
                       </button>
                     </div>
                     <div className="absolute bottom-1 right-1 z-10">
