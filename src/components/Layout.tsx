@@ -1098,7 +1098,12 @@ export default function Layout({ children, showNavigation = true }: { children: 
                   <div className="flex items-center gap-1 md:gap-1.5 absolute right-0 md:relative md:right-auto pr-1 md:pr-0">
                     {/* Home button - visible on mobile only */}
                     <Link to="/" className="md:hidden">
-                      <Button variant="ghost" size="sm" className="flex items-center justify-center h-7 sm:h-9 px-2 sm:px-4 text-black hover:text-black">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-current={location.pathname === '/' ? 'page' : undefined}
+                        className={`flex items-center justify-center h-7 sm:h-9 px-2 sm:px-4 text-black hover:text-black ${location.pathname === '/' ? '!bg-transparent !rounded-lg !border !border-white/90 !px-1.5' : ''}`}
+                      >
                         <Home className="h-4 w-4 sm:h-5 sm:w-5" />
                       </Button>
                     </Link>                    {/* Smart Notifications */}

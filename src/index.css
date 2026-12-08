@@ -3426,3 +3426,14 @@ video.poster-cycle::-webkit-media-controls-overlay-play-button {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* Selection in the black mobile header is an outline, never a white block:
+   hovering or focusing an icon only washes the bar very slightly, and the
+   icon for the page you are on keeps a transparent fill with a white ring. */
+.mobile-app-header button:hover,
+.mobile-app-header button:focus-visible {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+.mobile-app-header button[aria-current="page"] {
+  background-color: transparent !important;
+}
