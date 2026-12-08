@@ -35,6 +35,8 @@ import heroBike3 from "@/assets/hero-bike-3.jpg";
 import heroBike4 from "@/assets/hero-bike-4.jpg";
 import heroBike5 from "@/assets/hero-bike-5.jpg";
 import heroBike6 from "@/assets/hero-bike-6.jpg";
+import heroIconsSheet from "@/assets/hero-icons-sheet.jpg";
+import heroSkincareSheet from "@/assets/hero-skincare-sheet.jpg";
 import heroWatch1 from "@/assets/hero-watch-1.jpg";
 import heroWatch2 from "@/assets/hero-watch-2.jpg";
 import heroWatch3 from "@/assets/hero-watch-3.jpg";
@@ -58,17 +60,32 @@ const POSTER_GRID_SLIDES = [
   {
     key: "cars",
     layout: "grid-cols-3 grid-rows-2",
+    contain: false,
     images: [heroGrid1, heroGrid2, heroGrid3, heroGrid4, heroGrid5, heroGrid6],
   },
   {
     key: "bikes",
     layout: "grid-cols-3 grid-rows-2",
+    contain: false,
     images: [heroBike1, heroBike2, heroBike3, heroBike4, heroBike5, heroBike6],
   },
   {
     key: "watches",
     layout: "grid-cols-4 grid-rows-2",
+    contain: false,
     images: [heroWatch1, heroWatch2, heroWatch3, heroWatch4, heroWatch5, heroWatch6, heroWatch7, heroWatch8],
+  },
+  {
+    key: "icons",
+    layout: "grid-cols-1 grid-rows-1",
+    contain: true,
+    images: [heroIconsSheet],
+  },
+  {
+    key: "skincare",
+    layout: "grid-cols-1 grid-rows-1",
+    contain: true,
+    images: [heroSkincareSheet],
   },
 ];
 
@@ -437,7 +454,7 @@ const Landing = () => {
   }, []);
 
   // Hero poster grids: which grid sits in each of the three grid slots. Re-shuffled
-  // once per 22.5s cycle, and never left in the same order as the cycle before.
+  // once per 30s cycle, and never left in the same order as the cycle before.
   const [posterGridOrder, setPosterGridOrder] = useState([0, 1, 2]);
   useEffect(() => {
     const id = setInterval(() => {
@@ -450,7 +467,7 @@ const Landing = () => {
         if (next.every((v, i) => v === prev[i])) [next[0], next[1], next[2]] = [next[1], next[2], next[0]];
         return next;
       });
-    }, 22500);
+    }, 30000);
     return () => clearInterval(id);
   }, []);
 
@@ -459,7 +476,7 @@ const Landing = () => {
   useEffect(() => {
     const kick = () => {
       document
-        .querySelectorAll<HTMLVideoElement>("video.poster-cycle, video.poster-cycle-2, video.poster-cycle-3")
+        .querySelectorAll<HTMLVideoElement>("video.poster-cycle, video.poster-cycle-3, video.poster-cycle-5")
         .forEach((v) => {
           v.muted = true;
           if (v.paused) void v.play().catch(() => {});
@@ -2311,7 +2328,7 @@ const Landing = () => {
                 playsInline
                 preload="auto"
                 aria-hidden
-                className="poster-cycle poster-cycle-2 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+                className="poster-cycle poster-cycle-3 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
               />
               <video
                 src={heroPosterVideo3}
@@ -2321,10 +2338,10 @@ const Landing = () => {
                 playsInline
                 preload="auto"
                 aria-hidden
-                className="poster-cycle poster-cycle-3 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+                className="poster-cycle poster-cycle-5 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
               />
-              {/* the three grid slides: same poster size, contents shuffled each cycle */}
-              {[4, 5, 6].map((slot, slotIndex) => {
+              {/* the three grid slides, one after each clip: same poster size, contents shuffled each cycle */}
+              {[2, 4, 6].map((slot, slotIndex) => {
                 const grid = POSTER_GRID_SLIDES[posterGridOrder[slotIndex] ?? slotIndex];
                 return (
                   <div
@@ -2340,9 +2357,19 @@ const Landing = () => {
                         draggable={false}
                         loading="eager"
                         decoding="async"
-                        className="block h-full w-full rounded-[4px] object-cover object-center"
+                        className={
+                          grid.contain
+                            ? "block h-full w-full rounded-[4px] bg-white object-contain p-6"
+                            : "block h-full w-full rounded-[4px] object-cover object-center"
+                        }
                       />
                     ))}
+                    {/* dimmer so the wordmark reads as the subject of the image posters */}
+                    <span aria-hidden className="pointer-events-none absolute inset-0 z-[5] bg-black/60" />
+                    {/* wordmark centred on the image posters only (the video slides have none) */}
+                    <span className="pointer-events-none absolute inset-0 z-10 flex select-none items-center justify-center text-8xl font-extrabold leading-none tracking-tight text-white">
+                      Enqir
+                    </span>
                   </div>
                 );
               })}
