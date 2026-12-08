@@ -1255,22 +1255,22 @@ export default function Marketplace() {
                         FOR {l.details.listingFor.toUpperCase()}
                       </span>
                     )}
-                    <span className="text-[8px] font-black text-black bg-white border-[0.5px] border-black/80 !rounded-2xl px-1.5 py-0.5 !shadow-[0_3px_0_0_rgba(0,0,0,0.10)] inline-flex items-center gap-0.5 max-w-full overflow-hidden">
+                    <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-1.5 py-0.5 !shadow-[0_3px_0_0_rgba(0,0,0,0.10)] inline-flex items-center gap-0.5 max-w-full overflow-hidden">
                       <MapPin className="h-1.5 w-1.5 text-red-500 flex-shrink-0" /><span className="truncate">{l.location && l.location.length > 15 ? l.location.slice(0, 15) + '...' : l.location}</span>
                     </span>
 
                   </div>
                   {l.details?.year && (
-                    <span className="text-[8px] font-black text-black bg-white border-[0.5px] border-black/80 !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
+                    <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
                       {l.details.year}
                     </span>
                   )}
                   {l.details?.kmsDriven ? (
-                    <span className="text-[8px] font-black text-black bg-white border-[0.5px] border-black/80 !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
+                    <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
                       {l.details.kmsDriven} km
                     </span>
                   ) : !l.details?.year && formatPostedDate(l.createdAt) && (
-                    <span className="text-[8px] font-black text-black bg-white border-[0.5px] border-black/80 !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
+                    <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-2 py-0.5 inline-flex items-center gap-0.5 mt-1.5">
                       Posted on {formatPostedDate(l.createdAt)}
                     </span>
                   )}
