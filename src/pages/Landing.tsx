@@ -22,13 +22,9 @@ import { buildEnquiryShareText } from "@/lib/enquiryShare";
 import ShareMenu from "@/components/ShareMenu";
 import enqirPosterQuestion from "@/assets/enqir-poster-question.webp";
 import heroPosterVideo from "@/assets/hero-poster.mp4";
-import heroPosterVideo2 from "@/assets/hero-poster-2.mp4";
-import heroPosterVideo3 from "@/assets/hero-poster-3.mp4";
-import heroPosterVideo4 from "@/assets/hero-poster-4.mp4";
 import heroPosterVideo5 from "@/assets/hero-poster-5.mp4";
 import heroPosterVideo6 from "@/assets/hero-poster-6.mp4";
 import heroPosterVideo7 from "@/assets/hero-poster-7.mp4";
-import heroPosterVideo8 from "@/assets/hero-poster-8.mp4";
 import heroGrid1 from "@/assets/hero-grid-1.jpg";
 import heroGrid2 from "@/assets/hero-grid-2.jpg";
 import heroGrid3 from "@/assets/hero-grid-3.jpg";
@@ -115,7 +111,7 @@ const usePosterGridRotation = () => {
       }
       const next = deck.current.splice(0, 4);
       if (next.length === 4) setOrder(next);
-    }, 64000);
+    }, 40000);
     return () => clearInterval(id);
   }, []);
   return order;
@@ -489,16 +485,33 @@ const Landing = () => {
   // once per 30s cycle, and never left in the same order as the cycle before.
   const posterGridOrder = usePosterGridRotation();
 
-  // Where in the 64s poster cycle this landing starts: a random point per page
+  // Where in the 40s poster cycle this landing starts: a random point per page
   // load, so a reload opens on a different poster while the running order of
   // clips and image posters stays exactly the same.
-  const [posterStartOffset] = useState(() => `-${(Math.random() * 64).toFixed(2)}s`);
+  const [posterStartOffset] = useState(() => `-${(Math.random() * 40).toFixed(2)}s`);
 
-  // Kick the hero clips: a muted play() on mount and a few retries, so a phone
-  // that refused the initial autoplay starts playing on the first touch. Every
-  // poster clip is included, and a clip only becomes visible once it is really
-  // playing — on a slow link (or when playback is blocked outright) the still
-  // poster underneath shows instead, and no play button is ever painted.
+  // Warm the four round-button destinations as soon as the page has painted,
+  // so a tap swaps the screen straight away instead of waiting on a chunk
+  // download. Each button also kicks its own warm-up on pointer-down, which
+  // covers a tap that lands before the first warm-up has finished.
+  const routeWarmups: Record<string, () => Promise<unknown>> = {
+    "/post-enquiry": () => import("@/pages/PostEnquiry"),
+    "/enquiries": () => import("@/pages/EnquiryWall"),
+    "/sell/new": () => import("@/modules/sell/pages/CreateListing"),
+    "/sell/marketplace": () => import("@/modules/sell/pages/Marketplace"),
+  };
+  const warmRoute = (path: string) => {
+    const warm = routeWarmups[path];
+    if (warm) void warm();
+  };
+  useEffect(() => {
+    Object.values(routeWarmups).forEach((warm) => void warm());
+  }, []);
+
+  // The hero clips all play together so the slides never wait on a fresh seek.
+  // A clip only becomes visible once it is really playing, so a slow link (or a
+  // refused autoplay) falls back to the still poster and no play button is ever
+  // painted. Playback pauses while the tab is hidden.
   useEffect(() => {
     const clips = () => Array.from(document.querySelectorAll<HTMLVideoElement>("video.poster-cycle"));
     const markReady = (v: HTMLVideoElement) => {
@@ -515,12 +528,10 @@ const Landing = () => {
         markReady(v);
       });
     };
+    const pauseAll = () => clips().forEach((v) => v.pause());
+    const onVisibility = () => (document.hidden ? pauseAll() : kick());
     const attached = clips();
-    attached.forEach((v) => {
-      v.addEventListener("playing", onPlaying);
-      v.addEventListener("timeupdate", onPlaying);
-      markReady(v);
-    });
+    attached.forEach((v) => v.addEventListener("playing", onPlaying));
     kick();
     let tries = 0;
     const id = setInterval(() => {
@@ -528,16 +539,15 @@ const Landing = () => {
       tries += 1;
       if (tries > 8) clearInterval(id);
     }, 1500);
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("touchstart", kick, { passive: true });
     window.addEventListener("click", kick);
     return () => {
       clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("touchstart", kick);
       window.removeEventListener("click", kick);
-      attached.forEach((v) => {
-        v.removeEventListener("playing", onPlaying);
-        v.removeEventListener("timeupdate", onPlaying);
-      });
+      attached.forEach((v) => v.removeEventListener("playing", onPlaying));
     };
   }, []);
 
@@ -2360,44 +2370,12 @@ const Landing = () => {
               <video
                 src={heroPosterVideo}
                 poster={enqirPosterQuestion}
-                autoPlay
                 muted
                 loop
                 playsInline
                 preload="auto"
                 aria-label="What in the world are you looking for?"
                 className="poster-cycle block h-full w-full object-cover object-top sm:h-auto sm:object-contain"
-              />
-              <video
-                src={heroPosterVideo2}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                aria-hidden
-                className="poster-cycle poster-cycle-3 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
-              />
-              <video
-                src={heroPosterVideo3}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                aria-hidden
-                className="poster-cycle poster-cycle-5 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
-              />
-              <video
-                src={heroPosterVideo4}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                aria-hidden
-                style={{ objectPosition: "50% 28%" }}
-                className="poster-cycle poster-cycle-7 absolute inset-0 block h-full w-full object-cover sm:object-contain"
               />
               {/* the four grid slides, one after each clip: same poster size, contents shuffled each cycle */}
               {[2, 4, 6, 8].map((slot, slotIndex) => {
@@ -2434,44 +2412,31 @@ const Landing = () => {
               })}
               <video
                 src={heroPosterVideo5}
-                autoPlay
                 muted
                 loop
                 playsInline
                 preload="auto"
                 aria-hidden
-                className="poster-cycle poster-cycle-9 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+                className="poster-cycle poster-cycle-3 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
               />
               <video
                 src={heroPosterVideo6}
-                autoPlay
                 muted
                 loop
                 playsInline
                 preload="auto"
                 aria-hidden
-                className="poster-cycle poster-cycle-10 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+                className="poster-cycle poster-cycle-5 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
               />
               <video
                 src={heroPosterVideo7}
-                autoPlay
                 muted
                 loop
                 playsInline
                 preload="auto"
                 aria-hidden
                 style={{ objectFit: "contain", backgroundColor: "#000", translate: "0 -8px" }}
-                className="poster-cycle poster-cycle-11 absolute inset-0 block h-full w-full"
-              />
-              <video
-                src={heroPosterVideo8}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                aria-hidden
-                className="poster-cycle poster-cycle-12 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+                className="poster-cycle poster-cycle-7 absolute inset-0 block h-full w-full"
               />
               </div>
             </div>
@@ -2631,24 +2596,24 @@ const Landing = () => {
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-center mb-6 sm:mb-16 animate-slide-up px-1 sm:px-0 relative" style={{ animationDelay: '0.4s', overflow: 'visible', zIndex: 50 }}>
             <div className="flex flex-col items-center justify-center gap-3 rounded-[52px] bg-white px-6 py-6 -mx-[25px] -my-[25px] sm:flex-row sm:gap-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),inset_0_-10px_16px_rgba(255,255,255,0.45),0_16px_28px_-14px_rgba(125,145,185,0.55)]">
             <div className="flex items-center justify-center gap-3 sm:gap-4">
-            <Link to="/post-enquiry" className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
+            <Link to="/post-enquiry" onPointerDown={() => warmRoute("/post-enquiry")} className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
             <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)]" style={{ overflow: 'visible' }}>
               <span className="text-[10px] leading-[1] relative z-10 text-center">Post a Need</span>
               <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
             </button>
           </Link>
-          <Link to="/enquiries" className="w-auto group">
+          <Link to="/enquiries" onPointerDown={() => warmRoute("/enquiries")} className="w-auto group">
             <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
               <span className="text-[10px] leading-[1] relative z-10 text-center">All Enquiries</span>
             </button>
             </Link>
-            <Link to="/sell/new" className="w-auto group hidden md:block">
+            <Link to="/sell/new" onPointerDown={() => warmRoute("/sell/new")} className="w-auto group hidden md:block">
               <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10 text-center">Sell</span>
                 <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
               </button>
             </Link>
-            <Link to="/sell/marketplace" className="w-auto group hidden md:block">
+            <Link to="/sell/marketplace" onPointerDown={() => warmRoute("/sell/marketplace")} className="w-auto group hidden md:block">
               <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10 text-center">For Sale</span>
               </button>
@@ -2656,14 +2621,14 @@ const Landing = () => {
             </div>
             {/* Sell Row - Mobile Only */}
             <div className="flex items-center justify-center gap-3 sm:hidden">
-              <Link to="/sell/new" className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
+              <Link to="/sell/new" onPointerDown={() => warmRoute("/sell/new")} className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
               <button className="w-40 h-40 border border-black bg-black text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)]" style={{ overflow: 'visible' }}>
                 <span className="text-[10px] leading-[1] relative z-10">Sell</span>
                 <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
               </button>
             </Link>
             {/* For Sale Button - Mobile Only */}
-            <Link to="/sell/marketplace" className="w-auto group relative">
+            <Link to="/sell/marketplace" onPointerDown={() => warmRoute("/sell/marketplace")} className="w-auto group relative">
               <button className="w-40 h-40 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10">For Sale</span>
               </button>
