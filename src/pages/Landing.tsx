@@ -11,6 +11,7 @@ import { trustedName } from "@/lib/userDisplayName";
 import { NotificationContext } from "@/contexts/NotificationContext";
 import CountdownTimer from "@/components/CountdownTimer";
 import { useEffect, useState, useRef, useContext } from "react";
+import type { CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { db } from "@/firebase";
 import { collection, query, where, orderBy, limit, doc, updateDoc, setDoc, arrayUnion, arrayRemove, increment, getDoc, getDocs, onSnapshot } from "firebase/firestore";
@@ -114,7 +115,7 @@ const usePosterGridRotation = () => {
       }
       const next = deck.current.splice(0, 4);
       if (next.length === 4) setOrder(next);
-    }, 40000);
+    }, 64000);
     return () => clearInterval(id);
   }, []);
   return order;
@@ -487,6 +488,11 @@ const Landing = () => {
   // Hero poster grids: which grid sits in each of the three grid slots. Re-shuffled
   // once per 30s cycle, and never left in the same order as the cycle before.
   const posterGridOrder = usePosterGridRotation();
+
+  // Where in the 64s poster cycle this landing starts: a random point per page
+  // load, so a reload opens on a different poster while the running order of
+  // clips and image posters stays exactly the same.
+  const [posterStartOffset] = useState(() => `-${(Math.random() * 64).toFixed(2)}s`);
 
   // Kick the hero clips: a muted play() on mount and a few retries, so a phone
   // that refused the initial autoplay starts playing on the first touch. Every
@@ -2337,7 +2343,10 @@ const Landing = () => {
               </button>
             </form>
             {/* Poster — absolute so no other element moves; sits just above the round buttons */}
-            <div className="pointer-events-none absolute -top-4 left-1/2 h-[300px] w-full -translate-x-1/2 select-none rounded-2xl bg-black p-px pt-1 sm:-top-6 sm:h-auto sm:max-w-[420px]">
+            <div
+              style={{ "--poster-delay": posterStartOffset } as CSSProperties}
+              className="pointer-events-none absolute -top-4 left-1/2 h-[300px] w-full -translate-x-1/2 select-none rounded-2xl bg-black p-px pt-1 sm:-top-6 sm:h-auto sm:max-w-[420px]"
+            >
               {/* poster frame: 1px on the sides/bottom, a 4px top edge that follows both top corners */}
               <div className="relative h-full w-full overflow-hidden rounded-[15px] sm:h-auto">
               {/* always-visible base: the poster still, so the slot is never empty while clips load or between slides */}

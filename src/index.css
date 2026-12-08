@@ -3420,11 +3420,44 @@ body {
 .poster-cycle-10 { animation: posterSlide6 64s linear infinite; }
 .poster-cycle-11 { animation: posterSlide7 64s linear infinite; }
 .poster-cycle-12 { animation: posterSlide8 64s linear infinite; }
+/* A random negative delay set per page load (--poster-delay) starts the whole
+   64s timeline at a different point, so a reload opens on a different poster
+   while the running order itself never changes. Every layer shares the one
+   delay, so they stay in step with each other. */
+.poster-cycle,
+.poster-cycle-2,
+.poster-cycle-3,
+.poster-cycle-4,
+.poster-cycle-5,
+.poster-cycle-6,
+.poster-cycle-7,
+.poster-cycle-8,
+.poster-cycle-9,
+.poster-cycle-10,
+.poster-cycle-11,
+.poster-cycle-12 {
+  animation-delay: var(--poster-delay, 0s);
+}
 
 /* Poster clips never show the browser's own play button: iOS paints a large
    one over any video whose autoplay it refused. Controls are stripped away
    here, and a clip stays invisible until it is genuinely playing, so a slow
    or blocked load falls back to the still poster underneath. */
+/* Static mobile header — black bar with white icons and wordmark. Only the
+   colours of what is already there change: same boxes, same buttons, same
+   behaviour, and each icon keeps its own shape. */
+.mobile-app-header svg {
+  color: #ffffff;
+  stroke-width: 2.4;
+}
+.mobile-app-header img {
+  filter: brightness(0) invert(1);
+}
+.mobile-app-header button,
+.mobile-app-header span {
+  color: #ffffff;
+}
+
 video.poster-cycle { opacity: 0; }
 video.poster-cycle[data-ready="true"] { opacity: 1; }
 video.poster-cycle::-webkit-media-controls,

@@ -998,7 +998,11 @@ export default function Layout({ children, showNavigation = true }: { children: 
   return (
     <div className="flex flex-col">
             {/* Header */}
-            <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 safe-area-top">
+            <header className={`sticky top-0 z-50 w-full border-b safe-area-top ${
+              isMobile
+                ? "mobile-app-header border-[#1f1f1f] bg-black"
+                : "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+            }`}>
         <div className="max-w-4xl mx-auto pl-3 pr-1 sm:pr-3 md:pr-6 lg:pr-8 safe-area-left safe-area-right">
           <div className="relative flex h-14 sm:h-20 items-center justify-between gap-2 sm:gap-3 md:gap-4 min-w-0">
             {/* Signed-out mobile title — centred in the static header, absolutely placed so nothing moves */}
