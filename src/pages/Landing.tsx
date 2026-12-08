@@ -23,6 +23,7 @@ import enqirPosterQuestion from "@/assets/enqir-poster-question.webp";
 import heroPosterVideo from "@/assets/hero-poster.mp4";
 import heroPosterVideo2 from "@/assets/hero-poster-2.mp4";
 import heroPosterVideo3 from "@/assets/hero-poster-3.mp4";
+import heroPosterVideo4 from "@/assets/hero-poster-4.mp4";
 import heroGrid1 from "@/assets/hero-grid-1.jpg";
 import heroGrid2 from "@/assets/hero-grid-2.jpg";
 import heroGrid3 from "@/assets/hero-grid-3.jpg";
@@ -35,7 +36,6 @@ import heroBike3 from "@/assets/hero-bike-3.jpg";
 import heroBike4 from "@/assets/hero-bike-4.jpg";
 import heroBike5 from "@/assets/hero-bike-5.jpg";
 import heroBike6 from "@/assets/hero-bike-6.jpg";
-import heroIcons from "@/assets/hero-icons.jpg";
 import heroSkincareSheet from "@/assets/hero-skincare-sheet.jpg";
 import heroWatch1 from "@/assets/hero-watch-1.jpg";
 import heroWatch2 from "@/assets/hero-watch-2.jpg";
@@ -76,12 +76,6 @@ const POSTER_GRID_SLIDES = [
     images: [heroWatch1, heroWatch2, heroWatch3, heroWatch4, heroWatch5, heroWatch6, heroWatch7, heroWatch8],
   },
   {
-    key: "icons",
-    layout: "grid-cols-1 grid-rows-1",
-    contain: true,
-    images: [heroIcons],
-  },
-  {
     key: "skincare",
     layout: "grid-cols-1 grid-rows-1",
     contain: false,
@@ -89,11 +83,11 @@ const POSTER_GRID_SLIDES = [
   },
 ];
 
-// Rotates the image-poster pool through the three image slots: each cycle deals
-// three posters from a shuffled deck, so every poster in the pool gets its turn
+// Rotates the image-poster pool through the four image slots: each cycle deals
+// four posters from a shuffled deck, so every poster in the pool gets its turn
 // instead of some being skipped for many cycles.
 const usePosterGridRotation = () => {
-  const [order, setOrder] = useState<number[]>([0, 1, 2]);
+  const [order, setOrder] = useState<number[]>([0, 1, 2, 3]);
   const deck = useRef<number[]>([]);
   useEffect(() => {
     const total = POSTER_GRID_SLIDES.length;
@@ -106,17 +100,17 @@ const usePosterGridRotation = () => {
       return next;
     };
     if (!deck.current.length) {
-      deck.current = shuffle(Array.from({ length: total }, (_, i) => i).filter((i) => i > 2));
+      deck.current = shuffle(Array.from({ length: total }, (_, i) => i).filter((i) => i > 3));
     }
     const id = setInterval(() => {
-      if (deck.current.length < 3) {
+      if (deck.current.length < 4) {
         const held = deck.current;
         const rest = shuffle(Array.from({ length: total }, (_, i) => i).filter((i) => !held.includes(i)));
         deck.current = [...held, ...rest];
       }
-      const next = deck.current.splice(0, 3);
-      if (next.length === 3) setOrder(next);
-    }, 30000);
+      const next = deck.current.splice(0, 4);
+      if (next.length === 4) setOrder(next);
+    }, 40000);
     return () => clearInterval(id);
   }, []);
   return order;
@@ -2361,8 +2355,18 @@ const Landing = () => {
                 aria-hidden
                 className="poster-cycle poster-cycle-5 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
               />
-              {/* the three grid slides, one after each clip: same poster size, contents shuffled each cycle */}
-              {[2, 4, 6].map((slot, slotIndex) => {
+              <video
+                src={heroPosterVideo4}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden
+                className="poster-cycle poster-cycle-7 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+              />
+              {/* the four grid slides, one after each clip: same poster size, contents shuffled each cycle */}
+              {[2, 4, 6, 8].map((slot, slotIndex) => {
                 const grid = POSTER_GRID_SLIDES[posterGridOrder[slotIndex] ?? slotIndex];
                 return (
                   <div
