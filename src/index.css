@@ -3295,87 +3295,97 @@ body {
 .poster-slide-5 { animation-delay: -20s; }
 
 /* Header poster cycle — left-to-right slide between posters, alternating
-   video / grid / video / grid / video / grid / video / grid over a 40s loop:
-   clip 1 (0–6s), grid A (6–10s), clip 2 (10–16s), grid B (16–20s),
-   clip 3 (20–26s), grid C (26–30s), clip 4 (30–36s), grid D (36–40s).
+   video / grid over a 46s loop: clip 1 (0–6s), grid A (6–10s),
+   clip 2 (10–16s), grid B (16–20s), clip 3 (20–26s), grid C (26–30s),
+   clip 4 (30–36s), grid D (36–40s), clip 5 (40–46s).
    The grid slides are shuffled in code.
-   Each change is a 0.35s slide (0.875% of 40s) that begins exactly when a
+   Each change is a 0.35s slide (0.761% of 46s) that begins exactly when a
    poster's time is up, so every poster keeps its full slot before moving. */
 @keyframes posterSlide1 {
   0%     { transform: translateX(-100%); }
-  0.875% { transform: translateX(0); }
-  15.00% { transform: translateX(0); }
-  15.875% { transform: translateX(100%); }
-  15.876% { transform: translateX(-100%); }
+  0.761% { transform: translateX(0); }
+  13.043% { transform: translateX(0); }
+  13.804% { transform: translateX(100%); }
+  13.805% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridA {
   0%     { transform: translateX(-100%); }
-  15.00% { transform: translateX(-100%); }
-  15.875% { transform: translateX(0); }
-  25.00% { transform: translateX(0); }
-  25.875% { transform: translateX(100%); }
-  25.876% { transform: translateX(-100%); }
+  13.043% { transform: translateX(-100%); }
+  13.804% { transform: translateX(0); }
+  21.739% { transform: translateX(0); }
+  22.500% { transform: translateX(100%); }
+  22.501% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlide2 {
   0%     { transform: translateX(-100%); }
-  25.00% { transform: translateX(-100%); }
-  25.875% { transform: translateX(0); }
-  40.00% { transform: translateX(0); }
-  40.875% { transform: translateX(100%); }
-  40.876% { transform: translateX(-100%); }
+  21.739% { transform: translateX(-100%); }
+  22.500% { transform: translateX(0); }
+  34.783% { transform: translateX(0); }
+  35.544% { transform: translateX(100%); }
+  35.545% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridB {
   0%     { transform: translateX(-100%); }
-  40.00% { transform: translateX(-100%); }
-  40.875% { transform: translateX(0); }
-  50.00% { transform: translateX(0); }
-  50.875% { transform: translateX(100%); }
-  50.876% { transform: translateX(-100%); }
+  34.783% { transform: translateX(-100%); }
+  35.544% { transform: translateX(0); }
+  43.478% { transform: translateX(0); }
+  44.239% { transform: translateX(100%); }
+  44.240% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlide3 {
   0%     { transform: translateX(-100%); }
-  50.00% { transform: translateX(-100%); }
-  50.875% { transform: translateX(0); }
-  65.00% { transform: translateX(0); }
-  65.875% { transform: translateX(100%); }
-  65.876% { transform: translateX(-100%); }
+  43.478% { transform: translateX(-100%); }
+  44.239% { transform: translateX(0); }
+  56.522% { transform: translateX(0); }
+  57.283% { transform: translateX(100%); }
+  57.284% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridC {
   0%     { transform: translateX(-100%); }
-  65.00% { transform: translateX(-100%); }
-  65.875% { transform: translateX(0); }
-  75.00% { transform: translateX(0); }
-  75.875% { transform: translateX(100%); }
-  75.876% { transform: translateX(-100%); }
+  56.522% { transform: translateX(-100%); }
+  57.283% { transform: translateX(0); }
+  65.217% { transform: translateX(0); }
+  65.978% { transform: translateX(100%); }
+  65.979% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlide4 {
   0%     { transform: translateX(-100%); }
-  75.00% { transform: translateX(-100%); }
-  75.875% { transform: translateX(0); }
-  90.00% { transform: translateX(0); }
-  90.875% { transform: translateX(100%); }
-  90.876% { transform: translateX(-100%); }
+  65.217% { transform: translateX(-100%); }
+  65.978% { transform: translateX(0); }
+  78.261% { transform: translateX(0); }
+  79.022% { transform: translateX(100%); }
+  79.023% { transform: translateX(-100%); }
   100%   { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridD {
+  0%     { transform: translateX(-100%); }
+  78.261% { transform: translateX(-100%); }
+  79.022% { transform: translateX(0); }
+  86.957% { transform: translateX(0); }
+  87.718% { transform: translateX(100%); }
+  87.719% { transform: translateX(-100%); }
+  100%   { transform: translateX(-100%); }
+}
+@keyframes posterSlide5 {
   0%     { transform: translateX(0); }
-  0.875% { transform: translateX(100%); }
-  0.876% { transform: translateX(-100%); }
-  90.00% { transform: translateX(-100%); }
-  90.875% { transform: translateX(0); }
+  0.761% { transform: translateX(100%); }
+  0.762% { transform: translateX(-100%); }
+  86.957% { transform: translateX(-100%); }
+  87.718% { transform: translateX(0); }
   100%   { transform: translateX(0); }
 }
-.poster-cycle { animation: posterSlide1 40s linear infinite; }
-.poster-cycle-2 { animation: posterSlideGridA 40s linear infinite; }
-.poster-cycle-3 { animation: posterSlide2 40s linear infinite; }
-.poster-cycle-4 { animation: posterSlideGridB 40s linear infinite; }
-.poster-cycle-5 { animation: posterSlide3 40s linear infinite; }
-.poster-cycle-6 { animation: posterSlideGridC 40s linear infinite; }
-.poster-cycle-7 { animation: posterSlide4 40s linear infinite; }
-.poster-cycle-8 { animation: posterSlideGridD 40s linear infinite; }
+.poster-cycle { animation: posterSlide1 46s linear infinite; }
+.poster-cycle-2 { animation: posterSlideGridA 46s linear infinite; }
+.poster-cycle-3 { animation: posterSlide2 46s linear infinite; }
+.poster-cycle-4 { animation: posterSlideGridB 46s linear infinite; }
+.poster-cycle-5 { animation: posterSlide3 46s linear infinite; }
+.poster-cycle-6 { animation: posterSlideGridC 46s linear infinite; }
+.poster-cycle-7 { animation: posterSlide4 46s linear infinite; }
+.poster-cycle-8 { animation: posterSlideGridD 46s linear infinite; }
+.poster-cycle-9 { animation: posterSlide5 46s linear infinite; }
