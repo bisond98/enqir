@@ -2363,7 +2363,8 @@ const Landing = () => {
                 playsInline
                 preload="auto"
                 aria-hidden
-                className="poster-cycle poster-cycle-7 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+                style={{ objectPosition: "50% 28%" }}
+                className="poster-cycle poster-cycle-7 absolute inset-0 block h-full w-full object-cover sm:object-contain"
               />
               {/* the four grid slides, one after each clip: same poster size, contents shuffled each cycle */}
               {[2, 4, 6, 8].map((slot, slotIndex) => {
