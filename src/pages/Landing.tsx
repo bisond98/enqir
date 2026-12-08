@@ -35,8 +35,7 @@ import heroBike3 from "@/assets/hero-bike-3.jpg";
 import heroBike4 from "@/assets/hero-bike-4.jpg";
 import heroBike5 from "@/assets/hero-bike-5.jpg";
 import heroBike6 from "@/assets/hero-bike-6.jpg";
-import heroIconsA from "@/assets/hero-icons-a.jpg";
-import heroIconsB from "@/assets/hero-icons-b.jpg";
+import heroIcons from "@/assets/hero-icons.jpg";
 import heroSkincareSheet from "@/assets/hero-skincare-sheet.jpg";
 import heroWatch1 from "@/assets/hero-watch-1.jpg";
 import heroWatch2 from "@/assets/hero-watch-2.jpg";
@@ -77,16 +76,10 @@ const POSTER_GRID_SLIDES = [
     images: [heroWatch1, heroWatch2, heroWatch3, heroWatch4, heroWatch5, heroWatch6, heroWatch7, heroWatch8],
   },
   {
-    key: "icons-a",
+    key: "icons",
     layout: "grid-cols-1 grid-rows-1",
-    contain: false,
-    images: [heroIconsA],
-  },
-  {
-    key: "icons-b",
-    layout: "grid-cols-1 grid-rows-1",
-    contain: false,
-    images: [heroIconsB],
+    contain: true,
+    images: [heroIcons],
   },
   {
     key: "skincare",
@@ -2383,7 +2376,11 @@ const Landing = () => {
                         draggable={false}
                         loading="eager"
                         decoding="async"
-                                                  className="block h-full w-full rounded-[4px] object-cover object-center"
+                                                  className={
+                            grid.contain
+                              ? "block h-full w-full rounded-[4px] bg-white object-contain"
+                              : "block h-full w-full rounded-[4px] object-cover object-center"
+                          }
                       />
                     ))}
                     {/* dimmer so the wordmark reads as the subject of the image posters */}
