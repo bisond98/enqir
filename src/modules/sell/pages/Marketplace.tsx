@@ -1251,11 +1251,11 @@ export default function Marketplace() {
                   {/* pr-9 keeps the chips clear of the save/share buttons stacked at the card's bottom-right */}
                   <div className="flex items-center gap-1.5 mt-1.5 flex-wrap pr-9">
                     {['real-estate', 'real-estate-services'].includes(l.category) && l.details?.listingFor && (
-                      <span className={`text-[8px] font-black text-white !rounded-2xl px-2 py-0.5 flex-shrink-0 !shadow-[0_3px_0_0_rgba(0,0,0,0.10)] ${l.details.listingFor === 'Rent' ? 'bg-emerald-600' : l.details.listingFor === 'Lease' ? 'bg-purple-600' : 'bg-blue-600'}`}>
+                      <span className={`text-[8px] font-black text-white !rounded-2xl px-2 py-0.5 flex-shrink-0 ${l.details.listingFor === 'Rent' ? 'bg-emerald-600' : l.details.listingFor === 'Lease' ? 'bg-purple-600' : 'bg-blue-600'}`}>
                         FOR {l.details.listingFor.toUpperCase()}
                       </span>
                     )}
-                    <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-1.5 py-0.5 !shadow-[0_3px_0_0_rgba(0,0,0,0.10)] inline-flex items-center gap-0.5 max-w-full overflow-hidden">
+                    <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-1.5 py-0.5 inline-flex items-center gap-0.5 max-w-full overflow-hidden">
                       <MapPin className="h-1.5 w-1.5 text-red-500 flex-shrink-0" /><span className="truncate">{l.location && l.location.length > 15 ? l.location.slice(0, 15) + '...' : l.location}</span>
                     </span>
 
