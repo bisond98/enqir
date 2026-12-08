@@ -1192,7 +1192,7 @@ export default function Marketplace() {
                       onClick={(e) => toggleSaveListing(e, l.id)}
                       aria-label={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
                       title={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
-                      className="w-5 h-5 rounded-full bg-white/90 flex items-center justify-center shadow-sm active:scale-95 transition-all"
+                      className="w-4 h-4 rounded-full bg-white/90 flex items-center justify-center shadow-sm active:scale-95 transition-all"
                     >
                       <Bookmark className={`h-2.5 w-2.5 ${savedListingIds.has(l.id) ? 'fill-black text-black' : 'text-gray-600'}`} />
                     </button>
@@ -1205,7 +1205,7 @@ export default function Marketplace() {
                         onClick={(e) => toggleSaveListing(e, l.id)}
                         aria-label={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
                         title={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
-                        className="w-5 h-5 rounded-full bg-white/90 flex items-center justify-center shadow-sm active:scale-95 transition-all"
+                        className="w-4 h-4 rounded-full bg-white/90 flex items-center justify-center shadow-sm active:scale-95 transition-all"
                       >
                         <Bookmark className={`h-2.5 w-2.5 ${savedListingIds.has(l.id) ? 'fill-black text-black' : 'text-gray-600'}`} />
                       </button>
