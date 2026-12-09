@@ -111,7 +111,7 @@ const usePosterGridRotation = () => {
       }
       const next = deck.current.splice(0, 4);
       if (next.length === 4) setOrder(next);
-    }, 40000);
+    }, 46000);
     return () => clearInterval(id);
   }, []);
   return order;
@@ -485,10 +485,10 @@ const Landing = () => {
   // once per 30s cycle, and never left in the same order as the cycle before.
   const posterGridOrder = usePosterGridRotation();
 
-  // Where in the 40s poster cycle this landing starts: a random point per page
+  // Where in the 46s poster cycle this landing starts: a random point per page
   // load, so a reload opens on a different poster while the running order of
   // clips and image posters stays exactly the same.
-  const [posterStartOffset] = useState(() => `-${(Math.random() * 40).toFixed(2)}s`);
+  const [posterStartOffset] = useState(() => `-${(Math.random() * 46).toFixed(2)}s`);
 
   // Warm the four round-button destinations as soon as the page has painted,
   // so a tap swaps the screen straight away instead of waiting on a chunk
@@ -550,6 +550,46 @@ const Landing = () => {
       attached.forEach((v) => v.removeEventListener("playing", onPlaying));
     };
   }, []);
+
+  // The first clip is 12s long, so its slot is 12s and it must play from its
+  // first frame every time the slot comes round. The slide timing lives in CSS,
+  // so the clip is synced to the same 46s clock: on load it jumps to the point
+  // the cycle is already at, then restarts at every slot boundary.
+  useEffect(() => {
+    const cycle = 46;
+    const offsetSeconds = Math.abs(parseFloat(posterStartOffset)) || 0;
+    const at = offsetSeconds % cycle;
+    const clip = () => document.querySelector<HTMLVideoElement>("video.poster-cycle");
+    const restart = () => {
+      const v = clip();
+      if (!v) return;
+      try {
+        v.currentTime = 0;
+      } catch {
+        /* seeking can throw before the clip has metadata; the next tick retries */
+      }
+      if (v.paused) void v.play().catch(() => {});
+    };
+    if (at < 12) {
+      const v = clip();
+      if (v) {
+        try {
+          v.currentTime = Math.min(at, 11.9);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    let intervalId: number | undefined;
+    const timeoutId = window.setTimeout(() => {
+      restart();
+      intervalId = window.setInterval(restart, cycle * 1000);
+    }, (cycle - at) * 1000);
+    return () => {
+      window.clearTimeout(timeoutId);
+      if (intervalId) window.clearInterval(intervalId);
+    };
+  }, [posterStartOffset]);
 
   // All categories from enquiry form
   const allEnquiryCategories = [
