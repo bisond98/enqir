@@ -2378,9 +2378,6 @@ const Landing = () => {
                       />
                     ))}
                     <span aria-hidden className="pointer-events-none absolute inset-0 z-[5] bg-black/60" />
-                    <span className="pointer-events-none absolute inset-0 z-10 flex select-none items-center justify-center text-8xl font-extrabold leading-none tracking-tight text-white">
-                      Enqir
-                    </span>
                   </div>
                 );
               })()}
@@ -2424,7 +2421,7 @@ const Landing = () => {
                 playsInline
                 preload="auto"
                 aria-hidden
-                className="poster-cycle poster-cycle-2 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+                className="poster-cycle poster-cycle-2 absolute inset-0 block h-full w-full bg-black object-cover object-top sm:object-contain"
               />
               <video
                 src={heroPosterVideo6}
@@ -2433,7 +2430,7 @@ const Landing = () => {
                 playsInline
                 preload="auto"
                 aria-hidden
-                className="poster-cycle poster-cycle-4 absolute inset-0 block h-full w-full object-cover object-top sm:object-contain"
+                className="poster-cycle poster-cycle-4 absolute inset-0 block h-full w-full bg-black object-cover object-top sm:object-contain"
               />
               <video
                 src={heroPosterVideo7}
@@ -2443,7 +2440,7 @@ const Landing = () => {
                 preload="auto"
                 aria-hidden
                 style={{ objectFit: "contain", backgroundColor: "#000", translate: "0 -8px" }}
-                className="poster-cycle poster-cycle-6 absolute inset-0 block h-full w-full"
+                className="poster-cycle poster-cycle-6 absolute inset-0 block h-full w-full bg-black"
               />
               </div>
             </div>
