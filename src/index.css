@@ -3295,92 +3295,82 @@ body {
 .poster-slide-5 { animation-delay: -20s; }
 
 /* Header poster cycle — left-to-right slide between posters, alternating
-   video / grid over a 46s loop: clip 1 (0–12s, the full clip), grid A (12–16s),
-   clip 2 (16–22s), grid B (22–26s), clip 3 (26–32s), grid C (32–36s),
-   clip 4 (36–42s), grid D (42–46s).
+   grid / video over a 34s loop: grid A (0–4s), clip 2 (4–10s),
+   grid B (10–14s), clip 3 (14–20s), grid C (20–24s), clip 4 (24–30s),
+   grid D (30–34s).
    The grid slides are shuffled in code.
-   Each change is a 0.35s slide (0.761% of 46s) that begins exactly when a
+   Each change is a 0.35s slide (1.029% of 34s) that begins exactly when a
    poster's time is up, so every poster keeps its full slot before moving. */
-@keyframes posterSlide1 {
-  0% { transform: translateX(-100%); }
-  0.761% { transform: translateX(0); }
-  26.087% { transform: translateX(0); }
-  26.848% { transform: translateX(100%); }
-  26.849% { transform: translateX(-100%); }
-  100% { transform: translateX(-100%); }
-}
 @keyframes posterSlideGridA {
   0% { transform: translateX(-100%); }
-  26.087% { transform: translateX(-100%); }
-  26.848% { transform: translateX(0); }
-  34.783% { transform: translateX(0); }
-  35.543% { transform: translateX(100%); }
-  35.544% { transform: translateX(-100%); }
+  1.029% { transform: translateX(0); }
+  11.765% { transform: translateX(0); }
+  12.794% { transform: translateX(100%); }
+  12.795% { transform: translateX(-100%); }
   100% { transform: translateX(-100%); }
 }
 @keyframes posterSlide2 {
   0% { transform: translateX(-100%); }
-  34.783% { transform: translateX(-100%); }
-  35.543% { transform: translateX(0); }
-  47.826% { transform: translateX(0); }
-  48.587% { transform: translateX(100%); }
-  48.588% { transform: translateX(-100%); }
+  11.765% { transform: translateX(-100%); }
+  12.794% { transform: translateX(0); }
+  29.412% { transform: translateX(0); }
+  30.441% { transform: translateX(100%); }
+  30.442% { transform: translateX(-100%); }
   100% { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridB {
   0% { transform: translateX(-100%); }
-  47.826% { transform: translateX(-100%); }
-  48.587% { transform: translateX(0); }
-  56.522% { transform: translateX(0); }
-  57.283% { transform: translateX(100%); }
-  57.284% { transform: translateX(-100%); }
+  29.412% { transform: translateX(-100%); }
+  30.441% { transform: translateX(0); }
+  41.176% { transform: translateX(0); }
+  42.206% { transform: translateX(100%); }
+  42.207% { transform: translateX(-100%); }
   100% { transform: translateX(-100%); }
 }
 @keyframes posterSlide3 {
   0% { transform: translateX(-100%); }
-  56.522% { transform: translateX(-100%); }
-  57.283% { transform: translateX(0); }
-  69.565% { transform: translateX(0); }
-  70.326% { transform: translateX(100%); }
-  70.327% { transform: translateX(-100%); }
+  41.176% { transform: translateX(-100%); }
+  42.206% { transform: translateX(0); }
+  58.824% { transform: translateX(0); }
+  59.853% { transform: translateX(100%); }
+  59.854% { transform: translateX(-100%); }
   100% { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridC {
   0% { transform: translateX(-100%); }
-  69.565% { transform: translateX(-100%); }
-  70.326% { transform: translateX(0); }
-  78.261% { transform: translateX(0); }
-  79.022% { transform: translateX(100%); }
-  79.023% { transform: translateX(-100%); }
+  58.824% { transform: translateX(-100%); }
+  59.853% { transform: translateX(0); }
+  70.588% { transform: translateX(0); }
+  71.618% { transform: translateX(100%); }
+  71.619% { transform: translateX(-100%); }
   100% { transform: translateX(-100%); }
 }
 @keyframes posterSlide4 {
   0% { transform: translateX(-100%); }
-  78.261% { transform: translateX(-100%); }
-  79.022% { transform: translateX(0); }
-  91.304% { transform: translateX(0); }
-  92.065% { transform: translateX(100%); }
-  92.066% { transform: translateX(-100%); }
+  70.588% { transform: translateX(-100%); }
+  71.618% { transform: translateX(0); }
+  88.235% { transform: translateX(0); }
+  89.265% { transform: translateX(100%); }
+  89.266% { transform: translateX(-100%); }
   100% { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridD {
   0% { transform: translateX(0); }
-  0.761% { transform: translateX(100%); }
-  0.762% { transform: translateX(-100%); }
-  91.304% { transform: translateX(-100%); }
-  92.065% { transform: translateX(0); }
+  1.029% { transform: translateX(100%); }
+  1.030% { transform: translateX(-100%); }
+  88.235% { transform: translateX(-100%); }
+  89.265% { transform: translateX(0); }
   100% { transform: translateX(0); }
 }
-.poster-cycle { animation: posterSlide1 46s linear infinite; }
-.poster-cycle-2 { animation: posterSlideGridA 40s linear infinite; }
-.poster-cycle-3 { animation: posterSlide2 46s linear infinite; }
-.poster-cycle-4 { animation: posterSlideGridB 40s linear infinite; }
-.poster-cycle-5 { animation: posterSlide3 46s linear infinite; }
-.poster-cycle-6 { animation: posterSlideGridC 40s linear infinite; }
-.poster-cycle-7 { animation: posterSlide4 46s linear infinite; }
-.poster-cycle-8 { animation: posterSlideGridD 40s linear infinite; }
+.poster-cycle { animation: posterSlideGridA 34s linear infinite; }
+.poster-cycle-2 { animation: posterSlide2 34s linear infinite; }
+.poster-cycle-3 { animation: posterSlideGridB 34s linear infinite; }
+.poster-cycle-4 { animation: posterSlide3 34s linear infinite; }
+.poster-cycle-5 { animation: posterSlideGridC 34s linear infinite; }
+.poster-cycle-6 { animation: posterSlide4 34s linear infinite; }
+.poster-cycle-7 { animation: posterSlideGridD 34s linear infinite; }
 /* A random negative delay set per page load (--poster-delay) starts the whole
-   46s timeline at a different point, so a reload opens on a different poster
+   34s timeline at a different point, so a reload opens on a different poster
    while the running order itself never changes. Every layer shares the one
    delay, so they stay in step with each other. */
 .poster-cycle,
@@ -3389,8 +3379,7 @@ body {
 .poster-cycle-4,
 .poster-cycle-5,
 .poster-cycle-6,
-.poster-cycle-7,
-.poster-cycle-8 {
+.poster-cycle-7 {
   animation-delay: var(--poster-delay, 0s);
 }
 
