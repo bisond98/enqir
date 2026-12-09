@@ -3294,84 +3294,91 @@ body {
 .poster-slide-4 { animation-delay: -15s; }
 .poster-slide-5 { animation-delay: -20s; }
 
-/* Header poster cycle — a soft cross-fade between posters, alternating
+/* Header poster cycle — left-to-right slide between posters, alternating
    video / grid over a 55s loop: clip 1 (0–12s), grid A (12–16s),
    clip 2 (16–25s), grid B (25–29s), clip 3 (29–35s), grid C (35–39s),
    clip 4 (39–51s), grid D (51–55s).
    The grid slides are shuffled in code.
-   Each change is a 0.35s fade (0.636% of 55s) that begins exactly when a
-   poster's time is up: the old poster fades out while the new one fades in,
-   with a small left-to-right drift. Every poster keeps its full slot. */
+   Each change is a 0.35s slide (0.636% of 55s) that begins exactly when a
+   poster's time is up, so every poster keeps its full slot before moving. */
 @keyframes posterSlide1 {
-  0% { transform: translateX(-12%); opacity: 0; }
-  0.636% { transform: translateX(0); opacity: 1; }
-  21.818% { transform: translateX(0); opacity: 1; }
-  22.455% { transform: translateX(12%); opacity: 0; }
-  100% { transform: translateX(12%); opacity: 0; }
+  0% { transform: translateX(-100%); }
+  0.636% { transform: translateX(0); }
+  21.818% { transform: translateX(0); }
+  22.455% { transform: translateX(100%); }
+  22.456% { transform: translateX(-100%); }
+  100% { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridA {
-  0% { transform: translateX(12%); opacity: 0; }
-  21.818% { transform: translateX(-12%); opacity: 0; }
-  22.455% { transform: translateX(0); opacity: 1; }
-  29.091% { transform: translateX(0); opacity: 1; }
-  29.727% { transform: translateX(12%); opacity: 0; }
-  100% { transform: translateX(12%); opacity: 0; }
+  0% { transform: translateX(-100%); }
+  21.818% { transform: translateX(-100%); }
+  22.455% { transform: translateX(0); }
+  29.091% { transform: translateX(0); }
+  29.727% { transform: translateX(100%); }
+  29.728% { transform: translateX(-100%); }
+  100% { transform: translateX(-100%); }
 }
 @keyframes posterSlide2 {
-  0% { transform: translateX(12%); opacity: 0; }
-  29.091% { transform: translateX(-12%); opacity: 0; }
-  29.727% { transform: translateX(0); opacity: 1; }
-  45.455% { transform: translateX(0); opacity: 1; }
-  46.091% { transform: translateX(12%); opacity: 0; }
-  100% { transform: translateX(12%); opacity: 0; }
+  0% { transform: translateX(-100%); }
+  29.091% { transform: translateX(-100%); }
+  29.727% { transform: translateX(0); }
+  45.455% { transform: translateX(0); }
+  46.091% { transform: translateX(100%); }
+  46.092% { transform: translateX(-100%); }
+  100% { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridB {
-  0% { transform: translateX(12%); opacity: 0; }
-  45.455% { transform: translateX(-12%); opacity: 0; }
-  46.091% { transform: translateX(0); opacity: 1; }
-  52.727% { transform: translateX(0); opacity: 1; }
-  53.364% { transform: translateX(12%); opacity: 0; }
-  100% { transform: translateX(12%); opacity: 0; }
+  0% { transform: translateX(-100%); }
+  45.455% { transform: translateX(-100%); }
+  46.091% { transform: translateX(0); }
+  52.727% { transform: translateX(0); }
+  53.364% { transform: translateX(100%); }
+  53.365% { transform: translateX(-100%); }
+  100% { transform: translateX(-100%); }
 }
 @keyframes posterSlide3 {
-  0% { transform: translateX(12%); opacity: 0; }
-  52.727% { transform: translateX(-12%); opacity: 0; }
-  53.364% { transform: translateX(0); opacity: 1; }
-  63.636% { transform: translateX(0); opacity: 1; }
-  64.273% { transform: translateX(12%); opacity: 0; }
-  100% { transform: translateX(12%); opacity: 0; }
+  0% { transform: translateX(-100%); }
+  52.727% { transform: translateX(-100%); }
+  53.364% { transform: translateX(0); }
+  63.636% { transform: translateX(0); }
+  64.273% { transform: translateX(100%); }
+  64.274% { transform: translateX(-100%); }
+  100% { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridC {
-  0% { transform: translateX(12%); opacity: 0; }
-  63.636% { transform: translateX(-12%); opacity: 0; }
-  64.273% { transform: translateX(0); opacity: 1; }
-  70.909% { transform: translateX(0); opacity: 1; }
-  71.545% { transform: translateX(12%); opacity: 0; }
-  100% { transform: translateX(12%); opacity: 0; }
+  0% { transform: translateX(-100%); }
+  63.636% { transform: translateX(-100%); }
+  64.273% { transform: translateX(0); }
+  70.909% { transform: translateX(0); }
+  71.545% { transform: translateX(100%); }
+  71.546% { transform: translateX(-100%); }
+  100% { transform: translateX(-100%); }
 }
 @keyframes posterSlide4 {
-  0% { transform: translateX(12%); opacity: 0; }
-  70.909% { transform: translateX(-12%); opacity: 0; }
-  71.545% { transform: translateX(0); opacity: 1; }
-  92.727% { transform: translateX(0); opacity: 1; }
-  93.364% { transform: translateX(12%); opacity: 0; }
-  100% { transform: translateX(12%); opacity: 0; }
+  0% { transform: translateX(-100%); }
+  70.909% { transform: translateX(-100%); }
+  71.545% { transform: translateX(0); }
+  92.727% { transform: translateX(0); }
+  93.364% { transform: translateX(100%); }
+  93.365% { transform: translateX(-100%); }
+  100% { transform: translateX(-100%); }
 }
 @keyframes posterSlideGridD {
-  0% { transform: translateX(0); opacity: 1; }
-  0.636% { transform: translateX(12%); opacity: 0; }
-  92.727% { transform: translateX(-12%); opacity: 0; }
-  93.364% { transform: translateX(0); opacity: 1; }
-  100% { transform: translateX(0); opacity: 1; }
+  0% { transform: translateX(0); }
+  0.636% { transform: translateX(100%); }
+  0.637% { transform: translateX(-100%); }
+  92.727% { transform: translateX(-100%); }
+  93.364% { transform: translateX(0); }
+  100% { transform: translateX(0); }
 }
-.poster-cycle { animation: posterSlide1 55s cubic-bezier(0.33, 1, 0.68, 1) infinite; }
-.poster-cycle-2 { animation: posterSlideGridA 55s cubic-bezier(0.33, 1, 0.68, 1) infinite; }
-.poster-cycle-3 { animation: posterSlide2 55s cubic-bezier(0.33, 1, 0.68, 1) infinite; }
-.poster-cycle-4 { animation: posterSlideGridB 55s cubic-bezier(0.33, 1, 0.68, 1) infinite; }
-.poster-cycle-5 { animation: posterSlide3 55s cubic-bezier(0.33, 1, 0.68, 1) infinite; }
-.poster-cycle-6 { animation: posterSlideGridC 55s cubic-bezier(0.33, 1, 0.68, 1) infinite; }
-.poster-cycle-7 { animation: posterSlide4 55s cubic-bezier(0.33, 1, 0.68, 1) infinite; }
-.poster-cycle-8 { animation: posterSlideGridD 55s cubic-bezier(0.33, 1, 0.68, 1) infinite; }
+.poster-cycle { animation: posterSlide1 55s linear infinite; }
+.poster-cycle-2 { animation: posterSlideGridA 55s linear infinite; }
+.poster-cycle-3 { animation: posterSlide2 55s linear infinite; }
+.poster-cycle-4 { animation: posterSlideGridB 55s linear infinite; }
+.poster-cycle-5 { animation: posterSlide3 55s linear infinite; }
+.poster-cycle-6 { animation: posterSlideGridC 55s linear infinite; }
+.poster-cycle-7 { animation: posterSlide4 55s linear infinite; }
+.poster-cycle-8 { animation: posterSlideGridD 55s linear infinite; }
 /* A random negative delay set per page load (--poster-delay) starts the whole
    55s timeline at a different point, so a reload opens on a different poster
    while the running order itself never changes. Every layer shares the one
