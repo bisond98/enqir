@@ -110,7 +110,7 @@ const usePosterGridRotation = () => {
       }
       const next = deck.current.splice(0, 4);
       if (next.length === 4) setOrder(next);
-    }, 46000);
+    }, 55000);
     return () => clearInterval(id);
   }, []);
   return order;
@@ -484,10 +484,10 @@ const Landing = () => {
   // once per 30s cycle, and never left in the same order as the cycle before.
   const posterGridOrder = usePosterGridRotation();
 
-  // Where in the 46s poster cycle this landing starts: a random point per page
+  // Where in the 55s poster cycle this landing starts: a random point per page
   // load, so a reload opens on a different poster while the running order of
   // clips and image posters stays exactly the same.
-  const [posterStartOffset] = useState(() => `-${(Math.random() * 46).toFixed(2)}s`);
+  const [posterStartOffset] = useState(() => `-${(Math.random() * 55).toFixed(2)}s`);
 
   // Warm the four round-button destinations as soon as the page has painted,
   // so a tap swaps the screen straight away instead of waiting on a chunk
@@ -550,43 +550,52 @@ const Landing = () => {
     };
   }, []);
 
-  // The first clip is 12s long, so its slot is 12s. The slide timing lives in
-  // CSS, so the clip is synced to the same 46s clock: on load it jumps to the
-  // point the cycle is already at, then restarts at every slot boundary, which
-  // means the slide always waits for the clip to finish.
+  // Three clips are longer than the 6s standard: clip 1 is 12s, clip 2 is 9s
+  // and clip 4 is 12s. Their slots match those lengths, and each clip restarts
+  // at the start of its own slot on the same 55s clock the CSS uses, so a slide
+  // never cuts a clip.
   useEffect(() => {
-    const cycle = 46;
+    const cycle = 55;
     const offsetSeconds = Math.abs(parseFloat(posterStartOffset)) || 0;
     const at = offsetSeconds % cycle;
-    const clip = () => document.querySelector<HTMLVideoElement>("video.poster-cycle");
-    const restart = () => {
-      const v = clip();
-      if (!v) return;
+    const clips = () => Array.from(document.querySelectorAll<HTMLVideoElement>("video.poster-cycle"));
+    const slots = [
+      { index: 0, start: 0, length: 12 },
+      { index: 1, start: 16, length: 9 },
+      { index: 3, start: 39, length: 12 },
+    ];
+    const seek = (v: HTMLVideoElement, t: number) => {
       try {
-        v.currentTime = 0;
+        v.currentTime = t;
       } catch {
         /* seeking can throw before the clip has metadata; the next tick retries */
       }
-      if (v.paused) void v.play().catch(() => {});
     };
-    if (at < 12) {
-      const v = clip();
-      if (v) {
-        try {
-          v.currentTime = Math.min(at, 11.9);
-        } catch {
-          /* ignore */
-        }
-      }
-    }
-    let intervalId: number | undefined;
-    const timeoutId = window.setTimeout(() => {
-      restart();
-      intervalId = window.setInterval(restart, cycle * 1000);
-    }, (cycle - at) * 1000);
+    const timers: number[] = [];
+    slots.forEach((slot) => {
+      const v = clips()[slot.index];
+      if (!v) return;
+      const into = at - slot.start;
+      if (into >= 0 && into < slot.length) seek(v, Math.min(into, slot.length - 0.1));
+      const firstIn = (((slot.start - at) % cycle) + cycle) % cycle;
+      const restart = () => {
+        const el = clips()[slot.index];
+        if (!el) return;
+        seek(el, 0);
+        if (el.paused) void el.play().catch(() => {});
+      };
+      timers.push(
+        window.setTimeout(() => {
+          restart();
+          timers.push(window.setInterval(restart, cycle * 1000));
+        }, firstIn * 1000),
+      );
+    });
     return () => {
-      window.clearTimeout(timeoutId);
-      if (intervalId) window.clearInterval(intervalId);
+      timers.forEach((id) => {
+        window.clearTimeout(id);
+        window.clearInterval(id);
+      });
     };
   }, [posterStartOffset]);
 
