@@ -2407,38 +2407,6 @@ const Landing = () => {
             >
               {/* poster frame: 1px on the sides/bottom, a 4px top edge that follows both top corners */}
               <div className="relative h-full w-full overflow-hidden rounded-t-none rounded-b-[15px] sm:h-auto">
-              {/* always-visible base: the first image poster, so a slide never shows bare black */}
-              {(() => {
-                const base = POSTER_GRID_SLIDES[posterGridOrder[0] ?? 0];
-                return (
-                  <div aria-hidden className={`absolute inset-0 grid h-full w-full ${base.layout} gap-[2px] bg-black p-[2px]`}>
-                    {base.images.map((src, i) => (
-                      <img
-                        key={i}
-                        src={src}
-                        alt=""
-                        draggable={false}
-                        loading="eager"
-                        decoding="async"
-                        className={
-                          base.contain
-                            ? "block h-full w-full rounded-[4px] bg-white object-contain"
-                            : "block h-full w-full rounded-[4px] object-cover object-center"
-                        }
-                      />
-                    ))}
-                  </div>
-                );
-              })()}
-              <video
-                src={heroPosterVideo}
-                muted
-                loop
-                playsInline
-                preload="auto"
-                aria-label="What in the world are you looking for?"
-                className="poster-cycle absolute inset-0 block h-full w-full bg-black object-cover object-top sm:object-contain"
-              />
               {/* the four grid slides, one after each clip: same poster size, contents shuffled each cycle */}
               {[2, 4, 6, 8].map((slot, slotIndex) => {
                 const grid = POSTER_GRID_SLIDES[posterGridOrder[slotIndex] ?? slotIndex];
