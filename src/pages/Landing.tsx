@@ -2377,7 +2377,6 @@ const Landing = () => {
                         }
                       />
                     ))}
-                    <span aria-hidden className="pointer-events-none absolute inset-0 z-[5] bg-black/60" />
                   </div>
                 );
               })()}
