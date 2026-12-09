@@ -20,6 +20,7 @@ import { formatIndianCurrency } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { buildEnquiryShareText } from "@/lib/enquiryShare";
 import ShareMenu from "@/components/ShareMenu";
+import heroPosterVideo from "@/assets/hero-poster.mp4";
 import heroPosterVideo5 from "@/assets/hero-poster-5.mp4";
 import heroPosterVideo6 from "@/assets/hero-poster-6.mp4";
 import heroPosterVideo7 from "@/assets/hero-poster-7.mp4";
@@ -109,7 +110,7 @@ const usePosterGridRotation = () => {
       }
       const next = deck.current.splice(0, 4);
       if (next.length === 4) setOrder(next);
-    }, 34000);
+    }, 46000);
     return () => clearInterval(id);
   }, []);
   return order;
@@ -483,10 +484,10 @@ const Landing = () => {
   // once per 30s cycle, and never left in the same order as the cycle before.
   const posterGridOrder = usePosterGridRotation();
 
-  // Where in the 34s poster cycle this landing starts: a random point per page
+  // Where in the 46s poster cycle this landing starts: a random point per page
   // load, so a reload opens on a different poster while the running order of
   // clips and image posters stays exactly the same.
-  const [posterStartOffset] = useState(() => `-${(Math.random() * 34).toFixed(2)}s`);
+  const [posterStartOffset] = useState(() => `-${(Math.random() * 46).toFixed(2)}s`);
 
   // Warm the four round-button destinations as soon as the page has painted,
   // so a tap swaps the screen straight away instead of waiting on a chunk
@@ -548,6 +549,46 @@ const Landing = () => {
       attached.forEach((v) => v.removeEventListener("playing", onPlaying));
     };
   }, []);
+
+  // The first clip is 12s long, so its slot is 12s. The slide timing lives in
+  // CSS, so the clip is synced to the same 46s clock: on load it jumps to the
+  // point the cycle is already at, then restarts at every slot boundary, which
+  // means the slide always waits for the clip to finish.
+  useEffect(() => {
+    const cycle = 46;
+    const offsetSeconds = Math.abs(parseFloat(posterStartOffset)) || 0;
+    const at = offsetSeconds % cycle;
+    const clip = () => document.querySelector<HTMLVideoElement>("video.poster-cycle");
+    const restart = () => {
+      const v = clip();
+      if (!v) return;
+      try {
+        v.currentTime = 0;
+      } catch {
+        /* seeking can throw before the clip has metadata; the next tick retries */
+      }
+      if (v.paused) void v.play().catch(() => {});
+    };
+    if (at < 12) {
+      const v = clip();
+      if (v) {
+        try {
+          v.currentTime = Math.min(at, 11.9);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    let intervalId: number | undefined;
+    const timeoutId = window.setTimeout(() => {
+      restart();
+      intervalId = window.setInterval(restart, cycle * 1000);
+    }, (cycle - at) * 1000);
+    return () => {
+      window.clearTimeout(timeoutId);
+      if (intervalId) window.clearInterval(intervalId);
+    };
+  }, [posterStartOffset]);
 
   // All categories from enquiry form
   const allEnquiryCategories = [
@@ -2380,8 +2421,17 @@ const Landing = () => {
                   </div>
                 );
               })()}
+              <video
+                src={heroPosterVideo}
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-label="What in the world are you looking for?"
+                className="poster-cycle absolute inset-0 block h-full w-full bg-black object-cover object-top sm:object-contain"
+              />
               {/* the four grid slides, one after each clip: same poster size, contents shuffled each cycle */}
-              {[1, 3, 5, 7].map((slot, slotIndex) => {
+              {[2, 4, 6, 8].map((slot, slotIndex) => {
                 const grid = POSTER_GRID_SLIDES[posterGridOrder[slotIndex] ?? slotIndex];
                 return (
                   <div
@@ -2420,7 +2470,7 @@ const Landing = () => {
                 playsInline
                 preload="auto"
                 aria-hidden
-                className="poster-cycle poster-cycle-2 absolute inset-0 block h-full w-full bg-black object-cover object-top sm:object-contain"
+                className="poster-cycle poster-cycle-3 absolute inset-0 block h-full w-full bg-black object-cover object-top sm:object-contain"
               />
               <video
                 src={heroPosterVideo6}
@@ -2429,7 +2479,7 @@ const Landing = () => {
                 playsInline
                 preload="auto"
                 aria-hidden
-                className="poster-cycle poster-cycle-4 absolute inset-0 block h-full w-full bg-black object-cover object-top sm:object-contain"
+                className="poster-cycle poster-cycle-5 absolute inset-0 block h-full w-full bg-black object-cover object-top sm:object-contain"
               />
               <video
                 src={heroPosterVideo7}
@@ -2439,7 +2489,7 @@ const Landing = () => {
                 preload="auto"
                 aria-hidden
                 style={{ objectFit: "contain", backgroundColor: "#000", translate: "0 -8px" }}
-                className="poster-cycle poster-cycle-6 absolute inset-0 block h-full w-full bg-black"
+                className="poster-cycle poster-cycle-7 absolute inset-0 block h-full w-full bg-black"
               />
               </div>
             </div>
