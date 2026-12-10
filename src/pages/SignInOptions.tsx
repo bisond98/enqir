@@ -232,7 +232,12 @@ const SignInOptions = () => {
               vertically centered in the block, nudged down 24 (translate-y-24) */}
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center translate-y-24 text-center">
             <h1 className="flex items-baseline justify-center gap-1 flex-wrap">
-              <span className="relative text-8xl sm:text-9xl font-extrabold tracking-tight text-gray-950 inline-flex items-center justify-center px-8 sm:px-12 py-8 sm:py-10 select-none">
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                aria-label="Go to the Enqir home screen"
+                className="relative text-8xl sm:text-9xl font-extrabold tracking-tight text-gray-950 inline-flex items-center justify-center px-8 sm:px-12 py-8 sm:py-10 select-none cursor-pointer bg-transparent border-0"
+              >
                 {/* Painterly brush swash — a semi-transparent grey wash behind the wordmark,
                     strong enough to read against the page's white-to-grey gradient */}
                 <svg
@@ -281,7 +286,7 @@ const SignInOptions = () => {
                   />
                 </svg>
                 <span className="relative z-10">Enqir</span>
-              </span>
+              </button>
             </h1>
             <p className="-mt-4 text-[10px] sm:text-sm text-black font-bold">
               The AI-powered trust-based marketplace
