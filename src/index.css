@@ -2923,7 +2923,7 @@ body {
    enquiry "Need" field — the shared input rule drops the bottom edge, which left
    the pill looking open at the bottom. */
 .sell-form-card #listing-title {
-  border: 1px solid #0f172a !important;
+  border: 2px solid #0f172a !important;
 }
 .sell-form-card #listing-title:hover:not(:focus) {
   border-color: #000 !important;
@@ -2931,7 +2931,7 @@ body {
 .sell-form-card #listing-title:focus,
 .sell-form-card #listing-title:focus-visible {
   outline: none !important;
-  border: 2px solid #000 !important;
+  border: 3px solid #000 !important;
   box-shadow: none !important;
 }
 
@@ -2945,7 +2945,7 @@ body {
    as the enquiry form's mobile field — a hairline on all four sides, and a
    heavier black edge while focused. */
 .sell-form-card #listing-mobile {
-  border: 1px solid #0f172a !important;
+  border: 2px solid #0f172a !important;
 }
 .sell-form-card #listing-mobile:hover:not(:focus) {
   border-color: #000 !important;
@@ -2953,7 +2953,7 @@ body {
 .sell-form-card #listing-mobile:focus,
 .sell-form-card #listing-mobile:focus-visible {
   outline: none !important;
-  border: 2px solid #000 !important;
+  border: 3px solid #000 !important;
   box-shadow: none !important;
 }
 
@@ -2961,7 +2961,7 @@ body {
    as the enquiry "Need" field — a 1px hairline on all four sides, and a
    heavier black edge while typing. */
 .sell-form-card #price-fixed {
-  border: 1px solid #0f172a !important;
+  border: 2px solid #0f172a !important;
 }
 .sell-form-card #price-fixed:hover:not(:focus) {
   border-color: #000 !important;
@@ -2969,14 +2969,14 @@ body {
 .sell-form-card #price-fixed:focus,
 .sell-form-card #price-fixed:focus-visible {
   outline: none !important;
-  border: 2px solid #000 !important;
+  border: 3px solid #000 !important;
   box-shadow: none !important;
 }
 
 /* Sell form, Description tab: the box is a closed card as well, so it keeps all
    four edges while typing instead of losing its bottom line. */
 .sell-form-card #listing-desc {
-  border: 1.5px solid #0f172a !important;
+  border: 2px solid #0f172a !important;
 }
 .sell-form-card #listing-desc:hover:not(:focus) {
   border-color: #000 !important;
@@ -2986,12 +2986,12 @@ body {
    borders while typing — the open-bottom rule above otherwise hid its bottom
    edge on focus. */
 .enq-form #enquiry-desc {
-  border: 2px solid #000 !important;
+  border: 3px solid #000 !important;
 }
 .enq-form #enquiry-desc:focus,
 .enq-form #enquiry-desc:focus-visible {
   outline: none !important;
-  border: 2px solid #000 !important;
+  border: 3px solid #000 !important;
   box-shadow: none !important;
 }
 
@@ -3110,10 +3110,22 @@ body {
    field keeps its own size, corner shape and depth. */
 .sell-form-card input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
 .sell-form-card textarea {
-  border-top: 1px solid #000 !important;
-  border-left: 1px solid #000 !important;
-  border-right: 1px solid #000 !important;
+  border-top: 2px solid #000 !important;
+  border-left: 2px solid #000 !important;
+  border-right: 2px solid #000 !important;
   border-bottom-width: 0 !important;
+}
+
+/* Sell listing wizard: every dropdown carries the same thick black edge as the
+   typed fields — 2px at rest, 3px while open. Replaces the borderless pill. */
+.sell-form-card select:not([multiple]) {
+  border: 2px solid #000 !important;
+}
+.sell-form-card select:not([multiple]):focus,
+.sell-form-card select:not([multiple]):focus-visible {
+  outline: none !important;
+  border: 3px solid #000 !important;
+  box-shadow: none !important;
 }
 
 /* Sell listing wizard: a dropdown reads grey while nothing is picked, so it
