@@ -3128,6 +3128,15 @@ body {
 .sell-form-card select:not([multiple]) {
   border: 2px solid #000 !important;
 }
+/* A dropdown that already holds a picked value (the blue fill marks it) wears a
+   thin blue edge instead of the thick black one, so the choice stands out. */
+.sell-form-card select:not([multiple])[class*="from-blue-"] {
+  border: 1px solid #2563eb !important;
+}
+.sell-form-card select:not([multiple])[class*="from-blue-"]:hover {
+  border-color: #1d4ed8 !important;
+}
+
 .sell-form-card select:not([multiple]):focus,
 .sell-form-card select:not([multiple]):focus-visible {
   outline: none !important;
