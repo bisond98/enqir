@@ -450,7 +450,14 @@ const SignInMobile = () => {
               opacity="0.45"
             />
           </svg>
-          <span className="relative text-8xl sm:text-9xl font-extrabold tracking-tight text-gray-950">Enqir</span>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            aria-label="Go to the Enqir home screen"
+            className="relative inline-flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 shadow-none"
+          >
+            <span className="relative text-8xl sm:text-9xl font-extrabold tracking-tight text-gray-950">Enqir</span>
+          </button>
         </div>
         {/* Back — pinned to the top of the page, just below the app header */}
         <button
