@@ -422,7 +422,8 @@ export default function CreateListing() {
   const [priceMin, setPriceMin] = useState<string>('');
   const [priceMax, setPriceMax] = useState<string>('');
   const [tags, setTags] = useState<string>('');
-  const [details, setDetails] = useState<Record<string, string>>({ listingFor: 'Sale' }); // Real-estate deal type defaults to For Sale
+  // Real-estate deal type and the vehicle sale/rent pick both default to For Sale.
+  const [details, setDetails] = useState<Record<string, string>>({ listingFor: 'Sale', listingType: 'For Sale' });
 
   // Newest cleaning chip scrolls into view; declared after `details` so the
   // dependency exists when this component first renders.
@@ -676,7 +677,7 @@ export default function CreateListing() {
         // priceMin/priceMax & 'range' priceType intentionally NOT restored —
         // the price-range slider section was removed from the form.
         if (d.tags) setTags(d.tags);
-        if (d.details) setDetails(d.details);
+        if (d.details) setDetails({ listingType: 'For Sale', ...d.details });
         if (d.estateType) setEstateType(d.estateType);
         if (d.images?.length) setImages(d.images);
       } catch {}
@@ -1003,7 +1004,7 @@ export default function CreateListing() {
     setPriceMax('');
     setPriceOption('');
     setTags('');
-    setDetails({ listingFor: 'Sale' });
+    setDetails({ listingFor: 'Sale', listingType: 'For Sale' });
     setEstateType('');
     setDeadline(null);
   };
@@ -1646,8 +1647,8 @@ export default function CreateListing() {
                       // pushed to the right edge with the rest of the row.
                       // Dropdowns sit a touch lower than the field above them, moved
                       // with a transform so the rows above and below stay put.
-                      <div key={f.key} className={`relative ${isDropdown ? 'translate-y-[28px]' : ''} ${bigTitleSelect ? 'w-full' : category === 'pets' ? (f.key === 'petBreed' ? 'w-[62%]' : 'w-[47%]') : f.key === 'subcategory' ? 'max-w-full' : 'w-[48%]'} max-w-full`} style={bigTitleSelect ? { width: '100%', maxWidth: '100%', marginTop: '1rem' } : category === 'bicycles' && (f.key === 'subcategory' || f.key === 'year') ? { marginLeft: 'auto', marginRight: 'auto' } : hugText ? { width: '70%', maxWidth: '360px', marginLeft: 'auto', marginRight: 'auto', marginTop: '1rem' } : f.key === 'repairType' ? { marginLeft: 'auto' } : titleDropdowns === 3 && fieldIdx === 2 ? { marginLeft: 'auto', marginRight: 'auto' } : undefined}>
-                        {f.key !== 'brand' && f.key !== 'model' && f.key !== 'storage' && f.key !== 'subcategory' && f.key !== 'repairType' && f.key !== 'transmission' && f.key !== 'vehicleType' && f.key !== 'cleaningTypes' && category !== 'pets' && !((category === 'car' || category === 'bike') && f.key === 'year') && (
+                      <div key={f.key} className={`relative ${isDropdown ? 'translate-y-[28px]' : ''} ${f.key === 'listingType' ? 'w-full' : bigTitleSelect ? 'w-full' : category === 'pets' ? (f.key === 'petBreed' ? 'w-[62%]' : 'w-[47%]') : f.key === 'subcategory' ? 'max-w-full' : 'w-[48%]'} max-w-full`} style={f.key === 'listingType' ? { width: '100%', maxWidth: '100%' } : bigTitleSelect ? { width: '100%', maxWidth: '100%', marginTop: '1rem' } : category === 'bicycles' && (f.key === 'subcategory' || f.key === 'year') ? { marginLeft: 'auto', marginRight: 'auto' } : hugText ? { width: '70%', maxWidth: '360px', marginLeft: 'auto', marginRight: 'auto', marginTop: '1rem' } : f.key === 'repairType' ? { marginLeft: 'auto' } : titleDropdowns === 3 && fieldIdx === 2 ? { marginLeft: 'auto', marginRight: 'auto' } : undefined}>
+                        {f.key !== 'brand' && f.key !== 'model' && f.key !== 'storage' && f.key !== 'subcategory' && f.key !== 'repairType' && f.key !== 'transmission' && f.key !== 'vehicleType' && f.key !== 'cleaningTypes' && f.key !== 'listingType' && category !== 'pets' && !((category === 'car' || category === 'bike') && f.key === 'year') && (
                           // The bicycle year and the jobs "Listing for" pick add no
                           // label: their placeholder names them, and the node stays in
                           // place so the spacing does not move.
@@ -1896,7 +1897,7 @@ export default function CreateListing() {
                                   }
                                 }
                               }}
-                              className={`w-full appearance-none ${bigTitleSelect ? 'rounded-full h-12 sm:h-14 pl-5 pr-14 border-2' : 'rounded-2xl h-12 sm:h-14 pl-4 pr-9 border-[1.5px]'} font-medium border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${details[f.key] ? (bigTitleSelect ? '!bg-gradient-to-r !from-blue-600 !to-blue-700 !text-white text-sm sm:text-base !font-bold !border-blue-700 !shadow-none' : `!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 ${pickedBrandLogo ? '!text-transparent' : '!text-white'} !border-blue-700 !shadow-none`) : (bigTitleSelect ? '!bg-gradient-to-b !from-white !to-slate-50 !border-slate-200 text-xs sm:text-sm font-bold text-slate-900' : '!bg-black !bg-none !border-black')} ${!details[f.key] ? (bigTitleSelect ? '' : category === 'pets' ? 'text-[11px] sm:text-xs text-transparent' : 'text-[10px] text-transparent') : `${bigTitleSelect ? 'text-sm sm:text-base' : 'text-[11px] sm:text-xs'} !font-bold ${pickedBrandLogo ? '!text-transparent' : '!text-white'}`}`}
+                              className={`w-full appearance-none ${bigTitleSelect ? 'rounded-full h-12 sm:h-14 pl-5 pr-14 border-2' : 'rounded-2xl h-12 sm:h-14 pl-4 pr-9 border-[1.5px]'} ${f.key === 'listingType' ? 'text-center [text-align-last:center]' : ''} font-medium border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${details[f.key] ? (bigTitleSelect ? '!bg-gradient-to-r !from-blue-600 !to-blue-700 !text-white text-sm sm:text-base !font-bold !border-blue-700 !shadow-none' : `!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 ${pickedBrandLogo ? '!text-transparent' : '!text-white'} !border-blue-700 !shadow-none`) : (bigTitleSelect ? '!bg-gradient-to-b !from-white !to-slate-50 !border-slate-200 text-xs sm:text-sm font-bold text-slate-900' : '!bg-black !bg-none !border-black')} ${!details[f.key] ? (bigTitleSelect ? '' : category === 'pets' ? 'text-[11px] sm:text-xs text-transparent' : 'text-[10px] text-transparent') : `${bigTitleSelect ? 'text-sm sm:text-base' : 'text-[11px] sm:text-xs'} !font-bold ${pickedBrandLogo ? '!text-transparent' : '!text-white'}`}`}
                             >
                               <option value="">{bigTitleSelect ? (f.placeholder ?? 'Select') : 'Cancel'}</option>
                               {/* Years keep their newest-first order instead of the

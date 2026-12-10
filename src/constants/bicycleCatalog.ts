@@ -56,6 +56,42 @@ export const BICYCLE_TYPE_BRANDS: Record<string, string[]> = {
   ],
 };
 
+// Older models, and the imported or limited bikes sold in India.
+const BICYCLE_EXTRA: Record<string, string[]> = {
+  Hero: ['Sprint', 'Octane', 'Racer', 'Hawk', 'Ranger', 'Bravo', 'Next', 'Ryder', 'Tempo', 'Super', 'Jet'],
+  'Hero Lectro': ['C5', 'C6', 'C8', 'F6', 'F7', 'M5', 'M6', 'Win', 'Sprint'],
+  Firefox: ['Fusion', 'Rapide', 'Maverick', 'Bandit', 'Karma', 'Dune', 'Target', 'Helios'],
+  Btwin: ['Rockrider 340', 'Rockrider 520', 'Rockrider ST 100', 'Riverside 100', 'Riverside 500', 'Riverside 900', 'Triban 100', 'Triban RC 120', 'Elops 120'],
+  Trek: ['Marlin 4', 'Marlin 5', 'Marlin 6', 'Marlin 7', 'FX 1', 'FX 2', 'FX 3', 'Domane AL 2', 'Domane AL 3', 'Émonda ALR', 'Madone', 'Fuel EX', 'Top Fuel', 'Verve 1', 'Dual Sport 2'],
+  Giant: ['ATX 27.5', 'Talon', 'Escape 3', 'Escape 2', 'Contend 3', 'Contend AR', 'TCR', 'Defy', 'Reign', 'Trance', 'Roam'],
+  Scott: ['Aspect 750', 'Aspect 950', 'Scale 970', 'Speedster 30', 'Addict', 'Sub Cross 30', 'Genius'],
+  Specialized: ['Rockhopper', 'Rockhopper Comp', 'Sirrus', 'Allez', 'Tarmac', 'Roubaix', 'Diverge', 'Stumpjumper', 'Epic', 'Turbo Vado'],
+  Merida: ['Big Nine 100', 'Big Seven 100', 'Matts 20', 'Scultura 100', 'Reacto', 'Explorer 300', 'Crossway 100'],
+  Polygon: ['Cascade 3', 'Cascade 4', 'Heist', 'Siskiu', 'Xtrada', 'Premier 5', 'Strattos S2', 'Path 2'],
+  Montra: ['Blues', 'Trance 27.5', 'Helios', 'Doodle', 'Cafe', 'Rock 26', 'Fusion'],
+  'Ninety One': ['Meraki 27.5', 'Meraki 29', 'Turing 27.5', 'Wolf 27.5', 'Panda 26', 'Slim 26'],
+  Hercules: ['Roadeo Turn', 'Roadeo Torq', 'Roadeo A100', 'Top Gear', 'Fury', 'Atom'],
+  BSA: ['Mach City Munich', 'Mach City Berlin', 'Stryder', 'Photogenic', 'Racer', 'Jaguar'],
+  Avon: ['Cyclo', 'Blaze', 'Jaguar', 'Ranger', 'Dazzler'],
+  'Mach City': ['Munich', 'Berlin', 'Ibiza', 'Pune 7 Speed'],
+  Stryder: ['Ride 24', 'Ride 26', 'Slick', 'Mozo', 'Cargo E'],
+  Schnell: ['Racer', 'Kids 14', 'Kids 16', 'Kids 20', 'MTB 26'],
+  Trinx: ['M100', 'M136', 'M300', 'X1', 'X7', 'Majestic'],
+  Kross: ['Hexa', 'Zombie', 'Max', 'Bold'],
+  Java: ['Siluro', 'Veloce', 'J-Air', 'Feroce', 'Decaf'],
+  EMotorad: ['T-Rex', 'X-Factor', 'Doodle', 'Lil E'],
+  Brompton: ['C Line', 'P Line', 'T Line', 'A Line', 'Electric C Line'],
+  Tern: ['Link C7', 'Link D8', 'Verge X11', 'HSD', 'GSD', 'Quick Haul'],
+  Dahon: ['Mariner D8', 'Speed D7', 'Vybe D7', 'Kuoza'],
+  Raleigh: ['Moka', 'Aero', 'Terrain', 'Strada'],
+  Fuji: ['Absolute 1.9', 'Nevada 27.5', 'Sportif', 'Roubaix', 'Feather', 'Declaration'],
+  Bianchi: ['Via Nirone 7', 'Impulso', 'Sprint', 'Oltre XR3', 'Infinito'],
+  Cannondale: ['Trail 7', 'Trail SE', 'Quick 6', 'Synapse', 'SuperSix EVO', 'Topstone', 'Habit'],
+  Schwinn: ['Sierra', 'Ranger', 'Loop', 'Krate', 'Sting-Ray', 'Cruiser'],
+  Haro: ['Boulevard', 'Flightline', 'Bridgeport'],
+  Mongoose: ['Switchback', 'Hill Topper', 'Dolomite', 'Sierra'],
+};
+
 export const BICYCLE_BRAND_MODELS: Record<string, string[]> = {
   // BMX — the modern completes first, then the old-school and collector models
   // that get restored, displayed and traded.
@@ -226,7 +262,12 @@ export const getBicycleBrands = (type: string): string[] =>
 
 /** Models the picked brand sells. */
 export const getBicycleModels = (brand: string): string[] =>
-  BICYCLE_BRAND_MODELS[brand] ?? [BICYCLE_OTHER];
+  Array.from(
+    new Set([
+      ...(BICYCLE_BRAND_MODELS[brand] ?? [BICYCLE_OTHER]),
+      ...(BICYCLE_EXTRA[brand] ?? []),
+    ])
+  );
 
 // The five parts/accessory fields shown on the Description tab.
 export const BICYCLE_FRAME_TYPES: string[] = [

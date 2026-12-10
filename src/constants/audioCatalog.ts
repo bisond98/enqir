@@ -283,6 +283,71 @@ const AUDIO_MODELS: Record<string, string[]> = {
   ],
 };
 
+// Older models still traded used, and the limited or India-only editions.
+const AUDIO_EXTRA: Record<string, string[]> = {
+  Apple: ['AirPods Pro (2nd gen) USB-C', 'Beats Solo 3', 'Beats Solo 4', 'Beats Studio 3', 'Beats Powerbeats Pro', 'Beats Powerbeats 4', 'Beats Studio Buds +'],
+  Sony: [
+    'WH-1000XM6', 'WH-CH510', 'WH-XB700', 'WF-C510', 'WF-XB700', 'WI-SP510',
+    'WH-1000XM2', 'MDR-100ABN', 'MDR-10RBT', 'SRS-XB12', 'SRS-XB33', 'SRS-XB43',
+    'SRS-XG500', 'HT-S100F', 'HT-G700', 'HT-A5000', 'HT-A7000', 'Pulse 3D',
+  ],
+  JBL: [
+    'Tune 670NC', 'Tune 720BT', 'Live 770NC', 'Live Buds 3', 'Live Beam 3',
+    'Go 5', 'Go Essential', 'Flip 3', 'Charge 3', 'Pulse 4', 'Boombox 3',
+    'PartyBox 710', 'PartyBox 1000', 'Bar 300', 'Bar 800', 'Bar 1000',
+    'Quantum 200', 'Quantum 600', 'Quantum One', 'Endurance Run 2',
+  ],
+  Bose: [
+    'QuietComfort 35', 'QuietComfort SE', 'QuietComfort Earbuds II',
+    'SoundLink Mini II', 'SoundLink Flex (2nd gen)', 'SoundLink Max',
+    'SoundSport Wireless', 'SoundSport Pulse', 'Frames Tempo', 'Smart Soundbar 600',
+  ],
+  Sennheiser: [
+    'Momentum 4', 'Momentum True Wireless 4', 'Momentum 3', 'Accentum',
+    'Accentum Plus', 'HD 450BT', 'HD 350BT', 'CX 400BT', 'CX Plus',
+    'IE 100 Pro', 'IE 300', 'HD 600', 'HD 650', 'HD 599', 'PXC 550-II',
+  ],
+  Beats: ['Beats Studio Pro', 'Beats Fit Pro', 'Beats Flex', 'Beats Studio Buds', 'Beats EP', 'Beats urBeats3', 'Beats Pill', 'Beats Pill+'],
+  boAt: [
+    'Airdopes 141', 'Airdopes 161', 'Airdopes 171', 'Airdopes 191G',
+    'Airdopes 311 Pro', 'Airdopes 441', 'Airdopes 501', 'Airdopes 621',
+    'Airdopes 800', 'Airdopes 91', 'Rockerz 255', 'Rockerz 235', 'Rockerz 330',
+    'Rockerz 450', 'Rockerz 550', 'Rockerz 770 Pro', 'Bassheads 100',
+    'Bassheads 242', 'Stone 350', 'Stone 1200', 'Stone 1900', 'Storm Call 2',
+    'Nirvana Ion', 'Nirvana 751 ANC', 'Immortal 121',
+  ],
+  Noise: [
+    'Buds VS104', 'Buds VS102', 'Buds Connect', 'Buds Xero', 'Buds Verve',
+    'Air Buds Pro 3', 'Air Buds Pro 6', 'Air Buds 3', 'Halo Plus', 'ColorFit Caliber',
+    'Pulse 2', 'Tune 2', 'Verve Buds 2', 'Buds X1', 'Shots X5', 'Shots X3',
+  ],
+  Boult: ['AirBass Z40', 'AirBass Z36', 'AirBass X50', 'AirBass Y1', 'Audio ProBass', 'K10', 'W40', 'Z15', 'Mustang', 'Rudra'],
+  pTron: ['Bassbuds Classic', 'Bassbuds Elite', 'Bassbuds Trend', 'Bassbuds Wave', 'Bassbuds Pro', 'Bassbuds Thunder', 'Studio Monsters', 'Rocker', 'Fusion'],
+  Mivi: ['DuoPods A25', 'DuoPods M30', 'DuoPods K2', 'SuperPods', 'Rocks', 'Roam', 'ThunderBuds', 'Sonic Buds'],
+  Wings: ['Flix', 'Flix 2', 'Slix', 'Slix 2', 'Nebula', 'Vibe', 'Powerpods', 'Icon'],
+  Truke: ['Air Buds 1', 'Air Buds 2', 'Buds Q1', 'Buds Q2', 'Buds F1', 'TWS X1', 'Clarity 5'],
+  Gizmore: ['Gbuds', 'Gbuds Pro', 'Gbuds 201', 'Gbuds 801', 'Gsmart', 'Gpods'],
+  Ultima: ['Live 120', 'Live 200', 'Live 400', 'Live 600', 'Boost 100', 'Prime 200', 'Nirvana'],
+  'Fire-Boltt': ['Buds 111', 'Buds 121', 'Buds 141', 'Buds 171', 'Buds 191', 'Buds Pro', 'TWS 1'],
+  Crossbeats: ['Orbit', 'Orbit Pro', 'Rex', 'Rex Pro', 'Nitro', 'Nitro Pro', 'Sonic', 'Epic'],
+  UBON: ['UB-155', 'UB-160', 'UB-180', 'UB-210', 'UB-580', 'UB-770', 'Speaker 100'],
+  TAGG: ['Loop', 'Loop 2', 'Conquer', 'Inferno', 'Sport', 'Sonic'],
+  'Nu Republic': ['Starboy', 'Starboy 2', 'Starboy 3', 'Cosmo', 'Cosmo 2', 'Jazz'],
+  Marshall: ['Major V', 'Minor IV', 'Emberton III', 'Willen', 'Kilburn III', 'Stanmore III', 'Acton III', 'Woburn III', 'Mode II', 'Motif II ANC'],
+  Skullcandy: ['Crusher ANC 2', 'Crusher Evo', 'Hesh ANC', 'Hesh Evo', 'Indy ANC', 'Indy Evo', 'Push ANC', 'Smokin Buds', 'Jib True 2', 'Rail ANC'],
+  Samsung: ['Galaxy Buds3 Pro', 'Galaxy Buds3', 'Galaxy Buds2 Pro', 'Galaxy Buds2', 'Galaxy Buds FE', 'Galaxy Buds Live', 'Galaxy Buds+', 'Galaxy Buds', 'Galaxy Buds Pro', 'Level U2', 'Level Active'],
+  OnePlus: ['Buds Pro 3', 'Buds Pro 2', 'Buds 3', 'Buds Z2', 'Buds N', 'Buds Nord', 'Bullets Wireless Z2', 'Bullets Wireless Z', 'Bullets 2', 'Bullets Wireless', 'Nord Buds 3 Pro', 'Nord Buds 2'],
+  Realme: ['Buds Air 7 Pro', 'Buds Air 6', 'Buds Air 5 Pro', 'Buds Air 3', 'Buds Air 2', 'Buds Air', 'Buds T110', 'Buds T300', 'Buds Q2', 'Buds Q', 'Buds Neo', 'Brick Bluetooth Speaker'],
+  Xiaomi: ['Redmi Buds 6 Pro', 'Redmi Buds 6', 'Redmi Buds 5', 'Redmi Buds 4', 'Redmi Buds 3', 'Redmi Earbuds S', 'Mi True Wireless Earphones 2', 'Xiaomi Buds 5', 'Xiaomi Bluetooth Speaker'],
+  Google: ['Pixel Buds Pro 2', 'Pixel Buds Pro', 'Pixel Buds A-Series', 'Pixel Buds (2nd gen)', 'Nest Mini', 'Nest Audio'],
+  Nothing: ['Ear (2)', 'Ear (a)', 'Ear (open)', 'Ear 1', 'Ear (stick)', 'CMF Buds Pro 2', 'CMF Buds 2', 'CMF Neckband Pro'],
+  Soundcore: ['Space One', 'Space Q45', 'Life Q30', 'Life Q35', 'Liberty 4 NC', 'Liberty 4', 'Motion 300', 'Boom 2'],
+  Philips: ['SHB3175', 'SHB5250', 'TAE1108', 'TAT4556', 'TAT3508', 'TAS5505', 'TAB5305'],
+  Portronics: ['Harmonics Twins S13', 'Harmonics Twins S6', 'Harmonics Twins S11', 'SoundDrum 2', 'Bubble', 'Pebble', 'Conch', 'Pura'],
+  Jabra: ['Elite 10', 'Elite 8 Active', 'Elite 5', 'Elite 4 Active', 'Elite 3', 'Evolve2 65', 'Speak 750'],
+  'Audio-Technica': ['ATH-M20x', 'ATH-M30x', 'ATH-M40x', 'ATH-M50x', 'ATH-S220BT', 'ATH-CKS50TW', 'ATH-TWX9'],
+};
+
 export const AUDIO_BRAND_OPTIONS: string[] = [
   ...Object.keys(AUDIO_MODELS).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),
   AUDIO_OTHER,
@@ -291,10 +356,10 @@ export const AUDIO_BRAND_OPTIONS: string[] = [
 /** Models the brand actually makes; empty until a brand is picked. */
 export function getAudioModels(brand: string): string[] {
   if (!brand) return [];
-  return AUDIO_MODELS[brand] ?? [];
+  return Array.from(new Set([...(AUDIO_MODELS[brand] ?? []), ...(AUDIO_EXTRA[brand] ?? [])]));
 }
 
 /** Brand-wide union, used when the model is "Other" or unknown. */
 export function getAudioModelUnion(): string[] {
-  return Array.from(new Set(Object.values(AUDIO_MODELS).flat()));
+  return Array.from(new Set([...Object.values(AUDIO_MODELS).flat(), ...Object.values(AUDIO_EXTRA).flat()]));
 }

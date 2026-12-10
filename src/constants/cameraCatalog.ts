@@ -54,17 +54,73 @@ const CAMERA_MODELS: Record<string, string[]> = {
   Casio: ['Exilim EX-ZR2000', 'Exilim EX-FR200', 'Exilim EX-10'],
 };
 
+// Older bodies still traded used in India, plus the special editions sold here.
+const CAMERA_EXTRA: Record<string, string[]> = {
+  Canon: [
+    'EOS R5 Mark II', 'EOS R6', 'EOS R', 'EOS RP', 'EOS M50', 'EOS M6 Mark II',
+    'EOS 5D Mark III', 'EOS 5D Mark II', 'EOS 6D', 'EOS 7D Mark II', 'EOS 80D',
+    'EOS 70D', 'EOS 60D', 'EOS 700D', 'EOS 600D', 'EOS 550D', 'EOS 500D',
+    'EOS 200D', 'EOS 100D', 'EOS 1300D', 'EOS 1200D', 'EOS 1100D', 'EOS 1DX Mark III',
+    'PowerShot G7 X', 'PowerShot G9 X', 'PowerShot G1 X', 'PowerShot SX540 HS',
+    'PowerShot SX620 HS', 'IXUS 185',
+  ],
+  Nikon: [
+    'Z6 II', 'Z7', 'Z6', 'Z50 II', 'Z5 II', 'D750', 'D7200', 'D7100', 'D7000',
+    'D610', 'D600', 'D90', 'D5300', 'D5200', 'D5100', 'D3300', 'D3200',
+    'D3100', 'D3000', 'D700', 'D300S', 'D500', 'D4', 'D5', 'D6',
+    'Coolpix P900', 'Coolpix P950', 'Coolpix B500', 'Coolpix L340',
+  ],
+  Sony: [
+    'Alpha 9 III', 'Alpha 7R IV', 'Alpha 7R III', 'Alpha 7R II', 'Alpha 7 III',
+    'Alpha 7 II', 'Alpha 7', 'Alpha 7C', 'Alpha 6600', 'Alpha 6500', 'Alpha 6400',
+    'Alpha 6300', 'Alpha 6000', 'Alpha 5100', 'Alpha 5000', 'Alpha 77 II',
+    'Alpha 99 II', 'Alpha 57', 'NEX 5', 'NEX 6', 'NEX 7', 'RX100 VI', 'RX100 V',
+    'RX100 III', 'RX10 III', 'HX400V', 'W800',
+  ],
+  Fujifilm: [
+    'X-H1', 'X-T3', 'X-T2', 'X-T1', 'X-T30', 'X-T20', 'X-T10', 'X-T200',
+    'X-T100', 'X-E3', 'X-E2', 'X-Pro2', 'X-Pro1', 'X100', 'X100S', 'X100T',
+    'X100F', 'X-S10', 'GFX 100S', 'GFX 50R', 'GFX 50S', 'XA-7', 'XA-5',
+  ],
+  Panasonic: [
+    'Lumix S1', 'Lumix S5 IIX', 'Lumix GH5', 'Lumix GH4', 'Lumix G9', 'Lumix G85',
+    'Lumix G7', 'Lumix GX85', 'Lumix GX80', 'Lumix LX100', 'Lumix FZ1000',
+    'Lumix FZ300', 'Lumix TZ90',
+  ],
+  'OM System': ['OM-1 Mark II', 'OM-3', 'E-M1 Mark II', 'E-M10 Mark III'],
+  Olympus: ['OM-D E-M1 Mark II', 'OM-D E-M1', 'OM-D E-M5 Mark II', 'OM-D E-M10 Mark III', 'PEN E-PL10', 'PEN E-PL9', 'PEN E-P5'],
+  Leica: ['Q2', 'Q2 Monochrom', 'Q', 'M10', 'M10-P', 'M9', 'SL2', 'SL', 'TL2', 'TL', 'D-Lux 7', 'V-Lux 4', 'X2'],
+  Pentax: ['K-5', 'K-50', 'K-30', 'K-3', 'K-S2', 'K-1', '645D'],
+  Ricoh: ['GR', 'GR II', 'GR Digital IV', 'Theta S', 'Theta V', 'WG-6'],
+  Hasselblad: ['X1D', 'X1D II', '907X', '503CX', '500CM'],
+  GoPro: ['HERO13 Black', 'HERO9 Black', 'HERO8 Black', 'HERO7 Black', 'HERO7 Silver', 'HERO6 Black', 'HERO5 Black', 'HERO4 Silver', 'Session', 'Fusion', 'MAX'],
+  DJI: ['Mavic 3', 'Mavic 3 Classic', 'Mavic 2 Pro', 'Mavic 2 Zoom', 'Mavic Air 2', 'Mavic Air', 'Mavic Mini', 'Mini 3 Pro', 'Mini 2', 'Phantom 4 Pro', 'Phantom 4', 'Inspire 2', 'Osmo Action', 'Osmo Pocket 2', 'Osmo Pocket', 'Ronin S', 'Ronin SC'],
+  Insta360: ['X2', 'ONE X', 'ONE R', 'ONE R 1-Inch', 'GO 2', 'GO', 'Ace Pro 2'],
+  Samsung: ['NX Mini', 'NX3000', 'NX2000', 'Galaxy NX', 'WB500'],
+  Kodak: ['PixPro AZ901', 'PixPro AZ652', 'PixPro FZ53', 'PixPro WPZ2', 'EasyShare C143'],
+  Polaroid: ['Now', 'OneStep+', 'Sun 660', 'Impulse', 'SX-70', '600', 'i-Type Film'],
+  RED: ['Komodo-X 6K', 'V-Raptor XL 8K', 'Monstro 8K VV', 'Helium 8K S35', 'Raven 4.5K'],
+  'Blackmagic Design': [
+    'Pocket Cinema Camera 6K', 'Pocket Cinema Camera 6K G2', 'Cinema Camera 4K',
+    'URSA Broadcast G2', 'Micro Studio Camera 4K G2',
+  ],
+  Sigma: ['fp L', 'dp1 Quattro', 'dp2 Quattro', 'dp3 Quattro', 'SD1 Merrill'],
+  Casio: ['Exilim EX-ZR1000', 'Exilim EX-ZR5000', 'Exilim EX-Z90', 'Exilim TR80'],
+};
+
 export const CAMERA_BRAND_OPTIONS: string[] = [...Object.keys(CAMERA_MODELS), CAMERA_OTHER];
 
 /** Models the brand actually makes; empty until a brand is picked. */
 export function getCameraModels(brand: string): string[] {
   if (!brand) return [];
-  return CAMERA_MODELS[brand] ?? [];
+  return Array.from(new Set([...(CAMERA_MODELS[brand] ?? []), ...(CAMERA_EXTRA[brand] ?? [])]));
 }
 
 /** Brand-wide union, used when the model is "Other" or unknown. */
 export function getCameraModelUnion(): string[] {
   const all = new Set<string>();
-  Object.values(CAMERA_MODELS).forEach((list) => list.forEach((m) => all.add(m)));
+  [...Object.values(CAMERA_MODELS), ...Object.values(CAMERA_EXTRA)].forEach((list) =>
+    list.forEach((m) => all.add(m))
+  );
   return [...all];
 }

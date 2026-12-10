@@ -774,6 +774,199 @@ const SNEAKER_MODELS: Record<string, GenderModels> = {
   },
 };
 
+// Older and special-edition models that still trade in India, kept apart from
+// the main list and joined per brand when the Model dropdown is built.
+const SNEAKER_EXTRA: Record<string, { men: string[]; ladies: string[]; kids: string[]; unisex: string[] }> = {
+  Nike: {
+    men: [
+      'Air Max 90', 'Air Max 95', 'Air Max 97', 'Air Max 270', 'Air Max Plus',
+      'Air Max TN', 'Air Force 1 Low', 'Air Force 1 High', 'Dunk Low', 'Dunk High',
+      'Air Jordan 1 Low', 'Air Jordan 1 Mid', 'Air Jordan 3', 'Air Jordan 4',
+      'Air Jordan 11', 'Cortez', 'Blazer Mid 77', 'Pegasus 41', 'Vomero 17',
+      'Invincible 3', 'Free Run 5.0', 'Zoom Fly 6', 'Alphafly 3', 'Vaporfly 3',
+      'Mercurial Superfly', 'Phantom GT', 'Tiempo Legend', 'Kobe 6 Protro',
+      'Kobe 8 Protro', 'Ja 1', 'LeBron 21', 'KD 17', 'Giannis Freak 5',
+    ],
+    ladies: ['Air Max 270 React', 'Dunk Low (W)', 'Air Force 1 Shadow', 'Pegasus 41 (W)'],
+    kids: ['Air Max 270 Kids', 'Air Force 1 Kids', 'Dunk Low Kids', 'Pegasus Kids'],
+    unisex: ['Air Max 1', 'Air Max 97', 'Dunk Low Retro', 'Air Force 1 07'],
+  },
+  Adidas: {
+    men: [
+      'Samba OG', 'Gazelle', 'Campus 00s', 'Superstar', 'Stan Smith', 'Forum Low',
+      'NMD R1', 'NMD S1', 'Ultraboost 1.0', 'Ultraboost Light', 'Ultraboost 5',
+      'Yeezy Boost 350 V2', 'Yeezy Slide', 'Adilette 22', 'Predator Elite',
+      'Copa Pure', 'X Crazyfast', 'Ozelia', 'Retropy E5', 'Response CL',
+      'Adizero Adios Pro 3', 'Adizero Boston 12', 'Solarglide 6',
+    ],
+    ladies: ['Samba OG (W)', 'Gazelle Bold', 'Ultraboost Light (W)', 'Superstar (W)'],
+    kids: ['Samba Kids', 'Superstar Kids', 'Gazelle Kids', 'Ultraboost Kids'],
+    unisex: ['Samba OG', 'Campus 00s', 'Yeezy Boost 350 V2'],
+  },
+  Puma: {
+    men: [
+      'Suede Classic', 'Suede XL', 'Clyde', 'Roma', 'Basket', 'Palermo',
+      'Speedcat', 'Mostro', 'RS-X', 'RS-X3', 'Future Rider', 'Rider FV',
+      'Caven', 'Smash', 'Rebound', 'X-Ray', 'Electron', 'Deviate Nitro 3',
+      'Velocity Nitro 3', 'ForeverRun Nitro', 'MB.01', 'MB.02', 'LaMelo Ball MB.03',
+      'King MT', 'Future Ultimate', 'Ultra Ultimate',
+    ],
+    ladies: ['Suede Classic (W)', 'Palermo (W)', 'RS-X (W)', 'Deviate Nitro 3 (W)'],
+    kids: ['Suede Kids', 'RS-X Kids', 'Caven Kids'],
+    unisex: ['Suede Classic', 'Palermo', 'Speedcat OG'],
+  },
+  Reebok: {
+    men: ['Classic Leather', 'Club C 85', 'Club C Revenge', 'Workout Plus', 'Instapump Fury', 'Question Mid', 'Answer IV', 'Nano X4', 'Floatride Energy 5', 'Zig Kinetica 2.5', 'BB 4000 II'],
+    ladies: ['Club C 85 (W)', 'Classic Leather (W)', 'Nano X4 (W)'],
+    kids: ['Club C Kids', 'Classic Leather Kids'],
+    unisex: ['Club C 85', 'Classic Leather'],
+  },
+  Jordan: {
+    men: ['Air Jordan 1 Retro High OG', 'Air Jordan 1 Low OG', 'Air Jordan 1 Mid', 'Air Jordan 2', 'Air Jordan 3 Retro', 'Air Jordan 4 Retro', 'Air Jordan 5', 'Air Jordan 6', 'Air Jordan 11 Retro', 'Air Jordan 12', 'Air Jordan 13', 'Air Jordan 14', 'Air Jordan 1 Zoom CMFT 2', 'Luka 3', 'Tatum 2', 'Zion 3'],
+    ladies: ['Air Jordan 1 Low (W)', 'Air Jordan 1 Mid (W)', 'Air Jordan 4 (W)'],
+    kids: ['Air Jordan 1 Low Kids', 'Air Jordan 1 Mid Kids', 'Air Jordan 4 Kids'],
+    unisex: ['Air Jordan 1 Retro High OG', 'Air Jordan 4 Retro'],
+  },
+  'New Balance': {
+    men: ['574', '576', '990v6', '991', '992', '993', '2002R', '1906R', '9060', '530', '550', '327', '237', '1080v13', 'Fresh Foam X More v4', 'FuelCell Rebel v4', 'Minimus Trail'],
+    ladies: ['574 (W)', '327 (W)', '530 (W)', 'Fresh Foam X 1080v13 (W)'],
+    kids: ['574 Kids', '550 Kids', '530 Kids'],
+    unisex: ['574', '2002R', '9060'],
+  },
+  Asics: {
+    men: ['Gel-Kayano 31', 'Gel-Nimbus 26', 'Gel-Cumulus 26', 'Novablast 4', 'Metaspeed Sky Paris', 'Metaspeed Edge Paris', 'Gel-1130', 'Gel-1090', 'GT-2160', 'GT-2000 12', 'Japan S', 'Mexico 66', 'Excite 10', 'Court FF 3', 'Solution Speed FF 3'],
+    ladies: ['Gel-Kayano 31 (W)', 'Gel-Nimbus 26 (W)', 'Novablast 4 (W)'],
+    kids: ['Gel-Contend Kids', 'Japan S Kids'],
+    unisex: ['Gel-1130', 'GT-2160', 'Mexico 66'],
+  },
+  Converse: {
+    men: ['Chuck Taylor All Star High', 'Chuck Taylor All Star Low', 'Chuck 70 High', 'Chuck 70 Low', 'Jack Purcell', 'Run Star Hike', 'Run Star Motion', 'One Star', 'Star Player 76', 'CTAS Pro'],
+    ladies: ['Chuck Taylor All Star High (W)', 'Chuck 70 Low (W)'],
+    kids: ['Chuck Taylor Kids', 'Chuck 70 Kids'],
+    unisex: ['Chuck Taylor All Star High', 'Chuck 70 High'],
+  },
+  Vans: {
+    men: ['Old Skool', 'Authentic', 'Era', 'Sk8-Hi', 'Sk8-Low', 'Slip-On', 'Knu Skool', 'Ultrarange Exo', 'MTE Crosspath', 'Half Cab', 'Rowley Classic'],
+    ladies: ['Old Skool (W)', 'Slip-On (W)', 'Authentic (W)'],
+    kids: ['Old Skool Kids', 'Slip-On Kids', 'Sk8-Hi Kids'],
+    unisex: ['Old Skool', 'Sk8-Hi', 'Slip-On'],
+  },
+  Skechers: {
+    men: ['Go Walk 7', 'Go Run Ride 11', 'Max Cushioning Elite', 'D Lites', 'Arch Fit', 'Summits', 'After Burn', 'Vapor Foam', 'Slip-Ins'],
+    ladies: ['Go Walk 7 (W)', 'D Lites (W)', 'Arch Fit (W)', 'Slip-Ins (W)'],
+    kids: ['Go Walk Kids', 'S Lights Kids', 'Twinkle Toes'],
+    unisex: ['Arch Fit', 'D Lites'],
+  },
+  'Under Armour': {
+    men: ['HOVR Phantom 3', 'HOVR Machina 3', 'Charged Assert 10', 'Curry 11', 'Curry Flow 10', 'Project Rock 6', 'TriBase Reign 6', 'Speedform', 'Charged Rogue 3'],
+    ladies: ['HOVR Phantom 3 (W)', 'Charged Assert 10 (W)'],
+    kids: ['Charged Assert Kids', 'Curry Kids'],
+    unisex: ['HOVR Phantom 3'],
+  },
+  'On Running': {
+    men: ['Cloud 5', 'Cloud 5 Waterproof', 'Cloud X 3', 'Cloud X 4', 'Cloudmonster', 'Cloudmonster 2', 'Cloudsurfer 7', 'Cloudsurfer Next', 'Cloudvista 2', 'Cloudflow 4', 'Cloudstratus 3', 'Cloudwander'],
+    ladies: ['Cloud 5 (W)', 'Cloudmonster (W)', 'Cloudsurfer 7 (W)'],
+    kids: ['Cloud Play Kids'],
+    unisex: ['Cloud 5', 'Cloudmonster'],
+  },
+  Hoka: {
+    men: ['Clifton 9', 'Clifton 10', 'Bondi 8', 'Bondi 9', 'Speedgoat 6', 'Mafate Speed 4', 'Challenger 7', 'Arahi 7', 'Mach 6', 'Rincon 4', 'Kaha 2', 'Tor Ultra'],
+    ladies: ['Clifton 9 (W)', 'Bondi 8 (W)', 'Arahi 7 (W)'],
+    kids: ['Clifton Kids', 'Bondi Kids'],
+    unisex: ['Clifton 9', 'Bondi 8'],
+  },
+  Salomon: {
+    men: ['XT-6', 'XT-4', 'XT-Quest', 'Speedcross 6', 'Sense Ride 5', 'Ultra Glide 2', 'S/Lab Genesis', 'ACS Pro', 'RX Moc 3.0', 'Trailster 2'],
+    ladies: ['XT-6 (W)', 'Speedcross 6 (W)'],
+    kids: ['Speedcross Kids', 'XT Kids'],
+    unisex: ['XT-6', 'ACS Pro'],
+  },
+  Brooks: {
+    men: ['Ghost 16', 'Ghost Max 2', 'Glycerin 21', 'Adrenaline GTS 23', 'Trace 3', 'Launch 10', 'Cascadia 18', 'Hyperion Max 2'],
+    ladies: ['Ghost 16 (W)', 'Adrenaline GTS 23 (W)'],
+    kids: ['Ghost Kids'],
+    unisex: ['Ghost 16'],
+  },
+  Saucony: {
+    men: ['Endorphin Speed 4', 'Endorphin Pro 4', 'Triumph 22', 'Ride 17', 'Guide 17', 'Kinvara 15', 'Peregrine 14', 'Jazz Original', 'Shadow Original'],
+    ladies: ['Endorphin Speed 4 (W)', 'Triumph 22 (W)', 'Kinvara 15 (W)'],
+    kids: ['Jazz Kids'],
+    unisex: ['Jazz Original'],
+  },
+  Mizuno: {
+    men: ['Wave Rider 28', 'Wave Sky 8', 'Wave Inspire 20', 'Wave Rebellion Pro 2', 'Wave Creation 25', 'Wave Prophecy 13', 'Contend 9', 'Morelia Neo IV'],
+    ladies: ['Wave Rider 28 (W)', 'Wave Sky 8 (W)'],
+    kids: ['Contend Kids'],
+    unisex: ['Wave Rider 28'],
+  },
+  Fila: {
+    men: ['Disruptor 2', 'Ray Tracer', 'MB', 'Sawtooth', 'Strada', 'Original Fitness'],
+    ladies: ['Disruptor 2 (W)', 'Ray Tracer (W)'],
+    kids: ['Disruptor Kids'],
+    unisex: ['Disruptor 2'],
+  },
+  Campus: {
+    men: ['First Copy', 'OG-11', 'Chris', 'Maxico', 'Ringo', 'Campus 2.0'],
+    ladies: ['First Copy (W)', 'Chris (W)'],
+    kids: ['School Shoes Kids', 'Sports Kids'],
+    unisex: ['First Copy'],
+  },
+  Sparx: {
+    men: ['SM-660', 'SM-680', 'SM-404', 'SM-460', 'SM-308', 'SM-113'],
+    ladies: ['SM-460 (W)', 'SM-404 (W)'],
+    kids: ['Kids Sports', 'Kids School'],
+    unisex: ['SM-660'],
+  },
+  Crocs: {
+    men: ['Classic Clog', 'Classic Crush Clog', 'Baya Clog', 'LiteRide 360', 'Echo Clog', 'All-Terrain Clog', 'Literide Pacer'],
+    ladies: ['Classic Clog (W)', 'Classic Platform Clog', 'Echo Clog (W)'],
+    kids: ['Classic Clog Kids', 'Fun Lab Kids'],
+    unisex: ['Classic Clog'],
+  },
+  Bata: {
+    men: ['Rico', 'Batsman', 'Sparx Formal', 'Drift', 'North Star', 'Comfit'],
+    ladies: ['Comfit (W)', 'Bata Formal (W)', 'Sandak (W)'],
+    kids: ['School Shoes Kids', 'Power Kids'],
+    unisex: ['Comfit'],
+  },
+  Woodland: {
+    men: ['Woodland 101', 'Woods', 'Outdoor', 'Trekking', 'Casual Leather', 'Canvas'],
+    ladies: ['Woodland (W)', 'Outdoor (W)'],
+    kids: ['Woodland Kids'],
+    unisex: ['Woods'],
+  },
+  Yeezy: {
+    men: ['Boost 350 V2', 'Boost 350 V2 Zebra', 'Boost 350 V2 Beluga', 'Boost 700', 'Boost 700 V2', 'Slide', 'Foam RNNR', 'QNTM', '500', '380', '450'],
+    ladies: ['Boost 350 V2 (W)', 'Slide (W)', 'Foam RNNR (W)'],
+    kids: ['Boost 350 V2 Kids', 'Slide Kids'],
+    unisex: ['Boost 350 V2', 'Foam RNNR'],
+  },
+  Anta: {
+    men: ['KT 9', 'KT 8', 'Shock The Game', 'GH 4', 'Flash 6', 'C202 GT', 'Rocket'],
+    ladies: ['C202 GT (W)', 'Shock The Game (W)'],
+    kids: ['KT Kids'],
+    unisex: ['KT 9'],
+  },
+  'Li-Ning': {
+    men: ['Way of Wade 11', 'Way of Wade All City 12', 'Sonic 11', 'Feidian 4', 'Shadow 6', 'Rouge Rabbit 6'],
+    ladies: ['Feidian 4 (W)', 'Sonic (W)'],
+    kids: ['Sonic Kids'],
+    unisex: ['Way of Wade 11'],
+  },
+  Merrell: {
+    men: ['Moab 3', 'Moab Speed 2', 'Moab Mid Waterproof', 'Agility Peak 5', 'Trail Glove 7', 'Hydro Moc', 'Jungle Moc'],
+    ladies: ['Moab 3 (W)', 'Agility Peak 5 (W)'],
+    kids: ['Moab Kids'],
+    unisex: ['Hydro Moc'],
+  },
+  'K-Swiss': {
+    men: ['Classic 66', 'Classic VN', 'Court Pro II', 'Hypercourt Express 2', 'Ultrashot 4'],
+    ladies: ['Classic 66 (W)', 'Hypercourt Express 2 (W)'],
+    kids: ['Classic 66 Kids'],
+    unisex: ['Classic 66'],
+  },
+};
+
 /** Adults covers every grown-up model; Kids only what the brand makes for kids. */
 export const SNEAKER_AUDIENCES = ['Adults', 'Kids'] as const;
 
@@ -790,8 +983,16 @@ export function getSneakerBrands(audience: string): string[] {
 export function getSneakerModels(brand: string, audience: string): string[] {
   const models = SNEAKER_MODELS[brand];
   if (!models) return [];
+  const extra = SNEAKER_EXTRA[brand];
   const list = isKids(audience)
-    ? models.kids
-    : [...models.men, ...models.ladies, ...models.unisex];
+    ? [...models.kids, ...(extra?.kids ?? [])]
+    : [
+        ...models.men,
+        ...models.ladies,
+        ...models.unisex,
+        ...(extra?.men ?? []),
+        ...(extra?.ladies ?? []),
+        ...(extra?.unisex ?? []),
+      ];
   return Array.from(new Set(list));
 }

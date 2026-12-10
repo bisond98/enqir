@@ -189,6 +189,8 @@ const YEARS = Array.from({ length: new Date().getFullYear() - 1989 }, (_, i) =>
 export const CATEGORY_DETAILS: CategoryDetailsConfig = {
   car: [
     // The Title tab carries only the identity of the car — brand and model.
+    // Sale or rent comes first, above the brand and model picks.
+    { key: 'listingType', label: 'For Sale / Rent', type: 'select', options: ['For Sale', 'For Rent'], placeholder: 'For sale or rent', step: 'title' },
     { key: 'brand', label: 'Brand', type: 'select', options: CAR_BRANDS, placeholder: 'Select brand', step: 'title' },
     // Model options follow the picked brand (Maruti Suzuki -> Swift, Baleno …);
     // CreateListing resolves them with getCarModels().
@@ -209,6 +211,8 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
     { key: 'registrationState', label: 'Registration state', type: 'select', options: REGISTRATION_STATES, placeholder: 'Registration state (e.g., KL, TN)', step: 'details' },
   ],
   vehicles: [
+    // Sale or rent comes first, above every other pick.
+    { key: 'listingType', label: 'For Sale / Rent', type: 'select', options: ['For Sale', 'For Rent'], placeholder: 'For sale or rent', step: 'title' },
     // Vehicle type (truck, lorry, pickup, tractor …) sits before Brand, then the
     // maker list covers cars, trucks, earthmovers and tractors.
     { key: 'vehicleType', label: 'Type', type: 'select', options: VEHICLE_TYPES, placeholder: 'Select type', step: 'title' },
@@ -228,6 +232,8 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
     { key: 'registrationState', label: 'Registration state', type: 'select', options: REGISTRATION_STATES, placeholder: 'Registration state (e.g., KL, TN)', step: 'details' },
   ],
   bike: [
+    // Sale or rent comes first, above the brand and model picks.
+    { key: 'listingType', label: 'For Sale / Rent', type: 'select', options: ['For Sale', 'For Rent'], placeholder: 'For sale or rent', step: 'title' },
     { key: 'brand', label: 'Brand', type: 'select', options: BIKE_BRANDS, placeholder: 'Select brand', step: 'title' },
     // Model options follow the picked brand (Royal Enfield -> Classic 350 …);
     // CreateListing resolves them with getBikeModels().

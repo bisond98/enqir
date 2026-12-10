@@ -414,7 +414,7 @@ const DEADLINE_STEP = 5;
   // Vehicle details (brand/year/variant + transmission/fuel for cars) — filled when a vehicle category is selected
   // `type` is the body type (truck, lorry, pickup …) for the Vehicles category, so
   // `variant` is free to hold the real model — the same split as the sell form.
-  const [vehicleDetails, setVehicleDetails] = useState<{ type: string; brand: string; model: string; year: string; variant: string; transmission: string; fuelType: string }>({ type: '', brand: '', model: '', year: '', variant: '', transmission: '', fuelType: '' });
+  const [vehicleDetails, setVehicleDetails] = useState<{ listingType: string; type: string; brand: string; model: string; year: string; variant: string; transmission: string; fuelType: string }>({ listingType: 'For Sale', type: '', brand: '', model: '', year: '', variant: '', transmission: '', fuelType: '' });
   // Mobile details (brand/RAM/memory) — filled when the mobiles category is selected
   const [mobileDetails, setMobileDetails] = useState<{ brand: string; model: string; ram: string; memory: string }>({ brand: '', model: '', ram: '', memory: '' });
   // Bicycles: type -> brand -> model plus the year and parts pickers, all on the
@@ -2564,7 +2564,7 @@ const DEADLINE_STEP = 5;
     setNotes('');
     setSubcategory('');
     setBloodGroup('');
-    setVehicleDetails({ type: '', brand: '', model: '', year: '', variant: '', transmission: '', fuelType: '' });
+    setVehicleDetails({ listingType: 'For Sale', type: '', brand: '', model: '', year: '', variant: '', transmission: '', fuelType: '' });
     setMobileDetails({ brand: '', model: '', ram: '', memory: '' });
     setBicycleDetails({ subcategory: '', brand: '', model: '', year: '', frames: '', parts: '', accessories: '', storage: '', repair: '' });
     setLaptopDetails({ brand: '', model: '', processor: '', storage: '' });
@@ -4503,6 +4503,21 @@ const DEADLINE_STEP = 5;
                         );
                         return (
                           <div className={`mb-6 ${isCar ? 'car-pill no-field-border' : ''} ${isBike && !isCarLike ? 'bike-capsule' : ''}`}>
+                            {/* For sale or rent — the first pick, above every other dropdown */}
+                            <div className="mb-3 w-full">
+                              <div className="relative">
+                                <select
+                                  value={vehicleDetails.listingType}
+                                  onChange={(e) => setVehicleDetails(v => ({ ...v, listingType: e.target.value }))}
+                                  aria-label="For sale or rent"
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 border-2 px-4 pr-10 font-bold transition-all duration-200 focus:outline-none focus-visible:ring-3 focus-visible:ring-black/15 text-[11px] sm:text-xs ${vehicleDetails.listingType ? 'border-blue-700 bg-gradient-to-b from-blue-500 to-blue-700 text-white shadow-none' : 'border-black bg-black text-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)]'}`}
+                                >
+                                  <option value="For Sale">For Sale</option>
+                                  <option value="For Rent">For Rent</option>
+                                </select>
+                                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white" strokeWidth={2.5} />
+                              </div>
+                            </div>
                             <div className="flex flex-wrap items-start justify-between gap-3">
                               {/* Type — body type (truck, lorry, pickup …); first slot in Vehicles */}
                               {isTruckLike && (

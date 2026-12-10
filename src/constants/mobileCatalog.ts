@@ -401,12 +401,146 @@ export const MOBILE_CATALOG: Record<string, string[]> = {
   ],
 };
 
+// Every older model still traded in India, plus the limited editions that came
+// here. Kept apart from the current line-up above so the two never get mixed
+// up, then joined per brand when the Model dropdown is built.
+const MOBILE_EXTRA: Record<string, string[]> = {
+  Apple: [
+    'iPhone 12 Pro Max', 'iPhone 12 Pro', 'iPhone 11 Pro Max', 'iPhone 11 Pro',
+    'iPhone XS Max', 'iPhone XS', 'iPhone XR', 'iPhone X', 'iPhone 8 Plus',
+    'iPhone 8', 'iPhone 7 Plus', 'iPhone 7', 'iPhone 6s Plus', 'iPhone 6s',
+    'iPhone SE (2nd gen)', 'iPhone SE (1st gen)', 'iPhone 5s', 'iPhone 5',
+    'iPhone 4s', 'iPhone 4', 'iPhone 3GS', 'iPhone 3G',
+  ],
+  Asus: [
+    'ROG Phone 9 Pro', 'ROG Phone 8', 'ROG Phone 6', 'ROG Phone 6 Pro',
+    'ROG Phone 5s', 'ROG Phone 5', 'ROG Phone 3', 'ROG Phone 2', 'Zenfone 8',
+    'Zenfone 7 Pro', 'Zenfone 6', 'Zenfone 5Z', 'Max Pro M2', 'Max Pro M1',
+  ],
+  Google: [
+    'Pixel 9 Pro Fold', 'Pixel 8 Pro', 'Pixel 6', 'Pixel 6 Pro', 'Pixel 5',
+    'Pixel 4a', 'Pixel 4', 'Pixel 3a', 'Pixel 3', 'Pixel 2 XL', 'Pixel 2',
+    'Nexus 6P', 'Nexus 5X', 'Nexus 5',
+  ],
+  Honor: [
+    'Magic 5 Pro', 'Magic 4 Pro', 'Magic 3', '90', '90 Pro', '50', '50 Pro',
+    '20', '20 Pro', '10', '9X', 'View 20', 'Play', '9N', '8X',
+  ],
+  Infinix: [
+    'Note 40 Pro+', 'Note 30 Pro', 'Note 30', 'Note 12', 'Zero 5G', 'Zero 8',
+    'Hot 30', 'Hot 20', 'Hot 12', 'Hot 11', 'Smart 6', 'Smart 5', 'S5',
+  ],
+  iQOO: [
+    '13 Pro', '12 Pro', '9T', '11', '9', '9SE', '7 Legend', 'Neo 6', 'Neo 5',
+    'Z6 Pro', 'Z5', 'Z3', '3',
+  ],
+  Itel: [
+    'S24 Pro', 'A80 Pro', 'A70 Pro', 'A48', 'A25', 'P38', 'Vision 1',
+    'Vision 2', 'S15', 'A23',
+  ],
+  Jio: ['JioPhone Prima 2', 'JioBharat J1'],
+  Karbonn: [
+    'K9', 'A1', 'A40', 'Titanium Frames S7', 'Titanium S19', 'Aura 4G',
+    'K4', 'K9 Smart 4G',
+  ],
+  Lava: [
+    'Agni 5G', 'Blaze 5G', 'Blaze 2 5G', 'Z1', 'Z2 Pro', 'Z3', 'X', 'Iris 50',
+    'Storm 5G', 'Yuva 2', 'Yuva 2 Pro', 'Z61', 'Z41',
+  ],
+  Lenovo: [
+    'K6 Note', 'K6 Power', 'Vibe P1m', 'Vibe K5 Note', 'Z2 Plus', 'Z1',
+    'A7000', 'A6000', 'S60', 'K3 Note',
+  ],
+  Micromax: [
+    'In Note 1', 'In 1c', 'In 1b', 'Canvas 1', 'Canvas Nitro', 'Canvas Knight',
+    'Canvas A1', 'Canvas HD', 'Bolt A069', 'Q55 Bling',
+  ],
+  Motorola: [
+    'Edge 50', 'Edge 30', 'Edge 30 Fusion', 'Edge 20', 'Edge 20 Fusion',
+    'Razr 5G', 'Razr 40 Ultra', 'Moto G73', 'Moto G62', 'Moto G71',
+    'Moto G60', 'Moto G40 Fusion', 'Moto G9 Power', 'Moto G8 Power',
+    'Moto E40', 'Moto E13', 'Moto X40 Pro', 'Moto X Force', 'Moto Z2 Play',
+    'Moto G5 Plus', 'Moto G4 Plus', 'Moto E3 Power', 'Moto G Turbo',
+  ],
+  Nokia: [
+    'X100', 'X10', 'G60', 'G42', 'G10', 'C20', 'C3', '2.4', '3.4', '6.1 Plus',
+    '7 Plus', '8.1', 'Lumia 950 XL', 'Lumia 730', 'Lumia 520', 'N8', 'E63',
+    '3310 (2017)',
+  ],
+  Nothing: ['Phone (2a) Community Edition', 'Phone (2a) Plus Community Edition'],
+  OnePlus: [
+    '10T', '9RT', 'Nord CE 2', 'Nord CE 2 Lite', 'Nord 2', 'Nord 2T', 'Nord N30',
+    '9E', '8 Pro', '8', '7 Pro', '7', '6T', '6', '5T', '5', '3T', '3', '2',
+    'One',
+  ],
+  Oppo: [
+    'Find N3', 'Find N3 Flip', 'Find N2 Flip', 'Find X3 Pro', 'Find X2 Pro',
+    'Reno 8', 'Reno 8 Pro', 'Reno 7', 'Reno 6', 'Reno 5', 'Reno 4', 'Reno 3',
+    'Reno 2', 'Reno', 'F21 Pro', 'F19 Pro', 'F17 Pro', 'F15', 'F11 Pro',
+    'F9 Pro', 'F7', 'A57', 'A55', 'A53', 'A31', 'A15', 'A12', 'A9', 'A7',
+    'A5s', 'K10', 'K1',
+  ],
+  POCO: [
+    'X6 Pro 5G', 'X5', 'X4 Pro', 'X3 Pro', 'X2', 'F6 Pro', 'F5 Pro', 'F4 GT',
+    'F3', 'F1', 'M6 Plus', 'M5', 'M4 Pro', 'M3', 'C75 5G', 'C50', 'C3',
+  ],
+  Realme: [
+    'GT 7', 'GT Neo 5 SE', 'GT Neo 3', 'GT Neo 3T', 'GT 2 Pro', 'GT 2', 'GT',
+    'X7 Pro', 'X7', 'X50 Pro', 'X3 SuperZoom', '8 Pro', '7 Pro', '6 Pro',
+    '5 Pro', '3 Pro', '2 Pro', '1', 'Narzo 50 Pro', 'Narzo 50A', 'Narzo 30',
+    'Narzo 20', 'Narzo 10', 'C75 5G', 'C33', 'C31', 'C25', 'C21', 'C17',
+    'C15', 'C12', 'C11', 'C3', '10s', '9i', '9 Pro', '9',
+  ],
+  Redmi: [
+    'Note 13 Pro 5G', 'Note 12 Pro+', 'Note 11 Pro+', 'Note 10 Pro',
+    'Note 10', 'Note 9 Pro', 'Note 9', 'Note 8 Pro', 'Note 8', 'Note 7 Pro',
+    'Note 7', 'Note 5 Pro', 'Note 4', 'K20 Pro', 'K20', 'K50i', 'Y3', 'Y2',
+    '6 Pro', '6', '5', '5A', '4', '4A', '3S', '2', '1', '9 Power', '9C', '9i',
+    '9 Prime', '10 Prime', '10 Power',
+  ],
+  Samsung: [
+    'Galaxy S24 FE', 'Galaxy S23+', 'Galaxy S22 Ultra', 'Galaxy S22+',
+    'Galaxy S22', 'Galaxy S21 Ultra', 'Galaxy S21 FE', 'Galaxy S21',
+    'Galaxy S20 FE', 'Galaxy S20 Ultra', 'Galaxy S20+', 'Galaxy S20',
+    'Galaxy S10', 'Galaxy S10e', 'Galaxy S9+', 'Galaxy S8+', 'Galaxy S8',
+    'Galaxy S7 Edge', 'Galaxy S6 Edge', 'Galaxy Note 20 Ultra', 'Galaxy Note 10+',
+    'Galaxy Note 9', 'Galaxy Note 8', 'Galaxy Note 5', 'Galaxy Z Fold 4',
+    'Galaxy Z Fold 3', 'Galaxy Z Fold 2', 'Galaxy Z Flip 4', 'Galaxy Z Flip 3',
+    'Galaxy Z Flip', 'Galaxy A73', 'Galaxy A72', 'Galaxy A53', 'Galaxy A52s',
+    'Galaxy A52', 'Galaxy A51', 'Galaxy A50', 'Galaxy A31', 'Galaxy A30',
+    'Galaxy A21s', 'Galaxy A20', 'Galaxy A10', 'Galaxy A9', 'Galaxy A7',
+    'Galaxy M32', 'Galaxy M31', 'Galaxy M30s', 'Galaxy M21', 'Galaxy M20',
+    'Galaxy M11', 'Galaxy M10', 'Galaxy F41', 'Galaxy F62', 'Galaxy F22',
+    'Galaxy F12', 'Galaxy J7 Pro', 'Galaxy J6', 'Galaxy J4', 'Galaxy J2',
+    'Galaxy On7 Pro', 'Galaxy Grand 2', 'Galaxy Ace',
+  ],
+  Tecno: [
+    'Camon 20 Pro', 'Camon 19', 'Camon 18', 'Camon 17', 'Pova 6', 'Pova 5 Pro',
+    'Pova 4', 'Pova Neo', 'Spark 20', 'Spark 10 Pro', 'Spark 9', 'Spark 8',
+    'Spark 7', 'Pop 8', 'Phantom X2',
+  ],
+  Vivo: [
+    'X90 Pro', 'X80 Pro', 'X70 Pro', 'X60 Pro', 'X50 Pro', 'X50', 'V50e',
+    'V30e', 'V29 Pro', 'V29e', 'V27 Pro', 'V25 Pro', 'V23 Pro', 'V21', 'V20',
+    'V19', 'V17 Pro', 'V15 Pro', 'V11 Pro', 'V9', 'V7', 'V5', 'T2 Pro', 'T1',
+    'S1 Pro', 'Y100', 'Y56', 'Y36', 'Y35', 'Y33s', 'Y21', 'Y20', 'Y12',
+    'Y11', 'Y95', 'Y83', 'Y71', 'Y66', 'Y55s', 'Y51', 'Y27', 'Nex 3', 'Nex',
+    'Xplay 6',
+  ],
+  Xiaomi: [
+    'Xiaomi 14 Pro', 'Xiaomi 12 Pro', 'Xiaomi 12', 'Xiaomi 11i HyperCharge',
+    'Xiaomi 11T', 'Xiaomi 11 Lite 5G NE', 'Mi 11 Ultra', 'Mi 11X Pro',
+    'Mi 11 Lite', 'Mi 10 Pro', 'Mi 10', 'Mi 10T Pro', 'Mi 9', 'Mi 8', 'Mi 6',
+    'Mi 5', 'Mi 4', 'Mi 3', 'Mi Max 2', 'Mi A1', 'Mi A2', 'Mi A3',
+  ],
+};
+
 /** Brands for the Brand dropdown, alphabetical with Other last. */
 export const MOBILE_BRANDS: string[] = [...Object.keys(MOBILE_CATALOG), MOBILE_OTHER];
 
-/** Models for a brand; empty for a brand the catalogue doesn't cover. */
+/** Models for a brand, current line-up first then every older model. */
 export const getMobileModels = (brand: string): string[] =>
-  MOBILE_CATALOG[brand] ?? [];
+  Array.from(new Set([...(MOBILE_CATALOG[brand] ?? []), ...(MOBILE_EXTRA[brand] ?? [])]));
 
 // Storage the exact model was actually sold in, keyed by model name. The
 // Storage dropdown on the Title tab reads this, so an iPhone 16 Pro only offers
