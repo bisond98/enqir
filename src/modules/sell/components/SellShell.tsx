@@ -125,7 +125,7 @@ export default function SellShell({
               {/* Keeps the size the category chip had inside the card: same 10px
                   black-weight uppercase type, just sitting in the header. */}
               {headerBadge && (
-                <div className="absolute right-2 top-2 sm:right-4 sm:top-4 z-50 inline-flex max-w-[52%] items-center truncate rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[10px] sm:text-[11px] font-black uppercase leading-tight tracking-wide text-white backdrop-blur-sm">
+                <div className="absolute right-2 top-2 sm:right-4 sm:top-4 z-50 inline-flex max-w-[52%] items-center truncate rounded-full border border-white/25 bg-red-900 px-2.5 py-1 text-[10px] sm:text-[11px] font-black uppercase leading-tight tracking-wide text-white">
                   {headerBadge}
                 </div>
               )}
