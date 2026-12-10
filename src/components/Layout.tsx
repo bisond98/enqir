@@ -1312,7 +1312,7 @@ export default function Layout({ children, showNavigation = true }: { children: 
                     }`}
                   >
                     {/* Absolutely centred so the big circled + never grows the footer bar. */}
-                    <span className="absolute left-1/2 top-1/2 flex h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black bg-background">
+                    <span className="absolute left-1/2 top-1/2 flex h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-transparent">
                       <Icon className="h-7 w-7" strokeWidth={3} />
                     </span>
                   </div>
