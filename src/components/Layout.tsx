@@ -1455,6 +1455,9 @@ export default function Layout({ children, showNavigation = true }: { children: 
       <Suspense fallback={null}>
         {(() => {
           try {
+            // Hidden on the for-sale detail page only, so the Connect Seller
+            // card and buttons have the bottom of the screen to themselves.
+            if (/^\/sell\/listing\/[^/]+\/?$/.test(location.pathname)) return null;
             return <AIChatbot />;
           } catch (error) {
             // GRACEFUL DEGRADATION: Don't render chatbot, app continues normally

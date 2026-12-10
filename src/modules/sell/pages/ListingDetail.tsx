@@ -330,6 +330,8 @@ export default function ListingDetail() {
   const recordingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const [isPlayingVoice, setIsPlayingVoice] = useState(false);
+  // 0–100, drives the green progress ring around the play button.
+  const [voiceProgress, setVoiceProgress] = useState(0);
   const voiceAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // File attachment state
@@ -602,7 +604,10 @@ export default function ListingDetail() {
     } else {
       const audio = new Audio(voicePreviewUrl);
       voiceAudioRef.current = audio;
-      audio.onended = () => setIsPlayingVoice(false);
+      audio.ontimeupdate = () => {
+        if (audio.duration) setVoiceProgress((audio.currentTime / audio.duration) * 100);
+      };
+      audio.onended = () => { setIsPlayingVoice(false); setVoiceProgress(0); };
       audio.play();
       setIsPlayingVoice(true);
     }
@@ -614,6 +619,7 @@ export default function ListingDetail() {
     setVoicePreviewUrl(null);
     setRecordingTime(0);
     setIsPlayingVoice(false);
+    setVoiceProgress(0);
   };
 
   const formatRecordingTime = (s: number) => {
@@ -1456,6 +1462,7 @@ export default function ListingDetail() {
                     playPauseVoice={playPauseVoice}
                     clearVoice={clearVoice}
                     isPlayingVoice={isPlayingVoice}
+                    voiceProgress={voiceProgress}
                     recordingTime={recordingTime}
                     fileInputRef={fileInputRef}
                     handleFileAttach={handleFileAttach}
@@ -1604,19 +1611,94 @@ function MessageSellerInline({
   isRecording, startRecording, stopRecording,
   attachedFiles, attachedPreviews, fileUploadProgresses,
   uploadingMedia, voiceUploadProgress,
-  voicePreviewUrl, playPauseVoice, clearVoice, isPlayingVoice,
+  voicePreviewUrl, playPauseVoice, clearVoice, isPlayingVoice, voiceProgress,
   recordingTime, fileInputRef, handleFileAttach, removeAttachedFile,
   sending, user, submitResponse, navigate, listingId, callButton, formatRecordingTime,
 }: any) {
-  // On a phone the card lifts out of the page and pins above the bottom nav
-  // once the buyer starts to scroll. At the top it stays in place.
+  // On a phone the card floats above the bottom nav while its own place is off
+  // screen, and sits back in the page when the buyer scrolls to that place.
   const [scrolled, setScrolled] = useState(false);
+  // Swipe the floating card down and no pop-up shows again until a refresh.
+  const [dismissed, setDismissed] = useState(false);
+  // True while the card's own slot is on screen, so the card sits in the page
+  // instead of floating. The slot marker keeps the place measurable even when
+  // the card itself is pinned.
+  const [inSlot, setInSlot] = useState(false);
+  const slotRef = useRef<HTMLDivElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  // Height kept at the card's place while the card is pinned, so the page
+  // does not jump when it lifts off.
+  const [slotHeight, setSlotHeight] = useState(0);
+  // Plays the slide-in once when the card lands back in its place.
+  const [backAnim, setBackAnim] = useState(false);
+  const prevInSlot = useRef(false);
+  const [drag, setDrag] = useState({ y: 0, active: false });
+  const touchStartY = useRef(0);
+  // Long press on the play button asks before deleting the recorded note.
+  const [showDeleteVoice, setShowDeleteVoice] = useState(false);
+  const holdTimer = useRef<number | null>(null);
+  const holdFired = useRef(false);
+  const startHold = () => {
+    holdFired.current = false;
+    if (holdTimer.current) window.clearTimeout(holdTimer.current);
+    holdTimer.current = window.setTimeout(() => {
+      holdFired.current = true;
+      setShowDeleteVoice(true);
+    }, 550);
+  };
+  const cancelHold = () => {
+    if (holdTimer.current) {
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
+  };
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    const update = () => {
+      setScrolled(window.scrollY > 40);
+      const el = slotRef.current;
+      if (el) {
+        const top = el.getBoundingClientRect().top;
+        // The card sits in its place while that place is inside the screen.
+        const nextInSlot = top >= 0 && top <= window.innerHeight - 200;
+        if (nextInSlot !== prevInSlot.current) {
+          prevInSlot.current = nextInSlot;
+          if (nextInSlot && window.innerWidth < 1024) {
+            setBackAnim(true);
+            window.setTimeout(() => setBackAnim(false), 1700);
+          }
+        }
+        setInSlot(nextInSlot);
+      }
+      const h = cardRef.current?.offsetHeight ?? 0;
+      if (h) setSlotHeight((prev) => (prev === h ? prev : h));
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
+  const pinned = scrolled && !dismissed && !inSlot;
+  const onCardTouchStart = (e: React.TouchEvent) => {
+    if (!pinned || window.innerWidth >= 1024) return;
+    touchStartY.current = e.touches[0].clientY;
+    setDrag({ y: 0, active: true });
+  };
+  const onCardTouchMove = (e: React.TouchEvent) => {
+    if (!drag.active) return;
+    const dy = Math.max(0, e.touches[0].clientY - touchStartY.current);
+    setDrag({ y: dy, active: true });
+  };
+  const onCardTouchEnd = () => {
+    if (!drag.active) return;
+    if (drag.y > 110) setDismissed(true);
+    setDrag({ y: 0, active: false });
+  };
+  // Without a call button the chat box shrinks and sits beside the message
+  // button, so the card keeps one row instead of two.
+  const hasCall = Boolean(callButton);
   return (
     <div className="-mt-16 sm:-mt-20 space-y-4">
       {/* Divider — tiny app icons, hidden from view (invisible) so the layout keeps its spacing */}
@@ -1635,8 +1717,18 @@ function MessageSellerInline({
       </div>
       {/* Inputs, message box and call button sit inside one padded block, so
           none of them touch the card borders. */}
+      {/* Zero-height marker that holds the card's place in the page */}
+      <div ref={slotRef} aria-hidden="true" className="h-0" />
+      {/* Holds the card's height in the page while it floats, so nothing jumps */}
+      {pinned && <div aria-hidden="true" style={{ height: slotHeight }} />}
       {/* Same soft card as the Description tile above it. */}
-      <div className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] border border-[#E0E7F0] bg-white transition-shadow duration-200 ${scrolled ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px] max-lg:shadow-[0_10px_30px_rgba(20,40,80,0.18)]' : 'shadow-[0_4px_12px_rgba(20,40,80,0.06)]'}`}>
+      <div
+        ref={cardRef}
+        onTouchStart={onCardTouchStart}
+        onTouchMove={onCardTouchMove}
+        onTouchEnd={onCardTouchEnd}
+        style={pinned ? { transform: drag.y ? `translate3d(0, ${drag.y}px, 0)` : undefined, animation: drag.active ? 'none' : undefined, transition: drag.active ? 'none' : 'transform 280ms cubic-bezier(0.16, 1, 0.3, 1)' } : undefined}
+        className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] border border-[#8C9AAD] bg-white transition-shadow duration-200 ${pinned ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px] max-lg:shadow-[0_10px_30px_rgba(20,40,80,0.18)]' : `shadow-[0_4px_12px_rgba(20,40,80,0.06)] ${backAnim ? 'connect-footer-back' : ''}`}`}>
       <div className="text-left mb-1 sm:mb-2">
         <h3 className="text-xs sm:text-sm lg:text-base font-bold tracking-tight leading-none font-heading text-black">
           <span className="flex items-center justify-start gap-1.5 sm:gap-2 whitespace-nowrap">
@@ -1646,7 +1738,8 @@ function MessageSellerInline({
           </span>
         </h3>
       </div>
-      <div>
+      <div className={hasCall ? 'space-y-3' : 'flex items-start gap-2'}>
+      <div className={hasCall ? '' : 'flex-1 min-w-0'}>
         {/* Label removed from view but kept in place, so the box does not move up. */}
         <Label className="invisible text-[7px] font-semibold text-gray-500 uppercase mb-1 mt-2 block" aria-hidden="true">Chat with Seller</Label>
         <div className="relative">
@@ -1655,11 +1748,74 @@ function MessageSellerInline({
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Write your message to the seller…"
             maxLength={250}
-            rows={3}
-            className="text-sm rounded-[12px] min-h-[92px] w-full font-medium bg-gray-200 border-0 border-none shadow-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:bg-gray-200 transition-colors duration-200 min-touch pr-20 touch-manipulation p-3 placeholder:text-gray-500 placeholder:font-semibold placeholder:text-[11px] text-slate-900 resize-none"
+            rows={hasCall ? 3 : 1}
+            style={{
+              paddingRight: voicePreviewUrl ? 104 : 80,
+              ...(hasCall ? {} : { minHeight: '52px', height: '52px' }),
+            }}
+            className="text-sm rounded-[12px] min-h-[92px] w-full font-medium bg-gray-300 border-0 border-none shadow-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:bg-gray-300 transition-colors duration-200 min-touch pr-20 touch-manipulation p-3 placeholder:text-gray-500 placeholder:font-semibold placeholder:text-[11px] text-slate-900 resize-none"
           />
-          {/* Voice & Attach icons — right side */}
+          {/* Voice & Attach icons — right side. A recorded note adds its round
+              play button to this same row, left of the mic, so nothing overlaps. */}
+          {/* Long press on the play button asks to delete the note */}
+          {showDeleteVoice && (
+            <div className="absolute bottom-12 right-2 z-30 w-56 rounded-xl border border-[#E0E7F0] bg-white p-3 shadow-[0_10px_24px_rgba(20,40,80,0.18)]">
+              <p className="mb-2 text-[11px] font-semibold text-black">Delete this voice note?</p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => { clearVoice(); setShowDeleteVoice(false); }}
+                  className="h-9 flex-1 rounded-lg bg-red-600 text-[11px] font-bold text-white"
+                >
+                  Delete
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteVoice(false)}
+                  className="h-9 flex-1 rounded-lg bg-gray-100 text-[11px] font-bold text-black"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
           <div className="absolute right-2 bottom-2 flex items-center gap-1">
+            {voicePreviewUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (holdFired.current) { holdFired.current = false; return; }
+                  playPauseVoice();
+                }}
+                onTouchStart={startHold}
+                onTouchEnd={cancelHold}
+                onTouchCancel={cancelHold}
+                onTouchMove={cancelHold}
+                onMouseDown={startHold}
+                onMouseUp={cancelHold}
+                onMouseLeave={cancelHold}
+                onContextMenu={(e) => e.preventDefault()}
+                aria-label={isPlayingVoice ? 'Pause voice note' : 'Play voice note'}
+                title={`Voice note (${formatRecordingTime(recordingTime)})`}
+                className="relative mr-1 flex !h-6 !w-6 !min-h-0 !min-w-0 shrink-0 select-none items-center justify-center rounded-full bg-black text-white touch-manipulation"
+              >
+                {/* Green ring shows how much of the note has played */}
+                <svg viewBox="0 0 36 36" className="pointer-events-none absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+                  <circle cx="18" cy="18" r="16" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2" />
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="16"
+                    fill="none"
+                    stroke="#22c55e"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeDasharray={`${(Number(voiceProgress) || 0) * 1.0053} 100.53`}
+                  />
+                </svg>
+                {isPlayingVoice ? <Pause className="relative z-[1] h-2.5 w-2.5" /> : <Play className="relative z-[1] h-2.5 w-2.5 ml-[1px]" />}
+              </button>
+            )}
             <button
               type="button"
               onClick={isRecording ? stopRecording : startRecording}
@@ -1687,43 +1843,28 @@ function MessageSellerInline({
             onChange={handleFileAttach}
           />
         </div>
-        {/* Voice preview */}
-        {voicePreviewUrl && (
-          <div className="mt-2 p-2 rounded-xl border-[1.5px] border-black/20 bg-gray-50">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={playPauseVoice}
-                className="w-7 h-7 rounded-full bg-black text-white flex items-center justify-center flex-shrink-0"
-              >
-                {isPlayingVoice ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 ml-0.5" />}
-              </button>
-              <span className="text-[11px] font-bold text-gray-600">Voice note ({formatRecordingTime(recordingTime)})</span>
-              <button type="button" onClick={clearVoice} className="ml-auto text-red-500 hover:text-red-700">
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            {uploadingMedia && voiceUploadProgress > 0 && voiceUploadProgress < 100 && (
-              <div className="mt-1.5 w-full bg-gray-200 rounded-full h-1.5">
-                <div className="bg-black h-1.5 rounded-full transition-all duration-200" style={{ width: `${voiceUploadProgress}%` }} />
-              </div>
-            )}
+        {/* The recorded note shows only as the round play button inside the box;
+            this slim line just reports the upload while it runs. */}
+        {voicePreviewUrl && uploadingMedia && voiceUploadProgress > 0 && voiceUploadProgress < 100 && (
+          <div className="mt-1 w-full bg-gray-200 rounded-full h-1">
+            <div className="bg-black h-1 rounded-full transition-all duration-200" style={{ width: `${voiceUploadProgress}%` }} />
           </div>
         )}
-        {/* Attached file previews */}
+        {/* Attached file previews — up to five thumbnails always sit in one
+            row, so a full set never wraps and never pushes the buttons. */}
         {attachedFiles.length > 0 && (
-          <div className="flex flex-wrap gap-2 mt-2">
+          <div className="mt-2 flex justify-center gap-1">
             {attachedFiles.map((f: File, i: number) => (
-              <div key={i} className="relative group flex flex-col">
+              <div key={i} className="relative group flex w-[18%] max-w-14 flex-col items-center justify-start">
                 {attachedPreviews[i] ? (
-                  <img loading="lazy" decoding="async" src={attachedPreviews[i]} alt={f.name} className="w-14 h-14 object-cover rounded-lg border border-black/10" />
+                  <img loading="lazy" decoding="async" src={attachedPreviews[i]} alt={f.name} className="w-full aspect-square object-cover rounded-lg border border-black/10" />
                 ) : (
-                  <div className="w-14 h-14 rounded-lg border border-black/10 bg-gray-50 flex items-center justify-center">
+                  <div className="w-full aspect-square rounded-lg border border-black/10 bg-gray-50 flex items-center justify-center">
                     <span className="text-[8px] font-bold text-gray-500 text-center px-1 truncate w-full">{f.name.split('.').pop()?.toUpperCase()}</span>
                   </div>
                 )}
                 {uploadingMedia && fileUploadProgresses[i] !== undefined && fileUploadProgresses[i] < 100 && (
-                  <div className="w-14 bg-gray-200 rounded-full h-1 mt-0.5">
+                  <div className="w-full bg-gray-200 rounded-full h-1 mt-0.5">
                     <div className="bg-black h-1 rounded-full transition-all duration-200" style={{ width: `${fileUploadProgresses[i]}%` }} />
                   </div>
                 )}
@@ -1738,7 +1879,8 @@ function MessageSellerInline({
         )}
       </div>
       {/* Call on the left, message on the right — both round, icon only */}
-      <div className="flex items-center justify-center gap-6">
+      <div className={hasCall ? 'flex items-center justify-center gap-6' : 'flex shrink-0 items-center pt-[22px]'}>
+        {/* Message-only listings put the button beside the chat box */}
         {callButton}
         <Button
           variant="outline"
@@ -1750,6 +1892,7 @@ function MessageSellerInline({
         >
           <Send className="h-5 w-5 relative z-10" />
         </Button>
+      </div>
       </div>
       </div>
     </div>
