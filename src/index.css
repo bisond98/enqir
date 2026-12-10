@@ -2866,16 +2866,16 @@ body {
    field keeps its own size, corner shape and depth. */
 .enq-form input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
 .enq-form textarea {
-  border-top: 1px solid #000 !important;
-  border-left: 1px solid #000 !important;
-  border-right: 1px solid #000 !important;
+  border-top: 2px solid #000 !important;
+  border-left: 2px solid #000 !important;
+  border-right: 2px solid #000 !important;
   border-bottom-width: 0 !important;
 }
 
 /* Exception: the first tab's "Need" field is a closed capsule, so it keeps a
    light hairline on all four sides (and a blue one while focused). */
 .enq-form #enquiry-title {
-  border: 1px solid #0f172a !important;
+  border: 2px solid #0f172a !important;
 }
 .enq-form #enquiry-title:hover:not(:focus) {
   border-color: #000 !important;
@@ -2883,7 +2883,7 @@ body {
 .enq-form #enquiry-title:focus,
 .enq-form #enquiry-title:focus-visible {
   outline: none !important;
-  border: 2px solid #000 !important;
+  border: 3px solid #000 !important;
   box-shadow: none !important;
 }
 
@@ -2891,7 +2891,7 @@ body {
    first tab's "Need" field: a hairline on all four sides, and a heavier black
    edge while focused. */
 .enq-form #enquiry-mobile {
-  border: 1px solid #0f172a !important;
+  border: 2px solid #0f172a !important;
 }
 .enq-form #enquiry-mobile:hover:not(:focus) {
   border-color: #000 !important;
@@ -2899,7 +2899,7 @@ body {
 .enq-form #enquiry-mobile:focus,
 .enq-form #enquiry-mobile:focus-visible {
   outline: none !important;
-  border: 2px solid #000 !important;
+  border: 3px solid #000 !important;
   box-shadow: none !important;
 }
 
@@ -2907,7 +2907,7 @@ body {
    the same hairline as the first tab's "Need" field — all four sides, and a
    heavier black edge while focused. */
 .enq-form #enquiry-budget {
-  border: 1px solid #0f172a !important;
+  border: 2px solid #0f172a !important;
 }
 .enq-form #enquiry-budget:hover:not(:focus) {
   border-color: #000 !important;
@@ -2915,7 +2915,7 @@ body {
 .enq-form #enquiry-budget:focus,
 .enq-form #enquiry-budget:focus-visible {
   outline: none !important;
-  border: 2px solid #000 !important;
+  border: 3px solid #000 !important;
   box-shadow: none !important;
 }
 
@@ -2986,7 +2986,7 @@ body {
    borders while typing — the open-bottom rule above otherwise hid its bottom
    edge on focus. */
 .enq-form #enquiry-desc {
-  border: 1.5px solid #000 !important;
+  border: 2px solid #000 !important;
 }
 .enq-form #enquiry-desc:focus,
 .enq-form #enquiry-desc:focus-visible {
@@ -3022,9 +3022,9 @@ body {
 .enq-form textarea:focus,
 .enq-form textarea:focus-visible {
   outline: none !important;
-  border-top-width: 2px !important;
-  border-left-width: 2px !important;
-  border-right-width: 2px !important;
+  border-top-width: 3px !important;
+  border-left-width: 3px !important;
+  border-right-width: 3px !important;
   border-bottom-width: 0 !important;
   border-color: #000 !important;
   box-shadow: none !important;
