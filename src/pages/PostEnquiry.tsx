@@ -3737,7 +3737,7 @@ const DEADLINE_STEP = 5;
                         </div>
                         <p className="mt-2.5 border-t border-slate-100 pt-2 text-[9.5px] leading-snug text-slate-500">
                           <span className="font-semibold text-slate-700">Example: </span>
-                          <span className="italic">“Steel tip darts, 23g, with a sisal board — lightly used, box included.”</span>
+                          <span className="italic">“Prestige mixer grinder, 750W, 2 years old — working well, box and 3 jars included.”</span>
                         </p>
                       </div>
 
