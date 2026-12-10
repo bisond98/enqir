@@ -2882,7 +2882,7 @@ body {
 /* Exception: the first tab's "Need" field is a closed capsule, so it keeps a
    light hairline on all four sides (and a blue one while focused). */
 .enq-form #enquiry-title {
-  border: 2px solid #0f172a !important;
+  border: 1px solid #0f172a !important;
 }
 .enq-form #enquiry-title:hover:not(:focus) {
   border-color: #000 !important;
@@ -2890,7 +2890,7 @@ body {
 .enq-form #enquiry-title:focus,
 .enq-form #enquiry-title:focus-visible {
   outline: none !important;
-  border: 3px solid #000 !important;
+  border: 2px solid #000 !important;
   box-shadow: none !important;
 }
 
@@ -2898,7 +2898,7 @@ body {
    first tab's "Need" field: a hairline on all four sides, and a heavier black
    edge while focused. */
 .enq-form #enquiry-mobile {
-  border: 2px solid #0f172a !important;
+  border: 1px solid #0f172a !important;
 }
 .enq-form #enquiry-mobile:hover:not(:focus) {
   border-color: #000 !important;
@@ -2906,7 +2906,7 @@ body {
 .enq-form #enquiry-mobile:focus,
 .enq-form #enquiry-mobile:focus-visible {
   outline: none !important;
-  border: 3px solid #000 !important;
+  border: 2px solid #000 !important;
   box-shadow: none !important;
 }
 
@@ -2930,7 +2930,7 @@ body {
    enquiry "Need" field — the shared input rule drops the bottom edge, which left
    the pill looking open at the bottom. */
 .sell-form-card #listing-title {
-  border: 2px solid #0f172a !important;
+  border: 1px solid #0f172a !important;
 }
 .sell-form-card #listing-title:hover:not(:focus) {
   border-color: #000 !important;
@@ -2938,7 +2938,7 @@ body {
 .sell-form-card #listing-title:focus,
 .sell-form-card #listing-title:focus-visible {
   outline: none !important;
-  border: 3px solid #000 !important;
+  border: 2px solid #000 !important;
   box-shadow: none !important;
 }
 
@@ -2952,7 +2952,7 @@ body {
    as the enquiry form's mobile field — a hairline on all four sides, and a
    heavier black edge while focused. */
 .sell-form-card #listing-mobile {
-  border: 2px solid #0f172a !important;
+  border: 1px solid #0f172a !important;
 }
 .sell-form-card #listing-mobile:hover:not(:focus) {
   border-color: #000 !important;
@@ -2960,7 +2960,7 @@ body {
 .sell-form-card #listing-mobile:focus,
 .sell-form-card #listing-mobile:focus-visible {
   outline: none !important;
-  border: 3px solid #000 !important;
+  border: 2px solid #000 !important;
   box-shadow: none !important;
 }
 
