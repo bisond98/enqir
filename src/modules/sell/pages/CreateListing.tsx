@@ -2575,7 +2575,7 @@ export default function CreateListing() {
                     <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
                       {mapLocation
                         ? ([mapLocation.city, mapLocation.state].filter(Boolean).join(', ') || mapLocation.formatted_address || `${mapLocation.latitude.toFixed(4)}, ${mapLocation.longitude.toFixed(4)}`)
-                        : 'click here'}
+                        : 'click'}
                     </p>
                   </div>
                 </button>
