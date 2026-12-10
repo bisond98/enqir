@@ -3137,6 +3137,16 @@ body {
   border-color: #1d4ed8 !important;
 }
 
+/* Sell form, Description tab: the dropdowns drop their border but keep the soft
+   depth, matching the borderless look of the Title tab. */
+.sell-form-card .sell-pills.no-pill-border select:not([multiple]),
+.sell-form-card .sell-pills.no-pill-border select:not([multiple]):hover,
+.sell-form-card .sell-pills.no-pill-border select:not([multiple]):focus,
+.sell-form-card .sell-pills.no-pill-border select:not([multiple]):focus-visible {
+  border: 0 !important;
+  outline: none !important;
+}
+
 /* Sell form, Title tab: the dropdowns carry no border at all — picked or empty.
    The black handle and the graded fill alone mark the field. */
 .sell-form-card .sell-pills.no-pill-shadow select:not([multiple]),
