@@ -239,12 +239,15 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
 
 // The listing preview's chips wear the same white card, red round glyph and
 // soft depth as the enquiry form's preview, so both forms end on the same note.
-const SellPreviewChip = ({ icon: Icon, children, multiline, strokeWidth = 2.4 }: { icon: LucideIcon; label?: string; children: ReactNode; multiline?: boolean; strokeWidth?: number }) => (
-  <span className="inline-flex max-w-full items-center gap-1.5 rounded-[10px] border border-black/20 bg-[#FBFCFE] px-2 py-1">
-    <span className="grid h-4 w-4 flex-shrink-0 place-items-center rounded-full bg-[#B3121F] text-white">
-      <Icon className="h-[9px] w-[9px] text-white" strokeWidth={strokeWidth} />
+const SellPreviewChip = ({ icon: Icon, children, label, multiline, strokeWidth = 2.2 }: { icon: LucideIcon; label?: string; children: ReactNode; multiline?: boolean; strokeWidth?: number }) => (
+  <span className="inline-flex max-w-full items-center gap-2 rounded-xl border border-black bg-white px-2 py-[5px] pr-2.5">
+    <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
+      <Icon className="h-3.5 w-3.5 text-white" strokeWidth={strokeWidth} />
     </span>
-    <span className={`min-w-0 break-words text-[11px] font-semibold leading-[1.35] tracking-[-0.005em] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
+    <span className="min-w-0">
+      {label && <span className="mb-[1px] block text-[8.5px] font-bold uppercase tracking-[0.09em] text-slate-400">{label}</span>}
+      <span className={`block break-words text-[12px] font-semibold leading-[1.35] tracking-[-0.005em] text-[#0B1220] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
+    </span>
   </span>
 );
 
@@ -3035,14 +3038,14 @@ export default function CreateListing() {
                       {/* Preview — the same grey panel and chips as the enquiry
                           form's final tab: the title pill on top, then every
                           answer as its own chip. */}
-                      <div className="-mx-2 overflow-hidden rounded-2xl border-2 border-transparent [background:linear-gradient(#fff,#fff)_padding-box,linear-gradient(135deg,#d9e0eb_0%,#ccd4e1_50%,#c2ccdb_100%)_border-box] sm:-mx-6">
-                        <div className="flex items-center justify-between gap-3 border-b border-black/[0.08] bg-black px-4 py-2.5 sm:px-5">
-                          <p className="flex items-center gap-1.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-white">
-                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#B3121F]" />
+                      <div className="-mx-2 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:-mx-6">
+                        <div className="flex items-center justify-between gap-3 bg-black px-4 py-2.5 sm:px-5">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-white">
                             Preview
                           </p>
+                          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/60" />
                         </div>
-                        <div className="space-y-3 px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5">
+                        <div className="space-y-3.5 px-4 pb-4 pt-4 sm:px-5 sm:pb-5">
                         {hasPhoto ? (
                           <div className="relative overflow-hidden rounded-lg">
                             <img loading="lazy" decoding="async" src={images[0]} alt="Listing" className="w-full h-40 sm:h-48 object-cover" />
@@ -3062,7 +3065,7 @@ export default function CreateListing() {
                         </div>
                         <div className="flex flex-wrap items-start gap-1.5">
                           {!isBloodListing && (
-                            <SellPreviewChip icon={IndianRupee} label={category === 'jobs' ? 'Salary' : 'Price'} strokeWidth={3.2}>
+                            <SellPreviewChip icon={IndianRupee} label={category === 'jobs' ? 'Salary' : 'Price'} strokeWidth={2.8}>
                               {priceOption === 'discussion' ? 'Open to discussion' : price ? '₹' + price : 'Price not set'}
                             </SellPreviewChip>
                           )}

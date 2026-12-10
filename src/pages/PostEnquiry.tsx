@@ -168,12 +168,15 @@ const ENQUIRY_STORAGE_KEY = 'post_enquiry_draft';
 
 // Every answer on the enquiry preview wears the same pill as the location and
 // description chips: white capsule, red round glyph, soft depth.
-const PreviewChip = ({ icon: Icon, children, multiline, strokeWidth = 2.4 }: { icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label?: string; children: React.ReactNode; multiline?: boolean; strokeWidth?: number }) => (
-  <span className="inline-flex max-w-full items-center gap-1.5 rounded-[10px] border border-black/20 bg-[#FBFCFE] px-2 py-1">
-    <span className="grid h-4 w-4 flex-shrink-0 place-items-center rounded-full bg-[#B3121F] text-white">
-      <Icon className="h-[9px] w-[9px] text-white" strokeWidth={strokeWidth} />
+const PreviewChip = ({ icon: Icon, children, label, multiline, strokeWidth = 2.2 }: { icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label?: string; children: React.ReactNode; multiline?: boolean; strokeWidth?: number }) => (
+  <span className="inline-flex max-w-full items-center gap-2 rounded-xl border border-black bg-white px-2 py-[5px] pr-2.5">
+    <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
+      <Icon className="h-3.5 w-3.5 text-white" strokeWidth={strokeWidth} />
     </span>
-    <span className={`min-w-0 break-words text-[11px] font-semibold leading-[1.35] tracking-[-0.005em] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
+    <span className="min-w-0">
+      {label && <span className="mb-[1px] block text-[8.5px] font-bold uppercase tracking-[0.09em] text-slate-400">{label}</span>}
+      <span className={`block break-words text-[12px] font-semibold leading-[1.35] tracking-[-0.005em] text-[#0B1220] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
+    </span>
   </span>
 );
 
@@ -5473,14 +5476,14 @@ const DEADLINE_STEP = 5;
 
 
                       {/* Enquiry Preview */}
-                      <div className="-mx-2 -mt-1 overflow-hidden rounded-2xl border-2 border-transparent [background:linear-gradient(#fff,#fff)_padding-box,linear-gradient(135deg,#d9e0eb_0%,#ccd4e1_50%,#c2ccdb_100%)_border-box] sm:-mx-6">
-                        <div className="flex items-center justify-between gap-3 border-b border-black/[0.08] bg-black px-4 py-2.5 sm:px-5">
-                          <p className="flex items-center gap-1.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-white">
-                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#B3121F]" />
+                      <div className="-mx-2 -mt-1 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:-mx-6">
+                        <div className="flex items-center justify-between gap-3 bg-black px-4 py-2.5 sm:px-5">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-white">
                             Preview
                           </p>
+                          <span className="h-1.5 w-1.5 rounded-full bg-white/60" aria-hidden="true" />
                         </div>
-                        <div className="space-y-3 px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5">
+                        <div className="space-y-3.5 px-4 pb-4 pt-4 sm:px-5 sm:pb-5">
                         {/* Every answer, top to bottom in the order the tabs ask
                             for it: Title → Category → Description (and the picks
                             that sit on that tab) → Location → Budget → Deadline
@@ -5603,11 +5606,14 @@ const DEADLINE_STEP = 5;
                           )}
                           {/* Tab 2 — the description box, last on that tab */}
                           {description.trim() && (
-                            <span className="inline-flex max-w-full items-start gap-1.5 rounded-[10px] border border-black/20 bg-[#FBFCFE] px-2 py-1.5">
-                              <span className="mt-[1px] grid h-4 w-4 flex-shrink-0 place-items-center rounded-full bg-[#B3121F] text-white">
-                                <FileText className="h-[9px] w-[9px] text-white" />
+                            <span className="inline-flex max-w-full items-start gap-2 rounded-xl border border-black bg-white px-2 py-1.5 pr-2.5">
+                              <span className="mt-[1px] grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
+                                <FileText className="h-3.5 w-3.5 text-white" strokeWidth={2.2} />
                               </span>
-                              <span className="min-w-0 whitespace-pre-wrap break-words text-left text-[11px] font-semibold leading-[1.5] text-[#080D19]">{description}</span>
+                              <span className="min-w-0">
+                                <span className="mb-[1px] block text-[8.5px] font-bold uppercase tracking-[0.09em] text-slate-400">Description</span>
+                                <span className="block whitespace-pre-wrap break-words text-left text-[12px] font-semibold leading-[1.55] text-[#0B1220]">{description}</span>
+                              </span>
                             </span>
                           )}
                           {/* Tab 3 — Location */}
@@ -5652,8 +5658,7 @@ const DEADLINE_STEP = 5;
                               <ShieldCheck className="h-5 w-5 text-white" />
                             </div>
                             <div className="flex-1 text-left">
-                              <p className="text-xs sm:text-sm font-bold text-white">Verify Your Profile <span className="text-blue-200 font-normal">(Optional)</span></p>
-                              <p className="text-[10px] sm:text-[11px] text-blue-100">Get a trust badge</p>
+                              <p className="text-sm sm:text-base font-bold text-white">Trust badge <span className="text-[9px] sm:text-[10px] font-normal text-blue-200">(Optional)</span></p>
                             </div>
                             <ChevronRight className="h-4 w-4 text-white/70 flex-shrink-0" />
                           </button>
