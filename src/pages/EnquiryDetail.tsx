@@ -183,6 +183,15 @@ const EnquiryDetail = () => {
   const [responding, setResponding] = useState(false);
   const [savedEnquiries, setSavedEnquiries] = useState<string[]>([]);
   const [showPaymentSelector, setShowPaymentSelector] = useState(false);
+  // Connect block floats above the bottom nav on a phone, the same way as the
+  // Connect Seller card on the for-sale page.
+  const [connectScrolled, setConnectScrolled] = useState(false);
+  const [connectInSlot, setConnectInSlot] = useState(false);
+  const [connectSlotHeight, setConnectSlotHeight] = useState(0);
+  const [connectBackAnim, setConnectBackAnim] = useState(false);
+  const connectSlotRef = useRef<HTMLDivElement | null>(null);
+  const connectCardRef = useRef<HTMLDivElement | null>(null);
+  const connectPrevInSlot = useRef(false);
   // Full-location popup — opened from the Location card below the description
   const [showLocationPopup, setShowLocationPopup] = useState(false);
   // "Show More / Show Less" for the description card (display only).
@@ -822,6 +831,36 @@ const EnquiryDetail = () => {
   // Detail sections stack their label chip above the icon + value row, so the
   // heading never collides with the icon on short rows.
   const plainSectionCls = `flex flex-col ${plainShellCls}`;
+  const isEnquiryOwner = Boolean(user && enquiry && enquiry.userId === user.uid);
+  const connectPinned = connectScrolled && !connectInSlot && !isEnquiryOwner;
+
+  useEffect(() => {
+    const update = () => {
+      setConnectScrolled(window.scrollY > 40);
+      const el = connectSlotRef.current;
+      if (el) {
+        const top = el.getBoundingClientRect().top;
+        const nextInSlot = top >= 0 && top <= window.innerHeight - 200;
+        if (nextInSlot !== connectPrevInSlot.current) {
+          connectPrevInSlot.current = nextInSlot;
+          if (nextInSlot && window.innerWidth < 1024) {
+            setConnectBackAnim(true);
+            window.setTimeout(() => setConnectBackAnim(false), 1700);
+          }
+        }
+        setConnectInSlot(nextInSlot);
+      }
+      const h = connectCardRef.current?.offsetHeight ?? 0;
+      if (h) setConnectSlotHeight((prev) => (prev === h ? prev : h));
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
   // Label chips match the "for sale" detail page: borderless white chips with a
   // solid extruded edge (no outline), so the detail pages share one chip language.
   const labelChip3d = 'shadow-[0_-1px_0_0_rgba(17,24,39,0.06),-1px_0_0_0_rgba(17,24,39,0.06),1px_0_0_0_rgba(17,24,39,0.06),0_2px_0_0_rgba(17,24,39,0.12),0_6px_10px_-6px_rgba(17,24,39,0.16)]';
@@ -1549,8 +1588,17 @@ const EnquiryDetail = () => {
                     />
                   )}
 
-                  {/* Connect — closes the card, below save/share */}
-                  <div className={`${plainSectionCls} mb-3 overflow-hidden p-0 !ring-0`}>
+                  {/* Connect — closes the card, below save/share. On a phone it
+                      floats above the bottom nav once its own place is off
+                      screen, and slides back when the buyer scrolls to it. */}
+                  {!isEnquiryOwner && <div ref={connectSlotRef} aria-hidden="true" className="h-0" />}
+                  {connectPinned && <div aria-hidden="true" style={{ height: connectSlotHeight }} />}
+                  <div
+                    ref={connectCardRef}
+                    className={isEnquiryOwner
+                      ? `${plainSectionCls} mb-3 overflow-hidden p-0 !ring-0`
+                      : `mb-3 rounded-[24px] border border-black bg-white px-4 py-3 ${connectPinned ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px] max-lg:shadow-[0_10px_30px_rgba(20,40,80,0.18)]' : connectBackAnim ? 'connect-footer-back' : ''}`}
+                  >
                   <div className="space-y-4">
                     {user && enquiry.userId === user.uid ? (
                       <div className="space-y-3 p-4">
