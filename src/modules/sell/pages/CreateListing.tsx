@@ -2551,7 +2551,7 @@ export default function CreateListing() {
                 <button
                   type="button"
                   onClick={() => setMapPickerOpen(true)}
-                  className="relative top-6 w-full flex items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-gradient-to-b from-[#16663A] to-[#0E3F23] hover:!from-[#1A7544] hover:!to-[#10482A] px-6 py-6 sm:py-7 transition-all !duration-150 shadow-none touch-manipulation select-none"
+                  className="relative top-6 mx-auto flex h-40 w-40 sm:h-44 sm:w-44 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-gradient-to-b from-[#16663A] to-[#0E3F23] hover:!from-[#1A7544] hover:!to-[#10482A] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-none touch-manipulation select-none"
                 >
                   {/* Faint dot grid inside the capsule, like a map surface */}
                   <span
@@ -2559,7 +2559,7 @@ export default function CreateListing() {
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgba(15,23,42,0.08)_1px,transparent_1px)] bg-[length:12px_12px] opacity-60"
                   />
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-                    <p className="w-full px-2 font-chip text-sm sm:text-base font-bold text-white tracking-tight truncate text-center">
+                    <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
                       {mapLocation
                         ? ([mapLocation.city, mapLocation.state].filter(Boolean).join(', ') || mapLocation.formatted_address || `${mapLocation.latitude.toFixed(4)}, ${mapLocation.longitude.toFixed(4)}`)
                         : 'click here'}
