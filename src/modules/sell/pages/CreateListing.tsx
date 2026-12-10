@@ -2552,7 +2552,7 @@ export default function CreateListing() {
                 <button
                   type="button"
                   onClick={() => setMapPickerOpen(true)}
-                  className="relative top-6 mx-auto flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-[radial-gradient(circle_at_32%_26%,#2f78b4_0%,#1f5686_34%,#143c5f_68%,#0a2439_100%)] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-[inset_-8px_-10px_20px_rgba(4,20,36,0.50),inset_3px_3px_10px_rgba(0,0,0,0.15),0_10px_24px_-8px_rgba(6,20,35,0.45)] touch-manipulation select-none"
+                  className="relative top-2 mx-auto flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-[radial-gradient(circle_at_32%_26%,#2f78b4_0%,#1f5686_34%,#143c5f_68%,#0a2439_100%)] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-[inset_-8px_-10px_20px_rgba(4,20,36,0.50),inset_3px_3px_10px_rgba(0,0,0,0.15),0_10px_24px_-8px_rgba(6,20,35,0.45)] touch-manipulation select-none"
                 >
                   {/* Globe surface: the same sliding world map the home For Sale
                       globe uses, drifting inside the green disc. */}

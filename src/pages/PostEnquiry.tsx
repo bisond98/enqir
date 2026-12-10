@@ -5182,7 +5182,7 @@ const DEADLINE_STEP = 5;
                   {/* Step 3: Location — map-pin only; the search bar above
                       "Where do you want it?" was removed per request */}
                   {step === 3 && (
-                    <div ref={locationStepRef} className="max-w-xl mx-auto w-full space-y-3 pb-6 sm:pb-8">
+                    <div ref={locationStepRef} className="max-w-xl mx-auto w-full space-y-3 pb-2 sm:pb-3">
                       {/* Quiet guidance card — same two-part rhythm as the
                           Description tab. Plain markup, nothing to click. */}
                       <div className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -5205,7 +5205,7 @@ const DEADLINE_STEP = 5;
                       <button
                         type="button"
                         onClick={() => setMapPickerOpen(true)}
-                        className="relative top-6 mx-auto flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-[radial-gradient(circle_at_32%_26%,#2f78b4_0%,#1f5686_34%,#143c5f_68%,#0a2439_100%)] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-[inset_-8px_-10px_20px_rgba(4,20,36,0.50),inset_3px_3px_10px_rgba(0,0,0,0.15),0_10px_24px_-8px_rgba(6,20,35,0.45)] touch-manipulation select-none"
+                        className="relative top-2 mx-auto flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-[radial-gradient(circle_at_32%_26%,#2f78b4_0%,#1f5686_34%,#143c5f_68%,#0a2439_100%)] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-[inset_-8px_-10px_20px_rgba(4,20,36,0.50),inset_3px_3px_10px_rgba(0,0,0,0.15),0_10px_24px_-8px_rgba(6,20,35,0.45)] touch-manipulation select-none"
                       >
                         {/* Globe surface: the same sliding world map the home For Sale
                             globe uses, drifting inside the blue disc. */}
