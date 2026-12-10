@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import worldMapSvg from "@/assets/World_map_-_low_resolution.svg";
 import { MapLocationPickerLazy as MapLocationPicker } from "@/components/MapLocationPickerLazy";
 import type { MapLocationAddress } from "@/types/mapLocation";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -5204,26 +5205,30 @@ const DEADLINE_STEP = 5;
                       <button
                         type="button"
                         onClick={() => setMapPickerOpen(true)}
-                        className="relative top-6 w-full flex items-center gap-3 overflow-hidden !rounded-2xl !border-[1.5px] !border-black bg-gradient-to-b from-[#16663A] to-[#0E3F23] hover:!from-[#1A7544] hover:!to-[#10482A] px-4 py-3 transition-all !duration-150 shadow-none touch-manipulation select-none"
+                        className="relative top-6 mx-auto flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-[radial-gradient(circle_at_32%_26%,#2f78b4_0%,#1f5686_34%,#143c5f_68%,#0a2439_100%)] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-[inset_-8px_-10px_20px_rgba(4,20,36,0.50),inset_3px_3px_10px_rgba(0,0,0,0.15),0_10px_24px_-8px_rgba(6,20,35,0.45)] touch-manipulation select-none"
                       >
-                        {/* Faint dot grid inside the capsule, like a map surface */}
+                        {/* Globe surface: the same sliding world map the home For Sale
+                            globe uses, drifting inside the blue disc. */}
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgba(15,23,42,0.08)_1px,transparent_1px)] bg-[length:12px_12px] opacity-60"
+                          className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+                        >
+                          <span className="sale-globe-map opacity-55">
+                            <img loading="lazy" decoding="async" src={worldMapSvg} alt="" draggable={false} />
+                            <img loading="lazy" decoding="async" src={worldMapSvg} alt="" draggable={false} />
+                          </span>
+                        </span>
+                        {/* Sphere shading: soft dark rim, no white shine. */}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(0,0,0,0)_0%,rgba(3,14,26,0.10)_50%,rgba(2,10,20,0.34)_82%,rgba(1,6,12,0.50)_100%)]"
                         />
-                        <div className="relative z-10 w-9 h-9 rounded-full bg-[#B3121F] flex items-center justify-center flex-shrink-0">
-                          <MapPin className="h-4 w-4 text-white" />
-                        </div>
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-                          <p className="w-full px-2 font-chip text-xs sm:text-[13px] font-semibold text-white tracking-tight truncate text-center">
+                          <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
                             {mapLocation
                               ? ([mapLocation.city, mapLocation.state].filter(Boolean).join(', ') || mapLocation.formatted_address || `${mapLocation.latitude.toFixed(4)}, ${mapLocation.longitude.toFixed(4)}`)
                               : 'click here'}
                           </p>
-                        </div>
-                        {/* Globe counterpart on the right edge — same size as the red location circle */}
-                        <div className="relative z-10 ml-auto w-9 h-9 rounded-full bg-[#B3121F] flex items-center justify-center flex-shrink-0">
-                          <Globe className="h-4 w-4 text-white" />
                         </div>
                       </button>
 
@@ -5245,12 +5250,6 @@ const DEADLINE_STEP = 5;
                           window.setTimeout(() => revealNewPageTop(), 200);
                         }}
                       />
-                      {/* Rides with the button above (which is offset by the same
-                          amount) so the gap between them stays exactly as it was. */}
-                      <p className="relative top-6 flex items-center justify-center gap-1.5 pt-0.5 text-[9.5px] font-medium leading-tight text-slate-500">
-                        <Shield aria-hidden="true" className="h-3 w-3 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.2} />
-                        Only the area is shared — never your exact address.
-                      </p>
                     </div>
                   )}
 
