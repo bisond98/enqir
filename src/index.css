@@ -2834,6 +2834,13 @@ body {
 .sell-pills select:not([multiple]):hover {
   box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.16), 0 0 14px rgba(0, 0, 0, 0.11), 0 8px 18px rgba(0, 0, 0, 0.14) !important;
 }
+/* Sell form, Title tab: the dropdowns keep their pill shape, black edge and
+   round handle, but lose the soft depth — the tab reads flat. */
+.sell-pills.no-pill-shadow select:not([multiple]),
+.sell-pills.no-pill-shadow select:not([multiple]):hover {
+  box-shadow: none !important;
+}
+
 .sell-pills svg.lucide-chevron-down {
   box-sizing: content-box;
   width: 14px;

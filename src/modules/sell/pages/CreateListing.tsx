@@ -1434,7 +1434,7 @@ export default function CreateListing() {
             })()}
 
             {step === 1 && (
-              <div className="sell-pills relative flex flex-col space-y-2 max-w-lg mx-auto w-full">
+              <div className="sell-pills no-pill-shadow relative flex flex-col space-y-2 max-w-lg mx-auto w-full">
                 {/* Quiet guidance above the pickers — the same compact card as
                     the enquiry tabs. Decorative, nothing to click. */}
                 <div className="order-first relative top-1.5 rounded-2xl border border-slate-300 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
