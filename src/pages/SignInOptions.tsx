@@ -236,7 +236,7 @@ const SignInOptions = () => {
                 type="button"
                 onClick={() => navigate('/')}
                 aria-label="Go to the Enqir home screen"
-                className="relative text-8xl sm:text-9xl font-extrabold tracking-tight text-gray-950 inline-flex items-center justify-center px-8 sm:px-12 py-8 sm:py-10 select-none cursor-pointer bg-transparent border-0"
+                className="relative text-8xl sm:text-9xl font-extrabold tracking-tight text-gray-950 inline-flex items-center justify-center px-8 sm:px-12 py-8 sm:py-10 select-none cursor-pointer bg-transparent border-0 outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 shadow-none focus:shadow-none"
               >
                 {/* Painterly brush swash — a semi-transparent grey wash behind the wordmark,
                     strong enough to read against the page's white-to-grey gradient */}
