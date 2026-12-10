@@ -2551,26 +2551,19 @@ export default function CreateListing() {
                 <button
                   type="button"
                   onClick={() => setMapPickerOpen(true)}
-                  className="relative top-6 w-full flex items-center gap-3 overflow-hidden !rounded-2xl !border-[1.5px] !border-black bg-gradient-to-b from-[#16663A] to-[#0E3F23] hover:!from-[#1A7544] hover:!to-[#10482A] px-4 py-3 transition-all !duration-150 shadow-none touch-manipulation select-none"
+                  className="relative top-6 w-full flex items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-gradient-to-b from-[#16663A] to-[#0E3F23] hover:!from-[#1A7544] hover:!to-[#10482A] px-6 py-6 sm:py-7 transition-all !duration-150 shadow-none touch-manipulation select-none"
                 >
                   {/* Faint dot grid inside the capsule, like a map surface */}
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgba(15,23,42,0.08)_1px,transparent_1px)] bg-[length:12px_12px] opacity-60"
                   />
-                  <div className="relative z-10 w-9 h-9 rounded-full bg-[#B3121F] flex items-center justify-center flex-shrink-0">
-                    <MapPin className="h-4 w-4 text-white" />
-                  </div>
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-                    <p className="w-full px-2 font-chip text-xs sm:text-[13px] font-semibold text-white tracking-tight truncate text-center">
+                    <p className="w-full px-2 font-chip text-sm sm:text-base font-bold text-white tracking-tight truncate text-center">
                       {mapLocation
                         ? ([mapLocation.city, mapLocation.state].filter(Boolean).join(', ') || mapLocation.formatted_address || `${mapLocation.latitude.toFixed(4)}, ${mapLocation.longitude.toFixed(4)}`)
                         : 'click here'}
                     </p>
-                  </div>
-                  {/* Globe counterpart on the right edge — same size as the red location circle */}
-                  <div className="relative z-10 ml-auto w-9 h-9 rounded-full bg-[#B3121F] flex items-center justify-center flex-shrink-0">
-                    <Globe className="h-4 w-4 text-white" />
                   </div>
                 </button>
 
