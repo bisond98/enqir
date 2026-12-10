@@ -3137,6 +3137,17 @@ body {
   border-color: #1d4ed8 !important;
 }
 
+/* Sell form, Title tab: the dropdowns carry no border at all — picked or empty.
+   The black handle and the graded fill alone mark the field. */
+.sell-form-card .sell-pills.no-pill-shadow select:not([multiple]),
+.sell-form-card .sell-pills.no-pill-shadow select:not([multiple]):hover,
+.sell-form-card .sell-pills.no-pill-shadow select:not([multiple]):focus,
+.sell-form-card .sell-pills.no-pill-shadow select:not([multiple]):focus-visible {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
 .sell-form-card select:not([multiple]):focus,
 .sell-form-card select:not([multiple]):focus-visible {
   outline: none !important;
