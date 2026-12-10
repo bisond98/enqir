@@ -122,18 +122,20 @@ export default function SellShell({
               >
                 <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </Button>
-              {/* Keeps the size the category chip had inside the card: same 10px
-                  black-weight uppercase type, just sitting in the header. */}
-              {headerBadge && (
-                <div className="absolute right-2 top-2 sm:right-4 sm:top-4 z-50 inline-flex max-w-[52%] items-center truncate rounded-full border border-white/25 bg-red-900 px-2.5 py-1 text-[10px] sm:text-[11px] font-black uppercase leading-tight tracking-wide text-white">
-                  {headerBadge}
-                </div>
-              )}
               <div className="max-w-4xl mx-auto px-4 sm:px-4 lg:px-8 relative z-10 flex w-full items-center justify-center min-h-[117px] sm:min-h-[44px]">
                 <div className="relative w-full max-w-[340px] min-w-0 flex-1 text-left">
-                  <h1 className="text-[clamp(20px,5.6vw,23px)] font-bold leading-[1.15] tracking-[-0.02em] text-white dashboard-header-no-emoji min-w-0">
-                    {headerTitle}
-                  </h1>
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <h1 className="text-[clamp(20px,5.6vw,23px)] font-bold leading-[1.15] tracking-[-0.02em] text-white dashboard-header-no-emoji min-w-0">
+                      {headerTitle}
+                    </h1>
+                    {/* Picked categories ride right beside the step title as a
+                        small dark red chip, so the step name stays the anchor. */}
+                    {headerBadge && (
+                      <span className="shrink-0 max-w-[45%] truncate rounded-full border border-white/25 bg-red-900 px-1.5 py-[2px] text-[8px] sm:text-[9px] font-black uppercase leading-tight tracking-wide text-white">
+                        {headerBadge}
+                      </span>
+                    )}
+                  </div>
                   {headerSubtitle && (
                     <p className="mt-1.5 whitespace-nowrap text-[8.5px] sm:text-[11px] font-normal leading-4 tracking-[-0.01em] text-white/65">
                       {headerSubtitle}
