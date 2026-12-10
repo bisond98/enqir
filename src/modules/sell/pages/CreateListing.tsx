@@ -31,6 +31,7 @@ import { getSneakerBrandLogoUrl } from '@/lib/sneakerBrandLogos';
 import { getCarBrandLogoUrl, getBikeBrandLogoUrl } from '@/lib/carBrandLogos';
 import type { ListingCondition, ListingPriceType } from '../types';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import worldMapSvg from '@/assets/World_map_-_low_resolution.svg';
 import { MapLocationPickerLazy as MapLocationPicker } from '@/components/MapLocationPickerLazy';
 import type { MapLocationAddress } from '@/types/mapLocation';
 import { LogIn, UserPlus } from 'lucide-react';
@@ -2553,11 +2554,17 @@ export default function CreateListing() {
                   onClick={() => setMapPickerOpen(true)}
                   className="relative top-6 mx-auto flex h-40 w-40 sm:h-44 sm:w-44 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-gradient-to-b from-[#16663A] to-[#0E3F23] hover:!from-[#1A7544] hover:!to-[#10482A] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-none touch-manipulation select-none"
                 >
-                  {/* Faint dot grid inside the capsule, like a map surface */}
+                  {/* Globe surface: the same sliding world map the home For Sale
+                      globe uses, drifting inside the green disc. */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgba(15,23,42,0.08)_1px,transparent_1px)] bg-[length:12px_12px] opacity-60"
-                  />
+                    className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+                  >
+                    <span className="sale-globe-map opacity-35">
+                      <img loading="lazy" decoding="async" src={worldMapSvg} alt="" draggable={false} />
+                      <img loading="lazy" decoding="async" src={worldMapSvg} alt="" draggable={false} />
+                    </span>
+                  </span>
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
                     <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
                       {mapLocation
