@@ -2552,7 +2552,7 @@ export default function CreateListing() {
                 <button
                   type="button"
                   onClick={() => setMapPickerOpen(true)}
-                  className="relative top-6 mx-auto flex h-40 w-40 sm:h-44 sm:w-44 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-gradient-to-b from-[#16663A] to-[#0E3F23] hover:!from-[#1A7544] hover:!to-[#10482A] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-none touch-manipulation select-none"
+                  className="relative top-6 mx-auto flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-[radial-gradient(circle_at_32%_26%,#2f78b4_0%,#1f5686_34%,#143c5f_68%,#0a2439_100%)] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-[inset_-8px_-10px_20px_rgba(4,20,36,0.50),inset_3px_3px_10px_rgba(0,0,0,0.15),0_10px_24px_-8px_rgba(6,20,35,0.45)] touch-manipulation select-none"
                 >
                   {/* Globe surface: the same sliding world map the home For Sale
                       globe uses, drifting inside the green disc. */}
@@ -2560,11 +2560,17 @@ export default function CreateListing() {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
                   >
-                    <span className="sale-globe-map opacity-35">
+                    <span className="sale-globe-map opacity-55">
                       <img loading="lazy" decoding="async" src={worldMapSvg} alt="" draggable={false} />
                       <img loading="lazy" decoding="async" src={worldMapSvg} alt="" draggable={false} />
                     </span>
                   </span>
+                  {/* Sphere shading: dark rim at the bottom right, soft light at
+                      the top left, so the disc reads as a round globe. */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(0,0,0,0)_0%,rgba(3,14,26,0.10)_50%,rgba(2,10,20,0.34)_82%,rgba(1,6,12,0.50)_100%)]"
+                  />
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
                     <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
                       {mapLocation
