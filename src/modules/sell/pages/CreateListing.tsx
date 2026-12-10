@@ -2586,10 +2586,6 @@ export default function CreateListing() {
                     window.setTimeout(() => revealNewPageTop(), 150);
                   }}
                 />
-                <p className="flex items-center justify-center gap-1.5 pt-0.5 text-[9.5px] font-medium leading-tight text-slate-500">
-                  <ShieldCheck aria-hidden="true" className="h-3 w-3 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.2} />
-                  Only the area is shared — never your exact address.
-                </p>
               </div>
             )}
 
