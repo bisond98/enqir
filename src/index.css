@@ -2983,7 +2983,7 @@ body {
 /* Sell form, Description tab: the box is a closed card as well, so it keeps all
    four edges while typing instead of losing its bottom line. */
 .sell-form-card #listing-desc {
-  border: 2px solid #0f172a !important;
+  border: 1.5px solid #0f172a !important;
 }
 .sell-form-card #listing-desc:hover:not(:focus) {
   border-color: #000 !important;
@@ -2993,7 +2993,7 @@ body {
    borders while typing — the open-bottom rule above otherwise hid its bottom
    edge on focus. */
 .enq-form #enquiry-desc {
-  border: 3px solid #000 !important;
+  border: 1.5px solid #000 !important;
 }
 .enq-form #enquiry-desc:focus,
 .enq-form #enquiry-desc:focus-visible {
