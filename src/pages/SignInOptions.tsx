@@ -302,7 +302,7 @@ const SignInOptions = () => {
           {/* Mobile */}
           <button
             onClick={() => navigate('/signin/mobile', { state: (location.state as any) || undefined })}
-            className="w-full h-14 sm:h-16 min-h-[52px] flex items-center justify-center gap-3 border border-slate-300 bg-gradient-to-b from-blue-500 to-blue-700 text-white font-bold text-base sm:text-lg rounded-xl shadow-[0_4px_0_0_rgba(0,0,0,0.18),0_6px_12px_rgba(0,0,0,0.10)] hover:shadow-[0_5px_0_0_rgba(0,0,0,0.18),0_8px_16px_rgba(0,0,0,0.12)] hover:translate-y-[-1px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.18),0_3px_6px_rgba(0,0,0,0.10)] active:translate-y-[2px] transition-all duration-200 transform cursor-pointer"
+            className="w-full h-14 sm:h-16 min-h-[52px] flex items-center justify-center gap-3 border border-slate-300 bg-gradient-to-b from-blue-500 to-blue-700 text-white font-bold text-base sm:text-lg rounded-xl hover:translate-y-[-1px] active:translate-y-[2px] transition-all duration-200 transform cursor-pointer"
           >
             <MobileIcon />
             Continue with Mobile
@@ -311,7 +311,7 @@ const SignInOptions = () => {
           {/* Email */}
           <button
             onClick={() => navigate('/signin/email', { state: (location.state as any) || undefined })}
-            className="w-full h-14 sm:h-16 min-h-[52px] flex items-center justify-center gap-3 border border-slate-300 bg-gradient-to-b from-white to-slate-100 text-gray-900 font-bold text-base sm:text-lg rounded-xl shadow-[0_4px_0_0_rgba(0,0,0,0.12),0_6px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_5px_0_0_rgba(0,0,0,0.12),0_8px_16px_rgba(0,0,0,0.10)] hover:translate-y-[-1px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.12),0_3px_6px_rgba(0,0,0,0.08)] active:translate-y-[2px] transition-all duration-200 transform cursor-pointer"
+            className="w-full h-14 sm:h-16 min-h-[52px] flex items-center justify-center gap-3 border border-slate-300 bg-gradient-to-b from-white to-slate-100 text-gray-900 font-bold text-base sm:text-lg rounded-xl hover:translate-y-[-1px] active:translate-y-[2px] transition-all duration-200 transform cursor-pointer"
           >
             <MailIcon />
             Continue with Email
@@ -320,7 +320,7 @@ const SignInOptions = () => {
           {/* Google */}
           <button
             onClick={handleGoogle}
-            className="w-full h-14 sm:h-16 min-h-[52px] flex items-center justify-center gap-3 border border-slate-300 bg-gradient-to-b from-white to-slate-100 text-gray-900 font-bold text-base sm:text-lg rounded-xl shadow-[0_4px_0_0_rgba(0,0,0,0.12),0_6px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_5px_0_0_rgba(0,0,0,0.12),0_8px_16px_rgba(0,0,0,0.10)] hover:translate-y-[-1px] active:shadow-[0_2px_0_0_rgba(0,0,0,0.12),0_3px_6px_rgba(0,0,0,0.08)] active:translate-y-[2px] transition-all duration-200 transform cursor-pointer"
+            className="w-full h-14 sm:h-16 min-h-[52px] flex items-center justify-center gap-3 border border-slate-300 bg-gradient-to-b from-white to-slate-100 text-gray-900 font-bold text-base sm:text-lg rounded-xl hover:translate-y-[-1px] active:translate-y-[2px] transition-all duration-200 transform cursor-pointer"
           >
             <GoogleIcon />
             Continue with Google
