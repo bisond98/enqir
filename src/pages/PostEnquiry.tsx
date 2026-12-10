@@ -4624,7 +4624,7 @@ const DEADLINE_STEP = 5;
                                       value={vehicleDetails.transmission}
                                       onChange={(e) => setVehicleDetails(v => ({ ...v, transmission: e.target.value }))}
                                       aria-label="Transmission"
-                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${vehicleDetails.transmission ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-[#9ca3af] !bg-none !border-[#9ca3af]'} ${!vehicleDetails.transmission ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs !font-bold !text-white'}`}
+                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${vehicleDetails.transmission ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'} ${!vehicleDetails.transmission ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs !font-bold !text-white'}`}
                                     >
                                       <option value="">Transmission</option>
                                       {['Manual', 'Automatic'].map((t) => (
@@ -4633,10 +4633,10 @@ const DEADLINE_STEP = 5;
                                     </select>
                                     {!vehicleDetails.transmission && (
                                       <span className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center pr-6">
-                                        <GearShifterIcon className={`h-5 w-5 ${vehicleDetails.transmission ? 'text-white' : 'text-black'}`} />
+                                        <GearShifterIcon className={`h-5 w-5 text-white`} />
                                       </span>
                                     )}
-                                    <ChevronDown className={`pointer-events-none absolute right-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 ${vehicleDetails.transmission || vehicleDetails.fuelType ? 'text-white' : 'text-black'}`} strokeWidth={2.5} />
+                                    <ChevronDown className={`pointer-events-none absolute right-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-white`} strokeWidth={2.5} />
                                   </div>
                                   <div className="h-3">
                                   </div>
@@ -4648,7 +4648,7 @@ const DEADLINE_STEP = 5;
                                       value={vehicleDetails.fuelType}
                                       onChange={(e) => setVehicleDetails(v => ({ ...v, fuelType: e.target.value }))}
                                       aria-label="Fuel type"
-                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${vehicleDetails.fuelType ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-[#9ca3af] !bg-none !border-[#9ca3af]'} ${!vehicleDetails.fuelType ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs !font-bold !text-white'}`}
+                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${vehicleDetails.fuelType ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'} ${!vehicleDetails.fuelType ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs !font-bold !text-white'}`}
                                     >
                                       <option value="">Fuel</option>
                                       {['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid', 'LPG'].map((f) => (
@@ -4657,10 +4657,10 @@ const DEADLINE_STEP = 5;
                                     </select>
                                     {!vehicleDetails.fuelType && (
                                       <span className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center pr-6">
-                                        <Fuel className={`h-5 w-5 ${vehicleDetails.fuelType ? 'text-white' : 'text-black'}`} strokeWidth={2.25} aria-hidden="true" />
+                                        <Fuel className={`h-5 w-5 text-white`} strokeWidth={2.25} aria-hidden="true" />
                                       </span>
                                     )}
-                                    <ChevronDown className={`pointer-events-none absolute right-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 ${vehicleDetails.transmission || vehicleDetails.fuelType ? 'text-white' : 'text-black'}`} strokeWidth={2.5} />
+                                    <ChevronDown className={`pointer-events-none absolute right-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-white`} strokeWidth={2.5} />
                                   </div>
                                   <div className="h-3">
                                   </div>
