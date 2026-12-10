@@ -3486,3 +3486,16 @@ video.poster-cycle::-webkit-media-controls-overlay-play-button {
 .mobile-app-header button[aria-current="page"] {
   background-color: transparent !important;
 }
+
+/* Both forms: every dropdown is flat in every tab — no depth in any state.
+   Shape, colour, border and the black handle stay exactly as they are. */
+.enq-form select:not([multiple]),
+.enq-form select:not([multiple]):hover,
+.enq-form select:not([multiple]):focus,
+.enq-form select:not([multiple]):focus-visible,
+.sell-form-card select:not([multiple]),
+.sell-form-card select:not([multiple]):hover,
+.sell-form-card select:not([multiple]):focus,
+.sell-form-card select:not([multiple]):focus-visible {
+  box-shadow: none !important;
+}
