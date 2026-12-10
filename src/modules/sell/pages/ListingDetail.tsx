@@ -1471,10 +1471,11 @@ export default function ListingDetail() {
                         type="button"
                         onClick={handleCallClick}
                         disabled={callingPayment}
-                        className="relative w-full !h-14 !text-lg !font-black !bg-blue-600 hover:!bg-blue-700 !text-white !rounded-2xl !border-[0.5px] !border-black !shadow-none active:!shadow-none !transition-colors !duration-150 disabled:!opacity-50 touch-manipulation select-none flex items-center justify-center"
+                        aria-label={callingPayment ? 'Opening payment' : 'Call Seller'}
+                        title={callingPayment ? 'Opening payment…' : 'Call Seller'}
+                        className="relative !h-14 !w-14 !p-0 !bg-blue-600 hover:!bg-blue-700 !text-white !rounded-full !border-[0.5px] !border-black !shadow-none active:!shadow-none !transition-colors !duration-150 disabled:!opacity-50 touch-manipulation select-none flex items-center justify-center"
                       >
-                        <Phone className="h-4 w-4 text-white mr-2" />
-                        <span>{callingPayment ? 'Opening payment…' : 'Call Seller'}</span>
+                        <Phone className="h-5 w-5 text-white" />
                       </button>
                     ) : null}
                   />
@@ -1607,6 +1608,15 @@ function MessageSellerInline({
   recordingTime, fileInputRef, handleFileAttach, removeAttachedFile,
   sending, user, submitResponse, navigate, listingId, callButton, formatRecordingTime,
 }: any) {
+  // On a phone the card lifts out of the page and pins above the bottom nav
+  // once the buyer starts to scroll. At the top it stays in place.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   return (
     <div className="-mt-16 sm:-mt-20 space-y-4">
       {/* Divider — tiny app icons, hidden from view (invisible) so the layout keeps its spacing */}
@@ -1623,37 +1633,22 @@ function MessageSellerInline({
           ))
         )}
       </div>
-      {/* Inputs & content stay inset from the card borders */}
-      <div className="space-y-5">
-      <div className="text-center mb-1 sm:mb-2">
-        <h3 className="text-5xl sm:text-7xl lg:text-8xl xl:text-9xl font-black tracking-tighter leading-none font-heading drop-shadow-2xl text-black">
-          <span className="flex items-center justify-center gap-2 sm:gap-3">
-            <span className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full border-2 border-black bg-black shrink-0"><Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" strokeWidth={2.5} /></span>
-            <span className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full border-2 border-black bg-black shrink-0"><MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" strokeWidth={2.5} /></span>
-            {/* Connect / Seller stack left-aligned, so the C and the S line up */}
-            <span className="flex flex-col items-start text-left">
-              <span>Connect</span>
-              <span>Seller</span>
-            </span>
+      {/* Inputs, message box and call button sit inside one padded block, so
+          none of them touch the card borders. */}
+      {/* Same soft card as the Description tile above it. */}
+      <div className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] border border-[#E0E7F0] bg-white transition-shadow duration-200 ${scrolled ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px] max-lg:shadow-[0_10px_30px_rgba(20,40,80,0.18)]' : 'shadow-[0_4px_12px_rgba(20,40,80,0.06)]'}`}>
+      <div className="text-left mb-1 sm:mb-2">
+        <h3 className="text-xs sm:text-sm lg:text-base font-bold tracking-tight leading-none font-heading text-black">
+          <span className="flex items-center justify-start gap-1.5 sm:gap-2 whitespace-nowrap">
+            <span className="inline-flex items-center justify-center w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 border-blue-700 bg-blue-600 shrink-0"><Phone className="w-2 h-2 text-white" strokeWidth={2.5} /></span>
+            <span className="inline-flex items-center justify-center w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 border-emerald-700 bg-emerald-600 shrink-0"><MessageSquare className="w-2 h-2 text-white" strokeWidth={2.5} /></span>
+            <span>Connect Seller</span>
           </span>
         </h3>
       </div>
       <div>
-        <Label className="text-[7px] font-semibold text-gray-500 uppercase mb-1.5 block">Your Price (optional)</Label>
-        <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-500 z-10">₹</span>
-          <Input
-            value={offeredPrice ? Number(offeredPrice).toLocaleString("en-IN") : ""}
-            maxLength={13}
-            onChange={(e) => setOfferedPrice(e.target.value.replace(/[^0-9]/g, ""))}
-            placeholder="e.g., 15,000"
-            inputMode="numeric"
-            className="rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full text-base font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 min-touch pl-7 pr-4 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900"
-          />
-        </div>
-      </div>
-      <div>
-        <Label className="text-[7px] font-semibold text-gray-500 uppercase mb-1.5 mt-4 block">Chat with Seller</Label>
+        {/* Label removed from view but kept in place, so the box does not move up. */}
+        <Label className="invisible text-[7px] font-semibold text-gray-500 uppercase mb-1 mt-2 block" aria-hidden="true">Chat with Seller</Label>
         <div className="relative">
           <Textarea
             value={message}
@@ -1661,7 +1656,7 @@ function MessageSellerInline({
             placeholder="Write your message to the seller…"
             maxLength={250}
             rows={3}
-            className="text-sm rounded-[12px] min-h-[110px] w-full font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 min-touch pr-20 touch-manipulation p-3 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900 resize-none"
+            className="text-sm rounded-[12px] min-h-[92px] w-full font-medium bg-gray-200 border-0 border-none shadow-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:bg-gray-200 transition-colors duration-200 min-touch pr-20 touch-manipulation p-3 placeholder:text-gray-500 placeholder:font-semibold placeholder:text-[11px] text-slate-900 resize-none"
           />
           {/* Voice & Attach icons — right side */}
           <div className="absolute right-2 bottom-2 flex items-center gap-1">
@@ -1742,19 +1737,20 @@ function MessageSellerInline({
           </div>
         )}
       </div>
-      <Button
-        variant="outline"
-        className="relative w-full !h-14 !text-lg !font-black !bg-emerald-700 hover:!bg-emerald-800 !text-white !rounded-xl !border-0 !relative !overflow-hidden transition-all !duration-200 !shadow-none hover:!shadow-none active:!shadow-none disabled:!opacity-50 disabled:!cursor-not-allowed disabled:!translate-y-0 touch-manipulation select-none flex items-center justify-center"
-        onClick={() => { if (user) { submitResponse(); } else { sessionStorage.setItem('returnAfterSignIn', window.location.pathname + '#message-seller'); navigate('/signin'); } }}
-        disabled={sending}
-      >
-        <span className="relative z-10 inline-flex items-center justify-center gap-2">
-          <Send className="h-4 w-4 relative z-10" />
-          <span className="relative z-10">{user ? (sending ? 'Sending…' : 'Message') : 'Sign in to message'}</span>
-        </span>
-      </Button>
-      {/* Call Seller — below the message button */}
-      {callButton}
+      {/* Call on the left, message on the right — both round, icon only */}
+      <div className="flex items-center justify-center gap-6">
+        {callButton}
+        <Button
+          variant="outline"
+          aria-label={user ? (sending ? 'Sending message' : 'Send message') : 'Sign in to message'}
+          title={user ? (sending ? 'Sending…' : 'Message') : 'Sign in to message'}
+          className="relative !h-14 !w-14 !p-0 !bg-emerald-700 hover:!bg-emerald-800 !text-white !rounded-full !border-0 !overflow-hidden transition-all !duration-200 !shadow-none hover:!shadow-none active:!shadow-none disabled:!opacity-50 disabled:!cursor-not-allowed disabled:!translate-y-0 touch-manipulation select-none flex items-center justify-center"
+          onClick={() => { if (user) { submitResponse(); } else { sessionStorage.setItem('returnAfterSignIn', window.location.pathname + '#message-seller'); navigate('/signin'); } }}
+          disabled={sending}
+        >
+          <Send className="h-5 w-5 relative z-10" />
+        </Button>
+      </div>
       </div>
     </div>
   );
