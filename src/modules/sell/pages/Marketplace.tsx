@@ -1255,6 +1255,11 @@ export default function Marketplace() {
                         FOR {l.details.listingFor.toUpperCase()}
                       </span>
                     )}
+                    {l.details?.listingType === 'For Rent' && (
+                      <span className="text-[8px] font-black text-white bg-emerald-600 !rounded-2xl px-2 py-0.5 flex-shrink-0">
+                        FOR RENT
+                      </span>
+                    )}
                     <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-1.5 py-0.5 inline-flex items-center gap-0.5 max-w-full overflow-hidden">
                       <MapPin className="h-1.5 w-1.5 text-red-500 flex-shrink-0" /><span className="truncate">{l.location && l.location.length > 15 ? l.location.slice(0, 15) + '...' : l.location}</span>
                     </span>

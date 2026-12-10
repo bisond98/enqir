@@ -72,10 +72,10 @@ function GearLeverGlyph({ className = '' }: { className?: string }) {
 
 /** Overview-strip glyph, chosen from the spec it labels (no new data). */
 function OverviewGlyph({ label }: { label: string }) {
-  const cls = 'h-[14px] w-[14px] text-black';
+  const cls = 'h-[14px] w-[14px] text-white';
   switch (label) {
     case 'Year': return <CalendarDays className={cls} strokeWidth={1.9} />;
-    case 'Transmission': return <GearLeverGlyph className="h-[14px] w-[14px] text-black" />;
+    case 'Transmission': return <GearLeverGlyph className="h-[14px] w-[14px] text-white" />;
     case 'KM Driven': return <Gauge className={cls} strokeWidth={1.9} />;
     case 'BHK':
     case 'Area': return <Home className={cls} strokeWidth={1.9} />;
@@ -836,7 +836,7 @@ export default function ListingDetail() {
     const expired = !!listing && (deadlinePassed || listing.status === 'expired');
     return (
       <SellShell title="For Sale" hidePanel compactHeader enquirySizedHeader hideQuickNav>
-        <Card className="border-0 rounded-2xl bg-white transition-all duration-300 !shadow-[0_-2px_0_0_rgba(17,24,39,0.07),-2px_0_0_0_rgba(17,24,39,0.09),2px_0_0_0_rgba(17,24,39,0.09),0_2px_0_0_rgba(17,24,39,0.15),0_6px_12px_-6px_rgba(17,24,39,0.18)] hover:-translate-y-[2px] hover:!shadow-[0_-2px_0_0_rgba(17,24,39,0.09),-2px_0_0_0_rgba(17,24,39,0.12),2px_0_0_0_rgba(17,24,39,0.12),0_3px_0_0_rgba(17,24,39,0.18),0_10px_18px_-8px_rgba(17,24,39,0.24)]">
+        <Card className="border-0 rounded-2xl bg-[#FBF3E2] transition-all duration-300 !shadow-[0_-2px_0_0_rgba(17,24,39,0.07),-2px_0_0_0_rgba(17,24,39,0.09),2px_0_0_0_rgba(17,24,39,0.09),0_2px_0_0_rgba(17,24,39,0.15),0_6px_12px_-6px_rgba(17,24,39,0.18)] hover:-translate-y-[2px] hover:!shadow-[0_-2px_0_0_rgba(17,24,39,0.09),-2px_0_0_0_rgba(17,24,39,0.12),2px_0_0_0_rgba(17,24,39,0.12),0_3px_0_0_rgba(17,24,39,0.18),0_10px_18px_-8px_rgba(17,24,39,0.24)]">
           <CardContent className="py-16 text-center">
             <p className="text-sm font-semibold text-gray-700">
               {expired
@@ -1022,7 +1022,7 @@ export default function ListingDetail() {
               {/* Single-photo listings get the counter here; with a strip, each
                   thumbnail carries its own n/total label. */}
               {listing.images.length === 1 && (
-                <span className="ml-auto shrink-0 rounded-full bg-[#F3F6FB] px-2.5 py-1 text-[11px] font-bold leading-none tabular-nums text-[#0B1730] ring-1 ring-inset ring-[#E5EAF2]">
+                <span className="ml-auto shrink-0 rounded-full border border-black/25 bg-[#F7FAFC] px-2.5 py-1 text-[11px] font-bold leading-none tabular-nums text-[#0B1730]">
                   1 / 1
                 </span>
               )}
@@ -1100,7 +1100,7 @@ export default function ListingDetail() {
                     {types.map((t) => (
                       <span
                         key={t}
-                        className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F3F6FB] px-2.5 py-1 text-[11px] font-semibold text-[#3B4A63]"
+                        className="inline-flex items-center rounded-full border border-black/25 bg-[#F7FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#3B4A63]"
                       >
                         {t}
                       </span>
@@ -1143,11 +1143,11 @@ export default function ListingDetail() {
               if (picked.length === 0) return null;
               return (
                 <div
-                  className={`mt-3 grid ${picked.length === 1 ? 'grid-cols-1' : picked.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-[#DCE4F0] rounded-[16px] bg-[#EEF2F8] px-1.5 py-1`}
+                  className={`mt-3 grid ${picked.length === 1 ? 'grid-cols-1' : picked.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-[#D8E0EA] rounded-[16px] bg-[#E6EBF2] px-1.5 py-1`}
                 >
                   {picked.map((item) => (
                     <div key={item.label} className="flex flex-col items-center gap-0.5 px-1 text-center">
-                      <span className="mx-auto mb-0.5 grid h-[19px] w-[19px] place-items-center rounded-full bg-white text-black ring-1 ring-inset ring-black">
+                      <span className="mx-auto mb-0.5 grid h-[19px] w-[19px] place-items-center rounded-full bg-black text-white">
                         <OverviewGlyph label={item.label} />
                       </span>
                       <p className="max-w-full truncate text-[11px] font-semibold leading-tight text-[#080D19]">
@@ -1256,7 +1256,7 @@ export default function ListingDetail() {
                   {cards.map((card) => (
                     <div
                       key={card.key}
-                      className="flex min-h-[50px] items-center gap-2 rounded-[16px] border border-[#E5EAF2] bg-white px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
+                      className="flex min-h-[50px] items-center gap-2 rounded-[16px] border border-black/25 bg-[#F7FAFC] px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
                     >
                       <span
                         className={`grid shrink-0 place-items-center rounded-full ${card.brandLogo ? 'h-9 w-9 bg-white ring-1 ring-inset ring-[#E5EAF2]' : 'h-6 w-6 bg-[#DC2626] text-white'}`}
@@ -1285,7 +1285,7 @@ export default function ListingDetail() {
                 {listing.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center rounded-full bg-[#F3F6FB] px-2.5 py-1 text-[11px] font-semibold text-[#3B4A63] ring-1 ring-inset ring-[#E5EAF2]"
+                    className="inline-flex items-center rounded-full border border-black/25 bg-[#F7FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#3B4A63]"
                   >
                     {tag}
                   </span>
@@ -1295,7 +1295,7 @@ export default function ListingDetail() {
 
             {/* Description — the whole story, with Show More only when it's long */}
             {listing.description && (
-              <div className="mt-3 flex min-h-[170px] flex-col justify-center rounded-[24px] border border-[#E0E7F0] bg-white p-5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+              <div className="mt-3 flex min-h-[170px] flex-col justify-center rounded-[24px] border border-black/25 bg-[#F7FAFC] p-5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                 <div className="flex items-center gap-3">
                   <FileText className="h-[22px] w-[22px] shrink-0 text-[#0B1730]" strokeWidth={2} />
                   <h3 className="min-w-0 truncate font-jakarta text-[15px] font-extrabold leading-tight tracking-[-0.01em] text-[#080D19]">
@@ -1618,8 +1618,6 @@ function MessageSellerInline({
   // On a phone the card floats above the bottom nav while its own place is off
   // screen, and sits back in the page when the buyer scrolls to that place.
   const [scrolled, setScrolled] = useState(false);
-  // Swipe the floating card down and no pop-up shows again until a refresh.
-  const [dismissed, setDismissed] = useState(false);
   // True while the card's own slot is on screen, so the card sits in the page
   // instead of floating. The slot marker keeps the place measurable even when
   // the card itself is pinned.
@@ -1632,8 +1630,6 @@ function MessageSellerInline({
   // Plays the slide-in once when the card lands back in its place.
   const [backAnim, setBackAnim] = useState(false);
   const prevInSlot = useRef(false);
-  const [drag, setDrag] = useState({ y: 0, active: false });
-  const touchStartY = useRef(0);
   // Long press on the play button asks before deleting the recorded note.
   const [showDeleteVoice, setShowDeleteVoice] = useState(false);
   const holdTimer = useRef<number | null>(null);
@@ -1680,22 +1676,7 @@ function MessageSellerInline({
       window.removeEventListener('resize', update);
     };
   }, []);
-  const pinned = scrolled && !dismissed && !inSlot;
-  const onCardTouchStart = (e: React.TouchEvent) => {
-    if (!pinned || window.innerWidth >= 1024) return;
-    touchStartY.current = e.touches[0].clientY;
-    setDrag({ y: 0, active: true });
-  };
-  const onCardTouchMove = (e: React.TouchEvent) => {
-    if (!drag.active) return;
-    const dy = Math.max(0, e.touches[0].clientY - touchStartY.current);
-    setDrag({ y: dy, active: true });
-  };
-  const onCardTouchEnd = () => {
-    if (!drag.active) return;
-    if (drag.y > 110) setDismissed(true);
-    setDrag({ y: 0, active: false });
-  };
+  const pinned = scrolled && !inSlot;
   // Without a call button the chat box shrinks and sits beside the message
   // button, so the card keeps one row instead of two.
   const hasCall = Boolean(callButton);
@@ -1724,11 +1705,7 @@ function MessageSellerInline({
       {/* Same soft card as the Description tile above it. */}
       <div
         ref={cardRef}
-        onTouchStart={onCardTouchStart}
-        onTouchMove={onCardTouchMove}
-        onTouchEnd={onCardTouchEnd}
-        style={pinned ? { transform: drag.y ? `translate3d(0, ${drag.y}px, 0)` : undefined, animation: drag.active ? 'none' : undefined, transition: drag.active ? 'none' : 'transform 280ms cubic-bezier(0.16, 1, 0.3, 1)' } : undefined}
-        className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] border border-[#8C9AAD] bg-white transition-shadow duration-200 ${pinned ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px] max-lg:shadow-[0_10px_30px_rgba(20,40,80,0.18)]' : `shadow-[0_4px_12px_rgba(20,40,80,0.06)] ${backAnim ? 'connect-footer-back' : ''}`}`}>
+        className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] border border-black bg-white transition-shadow duration-200 ${pinned ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px] max-lg:shadow-[0_10px_30px_rgba(20,40,80,0.18)]' : `shadow-[0_4px_12px_rgba(20,40,80,0.06)] ${backAnim ? 'connect-footer-back' : ''}`}`}>
       <div className="text-left mb-1 sm:mb-2">
         <h3 className="text-xs sm:text-sm lg:text-base font-bold tracking-tight leading-none font-heading text-black">
           <span className="flex items-center justify-start gap-1.5 sm:gap-2 whitespace-nowrap">
