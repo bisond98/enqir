@@ -161,6 +161,24 @@ export default function ListingDetail() {
   const [saved, setSaved] = useState(false);
   // "Show More / Show Less" for the description card (display only).
   const [descOpen, setDescOpen] = useState(false);
+  // Title fit: one line keeps its size; two or more lines shrink it. The width is
+  // measured with a hidden copy at the BASE size, so the smaller size can never
+  // feed back into the measurement and flip back and forth.
+  const [titleLines, setTitleLines] = useState(1);
+  const titleMeasureRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = titleMeasureRef.current;
+    if (!el) return;
+    const measure = () => {
+      const cs = window.getComputedStyle(el);
+      const lineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.12;
+      setTitleLines(Math.max(1, Math.round(el.offsetHeight / lineHeight)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [listing?.title, listing?.category]);
 
   // Overflow (⋯) menu — holds Save & Flag; opened from the header and the card
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
@@ -901,8 +919,7 @@ export default function ListingDetail() {
         />
       )}
       {/* Marketplace header — navy band, back, enqir.in logo, share & save */}
-      <div className="relative overflow-hidden bg-[#050A14] px-4 pb-14 pt-[calc(env(safe-area-inset-top)+10px)]">
-        <div className="pointer-events-none absolute -right-12 -top-20 h-44 w-44 rounded-full bg-[#0C1833] opacity-80" aria-hidden="true" />
+      <div className="relative overflow-hidden bg-black px-4 pb-14 pt-[calc(env(safe-area-inset-top)+10px)]">
         <div className="relative z-10 flex items-center justify-between">
           <button
             type="button"
@@ -1037,9 +1054,20 @@ export default function ListingDetail() {
             <div className="relative w-full">
 
               <div className="mt-1 flex items-start gap-3">
-                <div className="min-w-0 flex-1">
+                <div className="relative min-w-0 flex-1">
+                  {/* Hidden copy at the base size: measures the real line count. */}
+                  <span
+                    ref={titleMeasureRef}
+                    aria-hidden="true"
+                    className="pointer-events-none invisible absolute inset-x-0 top-0 pl-5 text-[28px] font-bold leading-[1.12] tracking-[-0.025em] sm:text-[30px]"
+                  >
+                    {listing.category === 'jobs' ? 'Job ' : ''}
+                    {listing.category === 'cleaning-services' && listing.title && listing.title.length > 60
+                      ? `${listing.title.slice(0, 56)}${listing.title.slice(-4)}....`
+                      : listing.title}
+                  </span>
                   <div className="flex items-start gap-2">
-                    <h2 className="min-w-0 text-[28px] font-bold leading-[1.12] tracking-[-0.025em] text-[#080D19] sm:text-[30px]">
+                    <h2 className={`min-w-0 pl-5 font-bold leading-[1.12] tracking-[-0.025em] text-[#080D19] ${titleLines >= 2 ? 'text-[23px] sm:text-[25px]' : 'text-[28px] sm:text-[30px]'}`}>
                       {listing.category === 'jobs' && (
                         <span className="mr-2 inline-flex items-center rounded-full bg-[#EAF2FF] px-2.5 py-1 align-middle text-[11px] font-bold uppercase tracking-wide text-[#0866F5]">
                           Job
@@ -1068,7 +1096,8 @@ export default function ListingDetail() {
 
                 <div className="w-px shrink-0 self-stretch bg-[#E2E8F0]" />
 
-                <div className="flex max-w-[46%] shrink-0 flex-col items-end text-right">
+                {/* A three-line title drops the price to the second line. */}
+                <div className={`flex max-w-[46%] shrink-0 flex-col items-end text-right ${titleLines >= 3 ? 'mt-[26px] sm:mt-[28px]' : ''}`}>
                   {(listing as any).priceType === 'discussion' && (
                     <span className="mb-0.5 flex items-center gap-1 self-center text-[#64748B]">
                       <IndianRupee className="h-[11px] w-[11px]" strokeWidth={2.4} aria-hidden="true" />
@@ -1082,7 +1111,7 @@ export default function ListingDetail() {
               </div>
               {/* Location — centred under the title and the amount, with the pin. */}
               {listing.location && (
-                <p className="mt-6 flex items-start justify-center gap-1 text-center text-[11px] font-semibold leading-[1.35] text-[#080D19]">
+                <p className="mx-auto mt-6 flex w-fit max-w-full items-start justify-center gap-1 rounded-xl border-[3px] border-white bg-[#E2E8F0] px-3 py-2 text-center text-[11px] font-semibold leading-[1.35] text-[#080D19]">
                   <MapPin className="mt-[2px] h-[11px] w-[11px] shrink-0 text-[#DC2626]" fill="#DC2626" strokeWidth={1.2} />
                   <span className="min-w-0 break-words">{listing.location}</span>
                 </p>
@@ -1143,7 +1172,7 @@ export default function ListingDetail() {
               if (picked.length === 0) return null;
               return (
                 <div
-                  className={`mt-3 grid ${picked.length === 1 ? 'grid-cols-1' : picked.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-[#D8E0EA] rounded-[16px] bg-[#E6EBF2] px-1.5 py-1`}
+                  className={`mt-3 grid ${picked.length === 1 ? 'grid-cols-1' : picked.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-[#D8E0EA] rounded-[16px] border-[3px] border-white bg-[#E6EBF2] px-1.5 py-1`}
                 >
                   {picked.map((item) => (
                     <div key={item.label} className="flex flex-col items-center gap-0.5 px-1 text-center">
