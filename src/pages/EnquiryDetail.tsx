@@ -861,29 +861,14 @@ const EnquiryDetail = () => {
   // Measure the fixed card once, so a spacer can hold its space in the page.
   useEffect(() => {
     const measure = () => {
-      // Hysteresis on the scroll gate, so a small bounce at the top cannot
-      // lift and drop the card twice in a row.
       const y = window.scrollY;
-      if (!connectScrolledRef.current && y > 24) {
-        connectScrolledRef.current = true;
-        setConnectScrolled(true);
-      } else if (connectScrolledRef.current && y < 12) {
-        connectScrolledRef.current = false;
-        setConnectScrolled(false);
-      }
-      // Stop gluing as soon as the card's own place scrolls into view.
-      let atFooter = false;
       const slot = connectSlotRef.current;
+      let fullyVisible = false;
       if (slot) {
-        const cardH = connectCardRef.current?.offsetHeight ?? 64;
         const rect = slot.getBoundingClientRect();
-        // Give the card back to the page only once its place is fully on
-        // screen, above the bottom bar. Before that it keeps floating.
-        // Land only when the card's place reaches the exact spot where the
-        // floating card sits, so the swap has no drop.
         // The floating card's bottom edge sits 64 px above the viewport.
         const fixedBottom = window.innerHeight - 64;
-        const fullyVisible = rect.bottom <= fixedBottom + 1;
+        fullyVisible = rect.bottom <= fixedBottom + 1;
         const outOfView = rect.top > window.innerHeight - 8;
         // Hysteresis: land once the place is fully seen, and float again only
         // after the place has left the screen. No flicker, so no second pop.
@@ -894,12 +879,22 @@ const EnquiryDetail = () => {
           connectAtFooterRef.current = false;
           setConnectAtFooter(false);
         }
-        atFooter = connectAtFooterRef.current;
         // While glued, the card tracks its own place exactly, so the swap
         // back into the page matches the scroll and never jumps.
         const desired = window.innerHeight - rect.bottom;
         const next = desired > 80 ? `${Math.round(desired)}px` : 'calc(64px + env(safe-area-inset-bottom))';
         setConnectBottom((prev) => (prev === next ? prev : next));
+      }
+      // Hysteresis on the scroll gate, so a small bounce at the top cannot
+      // lift and drop the card twice in a row. Float only when the card's own
+      // place is NOT already on screen: on a short enquiry the place is visible
+      // from the start, so the card must never pop up and drop back at once.
+      if (!connectScrolledRef.current && y > 24 && !fullyVisible) {
+        connectScrolledRef.current = true;
+        setConnectScrolled(true);
+      } else if (connectScrolledRef.current && y < 12) {
+        connectScrolledRef.current = false;
+        setConnectScrolled(false);
       }
       const h = connectCardRef.current?.offsetHeight ?? 0;
       if (h) setConnectCardHeight((prev) => (prev === h ? prev : h));
@@ -1387,7 +1382,7 @@ const EnquiryDetail = () => {
                   <div className="relative z-10 px-1.5 pb-2 pt-3">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className="relative mx-3 mt-3 rounded-[22px] border-x-[0.5px] border-t-[0.5px] border-black/[0.22] bg-white p-4">
+                    <div className="relative mx-3 mt-3 rounded-[22px] border-[3px] border-white bg-white p-4">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
@@ -1422,7 +1417,7 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? 'relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-x-[0.5px] border-black/[0.22] bg-white px-3 py-1.5' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-[3px] border-white bg-white px-3 py-1.5' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
                     <div className={plainLayout ? 'flex min-w-0 items-center gap-1.5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
@@ -1448,7 +1443,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-3 mt-0 cursor-pointer rounded-[26px] border-x-[0.5px] border-t-[0.5px] border-black/[0.22] bg-white p-3.5 shadow-none ring-0 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50'}`}
+                    className={`${plainLayout ? 'mx-3 mt-0 cursor-pointer rounded-[26px] border-[3px] border-white bg-white p-3.5 shadow-none ring-0 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-center gap-3">
@@ -1497,7 +1492,7 @@ const EnquiryDetail = () => {
                   </div>
 
                   {/* Posted + expiry — one bar, two halves split by a hairline */}
-                  <div className={plainLayout ? "relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-[#B3121F] px-3 py-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
+                  <div className={plainLayout ? "relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-[3px] border-white bg-[#B3121F] px-3 py-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
                     <div className="flex min-w-0 items-center">
                       {/* Expires In — deadline date above the live countdown */}
                       <div className="flex min-w-0 flex-nowrap items-center gap-1.5">
@@ -1656,7 +1651,7 @@ const EnquiryDetail = () => {
                     }}
                     className={isEnquiryOwner
                       ? `${plainSectionCls} mb-3 overflow-hidden p-0 !ring-0`
-                      : `${connectFloating ? 'connect-footer-in' : ''} mb-3 rounded-[20px] bg-black p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(15,23,42,0.07),inset_1px_0_0_rgba(255,255,255,0.7),inset_-1px_0_0_rgba(15,23,42,0.04),0_1px_1px_rgba(15,23,42,0.06),0_8px_18px_-6px_rgba(20,40,80,0.28),0_18px_36px_-12px_rgba(20,40,80,0.22)] ${connectFloating ? 'max-lg:fixed max-lg:inset-x-3 max-lg:z-[60] max-lg:mx-auto max-lg:max-w-[520px]' : ''}`}
+                      : `${connectFloating ? 'connect-footer-in' : 'mt-5'} mb-3 rounded-[20px] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(15,23,42,0.07),inset_1px_0_0_rgba(255,255,255,0.7),inset_-1px_0_0_rgba(15,23,42,0.04),0_1px_1px_rgba(15,23,42,0.06),0_8px_18px_-6px_rgba(20,40,80,0.28),0_18px_36px_-12px_rgba(20,40,80,0.22)] ${connectFloating ? 'max-lg:fixed max-lg:inset-x-3 max-lg:z-[60] max-lg:mx-auto max-lg:max-w-[520px]' : ''}`}
                     style={!isEnquiryOwner && isPhone && connectFloating ? { bottom: connectBottom } : undefined}
                   >
                   <div className="space-y-4">
@@ -1729,7 +1724,7 @@ const EnquiryDetail = () => {
                               </div>
                             ) : (
                               <div className="flex items-center justify-center space-x-2 relative z-10">
-                                <span className="max-w-[240px] truncate text-white">{isExpired ? 'Enquiry Expired' : 'Connect User'}</span>
+                                <span className="max-w-[240px] truncate text-white">{isExpired ? 'Enquiry Expired' : 'Sell / Provide / Respond'}</span>
                               </div>
                             )}
                           </Button>
