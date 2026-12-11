@@ -169,7 +169,7 @@ const ENQUIRY_STORAGE_KEY = 'post_enquiry_draft';
 // Every answer on the enquiry preview wears the same pill as the location and
 // description chips: white capsule, red round glyph, soft depth.
 const PreviewChip = ({ icon: Icon, children, label, multiline, strokeWidth = 2.2 }: { icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label?: string; children: React.ReactNode; multiline?: boolean; strokeWidth?: number }) => (
-  <span className="inline-flex max-w-full items-center gap-2 rounded-xl border border-black bg-white px-2 py-[5px] pr-2.5">
+  <span className="inline-flex max-w-full items-center gap-2 rounded-2xl border-[3px] border-[#D8DFE8] bg-[#F7FAFC] px-2 py-[5px] pr-2.5">
     <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
       <Icon className="h-3.5 w-3.5 text-white" strokeWidth={strokeWidth} />
     </span>
@@ -5622,7 +5622,7 @@ const DEADLINE_STEP = 5;
                           )}
                           {/* Tab 2 — the description box, last on that tab */}
                           {description.trim() && (
-                            <span className="inline-flex max-w-full items-start gap-2 rounded-xl border border-black bg-white px-2 py-1.5 pr-2.5">
+                            <span className="inline-flex max-w-full items-start gap-2 rounded-2xl border-[3px] border-[#D8DFE8] bg-[#F7FAFC] px-2 py-1.5 pr-2.5">
                               <span className="mt-[1px] grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
                                 <FileText className="h-3.5 w-3.5 text-white" strokeWidth={2.2} />
                               </span>

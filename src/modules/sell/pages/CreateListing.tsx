@@ -240,7 +240,7 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
 // The listing preview's chips wear the same white card, red round glyph and
 // soft depth as the enquiry form's preview, so both forms end on the same note.
 const SellPreviewChip = ({ icon: Icon, children, label, multiline, strokeWidth = 2.2 }: { icon: LucideIcon; label?: string; children: ReactNode; multiline?: boolean; strokeWidth?: number }) => (
-  <span className="inline-flex max-w-full items-center gap-2 rounded-xl border border-black bg-white px-2 py-[5px] pr-2.5">
+  <span className="inline-flex max-w-full items-center gap-2 rounded-2xl border-[3px] border-[#D8DFE8] bg-[#F7FAFC] px-2 py-[5px] pr-2.5">
     <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
       <Icon className="h-3.5 w-3.5 text-white" strokeWidth={strokeWidth} />
     </span>
