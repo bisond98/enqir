@@ -4512,8 +4512,8 @@ const DEADLINE_STEP = 5;
                                   aria-label="For sale or rent"
                                   className={`w-full appearance-none rounded-2xl h-12 sm:h-14 border-2 px-4 pr-10 font-bold transition-all duration-200 focus:outline-none focus-visible:ring-3 focus-visible:ring-black/15 text-[11px] sm:text-xs ${vehicleDetails.listingType ? 'border-blue-700 bg-gradient-to-b from-blue-500 to-blue-700 text-white shadow-none' : 'border-black bg-black text-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)]'}`}
                                 >
-                                  <option value="For Sale">For Sale</option>
-                                  <option value="For Rent">For Rent</option>
+                                  <option value="For Sale">To Buy</option>
+                                  <option value="For Rent">To Rent</option>
                                 </select>
                                 <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white" strokeWidth={2.5} />
                               </div>
