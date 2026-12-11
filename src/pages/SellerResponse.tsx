@@ -250,8 +250,18 @@ const SellerResponse = () => {
 
   // Contact mobile number (optional) — shown only to paid users via the call popup
   const [mobileNumber, setMobileNumber] = useState("");
-  // Country code for the mobile number (default: India +91)
-  const [countryCode, setCountryCode] = useState('+91');
+  // India only — the country code is fixed, not selectable.
+  const countryCode = '+91';
+  // The account's OTP-verified number. Only a verified number may reach a
+  // response; a typed/edited number has to be verified first.
+  const [verifiedMobileNational, setVerifiedMobileNational] = useState('');
+  const [otpStage, setOtpStage] = useState(false);
+  const [verificationId, setVerificationId] = useState<string | null>(null);
+  const [otpListeners, setOtpListeners] = useState(['', '', '', '', '', '']);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [confirmingOtp, setConfirmingOtp] = useState(false);
+  const [resendSeconds, setResendSeconds] = useState(60);
+  const otpBoxRefs = useRef<Array<HTMLInputElement | null>>([]);
   const [existingSubmission, setExistingSubmission] = useState<SellerSubmission | null>(null);
   const [adminStatus, setAdminStatus] = useState<string | null>(null);
   const [isApproved, setIsApproved] = useState(false);
@@ -261,7 +271,7 @@ const SellerResponse = () => {
   // Design-preview mode: /seller-response/:id?preview=success renders the success
   // screen without auth/payment (countdown frozen) — used only for styling previews
   const isPreviewSuccess = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('preview') === 'success';
-  const { user: authUser, isProfileVerified, profileVerificationStatus, savedFullName, savedUsername, savedPhone, loading: authLoading } = useAuth();
+  const { user: authUser, isProfileVerified, profileVerificationStatus, savedFullName, savedUsername, savedPhone, loading: authLoading, sendPhoneOTP, verifyPhoneOTP } = useAuth();
 
   // Auto-fill the contact number from the signed-in user's phone-auth (OTP)
   // number. Only fills an empty field, so restored drafts and user edits win.
@@ -270,12 +280,112 @@ const SellerResponse = () => {
     if (phoneToUse && !mobileNumber) {
       const split = splitE164Phone(phoneToUse);
       if (split) {
-        setCountryCode(split.code);
-        setMobileNumber(formatNationalForInput(split.national, split.code));
+        const national = formatNationalForInput(split.national, split.code);
+        // The account's number is already OTP-verified at sign-in.
+        setVerifiedMobileNational((prev) => prev || national);
+        setMobileNumber(national);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authUser?.phoneNumber, savedPhone]);
+
+  // What the response is allowed to carry — always the verified number.
+  const verifiedMobileValue = verifiedMobileNational ? `${countryCode} ${verifiedMobileNational}` : null;
+  const typedMobileDigits = mobileNumber.trim().replace(/\D/g, '');
+  const typedMobileIsVerified =
+    !!verifiedMobileNational &&
+    typedMobileDigits === verifiedMobileNational.replace(/\D/g, '');
+  // Verify is offered only for a complete number that is not verified yet.
+  const showMobileVerify = !typedMobileIsVerified && typedMobileDigits.length >= 10;
+
+  // Send an OTP to the number currently in the field.
+  const handleResponseOtpSend = async () => {
+    if (typedMobileDigits.length < 10) {
+      toast({ title: 'Invalid number', description: 'Enter a valid 10-digit mobile number first.', variant: 'destructive' });
+      return;
+    }
+    setSendingOtp(true);
+    try {
+      const result = await sendPhoneOTP(`${countryCode}${typedMobileDigits}`);
+      if (result?.error) return;
+      setVerificationId(result.verificationId || null);
+      setOtpListeners(['', '', '', '', '', '']);
+      setResendSeconds(60);
+      setOtpStage(true);
+      setTimeout(() => otpBoxRefs.current[0]?.focus(), 100);
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  // A correct OTP makes this the verified number for the response.
+  const handleResponseOtpConfirm = async () => {
+    const code = otpListeners.join('');
+    if (code.length < 6) {
+      toast({ title: 'Incomplete OTP', description: 'Enter all 6 digits.', variant: 'destructive' });
+      return;
+    }
+    if (!verificationId) {
+      toast({ title: 'Session expired', description: 'Request a new OTP.', variant: 'destructive' });
+      setOtpStage(false);
+      return;
+    }
+    setConfirmingOtp(true);
+    try {
+      const result = await verifyPhoneOTP(code, verificationId);
+      if (result?.error) return;
+      const national = mobileNumber.trim();
+      setVerifiedMobileNational(national);
+      try {
+        if (authUser) {
+          await firestoreWrite(
+            setDoc(doc(db, 'userProfiles', authUser.uid), {
+              userId: authUser.uid,
+              phone: national.replace(/\D/g, ''),
+              countryCode,
+              phoneVerified: true,
+              updatedAt: serverTimestamp(),
+            }, { merge: true }),
+            'Response phone verify profile write'
+          );
+        }
+      } catch (writeError) {
+        console.error('Phone verified but profile save failed:', writeError);
+      }
+      await authUser?.reload().catch(() => {});
+      setOtpListeners(['', '', '', '', '', '']);
+      setOtpStage(false);
+      setVerificationId(null);
+    } finally {
+      setConfirmingOtp(false);
+    }
+  };
+
+  const setResponseOtpDigit = (index: number, raw: string) => {
+    const digit = raw.replace(/\D/g, '').slice(-1);
+    setOtpListeners((prev) => {
+      const next = [...prev];
+      next[index] = digit;
+      return next;
+    });
+    if (digit && index < 5) otpBoxRefs.current[index + 1]?.focus();
+  };
+
+  const handleResponseOtpPaste = (e: React.ClipboardEvent) => {
+    const digits = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!digits) return;
+    e.preventDefault();
+    setOtpListeners(digits.split('').concat(Array(6 - digits.length).fill('')));
+    otpBoxRefs.current[Math.min(digits.length, 5)]?.focus();
+  };
+
+  // Countdown the resend timer while the OTP boxes are open.
+  useEffect(() => {
+    if (!otpStage || resendSeconds <= 0) return;
+    const id = setInterval(() => setResendSeconds((s) => s - 1), 1000);
+    return () => clearInterval(id);
+  }, [otpStage, resendSeconds]);
+
   // Display name: username → saved full name → clean displayName → #userXXXX (never email prefix)
   const myName = displayNameForUser(authUser, savedFullName, savedUsername);
   // const { createNotification } = useNotifications();
@@ -1023,7 +1133,8 @@ const SellerResponse = () => {
           message: description.trim(),
           price: price.trim(),
           notes: notes.trim(),
-          mobileNumber: mobileNumber.trim() ? `${countryCode} ${mobileNumber.trim()}` : null,
+          // Cleared field = no number; otherwise only the verified one is sent.
+          mobileNumber: mobileNumber.trim() ? verifiedMobileValue : null,
           imageUrls: validImageUrls,
           imageNames: validImageNames,
           imageCount: validImageUrls.length,
@@ -1657,7 +1768,7 @@ const SellerResponse = () => {
                   value={title}
                   readOnly
                   disabled
-                    className="rounded-[12px] h-11 sm:h-12 min-h-[44px] w-full text-sm text-center font-semibold bg-white border-[1.5px] border-slate-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] transition-all duration-200 min-touch pl-4 pr-4 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900 cursor-not-allowed"
+                    className="rounded-[12px] h-11 sm:h-12 min-h-[44px] w-full text-sm text-center font-semibold bg-white border-[1.5px] border-black transition-colors duration-200 min-touch pl-4 pr-4 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900 cursor-not-allowed"
                     style={{ fontSize: '15px' }}
                   required
                 />
@@ -1689,7 +1800,7 @@ const SellerResponse = () => {
                     }
                   }}
                   maxLength={500}
-                    className={`min-h-[140px] text-base rounded-[12px] w-full font-medium bg-white border-[1.5px] border-slate-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 min-touch pl-4 pr-4 placeholder:text-gray-400 placeholder:font-medium placeholder:text-[11px] text-slate-900 touch-manipulation ${errors.description ? '!border-red-500 focus-visible:!border-red-500' : ''}`}
+                    className={`min-h-[140px] text-base rounded-[12px] w-full font-medium bg-white border-[1.5px] border-black hover:border-black focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-colors duration-200 min-touch pl-4 pr-4 placeholder:text-gray-400 placeholder:font-medium placeholder:text-[11px] text-slate-900 touch-manipulation ${errors.description ? '!border-red-500 focus-visible:!border-red-500' : ''}`}
                     style={{ fontSize: '16px' }}
                 />
                   {/* AI golden-sparkle icon — tap to generate (empty) or grammar-correct (typed). No background. */}
@@ -1731,7 +1842,7 @@ const SellerResponse = () => {
                 {enquiry && (
                   <>
                     <Label className="text-xs sm:text-sm font-black text-black flex items-center">
-                      <span className="text-sm sm:text-base mr-2 sm:mr-2.5 text-black">₹</span>
+                      <span className="mr-2 sm:mr-2.5 inline-flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-[#1557D6] font-jakarta text-[11px] sm:text-[12px] font-black leading-none text-white">₹</span>
                       <span className="text-black">
                         {isJobEnquiry ? 'Salary Offered' : "Buyer's Budget"}
                       </span>
@@ -1739,7 +1850,10 @@ const SellerResponse = () => {
                     <div className="relative border-4 rounded-lg px-3 sm:px-4 py-3 sm:py-4 mb-3" style={{ backgroundColor: '#800020', borderColor: '#6b0019' }}>
                       <div className="flex flex-row items-center justify-between gap-2 pr-20">
                         <div>
-                          <span className="text-lg sm:text-xl font-bold text-white">₹{enquiry.budget?.toLocaleString('en-IN') || 'Not specified'}</span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-jakarta text-[11px] font-black leading-none text-[#800020]">₹</span>
+                            <span className="text-lg sm:text-xl font-bold text-white">{typeof enquiry.budget === 'number' ? enquiry.budget.toLocaleString('en-IN') : 'Open to discussion'}</span>
+                          </div>
                           <p className="text-[8px] sm:text-[9px] text-white/80 mt-0.5">
                             Remember, you're here to close a deal.
                           </p>
@@ -1776,7 +1890,7 @@ const SellerResponse = () => {
                 )}
 
                 <Label htmlFor="price" className="text-xs sm:text-sm font-black text-black flex items-center">
-                  <span className="text-sm sm:text-base mr-2 sm:mr-2.5 text-black">₹</span>
+                  <span className="mr-2 sm:mr-2.5 inline-flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-[#1557D6] font-jakarta text-[11px] sm:text-[12px] font-black leading-none text-white">₹</span>
                   <span className="text-black">
                     {isJobEnquiry ? 'Salary Counteroffer *' : 'Your Price *'}
                   </span>
@@ -1805,7 +1919,7 @@ const SellerResponse = () => {
                       setPrice('₹' + e.target.value);
                     }
                   }}
-                    className={`h-12 sm:h-14 text-base rounded-[12px] w-full font-medium bg-white border-[1.5px] border-slate-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 min-touch pl-4 pr-14 placeholder:text-gray-400 placeholder:font-medium placeholder:text-[11px] text-slate-900 text-lg font-semibold touch-manipulation ${errors.price ? '!border-red-500 focus-visible:!border-red-500' : ''}`}
+                    className={`h-12 sm:h-14 text-base rounded-[12px] w-full font-medium bg-white border-[1.5px] border-black hover:border-black focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-colors duration-200 min-touch pl-4 pr-14 placeholder:text-gray-400 placeholder:font-medium placeholder:text-[11px] text-slate-900 text-lg font-semibold touch-manipulation ${errors.price ? '!border-red-500 focus-visible:!border-red-500' : ''}`}
                     style={{ fontSize: '16px' }}
                   required
                 />
@@ -2017,23 +2131,13 @@ const SellerResponse = () => {
                   Mobile Number <span className="text-[9px] text-slate-500 font-normal">(Optional)</span>
                 </Label>
                 <div className="flex gap-1.5 mt-1.5">
-                  <select
-                    aria-label="Country code"
-                    value={countryCode}
-                    onChange={(e) => setCountryCode(e.target.value)}
-                    className="!h-12 sm:!h-14 shrink-0 !w-[76px] pl-2 pr-0.5 !rounded-[12px] !border-[1.5px] !border-slate-200 bg-white text-slate-900 !text-xs !font-black focus:outline-none focus:!border-black !transition-all !duration-200 !shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:!shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] touch-manipulation appearance-none text-center"
+                  {/* India only — the country code is fixed, not selectable */}
+                  <span
+                    aria-label="Country code India +91"
+                    className="!h-[60px] shrink-0 inline-flex items-center justify-center !w-[76px] !rounded-full !border-[1.5px] !border-black bg-slate-100 text-black !text-[11px] !font-bold select-none"
                   >
-                    {[
-                      ['+91', '🇮🇳 +91'], ['+1', '🇺🇸 +1'], ['+44', '🇬🇧 +44'], ['+61', '🇦🇺 +61'],
-                      ['+971', '🇦🇪 +971'], ['+966', '🇸🇦 +966'], ['+65', '🇸🇬 +65'], ['+60', '🇲🇾 +60'],
-                      ['+49', '🇩🇪 +49'], ['+33', '🇫🇷 +33'], ['+81', '🇯🇵 +81'], ['+82', '🇰🇷 +82'],
-                      ['+86', '🇨🇳 +86'], ['+55', '🇧🇷 +55'], ['+27', '🇿🇦 +27'], ['+94', '🇱🇰 +94'],
-                      ['+880', '🇧🇩 +880'], ['+92', '🇵🇰 +92'], ['+977', '🇳🇵 +977'], ['+20', '🇪🇬 +20'],
-                      ['+234', '🇳🇬 +234'], ['+7', '🇷🇺 +7'], ['+39', '🇮🇹 +39'], ['+34', '🇪🇸 +34'],
-                    ].map(([code, label]) => (
-                      <option key={code} value={code}>{label}</option>
-                    ))}
-                  </select>
+                    🇮🇳 +91
+                  </span>
                   <input
                     id="response-mobile"
                     type="tel"
@@ -2052,9 +2156,74 @@ const SellerResponse = () => {
                     }}
                     maxLength={countryCode === '+91' ? 11 : 14}
                     placeholder={countryCode === '+91' ? '98765 43210' : 'Mobile number'}
-                    className="flex-1 min-w-0 !h-12 sm:!h-14 px-4 !rounded-[12px] !border-[1.5px] !border-slate-200 bg-white text-slate-900 !text-base !font-medium shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:!border-black focus:outline-none focus:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] !transition-all !duration-200 placeholder:text-gray-400 placeholder:font-medium placeholder:text-[11px] touch-manipulation select-none"
+                    className={`${showMobileVerify ? '!w-[150px]' : 'flex-1'} min-w-0 !h-[60px] px-5 !rounded-full !border-[1.5px] !border-black bg-white text-black !text-[15px] !font-bold placeholder:!text-gray-900 placeholder:!font-semibold placeholder:!text-[11px] focus:!border-black focus:outline-none !transition-all !duration-200 !shadow-[0_1px_2px_rgba(15,23,42,0.04)] touch-manipulation select-none`}
                   />
+                  {/* Verify only for a complete number that isn't verified yet */}
+                  {showMobileVerify && (
+                    <Button
+                      type="button"
+                      onClick={handleResponseOtpSend}
+                      disabled={sendingOtp || confirmingOtp}
+                      className="!h-[60px] shrink-0 !px-4 !text-[11px] !font-black !bg-black hover:!bg-gray-900 !text-white !rounded-full !border-0 disabled:!opacity-60 inline-flex items-center gap-1 !shadow-none"
+                    >
+                      {sendingOtp ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Shield className="h-3.5 w-3.5" />}
+                      Verify
+                    </Button>
+                  )}
                 </div>
+
+                {/* OTP boxes — appear under the number after Verify is clicked */}
+                {otpStage && (
+                  <div className="mt-2 rounded-2xl border-[1.5px] border-black bg-slate-50 p-3 space-y-3">
+                    <p className="text-[11px] font-bold text-gray-700">
+                      Enter the 6-digit code sent to {countryCode} {mobileNumber.trim()}
+                    </p>
+                    <div className="flex gap-1.5" onPaste={handleResponseOtpPaste}>
+                      {otpListeners.map((d, i) => (
+                        <input
+                          key={i}
+                          ref={(el) => { otpBoxRefs.current[i] = el; }}
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={1}
+                          value={d}
+                          aria-label={`OTP digit ${i + 1}`}
+                          onChange={(e) => setResponseOtpDigit(i, e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Backspace' && !d && i > 0) otpBoxRefs.current[i - 1]?.focus();
+                          }}
+                          className="w-9 h-11 text-center text-sm font-bold border-[1.5px] border-black rounded-xl bg-white focus:outline-none"
+                        />
+                      ))}
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={handleResponseOtpSend}
+                        disabled={resendSeconds > 0 || sendingOtp}
+                        className="text-[11px] font-bold text-blue-600 disabled:text-gray-400 disabled:cursor-not-allowed"
+                      >
+                        {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : 'Resend OTP'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setOtpStage(false); setOtpListeners(['', '', '', '', '', '']); }}
+                        className="text-[11px] font-bold text-slate-500"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                    <Button
+                      type="button"
+                      onClick={handleResponseOtpConfirm}
+                      disabled={confirmingOtp || otpListeners.join('').length < 6}
+                      className="!w-full !h-10 !text-xs !bg-black hover:!bg-gray-900 !text-white !font-black !rounded-2xl !border-0 disabled:!opacity-60"
+                    >
+                      {confirmingOtp && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                      Confirm OTP
+                    </Button>
+                  </div>
+                )}
                 <p className="text-[8px] sm:text-[9px] text-slate-400 font-medium mt-1.5 text-right">
                   Connect with privacy
                 </p>

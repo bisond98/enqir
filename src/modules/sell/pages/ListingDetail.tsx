@@ -1022,7 +1022,7 @@ export default function ListingDetail() {
               {/* Single-photo listings get the counter here; with a strip, each
                   thumbnail carries its own n/total label. */}
               {listing.images.length === 1 && (
-                <span className="ml-auto shrink-0 rounded-full border border-black/25 bg-[#F7FAFC] px-2.5 py-1 text-[11px] font-bold leading-none tabular-nums text-[#0B1730]">
+                <span className="ml-auto shrink-0 rounded-full border-[3px] border-white bg-[#F7FAFC] px-2.5 py-1 text-[11px] font-bold leading-none tabular-nums text-[#0B1730]">
                   1 / 1
                 </span>
               )}
@@ -1100,7 +1100,7 @@ export default function ListingDetail() {
                     {types.map((t) => (
                       <span
                         key={t}
-                        className="inline-flex items-center rounded-full border border-black/25 bg-[#F7FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#3B4A63]"
+                        className="inline-flex items-center rounded-full border-[3px] border-white bg-[#F7FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#3B4A63]"
                       >
                         {t}
                       </span>
@@ -1256,7 +1256,7 @@ export default function ListingDetail() {
                   {cards.map((card) => (
                     <div
                       key={card.key}
-                      className="flex min-h-[50px] items-center gap-2 rounded-[16px] border border-black/25 bg-[#F7FAFC] px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
+                      className="flex min-h-[50px] items-center gap-2 rounded-[16px] border-[3px] border-white bg-[#F7FAFC] px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
                     >
                       <span
                         className={`grid shrink-0 place-items-center rounded-full ${card.brandLogo ? 'h-9 w-9 bg-white ring-1 ring-inset ring-[#E5EAF2]' : 'h-6 w-6 bg-[#DC2626] text-white'}`}
@@ -1285,7 +1285,7 @@ export default function ListingDetail() {
                 {listing.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center rounded-full border border-black/25 bg-[#F7FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#3B4A63]"
+                    className="inline-flex items-center rounded-full border-[3px] border-white bg-[#F7FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#3B4A63]"
                   >
                     {tag}
                   </span>
@@ -1295,7 +1295,7 @@ export default function ListingDetail() {
 
             {/* Description — the whole story, with Show More only when it's long */}
             {listing.description && (
-              <div className="mt-3 flex min-h-[170px] flex-col justify-center rounded-[24px] border border-black/25 bg-[#F7FAFC] p-5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+              <div className="mt-3 flex min-h-[170px] flex-col justify-center rounded-[24px] border-[3px] border-white bg-[#F7FAFC] p-5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                 <div className="flex items-center gap-3">
                   <FileText className="h-[22px] w-[22px] shrink-0 text-[#0B1730]" strokeWidth={2} />
                   <h3 className="min-w-0 truncate font-jakarta text-[15px] font-extrabold leading-tight tracking-[-0.01em] text-[#080D19]">
@@ -1303,7 +1303,7 @@ export default function ListingDetail() {
                   </h3>
                 </div>
                 <p
-                  className={`mt-3.5 whitespace-pre-wrap break-words font-read text-[13.5px] font-semibold leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}
+                  className={`mt-3.5 whitespace-pre-wrap break-words font-read text-[12px] font-semibold leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}
                 >
                   {listing.description}
                 </p>
@@ -1705,7 +1705,7 @@ function MessageSellerInline({
       {/* Same soft card as the Description tile above it. */}
       <div
         ref={cardRef}
-        className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] border border-black bg-white transition-shadow duration-200 ${pinned ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px] max-lg:shadow-[0_10px_30px_rgba(20,40,80,0.18)]' : `shadow-[0_4px_12px_rgba(20,40,80,0.06)] ${backAnim ? 'connect-footer-back' : ''}`}`}>
+        className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] bg-white border border-[#E2E8F2] border-b-[3px] border-b-[#C6D0E0] ${pinned ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px]' : `${backAnim ? 'connect-footer-back' : ''}`}`}>
       <div className="text-left mb-1 sm:mb-2">
         <h3 className="text-xs sm:text-sm lg:text-base font-bold tracking-tight leading-none font-heading text-black">
           <span className="flex items-center justify-start gap-1.5 sm:gap-2 whitespace-nowrap">

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -183,15 +184,37 @@ const EnquiryDetail = () => {
   const [responding, setResponding] = useState(false);
   const [savedEnquiries, setSavedEnquiries] = useState<string[]>([]);
   const [showPaymentSelector, setShowPaymentSelector] = useState(false);
-  // Connect block floats above the bottom nav on a phone, the same way as the
-  // Connect Seller card on the for-sale page.
+  // The Connect block stays fixed above the bottom nav on a phone. It never
+  // returns into the page flow.
+  const [connectCardHeight, setConnectCardHeight] = useState(0);
+  // The Connect card only lifts above the footer after a small scroll.
   const [connectScrolled, setConnectScrolled] = useState(false);
-  const [connectInSlot, setConnectInSlot] = useState(false);
-  const [connectSlotHeight, setConnectSlotHeight] = useState(0);
-  const [connectBackAnim, setConnectBackAnim] = useState(false);
-  const connectSlotRef = useRef<HTMLDivElement | null>(null);
+  // Live bottom offset so the card rides up with the page near its place.
+  const [connectBottom, setConnectBottom] = useState('calc(64px + env(safe-area-inset-bottom))');
+
+  // The card stops floating once the site footer comes into view.
+  const [connectAtFooter, setConnectAtFooter] = useState(false);
+  // Swiping the floating card left shrinks it to a round blue button.
+  const [connectCollapsed, setConnectCollapsed] = useState(false);
+  const connectTouchX = useRef(0);
   const connectCardRef = useRef<HTMLDivElement | null>(null);
-  const connectPrevInSlot = useRef(false);
+  // Marker for the card's own place in the page, just under "Posted by".
+  const connectSlotRef = useRef<HTMLDivElement | null>(null);
+  // Keeps the float/land switch from flickering near the threshold.
+  const connectAtFooterRef = useRef(false);
+  // Keeps the lift/drop switch from flickering on a small scroll bounce.
+  const connectScrolledRef = useRef(false);
+  // Phone check, so the Connect card can be locked above the footer with a
+  // plain inline position (no page ancestor can affect it).
+  const [isPhone, setIsPhone] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 1023px)').matches : false
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const onChange = () => setIsPhone(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
   // Full-location popup — opened from the Location card below the description
   const [showLocationPopup, setShowLocationPopup] = useState(false);
   // "Show More / Show Less" for the description card (display only).
@@ -832,35 +855,63 @@ const EnquiryDetail = () => {
   // heading never collides with the icon on short rows.
   const plainSectionCls = `flex flex-col ${plainShellCls}`;
   const isEnquiryOwner = Boolean(user && enquiry && enquiry.userId === user.uid);
-  const connectPinned = connectScrolled && !connectInSlot && !isEnquiryOwner;
+  // Floating only between the first small scroll and the site footer.
+  const connectFloating = connectScrolled && !connectAtFooter;
 
+  // Measure the fixed card once, so a spacer can hold its space in the page.
   useEffect(() => {
-    const update = () => {
-      setConnectScrolled(window.scrollY > 40);
-      const el = connectSlotRef.current;
-      if (el) {
-        const top = el.getBoundingClientRect().top;
-        const nextInSlot = top >= 0 && top <= window.innerHeight - 200;
-        if (nextInSlot !== connectPrevInSlot.current) {
-          connectPrevInSlot.current = nextInSlot;
-          if (nextInSlot && window.innerWidth < 1024) {
-            setConnectBackAnim(true);
-            window.setTimeout(() => setConnectBackAnim(false), 1700);
-          }
+    const measure = () => {
+      // Hysteresis on the scroll gate, so a small bounce at the top cannot
+      // lift and drop the card twice in a row.
+      const y = window.scrollY;
+      if (!connectScrolledRef.current && y > 24) {
+        connectScrolledRef.current = true;
+        setConnectScrolled(true);
+      } else if (connectScrolledRef.current && y < 12) {
+        connectScrolledRef.current = false;
+        setConnectScrolled(false);
+      }
+      // Stop gluing as soon as the card's own place scrolls into view.
+      let atFooter = false;
+      const slot = connectSlotRef.current;
+      if (slot) {
+        const cardH = connectCardRef.current?.offsetHeight ?? 64;
+        const rect = slot.getBoundingClientRect();
+        // Give the card back to the page only once its place is fully on
+        // screen, above the bottom bar. Before that it keeps floating.
+        // Land only when the card's place reaches the exact spot where the
+        // floating card sits, so the swap has no drop.
+        // The floating card's bottom edge sits 64 px above the viewport.
+        const fixedBottom = window.innerHeight - 64;
+        const fullyVisible = rect.bottom <= fixedBottom + 1;
+        const outOfView = rect.top > window.innerHeight - 8;
+        // Hysteresis: land once the place is fully seen, and float again only
+        // after the place has left the screen. No flicker, so no second pop.
+        if (!connectAtFooterRef.current && fullyVisible) {
+          connectAtFooterRef.current = true;
+          setConnectAtFooter(true);
+        } else if (connectAtFooterRef.current && outOfView) {
+          connectAtFooterRef.current = false;
+          setConnectAtFooter(false);
         }
-        setConnectInSlot(nextInSlot);
+        atFooter = connectAtFooterRef.current;
+        // While glued, the card tracks its own place exactly, so the swap
+        // back into the page matches the scroll and never jumps.
+        const desired = window.innerHeight - rect.bottom;
+        const next = desired > 80 ? `${Math.round(desired)}px` : 'calc(64px + env(safe-area-inset-bottom))';
+        setConnectBottom((prev) => (prev === next ? prev : next));
       }
       const h = connectCardRef.current?.offsetHeight ?? 0;
-      if (h) setConnectSlotHeight((prev) => (prev === h ? prev : h));
+      if (h) setConnectCardHeight((prev) => (prev === h ? prev : h));
     };
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    measure();
+    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [enquiry?.id, isEnquiryOwner]);
   // Label chips match the "for sale" detail page: borderless white chips with a
   // solid extruded edge (no outline), so the detail pages share one chip language.
   const labelChip3d = 'shadow-[0_-1px_0_0_rgba(17,24,39,0.06),-1px_0_0_0_rgba(17,24,39,0.06),1px_0_0_0_rgba(17,24,39,0.06),0_2px_0_0_rgba(17,24,39,0.12),0_6px_10px_-6px_rgba(17,24,39,0.16)]';
@@ -1319,7 +1370,7 @@ const EnquiryDetail = () => {
         {/* Content - Inside Container */}
         {/* Lifted so the enquiry card overlaps the black band, exactly like the
             For Sale listing detail card sits on its header. */}
-        <div className={`relative z-10 mx-auto -mt-10 max-w-[95rem] rounded-t-[40px] pb-28 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 ${plainLayout ? 'bg-[#F0F1F3]' : 'bg-white'}`}>
+        <div className={`relative z-10 mx-auto -mt-10 max-w-[95rem] rounded-t-[40px] pb-0 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 ${plainLayout ? 'bg-[#F0F1F3]' : 'bg-white'}`}>
           {enquiry.status === 'live' && (
             <span
               title="Live"
@@ -1446,10 +1497,10 @@ const EnquiryDetail = () => {
                   </div>
 
                   {/* Posted + expiry — one bar, two halves split by a hairline */}
-                  <div className={plainLayout ? "mx-3 mt-0 rounded-[24px] bg-[#B3121F] p-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)] ring-1 ring-inset ring-white/25" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
-                    <div className="grid grid-cols-1">
+                  <div className={plainLayout ? "relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full bg-[#B3121F] px-3 py-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
+                    <div className="flex min-w-0 items-center">
                       {/* Expires In — deadline date above the live countdown */}
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-2">
+                      <div className="flex min-w-0 flex-nowrap items-center gap-1.5">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_10px_-4px_rgba(0,0,0,0.35)]">
                           <Clock className="h-[18px] w-[18px] text-[#B3121F]" aria-hidden="true" strokeWidth={2.2} />
                         </span>
@@ -1544,10 +1595,10 @@ const EnquiryDetail = () => {
                   {/* Posted by + share — row of the card, above the Connect block */}
                   <div className="relative mx-3 mt-3 flex items-center justify-end gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-neutral-200 px-2 py-2 text-[9px] font-medium tracking-[0.01em] text-neutral-600 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/25" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
+                    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-white px-2 py-2 text-[9px] font-medium tracking-[0.01em] text-neutral-600 border border-[#E2E8F2] border-b-[3px] border-b-[#C6D0E0]" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
                       Posted On <span className="ml-1 font-semibold text-neutral-900">{enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}</span>
                     </span>
-                    <div className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-neutral-200 px-2 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/25">
+                    <div className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-white px-2 py-2 border border-[#E2E8F2] border-b-[3px] border-b-[#C6D0E0]">
                       <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                         {posterProfile?.profilePicture ? (
                           <img loading="lazy" decoding="async" src={posterProfile.profilePicture} alt="" className="h-full w-full object-cover" />
@@ -1589,15 +1640,24 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Connect — closes the card, below save/share. On a phone it
-                      floats above the bottom nav once its own place is off
-                      screen, and slides back when the buyer scrolls to it. */}
+                      stays fixed above the bottom nav and never returns into
+                      the page. */}
                   {!isEnquiryOwner && <div ref={connectSlotRef} aria-hidden="true" className="h-0" />}
-                  {connectPinned && <div aria-hidden="true" style={{ height: connectSlotHeight }} />}
+                  {!isEnquiryOwner && isPhone && connectFloating && <div aria-hidden="true" style={{ height: connectCardHeight }} />}
+                  {(() => {
+                    const connectCardEl = (
                   <div
                     ref={connectCardRef}
+                    data-connect-card=""
+                    onTouchStart={(e) => { connectTouchX.current = e.touches[0].clientX; }}
+                    onTouchEnd={(e) => {
+                      const dx = e.changedTouches[0].clientX - connectTouchX.current;
+                      if (dx < -60) setConnectCollapsed(true);
+                    }}
                     className={isEnquiryOwner
                       ? `${plainSectionCls} mb-3 overflow-hidden p-0 !ring-0`
-                      : `mb-3 rounded-[24px] border border-black bg-white px-4 py-3 ${connectPinned ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px] max-lg:shadow-[0_10px_30px_rgba(20,40,80,0.18)]' : connectBackAnim ? 'connect-footer-back' : ''}`}
+                      : `${connectFloating ? 'connect-footer-in' : ''} mb-3 rounded-[20px] bg-black p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(15,23,42,0.07),inset_1px_0_0_rgba(255,255,255,0.7),inset_-1px_0_0_rgba(15,23,42,0.04),0_1px_1px_rgba(15,23,42,0.06),0_8px_18px_-6px_rgba(20,40,80,0.28),0_18px_36px_-12px_rgba(20,40,80,0.22)] ${connectFloating ? 'max-lg:fixed max-lg:inset-x-3 max-lg:z-[60] max-lg:mx-auto max-lg:max-w-[520px]' : ''}`}
+                    style={!isEnquiryOwner && isPhone && connectFloating ? { bottom: connectBottom } : undefined}
                   >
                   <div className="space-y-4">
                     {user && enquiry.userId === user.uid ? (
@@ -1669,7 +1729,7 @@ const EnquiryDetail = () => {
                               </div>
                             ) : (
                               <div className="flex items-center justify-center space-x-2 relative z-10">
-                                <span className="max-w-[240px] truncate text-white">{isExpired ? 'Enquiry Expired' : 'Connect'}</span>
+                                <span className="max-w-[240px] truncate text-white">{isExpired ? 'Enquiry Expired' : 'Connect User'}</span>
                               </div>
                             )}
                           </Button>
@@ -1678,6 +1738,31 @@ const EnquiryDetail = () => {
                     )}
                   </div>
                   </div>
+                    );
+                    // A page ancestor can trap position:fixed, so on a phone the
+                    // card is mounted straight on <body> and sticks like the footer.
+                    if (!(!isEnquiryOwner && isPhone && (connectFloating || connectCollapsed)) || typeof document === 'undefined') {
+                      return connectCardEl;
+                    }
+                    // Shrunk state: one round blue button, fixed in the same
+                    // spot above the footer. Tapping it restores the card.
+                    if (connectCollapsed) {
+                      return createPortal(
+                        <button
+                          type="button"
+                          onClick={() => setConnectCollapsed(false)}
+                          aria-label="Open Connect"
+                          title="Connect"
+                          className="fixed right-3 z-[60] flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-b from-[#2F7CF6] to-[#1557D6] text-white shadow-[0_10px_24px_rgba(47,124,246,0.55)] active:scale-95"
+                          style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
+                        >
+                          <MessageCircle className="h-6 w-6" />
+                        </button>,
+                        document.body
+                      );
+                    }
+                    return createPortal(connectCardEl, document.body);
+                  })()}
                   </div>
                 </CardContent>
               </Card>
