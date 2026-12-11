@@ -2921,6 +2921,18 @@ body {
   border-bottom-width: 0 !important;
 }
 
+/* Exception: the category search bar is a closed capsule too, so all four
+   borders stay visible. */
+.enq-form #category-search {
+  border: 1.5px solid #000 !important;
+}
+.enq-form #category-search:focus,
+.enq-form #category-search:focus-visible {
+  outline: none !important;
+  border: 1.5px solid #000 !important;
+  box-shadow: none !important;
+}
+
 /* Exception: the first tab's "Need" field is a closed capsule, so it keeps a
    light hairline on all four sides (and a blue one while focused). */
 .enq-form #enquiry-title {

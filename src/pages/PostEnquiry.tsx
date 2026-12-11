@@ -3569,6 +3569,7 @@ const DEADLINE_STEP = 5;
                               <Search className="h-4 w-4 text-black flex-shrink-0" />
                             </div>
                             <input
+                              id="category-search"
                               type="text"
                               value={catSearch}
                               onChange={(e) => { setCatSearch(e.target.value); setCatPage(0); }}
