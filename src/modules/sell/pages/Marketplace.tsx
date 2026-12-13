@@ -1190,7 +1190,7 @@ export default function Marketplace() {
 
         {/* GRID VIEW — one card that scrolls up over the search section */}
         {viewMode === 'grid' && (
-          <div className="relative z-10 rounded-[24px] border border-[#E2E8F2] bg-white p-2 pb-2">
+          <div className="relative z-10 -mx-2.5 rounded-[24px] border border-black bg-black p-2 pb-2 sm:mx-0">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {pagedListings.map((l) => (
               <div key={l.id} data-tile={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="relative block rounded-2xl border border-black bg-gradient-to-b from-white to-gray-50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_3px_0_0_rgba(0,0,0,0.85),0_12px_20px_-8px_rgba(15,23,42,0.45)] transition-all duration-200 cursor-pointer overflow-visible hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_4px_0_0_rgba(0,0,0,0.85),0_16px_26px_-8px_rgba(15,23,42,0.5)] active:translate-y-[2px] active:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_1px_0_0_rgba(0,0,0,0.85),0_4px_8px_-4px_rgba(15,23,42,0.4)]">

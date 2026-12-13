@@ -6147,7 +6147,7 @@ export default function EnquiryWall() {
               </div>
             )}
 
-            <div className="relative z-10 rounded-[24px] border border-[#E2E8F2] bg-white p-2 pb-2">
+            <div className="relative z-10 -mx-4 rounded-[24px] border border-black bg-black p-2 pb-2 sm:mx-0">
             <div className={`${
               viewMode === 'grid' 
                 ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-3 items-stretch' 
@@ -6166,7 +6166,7 @@ export default function EnquiryWall() {
                     }}
                   >
                     <Card data-view-mode={viewMode} className={`${
-                      viewMode === 'grid' ? 'h-full flex-1 flex flex-col border border-black bg-gradient-to-b from-white to-gray-50 rounded-2xl overflow-hidden relative' : 'border-0 bg-white rounded-none flex flex-col min-h-[400px] sm:min-h-[500px] lg:min-h-[550px] xl:min-h-[600px] relative'
+                      viewMode === 'grid' ? 'h-full flex-1 flex flex-col border border-white bg-gradient-to-b from-white to-gray-50 rounded-2xl overflow-hidden relative' : 'border-0 bg-white rounded-none flex flex-col min-h-[400px] sm:min-h-[500px] lg:min-h-[550px] xl:min-h-[600px] relative'
                     } transition-all duration-300 cursor-pointer ${
                       isEnquiryDisabled(enquiry) 
                         ? (viewMode === 'grid' ? 'opacity-70 bg-gray-50 border-black grayscale cursor-not-allowed' : 'opacity-70 bg-gray-50 border-gray-300 grayscale cursor-not-allowed') 

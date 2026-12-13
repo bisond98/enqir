@@ -23,22 +23,34 @@
   
   /* Performance: Optimize animations with GPU acceleration */
   
-  /* Smooth scrolling globally with optimizations */
+  /* Smooth scrolling for the page only. Setting it on every element made
+     each scroll container animate its own scroll, which reads as lag. */
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 2rem;
   }
   
-  /* Optimize all scrollable elements */
-  * {
+  /* iOS momentum scrolling for the scroll containers that need it */
+  [class*="overflow-auto"],
+  [class*="overflow-scroll"],
+  [class*="overflow-y-auto"] {
     -webkit-overflow-scrolling: touch;
-    scroll-behavior: smooth;
   }
-  
-  /* Optimize images and media for better performance */
+
+  /* Photos keep the browser's fast scaling path. Forcing crisp-edges made
+     every large photo resample on the main thread. */
   img, video, iframe {
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
+    image-rendering: auto;
+  }
+
+  /* People who ask their device for less motion get no animations at all. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
   
   /* GPU acceleration for animated elements */
@@ -277,48 +289,16 @@
     will-change: scroll-position;
   }
   
-  /* Optimize all transitions and animations for ultra-smooth feel */
-  * {
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    transition-duration: 0.3s;
-  }
-  
+  /* Interactive elements get the eased timing. A rule on every element made
+     every colour and layout change animate, which cost frames. */
   /* Smoother transitions for interactive elements */
   button, a, input, select, textarea {
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     transition-duration: 0.25s;
   }
   
-  /* Optimize scroll performance */
-  .overflow-auto,
-  .overflow-y-auto,
-  .overflow-x-auto {
-    -webkit-overflow-scrolling: touch;
-    will-change: scroll-position;
-  }
-  
-  /* Performance: Optimize cards and interactive elements */
-  .card,
-  [class*="Card"] {
-    contain: layout style;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-  }
-  
-  /* Performance: Reduce repaints on hover */
-  button,
-  a,
-  [role="button"] {
-    will-change: transform;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-  
-  /* Performance: Optimize images */
-  img {
-    content-visibility: auto;
-    will-change: auto;
-  }
+  /* Scroll containers keep iOS momentum only. A will-change promise on every
+     button and card promoted hundreds of layers and cost more than it saved. */
   
   /* Performance: Smooth scrolling with optimization */
   html {
@@ -360,14 +340,6 @@
     }
   }
   
-  /* Optimize scroll performance */
-  .overflow-auto,
-  .overflow-y-auto,
-  .overflow-x-auto {
-    -webkit-overflow-scrolling: touch;
-    will-change: scroll-position;
-  }
-  
   /* Reduce layout shifts */
   img,
   video {
@@ -384,11 +356,8 @@
   
   /* Optimize images */
   img {
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
+    image-rendering: auto;
     will-change: auto;
-    /* Lazy loading optimization */
-    loading: lazy;
     /* GPU acceleration for image transforms */
     transform: translateZ(0);
     -webkit-transform: translateZ(0);

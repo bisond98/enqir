@@ -91,13 +91,13 @@ const STYLES: { id: CardStyle; label: string }[] = [
   { id: 'wanted', label: 'Story' },
   { id: 'showcase', label: 'Story' },
   { id: 'post', label: 'Post' },
-  { id: 'classic', label: 'Classic' },
+  { id: 'poster', label: 'Poster' },
   { id: 'photo', label: 'Photo' },
+  { id: 'classic', label: 'Classic' },
   { id: 'paper', label: 'Paper' },
   { id: 'ticket', label: 'Ticket' },
   { id: 'blueprint', label: 'Blueprint' },
   { id: 'banner', label: 'Banner' },
-  { id: 'poster', label: 'Poster' },
 ];
 
 const FONT = "'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif";
@@ -1649,6 +1649,271 @@ function drawWanted(
   ctx.textAlign = 'left';
 }
 
+/**
+ * Poster — the cream editorial page: wordmark, WANTED pill, the model as a
+ * huge headline, the budget / deadline pair under a rule, three circled facts,
+ * then the photograph in a rounded panel and the foot line. Same facts as the
+ * Story card, laid out as a printed wanted poster.
+ */
+function drawPoster(
+  ctx: CanvasRenderingContext2D,
+  data: WantedData,
+  url: string,
+  photo: HTMLImageElement | null
+) {
+  const m = 72;
+  const innerW = CARD_W - m * 2;
+  const ink = '#121212';
+  const paper = '#F2EFE8';
+  const muted = '#6F7275';
+  const rule = 'rgba(18,18,18,0.16)';
+
+  ctx.clearRect(0, 0, CARD_W, CARD_H);
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  // ---- Wordmark and strapline
+  ctx.font = `800 42px ${FONT}`;
+  const brandW = ctx.measureText('enqir').width;
+  ctx.fillStyle = ink;
+  ctx.fillText('enqir', m, 120);
+  ctx.fillStyle = SC_BLUE;
+  ctx.fillText('.in', m + brandW, 120);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#5A5D60';
+  ctx.font = `600 15px ${FONT}`;
+  ctx.letterSpacing = '4px';
+  ctx.fillText('FIND · ENQUIRE · CONNECT', CARD_W - m, 116);
+  ctx.letterSpacing = '0px';
+
+  // ---- WANTED pill
+  ctx.textAlign = 'center';
+  ctx.font = `800 20px ${FONT}`;
+  ctx.letterSpacing = '2.6px';
+  const pillW = ctx.measureText('WANTED').width + 92;
+  ctx.letterSpacing = '0px';
+  roundRect(ctx, m, 176, pillW, 58, 29);
+  ctx.fillStyle = SC_RED;
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `800 20px ${FONT}`;
+  ctx.letterSpacing = '2.6px';
+  ctx.fillText('WANTED', m + pillW / 2, 214);
+  ctx.letterSpacing = '0px';
+
+  // ---- Headline
+  const head = fitHeadline(ctx, plainText(data.title || ''), innerW - 90, 132, 2, 800);
+  ctx.font = `800 ${head.size}px ${FONT}`;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = ink;
+  const lead = Math.round(head.size * 1.08);
+  let base = 360 + Math.round(head.size * 0.78);
+  for (const line of head.lines) {
+    ctx.fillText(line, m, base);
+    base += lead;
+  }
+  base -= lead;
+
+  // Verified tick after the last line
+  const lastW = ctx.measureText(head.lines[head.lines.length - 1] || '').width;
+  const tickCx = Math.min(m + lastW + 46, CARD_W - m - 26);
+  const tickCy = base - Math.round(head.size * 0.28);
+  ctx.fillStyle = SC_BLUE;
+  ctx.beginPath();
+  ctx.arc(tickCx, tickCy, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(tickCx - 10, tickCy + 1);
+  ctx.lineTo(tickCx - 2, tickCy + 9);
+  ctx.lineTo(tickCx + 11, tickCy - 9);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+
+  // ---- Place
+  let y = base + 82;
+  if (data.location) {
+    const px = m + 12;
+    const py = y - 12;
+    ctx.fillStyle = muted;
+    ctx.beginPath();
+    ctx.moveTo(px, py + 17);
+    ctx.bezierCurveTo(px - 13, py + 3, px - 13, py - 11, px, py - 11);
+    ctx.bezierCurveTo(px + 13, py - 11, px + 13, py + 3, px, py + 17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = paper;
+    ctx.beginPath();
+    ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    const locSize = fitLine(ctx, data.location, innerW - 44, 32, 600, FONT);
+    ctx.fillStyle = muted;
+    ctx.font = `600 ${locSize}px ${FONT}`;
+    ctx.fillText(data.location, m + 34, y);
+  }
+
+  // ---- Lead and continuation
+  y += 92;
+  if (data.lead) {
+    const leadSize = fitLine(ctx, data.lead, innerW, 44, 800, FONT);
+    ctx.fillStyle = SC_BLUE;
+    ctx.font = `800 ${leadSize}px ${FONT}`;
+    ctx.fillText(data.lead, m, y);
+    y += 62;
+  }
+  if (data.rest) {
+    const restLines = wrap(ctx, data.rest, innerW).slice(0, 2);
+    ctx.fillStyle = ink;
+    ctx.font = `700 38px ${FONT}`;
+    for (const line of restLines) {
+      ctx.fillText(line, m, y);
+      y += 48;
+    }
+    y -= 48;
+  }
+
+  // ---- Rule, then the budget / deadline pair
+  y += 62;
+  ctx.fillStyle = rule;
+  ctx.fillRect(m, y, innerW, 2);
+
+  const money = data.accent && data.accent.icon !== 'clock' ? data.accent : data.figure;
+  const needed = data.accent && data.accent.icon === 'clock' ? data.accent : undefined;
+  const colTop = y + 62;
+  const splitX = needed ? m + innerW * 0.52 : null;
+
+  ctx.textAlign = 'left';
+  if (money) {
+    ctx.fillStyle = '#5A5D60';
+    ctx.font = `700 20px ${FONT}`;
+    ctx.letterSpacing = '3px';
+    ctx.fillText(money.label.toUpperCase(), m, colTop);
+    ctx.letterSpacing = '0px';
+    const vSize = fitLine(ctx, money.value, (splitX ? splitX - 60 : innerW) - m, 60, 800, FONT);
+    ctx.fillStyle = ink;
+    ctx.font = `800 ${vSize}px ${FONT}`;
+    ctx.fillText(money.value, m, colTop + 68);
+  }
+
+  if (needed && splitX) {
+    ctx.fillStyle = rule;
+    ctx.fillRect(splitX - 30, colTop - 34, 2, 132);
+
+    // Clock mark before the label
+    const cx = splitX + 26;
+    const cy = colTop - 8;
+    ctx.strokeStyle = SC_RED;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 6);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + 5, cy + 3);
+    ctx.stroke();
+
+    ctx.fillStyle = SC_RED;
+    ctx.font = `700 20px ${FONT}`;
+    ctx.letterSpacing = '3px';
+    ctx.fillText(needed.label.toUpperCase(), cx + 26, colTop);
+    ctx.letterSpacing = '0px';
+    const nSize = fitLine(ctx, needed.value, CARD_W - m - (splitX + 20), 52, 800, FONT);
+    ctx.fillStyle = SC_RED;
+    ctx.font = `800 ${nSize}px ${FONT}`;
+    ctx.fillText(needed.value, splitX + 20, colTop + 66);
+  }
+
+  // ---- Rule, then the three circled facts
+  y = colTop + 132;
+  ctx.fillStyle = rule;
+  ctx.fillRect(m, y, innerW, 2);
+
+  const chips = (data.chips || []).slice(0, 3);
+  if (chips.length) {
+    const colW = innerW / chips.length;
+    chips.forEach((chip, i) => {
+      const x = m + i * colW;
+      if (i > 0) {
+        ctx.fillStyle = rule;
+        ctx.fillRect(x - 12, y + 42, 2, 148);
+      }
+      const cx = x + 30;
+      const cy = y + 72;
+      ctx.strokeStyle = 'rgba(18,18,18,0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 27, 0, Math.PI * 2);
+      ctx.stroke();
+      chipGlyph(ctx, chip.icon || 'category', cx, cy);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#5A5D60';
+      ctx.font = `700 17px ${FONT}`;
+      ctx.letterSpacing = '2.4px';
+      ctx.fillText(chip.label.toUpperCase(), x, y + 152);
+      ctx.letterSpacing = '0px';
+
+      const vSize = fitLine(ctx, chip.value, colW - 40, 30, 800, FONT);
+      ctx.fillStyle = ink;
+      ctx.font = `800 ${vSize}px ${FONT}`;
+      ctx.fillText(chip.value, x, y + 196);
+    });
+    y += 236;
+  }
+
+  // ---- Photograph panel
+  const photoTop = y + 26;
+  const photoH = Math.max(240, 1690 - photoTop);
+  if (photo && photo.width && photo.height) {
+    const fit = Math.max(innerW / photo.width, photoH / photo.height);
+    const pw = photo.width * fit;
+    const ph = photo.height * fit;
+    ctx.save();
+    roundRect(ctx, m, photoTop, innerW, photoH, 34);
+    ctx.clip();
+    ctx.drawImage(photo, m + (innerW - pw) / 2, photoTop + (photoH - ph) / 2, pw, ph);
+    ctx.restore();
+  } else {
+    roundRect(ctx, m, photoTop, innerW, photoH, 34);
+    ctx.fillStyle = '#E7E3DA';
+    ctx.fill();
+  }
+
+  // ---- Foot
+  ctx.textAlign = 'left';
+  ctx.fillStyle = ink;
+  ctx.font = `800 22px ${FONT}`;
+  ctx.letterSpacing = '2.4px';
+  ctx.fillText('CAN YOU SUPPLY THIS? RESPOND HERE.', m, 1786);
+  ctx.letterSpacing = '0px';
+
+  ctx.fillStyle = rule;
+  ctx.fillRect(m, 1814, innerW, 2);
+
+  const link = url.replace(/^https?:\/\//, '');
+  const linkSize = fitLine(ctx, link, innerW - 300, 21, 500, FONT);
+  ctx.fillStyle = '#3F4245';
+  ctx.font = `500 ${linkSize}px ${FONT}`;
+  ctx.fillText(link, m, 1866);
+
+  ctx.textAlign = 'right';
+  ctx.font = `800 34px ${FONT}`;
+  const inW = ctx.measureText('.in').width;
+  ctx.fillStyle = ink;
+  ctx.fillText('enqir', CARD_W - m - inW, 1868);
+  ctx.fillStyle = SC_BLUE;
+  ctx.fillText('.in', CARD_W - m, 1868);
+  ctx.textAlign = 'left';
+}
+
 export function drawCard(
   ctx: CanvasRenderingContext2D,
   style: CardStyle,
@@ -1660,6 +1925,10 @@ export function drawCard(
   showcase: ShowcaseData | null = null,
   wanted: WantedData | null = null
 ) {
+  if (style === 'poster' && wanted) {
+    drawPoster(ctx, wanted, url, photo);
+    return;
+  }
   if (style === 'wanted' && wanted) {
     drawWanted(ctx, wanted, url, photo);
     return;
@@ -2058,15 +2327,15 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
         <div className="flex shrink-0 items-start justify-between gap-3 bg-white px-5 pb-1 pt-4">
           <div>
             <h3 className="text-[15px] font-semibold tracking-tight text-gray-900">Share to Status</h3>
-            <p className="mt-0.5 text-[11px] text-gray-500">1080 × 1920 — the full-screen size WhatsApp Status uses</p>
+            <p className="mt-0.5 text-[9px] leading-tight text-gray-500">1080 × 1920 — the full-screen size WhatsApp Status &amp; Instagram use</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1 rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+            className="-mr-1 p-1 text-black"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={2.8} />
           </button>
         </div>
 
@@ -2080,20 +2349,29 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
 
           <div className="flex min-w-0 flex-col gap-4">
             <div>
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-400">Design</p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-400">Design</p>
+                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[9.5px] font-bold tabular-nums text-gray-500">
+                  {Math.max(1, styles.findIndex((s) => s.id === style) + 1)}/{styles.length}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
                 {styles.map((s) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setStyle(s.id)}
                     aria-pressed={style === s.id}
-                    className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                    className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-2 text-[10.5px] font-bold tracking-tight transition-colors sm:px-3.5 sm:text-[11px] ${
                       style === s.id
-                        ? 'border-gray-900 bg-gray-900 text-white'
-                        : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50'
+                        ? 'border-blue-600 bg-blue-600 text-white'
+                        : 'border-[#E2E8F2] bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${style === s.id ? 'bg-blue-500' : 'bg-slate-300'}`}
+                    />
                     {s.label}
                   </button>
                 ))}
