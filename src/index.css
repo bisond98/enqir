@@ -3553,3 +3553,12 @@ video.poster-cycle::-webkit-media-controls-overlay-play-button {
 .sell-form-card select:not([multiple]):focus-visible {
   box-shadow: none !important;
 }
+
+/* For Sale detail page: the page's own scroll must drive position: sticky,
+   so lift the body scroll container only while that page is mounted. */
+html.listing-sticky-scroll {
+  overflow-x: clip !important;
+}
+html.listing-sticky-scroll body {
+  overflow: visible !important;
+}

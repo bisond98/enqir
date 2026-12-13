@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useTheme } from "next-themes";
-import { Menu, X, Home, Search, Plus, User, Settings, LogOut, BarChart3, FileText, MessageSquare, MessageCircle, Phone, ChevronDown, Crown, Moon, Sun, Store, Heart, Tag, ShoppingBag } from "lucide-react";
+import { Menu, X, Home, Search, Plus, User, Settings, LogOut, BarChart3, FileText, MessageSquare, MessageCircle, Phone, ChevronDown, Crown, Moon, Sun, Store, Heart, ShoppingBag, ArrowLeft } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import enqirShield from "@/assets/enqir-shield.png";
 import { lazy, Suspense } from "react";
@@ -1005,6 +1005,29 @@ export default function Layout({ children, showNavigation = true }: { children: 
             }`}>
         <div className="max-w-4xl mx-auto pl-3 pr-1 sm:pr-3 md:pr-6 lg:pr-8 safe-area-left safe-area-right">
           <div className="relative flex h-14 sm:h-20 items-center justify-between gap-2 sm:gap-3 md:gap-4 min-w-0">
+            {/* Listing detail — the For Sale heading sits in the white header,
+                on the left, above the page's own black band. Phones only. */}
+            {location.pathname.startsWith('/sell/listing/') && (
+              <div className="flex min-w-0 items-center gap-2 pl-4 md:hidden">
+                <button
+                  type="button"
+                  aria-label="Back"
+                  onClick={() => {
+                    const from = (location.state as any)?.from;
+                    if (from) {
+                      navigate(from);
+                    } else if ((window.history.state as any)?.idx > 0) {
+                      navigate(-1);
+                    } else {
+                      navigate('/sell/marketplace');
+                    }
+                  }}
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-black/15 bg-white text-black transition-transform active:scale-95"
+                >
+                  <ArrowLeft className="h-4 w-4" strokeWidth={2.1} />
+                </button>
+              </div>
+            )}
             {/* Signed-out mobile title — centred in the static header, absolutely placed so nothing moves */}
             {!user && isMobile && location.pathname === '/' && (
               <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap font-['DM_Sans','SF_Pro_Display',-apple-system,sans-serif] text-[13px] font-[450] leading-none tracking-[0.01em] text-black md:hidden">

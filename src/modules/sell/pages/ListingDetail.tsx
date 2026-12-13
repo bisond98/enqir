@@ -166,6 +166,24 @@ export default function ListingDetail() {
   // feed back into the measurement and flip back and forth.
   const [titleLines, setTitleLines] = useState(1);
   const titleMeasureRef = useRef<HTMLSpanElement>(null);
+  // The photo section stays put while the details card scrolls over it, so this
+  // page needs the page's own scrollport to drive position: sticky.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('listing-sticky-scroll');
+    return () => root.classList.remove('listing-sticky-scroll');
+  }, []);
+
+  // Once the card has scrolled up over the photo it gets a visible edge.
+  const [cardScrolled, setCardScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setCardScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+
   useEffect(() => {
     const el = titleMeasureRef.current;
     if (!el) return;
@@ -919,8 +937,8 @@ export default function ListingDetail() {
         />
       )}
       {/* Marketplace header — navy band, back, enqir.in logo, share & save */}
-      <div className="relative overflow-hidden bg-black px-4 pb-14 pt-[calc(env(safe-area-inset-top)+10px)]">
-        <div className="relative z-10 flex items-center justify-between">
+      <div className="relative overflow-hidden bg-black px-4 pb-0 pt-0 md:min-h-[97px] md:pb-14 md:pt-[calc(env(safe-area-inset-top)+10px)]">
+        <div className="relative z-10 hidden items-center justify-between md:flex">
           <button
             type="button"
             onClick={goBack}
@@ -929,42 +947,25 @@ export default function ListingDetail() {
           >
             <ArrowLeft className="h-[15px] w-[15px]" strokeWidth={2.1} />
           </button>
-          {/* Same lockup as the Marketplace band: blue tag glyph + gradient title. */}
-          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          {/* Same lockup as the Marketplace band: blue tag glyph + gradient title.
+              Phones show this heading in the white header above instead. */}
+          <div className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:block">
             <h1 className="inline-flex items-center gap-2 text-lg font-black tracking-tighter text-white drop-shadow-2xl dashboard-header-no-emoji">
               <Tag className="h-3 w-3 flex-shrink-0 text-blue-400" />
               <span className="bg-gradient-to-r from-white via-white to-blue-300 bg-clip-text text-transparent">For Sale.</span>
             </h1>
           </div>
-          <div className="flex items-center gap-2">
-            {/* More actions (Save listing / Panel / Flag) — save lives in here */}
-            <button
-              type="button"
-              data-more-btn
-              onClick={(e) => openMoreMenu(e.currentTarget.getBoundingClientRect())}
-              aria-label="More actions"
-              aria-expanded={moreMenuOpen}
-              title="More"
-              className="grid h-[31px] w-[31px] shrink-0 place-items-center rounded-full border border-white/25 bg-white/[0.06] text-white transition-transform active:scale-95"
-            >
-              <MoreHorizontal className="h-[16px] w-[16px]" strokeWidth={2} />
-            </button>
-            <ShareButton
-              listing={listing}
-              className="!flex !h-[31px] !w-[31px] !items-center !justify-center !rounded-full !border !border-white/25 !bg-white/[0.06] !p-0 !text-white !shadow-none hover:!bg-white/10 [&>svg]:!h-[16px] [&>svg]:!w-[16px]"
-            />
-          </div>
         </div>
       </div>
 
-      <div className="-mt-10 space-y-4 px-4 pb-28">
+      <div className="space-y-4 px-4 pb-28 md:-mt-20">
         {/* Unified Listing Card — image + details in one card, single border around the whole block */}
         <div className="relative">
         {/* Image Gallery */}
         {listing.images && listing.images.length > 0 && (
-          <div className="relative">
+          <div className="sticky top-14 z-0 sm:top-20">
             <div
-              className="relative aspect-[1.55/1] w-full overflow-hidden rounded-[24px] bg-[#0B1220] shadow-[0_18px_36px_-24px_rgba(8,13,25,0.55)] touch-pan-y"
+              className="relative -mx-4 aspect-[1.69/1] overflow-hidden rounded-b-[24px] bg-[#0B1220] shadow-[0_18px_36px_-24px_rgba(8,13,25,0.55)] touch-pan-y sm:mx-0 sm:aspect-[1.55/1] sm:rounded-[24px]"
               onTouchStart={handleViewerTouchStart}
               onTouchEnd={handleViewerTouchEnd}
               onTouchCancel={() => { swipeStartRef.current = null; }}
@@ -1006,7 +1007,7 @@ export default function ListingDetail() {
             </div>
 
             {/* Thumbnail strip with the photo counter sitting beside it, off the image. */}
-            <div className="mt-4 flex items-center gap-2">
+            <div className="mt-3 flex items-center gap-2">
               {listing.images.length > 1 && (
                 <div className="mx-auto flex min-w-0 gap-2 overflow-x-auto pb-1 scrollbar-hide">
                   {listing.images.map((url, idx) => (
@@ -1050,6 +1051,8 @@ export default function ListingDetail() {
         {/* Listing Details — inside the same unified card */}
         <div className="relative">
           <div className="px-0 pt-5 pb-8 sm:pt-7">
+            {/* Card holding the title and every detail under it, down to the share row */}
+            <div className={`relative z-10 -mx-2 rounded-[24px] border-[3px] bg-white px-4 pb-3 pt-2 shadow-[0_10px_26px_-18px_rgba(8,13,25,0.45)] transition-colors duration-200 sm:mx-0 sm:px-5 ${cardScrolled ? 'border-[#E2E8F2] border-b-[6px] border-b-[#C6D0E0]' : 'border-white'}`}>
             {/* Title + price */}
             <div className="relative w-full">
 
@@ -1374,10 +1377,10 @@ export default function ListingDetail() {
                   </span>
                 )}
                 <div className="relative w-full flex flex-row-reverse items-center justify-between gap-2.5 sm:w-auto sm:flex-col sm:items-start sm:justify-start sm:mx-0 sm:ml-auto">
-                  {/* Share & more-actions now live in the header — hidden here, spacing kept */}
+                  {/* Share & more-actions sit under the posted-by row. */}
                   <ShareButton
                     listing={listing}
-                    className="invisible [&>svg]:!h-6 [&>svg]:!w-6 [&>svg]:!text-white !text-white !bg-black hover:!bg-neutral-900 !w-14 !h-14 !p-0 !rounded-full !border-[1.5px] !border-black !shadow-none flex items-center justify-center"
+                    className="[&>svg]:!h-6 [&>svg]:!w-6 [&>svg]:!text-white !text-white !bg-black hover:!bg-neutral-900 !w-14 !h-14 !p-0 !rounded-full !border-[1.5px] !border-black !shadow-none flex items-center justify-center"
                   />
               {/* More actions — plain black dots beside the title */}
               <button
@@ -1387,8 +1390,7 @@ export default function ListingDetail() {
                 aria-label="More actions"
                 aria-expanded={moreMenuOpen}
                 title="More"
-                aria-hidden="true"
-                className="invisible grid h-14 w-14 shrink-0 place-items-center rounded-full border-[1.5px] border-black bg-white text-black transition-colors hover:bg-neutral-100 active:scale-95 touch-manipulation"
+                className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-[1.5px] border-black bg-white text-black transition-colors hover:bg-neutral-100 active:scale-95 touch-manipulation"
               >
                 <MoreHorizontal className="h-[19px] w-[19px]" strokeWidth={2.2} />
               </button>
@@ -1450,6 +1452,7 @@ export default function ListingDetail() {
                   )}
                 </div>
               </div>
+            </div>
               {/* Message Seller — integrated inside the main card (not for the owner) */}
               {!isOwner && (chatUnlocked ? (
                 <div className="mt-4 w-full space-y-2">
@@ -1710,7 +1713,7 @@ function MessageSellerInline({
   // button, so the card keeps one row instead of two.
   const hasCall = Boolean(callButton);
   return (
-    <div className="-mt-16 sm:-mt-20 space-y-4">
+    <div className="mt-4 space-y-4">
       {/* Divider — tiny app icons, hidden from view (invisible) so the layout keeps its spacing */}
       <div className="mb-2 sm:mb-3 flex justify-center invisible" aria-hidden="true">
         {Array.from({ length: 2 }).flatMap((_, rep) =>

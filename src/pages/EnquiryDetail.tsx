@@ -215,6 +215,14 @@ const EnquiryDetail = () => {
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  // The black header stays put while the detail card scrolls over it, so this
+  // page needs the page's own scrollport to drive position: sticky.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('listing-sticky-scroll');
+    return () => root.classList.remove('listing-sticky-scroll');
+  }, []);
   // Full-location popup — opened from the Location card below the description
   const [showLocationPopup, setShowLocationPopup] = useState(false);
   // "Show More / Show Less" for the description card (display only).
@@ -1042,7 +1050,7 @@ const EnquiryDetail = () => {
       <div className="min-h-screen bg-[#F6F6F3]">
         {/* Header - Matching Profile Background - Full Width */}
         {/* Header — slim editorial meta strip; the enquiry title lives once, in the card below */}
-        <div className="relative min-h-[300px] overflow-hidden rounded-b-[40px] bg-[#020307] pb-12 pt-[70px] text-white shadow-[0_20px_40px_-28px_rgba(0,0,0,0.65)]">
+        <div className="sticky top-14 z-0 min-h-[300px] overflow-hidden rounded-b-[40px] bg-[#020307] pb-12 pt-[70px] text-white shadow-[0_20px_40px_-28px_rgba(0,0,0,0.65)] sm:top-20">
           {/* Architectural wallpaper: image, navy illumination, blue edge curves and the curved bottom lip */}
           {heroImage && (
             <img
@@ -1365,7 +1373,7 @@ const EnquiryDetail = () => {
         {/* Content - Inside Container */}
         {/* Lifted so the enquiry card overlaps the black band, exactly like the
             For Sale listing detail card sits on its header. */}
-        <div className={`relative z-10 mx-auto -mt-10 max-w-[95rem] rounded-t-[40px] pb-0 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 ${plainLayout ? 'bg-[#F0F1F3]' : 'bg-white'}`}>
+        <div className={`relative z-10 mx-auto -mt-6 max-w-[95rem] rounded-t-[40px] pb-0 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 ${plainLayout ? 'bg-[#F0F1F3]' : 'bg-white'}`}>
           {enquiry.status === 'live' && (
             <span
               title="Live"
@@ -1379,10 +1387,12 @@ const EnquiryDetail = () => {
                 {/* Card Content - Enhanced White Background */}
                 <CardContent className="relative z-10 p-0">
                   {/* Details sheet — rides up over the dark hero */}
-                  <div className="relative z-10 px-1.5 pb-2 pt-3">
+                  <div className="relative z-10 px-1.5 pb-2 pt-0">
+                  {/* One card holds every detail, down to the posted-by/share row */}
+                  <div className="rounded-[24px] border border-[#E2E8F2] border-b-[3px] border-b-[#C6D0E0] bg-white px-1 pb-2 pt-0">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className="relative mx-3 mt-3 rounded-[22px] border-[3px] border-white bg-white p-4">
+                    <div className="relative mx-3 mt-0 rounded-[22px] bg-white p-4">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
@@ -1620,6 +1630,7 @@ const EnquiryDetail = () => {
                     </div>
                   </div>
 
+                  </div>
                   {/* Social share targets — WhatsApp, WhatsApp Status, Instagram DM & Story */}
                   {enquiry && (
                     <ShareMenu
