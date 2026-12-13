@@ -607,6 +607,14 @@ export default function Marketplace() {
     return () => window.removeEventListener('resize', measure);
   }, [viewMode, pagedListings]);
 
+  // The search section stays put while the grid card scrolls over it, so this
+  // page needs the page's own scrollport to drive position: sticky.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('listing-sticky-scroll');
+    return () => root.classList.remove('listing-sticky-scroll');
+  }, []);
+
   // Keep the current page in range when filters shrink the result set.
   useEffect(() => {
     if (page > Math.max(0, totalPages - 1)) setPage(Math.max(0, totalPages - 1));
@@ -639,8 +647,8 @@ export default function Marketplace() {
         }}
       />
 
-      {/* Search & Filters */}
-      <div className="space-y-3 mb-8">
+      {/* Search & Filters — stays put while the grid card scrolls over it */}
+      <div className="sticky top-14 z-0 -mx-2.5 space-y-3 bg-black px-2.5 pb-4 pt-2 max-sm:mb-4 sm:static sm:mx-0 sm:mb-8 sm:bg-transparent sm:p-0 sm:pt-0">
         {/* Filter Panel: Adjust budget + trust badge — opens from the header Filter toggle */}
         {filterOpen && (
           <div className="border-[1.5px] border-black !rounded-2xl bg-gradient-to-br from-white to-slate-50/50 !shadow-[0_8px_0_0_rgba(0,0,0,0.15)] p-4 sm:p-5 space-y-4">
@@ -1180,8 +1188,9 @@ export default function Marketplace() {
           </div>
         ))}
 
-        {/* GRID VIEW */}
+        {/* GRID VIEW — one card that scrolls up over the search section */}
         {viewMode === 'grid' && (
+          <div className="relative z-10 rounded-[24px] border border-[#E2E8F2] bg-white p-2 pb-2">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {pagedListings.map((l) => (
               <div key={l.id} data-tile={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="relative block rounded-2xl border border-black bg-gradient-to-b from-white to-gray-50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_3px_0_0_rgba(0,0,0,0.85),0_12px_20px_-8px_rgba(15,23,42,0.45)] transition-all duration-200 cursor-pointer overflow-visible hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_4px_0_0_rgba(0,0,0,0.85),0_16px_26px_-8px_rgba(15,23,42,0.5)] active:translate-y-[2px] active:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_1px_0_0_rgba(0,0,0,0.85),0_4px_8px_-4px_rgba(15,23,42,0.4)]">
@@ -1280,6 +1289,7 @@ export default function Marketplace() {
                 </div>
               </div>
             ))}
+          </div>
           </div>
         )}
 

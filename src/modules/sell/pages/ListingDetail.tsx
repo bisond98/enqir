@@ -972,7 +972,7 @@ export default function ListingDetail() {
             >
               <img loading="lazy" decoding="async" src={listing.images[activeImage]}
                 alt={listing.title}
-                className="h-auto max-h-[70vh] w-full cursor-zoom-in object-cover"
+                className="h-auto max-h-[35vh] w-full cursor-zoom-in object-cover object-center"
                 onClick={() => {
                   // A horizontal swipe changes the photo; it must not also open the viewer.
                   if (swipeConsumedRef.current) { swipeConsumedRef.current = false; return; }

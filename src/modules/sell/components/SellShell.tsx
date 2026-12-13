@@ -82,7 +82,7 @@ export default function SellShell({
   return (
     <Layout>
       <div className={`min-h-screen ${pageBackground ?? 'bg-gradient-to-br from-slate-50 via-white to-slate-50'}`}>
-        {!hideHeader && (<div className={`${enquirySizedHeader ? 'bg-black flex items-center' : 'bg-black'} text-white ${compactHeader && !enquirySizedHeader ? 'py-4 min-h-[116px] sm:min-h-[124px]' : 'py-6 sm:py-12 lg:py-16'} relative overflow-visible`}>
+        {!hideHeader && (<div className={`${enquirySizedHeader ? 'bg-black flex items-center' : 'bg-black'} text-white ${compactHeader && !enquirySizedHeader ? 'py-4 min-h-[116px] sm:min-h-[124px]' : 'py-6 sm:py-12 lg:py-16'} ${isShop ? 'max-sm:min-h-[312px]' : ''} relative overflow-visible`}>
           {/* Seller poster covering the whole black header behind the text —
               a wide print sliced to fill, so every header size crops into a
               composed poster. Absolutely positioned, so the header keeps
@@ -99,7 +99,7 @@ export default function SellShell({
           {compactHeader && (
             <div className={enquirySizedHeader
               ? 'max-w-4xl mx-auto px-16 relative z-10 flex w-full items-center justify-center min-h-[117px] sm:min-h-[48px] pointer-events-none'
-              : 'absolute inset-0 flex items-center justify-center px-16 pointer-events-none'}>
+              : `absolute inset-0 flex items-center justify-center px-16 pointer-events-none ${isShop ? 'max-sm:items-start max-sm:pt-4' : ''}`}>
               {heading}
             </div>
           )}
@@ -191,7 +191,7 @@ export default function SellShell({
                     else if (path === '/sell/marketplace') navigate('/');
                     else navigate(-1);
                   }}
-                  className="p-2 hover:bg-white/10 rounded-xl text-white border border-white/20"
+                  className={`p-2 hover:bg-white/10 rounded-xl text-white border border-white/20 ${path === '/sell/marketplace' ? 'max-md:hidden' : ''}`}
                 >
                   <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
                 </Button>
@@ -223,7 +223,7 @@ export default function SellShell({
             /* Listing detail: lift the card so it overlaps the black band,
                exactly like the Post Enquiry form's card sits on its header. */
             ? "max-w-5xl mx-auto px-2.5 sm:px-4 -mt-10 sm:-mt-14 pb-4 sm:pb-6 relative z-10"
-            : "max-w-5xl mx-auto px-2.5 sm:px-4 py-4 sm:py-6"}>
+            : `max-w-5xl mx-auto px-2.5 sm:px-4 py-4 sm:py-6 ${isShop ? 'max-sm:-mt-[254px]' : ''}`}>
           {!hideQuickNav && <div className="hidden sm:flex items-center justify-end gap-2 mb-4">
             <Link to="/sell/marketplace">
               <Button variant="outline" size="sm" className="border border-black">

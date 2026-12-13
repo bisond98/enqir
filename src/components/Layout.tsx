@@ -1007,7 +1007,7 @@ export default function Layout({ children, showNavigation = true }: { children: 
           <div className="relative flex h-14 sm:h-20 items-center justify-between gap-2 sm:gap-3 md:gap-4 min-w-0">
             {/* Listing detail — the For Sale heading sits in the white header,
                 on the left, above the page's own black band. Phones only. */}
-            {location.pathname.startsWith('/sell/listing/') && (
+            {(location.pathname.startsWith('/sell/listing/') || location.pathname === '/sell/marketplace' || location.pathname === '/enquiries') && (
               <div className="flex min-w-0 items-center gap-2 pl-4 md:hidden">
                 <button
                   type="button"
@@ -1022,7 +1022,7 @@ export default function Layout({ children, showNavigation = true }: { children: 
                       navigate('/sell/marketplace');
                     }
                   }}
-                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-black/15 bg-white text-black transition-transform active:scale-95"
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-black transition-transform active:scale-95"
                 >
                   <ArrowLeft className="h-4 w-4" strokeWidth={2.1} />
                 </button>

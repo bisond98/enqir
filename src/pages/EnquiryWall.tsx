@@ -86,6 +86,13 @@ interface Enquiry {
 const SEARCH_KEYWORDS: string[] = APP_CATEGORIES.map((c) => c.label);
 
 export default function EnquiryWall() {
+  // The search section stays put while the grid card scrolls over it, so this
+  // page needs the page's own scrollport to drive position: sticky.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('listing-sticky-scroll');
+    return () => root.classList.remove('listing-sticky-scroll');
+  }, []);
   const { user: authUser } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -5340,7 +5347,7 @@ export default function EnquiryWall() {
         }}
       >
         {/* Header - Matching Seller Form Background - Full Width - Dark High Depth Black */}
-        <div className="bg-black text-white py-4 min-h-[116px] sm:min-h-[124px] relative overflow-hidden flex items-center justify-center px-4">
+        <div className="bg-black text-white py-4 min-h-[116px] sm:min-h-[124px] max-sm:min-h-[330px] max-sm:items-start max-sm:pt-4 relative overflow-hidden flex items-center justify-center px-4">
             {/* Back — returns to wherever the user came from */}
             <button
               type="button"
@@ -5350,7 +5357,7 @@ export default function EnquiryWall() {
               }}
               aria-label="Back"
               title="Back"
-              className="group absolute left-3 top-2 z-20 flex h-[38px] w-[38px] items-center justify-center rounded-full active:scale-95 transition-transform touch-manipulation select-none"
+              className="group absolute left-3 top-2 z-20 max-sm:hidden flex h-[38px] w-[38px] items-center justify-center rounded-full active:scale-95 transition-transform touch-manipulation select-none"
             >
               <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] transition-colors group-hover:bg-[#132241]">
                 <ArrowLeft className="h-[15px] w-[15px] text-white" />
@@ -5365,9 +5372,9 @@ export default function EnquiryWall() {
             </div>
         </div>
 
-        <div className="container mx-auto px-1 sm:px-4 py-4 sm:py-8">
-          {/* Search and Filters - marketplace layout */}
-          <div className="mb-6 sm:mb-8 space-y-3 sm:space-y-4">
+        <div className="container mx-auto px-1 sm:px-4 py-4 sm:py-8 max-sm:-mt-[280px]">
+          {/* Search and Filters - marketplace layout, stays put while the grid scrolls */}
+          <div className="sticky top-14 z-0 -mx-1 space-y-3 bg-black px-1 pb-4 pt-1 sm:static sm:mx-0 sm:mb-8 sm:space-y-4 sm:bg-transparent sm:p-0">
 {/* Desktop: Sell / Filter / view row — marketplace style */}
             <div className="hidden sm:flex items-center justify-end gap-2">
               <button className="px-5 h-[50px] font-black text-[15px] !rounded-2xl border-[1.5px] border-black bg-blue-600 hover:bg-blue-700 text-white !shadow-[0_2px_0_0_rgba(0,0,0,0.5),0_4px_6px_rgba(0,0,0,0.12)] active:!shadow-[0_1px_0_0_rgba(0,0,0,0.5),0_2px_3px_rgba(0,0,0,0.10)] active:!translate-y-[2px] transition-all !duration-150 touch-manipulation select-none">Sell</button>
@@ -6140,6 +6147,7 @@ export default function EnquiryWall() {
               </div>
             )}
 
+            <div className="relative z-10 rounded-[24px] border border-[#E2E8F2] bg-white p-2 pb-2">
             <div className={`${
               viewMode === 'grid' 
                 ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-3 items-stretch' 
@@ -6910,6 +6918,7 @@ export default function EnquiryWall() {
                   </Link>
                 </div>
               ))}
+            </div>
             </div>
 
             {/* 🚀 PAGINATION: Previous / page indicator / Next */}
