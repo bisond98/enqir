@@ -1185,6 +1185,26 @@ export default function Marketplace() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {pagedListings.map((l) => (
               <div key={l.id} data-tile={l.id} onClick={(e) => { if (!e.defaultPrevented) navigate(`/sell/listing/${l.id}`); }} className="relative block rounded-2xl border border-black bg-gradient-to-b from-white to-gray-50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_3px_0_0_rgba(0,0,0,0.85),0_12px_20px_-8px_rgba(15,23,42,0.45)] transition-all duration-200 cursor-pointer overflow-visible hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_4px_0_0_rgba(0,0,0,0.85),0_16px_26px_-8px_rgba(15,23,42,0.5)] active:translate-y-[2px] active:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_1px_0_0_rgba(0,0,0,0.85),0_4px_8px_-4px_rgba(15,23,42,0.4)]">
+                {!stackedSaveIds.has(l.id) && (
+                  <div className="absolute top-1 left-1 z-10">
+                    <button
+                      onClick={(e) => toggleSaveListing(e, l.id)}
+                      aria-label={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
+                      title={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
+                      className="w-3 h-3 rounded-full bg-white/90 flex items-center justify-center active:scale-95 transition-all"
+                    >
+                      <Bookmark className={`h-2.5 w-2.5 ${savedListingIds.has(l.id) ? 'fill-black text-black' : 'text-gray-600'}`} />
+                    </button>
+                  </div>
+                )}
+                <div className="relative -mx-px -mt-px p-0">
+                {l.images?.[0] ? (
+                  <img src={l.images[0]} alt="" loading="lazy" decoding="async" className="w-full aspect-square object-cover !rounded-t-2xl !rounded-b-none !border-0 !shadow-none" />
+                ) : (
+                  <div className="w-full aspect-square !rounded-t-2xl bg-gray-100 flex items-center justify-center !border-0 !shadow-none">
+                    <ListingCategoryIcon listing={l} className="h-12 w-12 sm:h-14 sm:w-14 text-gray-400" />
+                  </div>
+                )}
                 {stackedSaveIds.has(l.id) ? (
                   /* Wide price chip would overlap a top-left save — stack save above share instead */
                   <div className="absolute bottom-1 right-1 z-10 flex flex-col items-center gap-1">
@@ -1196,31 +1216,11 @@ export default function Marketplace() {
                     >
                       <Bookmark className={`h-2.5 w-2.5 ${savedListingIds.has(l.id) ? 'fill-black text-black' : 'text-gray-600'}`} />
                     </button>
-                    <span className="translate-x-1"><ShareButton listing={l} /></span>
+                    <span className="translate-x-1"><ShareButton listing={l} className="!flex !h-[18px] !w-[18px] !min-h-0 !min-w-0 items-center justify-center !rounded-full !border !border-white !bg-white/95 !p-0 !text-black !shadow-[0_1px_2px_rgba(0,0,0,0.22)] [&>svg]:!h-2.5 [&>svg]:!w-2.5" /></span>
                   </div>
                 ) : (
-                  <>
-                    <div className="absolute top-1 left-1 z-10">
-                      <button
-                        onClick={(e) => toggleSaveListing(e, l.id)}
-                        aria-label={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
-                        title={savedListingIds.has(l.id) ? 'Remove from saved' : 'Save listing'}
-                        className="w-3 h-3 rounded-full bg-white/90 flex items-center justify-center active:scale-95 transition-all"
-                      >
-                        <Bookmark className={`h-2.5 w-2.5 ${savedListingIds.has(l.id) ? 'fill-black text-black' : 'text-gray-600'}`} />
-                      </button>
-                    </div>
-                    <div className="absolute bottom-1 right-1 z-10">
-                      <span className="translate-x-1"><ShareButton listing={l} /></span>
-                    </div>
-                  </>
-                )}
-                <div className="p-2.5 pb-0">
-                {l.images?.[0] ? (
-                  <img src={l.images[0]} alt="" loading="lazy" decoding="async" className="w-full aspect-square object-cover !rounded-2xl !border-[0.5px] !border-black/20 !shadow-none" />
-                ) : (
-                  <div className="w-full aspect-square !rounded-2xl bg-gray-100 flex items-center justify-center !border-[0.5px] !border-black/20 !shadow-none">
-                    <ListingCategoryIcon listing={l} className="h-12 w-12 sm:h-14 sm:w-14 text-gray-400" />
+                  <div className="absolute bottom-1 right-1 z-10">
+                    <span className="translate-x-1"><ShareButton listing={l} className="!flex !h-[18px] !w-[18px] !min-h-0 !min-w-0 items-center justify-center !rounded-full !border !border-white !bg-white/95 !p-0 !text-black !shadow-[0_1px_2px_rgba(0,0,0,0.22)] [&>svg]:!h-2.5 [&>svg]:!w-2.5" /></span>
                   </div>
                 )}
                 </div>
@@ -1239,17 +1239,15 @@ export default function Marketplace() {
                   </div>
                 )}
                 <div className="p-2.5">
-                  {/* pr-9 keeps the title clear of the save/share buttons at the card's bottom-right */}
-                  <div className="flex items-start gap-1 pr-9">
-                    <h3 className="font-black text-black text-xs truncate flex-1 flex items-center gap-1">
+                  <div className="flex items-start gap-1">
+                    <h3 className="font-black text-black text-xs line-clamp-2 break-words flex-1 flex items-start gap-1">
                       {l.title}
                       {sellerProfiles[l.sellerId]?.isProfileVerified && (
                         <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-blue-500 flex-shrink-0"><CheckCircle className="h-2 w-2 text-white" /></span>
                       )}
                     </h3>
                   </div>
-                  {/* pr-9 keeps the chips clear of the save/share buttons stacked at the card's bottom-right */}
-                  <div className="flex items-center gap-1.5 mt-1.5 flex-wrap pr-9">
+                  <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                     {['real-estate', 'real-estate-services'].includes(l.category) && l.details?.listingFor && (
                       <span className={`text-[8px] font-black text-white !rounded-2xl px-2 py-0.5 flex-shrink-0 ${l.details.listingFor === 'Rent' ? 'bg-emerald-600' : l.details.listingFor === 'Lease' ? 'bg-purple-600' : 'bg-blue-600'}`}>
                         FOR {l.details.listingFor.toUpperCase()}

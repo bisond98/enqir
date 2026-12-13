@@ -965,14 +965,14 @@ export default function ListingDetail() {
         {listing.images && listing.images.length > 0 && (
           <div className="sticky top-14 z-0 sm:top-20">
             <div
-              className="relative -mx-4 aspect-[1.69/1] overflow-hidden rounded-b-[24px] bg-[#0B1220] shadow-[0_18px_36px_-24px_rgba(8,13,25,0.55)] touch-pan-y sm:mx-0 sm:aspect-[1.55/1] sm:rounded-[24px]"
+              className="relative -mx-4 overflow-hidden rounded-b-[24px] bg-[#0B1220] shadow-[0_18px_36px_-24px_rgba(8,13,25,0.55)] touch-pan-y sm:mx-0 sm:rounded-[24px]"
               onTouchStart={handleViewerTouchStart}
               onTouchEnd={handleViewerTouchEnd}
               onTouchCancel={() => { swipeStartRef.current = null; }}
             >
               <img loading="lazy" decoding="async" src={listing.images[activeImage]}
                 alt={listing.title}
-                className="h-full w-full cursor-zoom-in object-cover"
+                className="h-auto max-h-[70vh] w-full cursor-zoom-in object-cover"
                 onClick={() => {
                   // A horizontal swipe changes the photo; it must not also open the viewer.
                   if (swipeConsumedRef.current) { swipeConsumedRef.current = false; return; }
@@ -1052,7 +1052,7 @@ export default function ListingDetail() {
         <div className="relative">
           <div className="px-0 pt-5 pb-8 sm:pt-7">
             {/* Card holding the title and every detail under it, down to the share row */}
-            <div className={`relative z-10 -mx-2 rounded-[24px] border-[3px] bg-white px-4 pb-3 pt-2 shadow-[0_10px_26px_-18px_rgba(8,13,25,0.45)] transition-colors duration-200 sm:mx-0 sm:px-5 ${cardScrolled ? 'border-[#E2E8F2] border-b-[6px] border-b-[#C6D0E0]' : 'border-white'}`}>
+            <div className={`relative z-10 -mx-4 rounded-[24px] border-[3px] bg-white px-4 pb-3 pt-2 shadow-[0_10px_26px_-18px_rgba(8,13,25,0.45)] transition-colors duration-200 sm:mx-0 sm:px-5 ${cardScrolled ? 'border-[#E2E8F2] border-b-[6px] border-b-[#C6D0E0]' : 'border-white'}`}>
             {/* Title + price */}
             <div className="relative w-full">
 
@@ -1062,7 +1062,7 @@ export default function ListingDetail() {
                   <span
                     ref={titleMeasureRef}
                     aria-hidden="true"
-                    className="pointer-events-none invisible absolute inset-x-0 top-0 pl-5 text-[28px] font-bold leading-[1.12] tracking-[-0.025em] sm:text-[30px]"
+                    className="pointer-events-none invisible absolute inset-x-0 top-0 pl-1 text-[28px] font-bold leading-[1.12] tracking-[-0.025em] sm:text-[30px]"
                   >
                     {listing.category === 'jobs' ? 'Job ' : ''}
                     {listing.category === 'cleaning-services' && listing.title && listing.title.length > 60
@@ -1070,7 +1070,7 @@ export default function ListingDetail() {
                       : listing.title}
                   </span>
                   <div className="flex items-start gap-2">
-                    <h2 className={`min-w-0 pl-5 font-bold leading-[1.12] tracking-[-0.025em] text-[#080D19] ${titleLines >= 2 ? 'text-[23px] sm:text-[25px]' : 'text-[28px] sm:text-[30px]'}`}>
+                    <h2 className={`min-w-0 pl-1 font-bold leading-[1.12] tracking-[-0.025em] text-[#080D19] ${titleLines >= 2 ? 'text-[23px] sm:text-[25px]' : 'text-[28px] sm:text-[30px]'}`}>
                       {listing.category === 'jobs' && (
                         <span className="mr-2 inline-flex items-center rounded-full bg-[#EAF2FF] px-2.5 py-1 align-middle text-[11px] font-bold uppercase tracking-wide text-[#0866F5]">
                           Job
