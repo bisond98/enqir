@@ -1114,8 +1114,8 @@ export default function ListingDetail() {
               </div>
               {/* Location — centred under the title and the amount, with the pin. */}
               {listing.location && (
-                <p className="mx-auto mt-6 flex w-fit max-w-full items-start justify-center gap-1 rounded-xl border-[3px] border-white bg-[#E2E8F0] px-3 py-2 text-center text-[11px] font-semibold leading-[1.35] text-[#080D19]">
-                  <MapPin className="mt-[2px] h-[11px] w-[11px] shrink-0 text-[#DC2626]" fill="#DC2626" strokeWidth={1.2} />
+                <p className="mx-auto mt-6 flex w-fit max-w-full items-start justify-center gap-1 rounded-xl border-[3px] border-white bg-[#8B0F17] px-3 py-2 text-center text-[11px] font-semibold leading-[1.35] text-white">
+                  <MapPin className="mt-[2px] h-[11px] w-[11px] shrink-0 text-black" fill="#FFFFFF" strokeWidth={1.8} />
                   <span className="min-w-0 break-words">{listing.location}</span>
                 </p>
               )}
@@ -1737,12 +1737,12 @@ function MessageSellerInline({
       {/* Same soft card as the Description tile above it. */}
       <div
         ref={cardRef}
-        className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] bg-white border border-[#E2E8F2] border-b-[3px] border-b-[#C6D0E0] ${pinned ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px]' : `${backAnim ? 'connect-footer-back' : ''}`}`}>
+        className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] bg-white border border-[#C6D0E0] ${pinned ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px]' : `${backAnim ? 'connect-footer-back' : ''}`}`}>
       <div className="text-left mb-1 sm:mb-2">
         <h3 className="text-xs sm:text-sm lg:text-base font-bold tracking-tight leading-none font-heading text-black">
           <span className="flex items-center justify-start gap-1.5 sm:gap-2 whitespace-nowrap">
-            <span className="inline-flex items-center justify-center w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 border-blue-700 bg-blue-600 shrink-0"><Phone className="w-2 h-2 text-white" strokeWidth={2.5} /></span>
-            <span className="inline-flex items-center justify-center w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 border-emerald-700 bg-emerald-600 shrink-0"><MessageSquare className="w-2 h-2 text-white" strokeWidth={2.5} /></span>
+            <span className="inline-flex items-center justify-center w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-blue-600 shrink-0"><Phone className="w-2 h-2 text-white" strokeWidth={2.5} /></span>
+            <span className="inline-flex items-center justify-center w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-emerald-600 shrink-0"><MessageSquare className="w-2 h-2 text-white" strokeWidth={2.5} /></span>
             <span>Connect Seller</span>
           </span>
         </h3>
