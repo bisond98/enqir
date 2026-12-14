@@ -857,7 +857,7 @@ const EnquiryDetail = () => {
   const plainLayout = true;
   // Divider between rows is an inset hairline (via ::before) so it stops short
   // of the card's left and right edges instead of running edge to edge.
-  const plainShellCls = 'relative mx-3 mt-3 rounded-2xl bg-white px-4 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-inset ring-black/[0.22] '
+  const plainShellCls = 'relative mx-3 mt-3 rounded-[16px] border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-3.5 py-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)] '
   const plainRowCls = `flex items-center gap-3.5 ${plainShellCls}`;
   // Detail sections stack their label chip above the icon + value row, so the
   // heading never collides with the icon on short rows.
@@ -1137,7 +1137,7 @@ const EnquiryDetail = () => {
           {/* Meta row sits high: just under the corner controls, not centred. */}
           <div className="relative z-10 mx-auto mt-0 w-full max-w-4xl px-[25px] pb-0 pt-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="inline-flex h-[23px] items-center rounded-full bg-[#F10D1B] px-3 text-[11.5px] font-semibold uppercase leading-[14px] tracking-[0.02em] text-white">Need</span>
+              <span className="inline-flex h-[29px] items-center rounded-full bg-[#F10D1B] px-4 text-[13.5px] font-semibold uppercase leading-[16px] tracking-[0.02em] text-white">Need</span>
               {enquiry.isUrgent && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/70">
                   <Clock className="h-3 w-3" aria-hidden="true" /> Urgent
@@ -1213,6 +1213,30 @@ const EnquiryDetail = () => {
                       )}
                     </div>
 
+                  </div>
+        </div>
+        {/* Content - Inside Container */}
+        {/* Lifted so the enquiry card overlaps the black band, exactly like the
+            For Sale listing detail card sits on its header. */}
+        <div className={`relative z-10 mx-auto -mt-6 max-w-[95rem] rounded-t-[40px] pb-0 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 bg-white`}>
+          {enquiry.status === 'live' && (
+            <span
+              title="Live"
+              aria-label="Live"
+              className="absolute right-4 top-4 z-20 h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(255,255,255,0.95)]"
+            />
+          )}
+          <div className="space-y-4 pb-2 sm:space-y-6">
+              {/* Enquiry Details - Professional Design */}
+              <Card className="relative rounded-none border-0 bg-transparent shadow-none hover:shadow-none">
+                {/* Card Content - Enhanced White Background */}
+                <CardContent className="relative z-10 p-0">
+                  {/* Details sheet — rides up over the dark hero */}
+                  <div className="relative z-10 px-1.5 pb-2 pt-0">
+                  {/* One card holds every detail, down to the posted-by/share row */}
+                  <div className="relative overflow-hidden rounded-[24px] border-0 bg-white px-1 pb-2 pt-0">
+                  {/* Spec chips — moved above the description on the card */}
+                  <div className="px-3 pb-1 pt-3.5">
                     {/* Spec chips */}
                     {(() => {
                       const d = enquiry.details;
@@ -1333,66 +1357,52 @@ const EnquiryDetail = () => {
                         // Logos keep their own aspect ratio so wide marks (Bentley,
                         // Land Rover) stay legible instead of shrinking into a square.
                         if (isLogo) return <img decoding="async" src={logoUrl as string} alt="" className="h-5 w-auto max-w-[64px] shrink-0 object-contain brightness-0" loading="lazy" />;
-                        if (icon === 'dog') return <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-red-700 bg-red-700 text-white"><Dog className="h-[10px] w-[10px]" strokeWidth={2.4} /></span>;
-                        if (icon === 'nopets') return <NoPetsIcon className="h-3.5 w-3.5 shrink-0" />;
-                        const glyph = icon === 'gear' ? <GearShifterIcon className="h-[10px] w-[10px]" />
-                          : icon === 'fuel' ? <Fuel className="h-[10px] w-[10px]" />
-                          : icon === 'calendar' ? <Calendar className="h-[10px] w-[10px]" />
-                          : icon === 'variant' ? <Tag className="h-[10px] w-[10px]" />
+                        if (icon === 'dog') return <Dog className="h-[14px] w-[14px] shrink-0 text-white" strokeWidth={2.4} />;
+                        if (icon === 'nopets') return <NoPetsIcon className="h-[15px] w-[15px] shrink-0" />;
+                        const glyph = icon === 'gear' ? <GearShifterIcon className="h-[14px] w-[14px]" />
+                          : icon === 'fuel' ? <Fuel className="h-[14px] w-[14px]" />
+                          : icon === 'calendar' ? <Calendar className="h-[14px] w-[14px]" />
+                          : icon === 'variant' ? <Tag className="h-[14px] w-[14px]" />
                           : null;
                         if (!glyph) {
                           // Every chip carries a glyph: match the label/value keywords
                           // so things like stay type, gender, area and condition get an icon.
                           const Icon = pickChipGlyph(text);
-                          return (
-                            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[#080D19]">
-                              <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
-                            </span>
-                          );
+                          return <Icon className="h-[14px] w-[14px] shrink-0 text-white" strokeWidth={1.9} aria-hidden="true" />;
                         }
-                        return <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-red-700 bg-red-700 text-white">{glyph}</span>;
+                        return <span className="flex shrink-0 items-center justify-center text-white">{glyph}</span>;
                       };
                       return (
-                        <div className={`relative z-10 flex flex-wrap gap-2 ${plainLayout ? 'mb-0 mt-4 justify-start' : 'mb-1 mt-5 justify-center'}`}>
-                          {chips.map((c: any) => (
-                            <span
-                              key={c.label || c.value}
-                              className="relative inline-flex max-w-full items-center gap-2 rounded-full bg-white px-2.5 py-[5px] text-left shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-inset ring-black/[0.10]"
-                            >
-                              <span className="relative z-10"><ChipIcon icon={c.icon} logoUrl={c.logoUrl} text={String(c.label ? c.label + ' ' : '') + String(c.value)} /></span>
-                              <span className="relative z-10 flex min-w-0 flex-col">
-                                <span className={`min-w-0 break-words font-chip text-[11.5px] font-semibold leading-snug text-[#080D19] ${c.big ? 'uppercase tracking-[0.02em]' : ''}`}>{c.value}</span>
-                              </span>
-                            </span>
-                          ))}
+                        <div className={`relative z-10 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 ${plainLayout ? 'mb-1 mt-0' : 'mb-1 mt-5'}`}>
+                          {chips.map((c: any, chipIndex: number) => {
+                            const isLogo = (c.icon === 'brand' || c.icon === 'mobileBrand' || c.icon === 'sneakerBrand') && !!c.logoUrl;
+                            // An odd number of chips leaves one alone on the last row:
+                            // centre it under the two columns instead of a half-empty row.
+                            const isLoneLast = chips.length % 2 === 1 && chipIndex === chips.length - 1;
+                            return (
+                              <div
+                                key={c.label || c.value}
+                                className={`flex min-h-[50px] max-w-full items-center gap-2 rounded-[16px] border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-2.5 py-1.5 text-left shadow-[0_4px_12px_rgba(20,40,80,0.06)] ${isLoneLast ? 'min-[360px]:col-span-2 min-[360px]:w-[calc(50%-0.25rem)] min-[360px]:justify-self-center' : ''}`}
+                              >
+                                <span className={`grid shrink-0 place-items-center rounded-full ${isLogo ? 'h-9 w-9 bg-white ring-1 ring-inset ring-[#E5EAF2]' : 'h-6 w-6 bg-[#DC2626] text-white'}`}>
+                                  <ChipIcon icon={c.icon} logoUrl={c.logoUrl} text={String(c.label ? c.label + ' ' : '') + String(c.value)} />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  {c.label && (
+                                    <p className="text-[9.5px] font-semibold leading-[1.2] text-[#0B1730]">{c.label}</p>
+                                  )}
+                                  <p className={`break-words text-[11.5px] font-medium leading-[1.25] text-[#080D19] ${c.big ? 'font-bold uppercase tracking-[0.02em]' : ''}`}>{c.value}</p>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       );
                     })()}
                   </div>
-        </div>
-        {/* Content - Inside Container */}
-        {/* Lifted so the enquiry card overlaps the black band, exactly like the
-            For Sale listing detail card sits on its header. */}
-        <div className={`relative z-10 mx-auto -mt-6 max-w-[95rem] rounded-t-[40px] pb-0 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 bg-white`}>
-          {enquiry.status === 'live' && (
-            <span
-              title="Live"
-              aria-label="Live"
-              className="absolute right-4 top-4 z-20 h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(255,255,255,0.95)]"
-            />
-          )}
-          <div className="space-y-4 pb-2 sm:space-y-6">
-              {/* Enquiry Details - Professional Design */}
-              <Card className="relative rounded-none border-0 bg-transparent shadow-none hover:shadow-none">
-                {/* Card Content - Enhanced White Background */}
-                <CardContent className="relative z-10 p-0">
-                  {/* Details sheet — rides up over the dark hero */}
-                  <div className="relative z-10 px-1.5 pb-2 pt-0">
-                  {/* One card holds every detail, down to the posted-by/share row */}
-                  <div className="rounded-[24px] border-0 bg-white px-1 pb-2 pt-0">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className="relative mx-3 mt-0 rounded-t-none rounded-b-[22px] bg-white p-4">
+                    <div className="relative mx-3 mt-2 rounded-[16px] border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] p-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
@@ -1401,7 +1411,7 @@ const EnquiryDetail = () => {
                           About this enquiry
                         </h3>
                       </div>
-                      <p className={`mt-3 whitespace-pre-wrap break-words font-read text-[12.5px] font-semibold leading-[1.55] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}>{descriptionText}</p>
+                      <p className={`mt-3 whitespace-pre-wrap break-words font-read text-[13px] font-semibold leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}>{descriptionText}</p>
                       {descriptionText.length > 160 && (
                         <div className="mt-2 flex justify-end">
                           <button
@@ -1427,7 +1437,7 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? 'relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border border-black bg-white px-3 py-1.5' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-3 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
                     <div className={plainLayout ? 'flex min-w-0 items-center gap-1.5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
@@ -1453,7 +1463,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-3 mt-0 cursor-pointer rounded-[26px] border border-black bg-white p-3.5 shadow-none ring-0 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5 transition-colors hover:bg-neutral-50 focus:outline-none focus-visible:bg-neutral-50'}`}
+                    className={`${plainLayout ? 'mx-3 mt-0 cursor-pointer rounded-[16px] border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-center gap-3">
@@ -1502,7 +1512,7 @@ const EnquiryDetail = () => {
                   </div>
 
                   {/* Posted + expiry — one bar, two halves split by a hairline */}
-                  <div className={plainLayout ? "relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-[3px] border-white bg-[#B3121F] px-3 py-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
+                  <div className={plainLayout ? "relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#B3121F] px-3 py-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
                     <div className="flex min-w-0 items-center">
                       {/* Expires In — deadline date above the live countdown */}
                       <div className="flex min-w-0 flex-nowrap items-center gap-1.5">
@@ -1531,7 +1541,7 @@ const EnquiryDetail = () => {
                   {/* Reference images — card row, between Posted and Additional notes */}
                   {enquiry.referenceImages && enquiry.referenceImages.length > 0 && (
                     plainLayout ? (
-                      <div className="relative mx-3 mt-0 rounded-[22px] bg-white px-3.5 py-3.5">
+                      <div className="relative mx-3 mt-0 rounded-[16px] border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-3.5 py-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                         <div className="flex items-center gap-3">
                         <div className="flex flex-col items-center justify-center self-center">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
@@ -1600,10 +1610,10 @@ const EnquiryDetail = () => {
                   {/* Posted by + share — row of the card, above the Connect block */}
                   <div className="relative mx-3 mt-3 flex items-center justify-end gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-white px-2 py-2 text-[9px] font-medium tracking-[0.01em] text-neutral-600 border border-black" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
+                    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-2 border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-2 py-2 text-[9px] font-medium tracking-[0.01em] text-neutral-600 shadow-[0_4px_12px_rgba(20,40,80,0.06)]" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
                       Posted On <span className="ml-1 font-semibold text-neutral-900">{enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}</span>
                     </span>
-                    <div className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-white px-2 py-2 border border-black">
+                    <div className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border-2 border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-2 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                       <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                         {posterProfile?.profilePicture ? (
                           <img loading="lazy" decoding="async" src={posterProfile.profilePicture} alt="" className="h-full w-full object-cover" />
