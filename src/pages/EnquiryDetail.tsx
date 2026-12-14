@@ -857,7 +857,7 @@ const EnquiryDetail = () => {
   const plainLayout = true;
   // Divider between rows is an inset hairline (via ::before) so it stops short
   // of the card's left and right edges instead of running edge to edge.
-  const plainShellCls = 'relative mx-3 mt-3 rounded-[16px] border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-3.5 py-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)] '
+  const plainShellCls = 'relative mx-3 mt-3 rounded-[16px] border border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-3.5 py-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)] '
   const plainRowCls = `flex items-center gap-3.5 ${plainShellCls}`;
   // Detail sections stack their label chip above the icon + value row, so the
   // heading never collides with the icon on short rows.
@@ -1382,7 +1382,7 @@ const EnquiryDetail = () => {
                             return (
                               <div
                                 key={c.label || c.value}
-                                className={`flex min-h-[50px] max-w-full items-center gap-2 rounded-[16px] border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-2.5 py-1.5 text-left shadow-[0_4px_12px_rgba(20,40,80,0.06)] ${isLoneLast ? 'min-[360px]:col-span-2 min-[360px]:w-[calc(50%-0.25rem)] min-[360px]:justify-self-center' : ''}`}
+                                className={`flex min-h-[50px] max-w-full items-center gap-2 rounded-[16px] border border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-2.5 py-1.5 text-left shadow-[0_4px_12px_rgba(20,40,80,0.06)] ${isLoneLast ? 'min-[360px]:col-span-2 min-[360px]:w-[calc(50%-0.25rem)] min-[360px]:justify-self-center' : ''}`}
                               >
                                 <span className={`grid shrink-0 place-items-center rounded-full ${isLogo ? 'h-9 w-9 bg-white ring-1 ring-inset ring-[#E5EAF2]' : 'h-6 w-6 bg-[#DC2626] text-white'}`}>
                                   <ChipIcon icon={c.icon} logoUrl={c.logoUrl} text={String(c.label ? c.label + ' ' : '') + String(c.value)} />
@@ -1402,7 +1402,7 @@ const EnquiryDetail = () => {
                   </div>
                   {/* Description */}
                   {plainLayout ? (
-                    <div className="relative mx-3 mt-2 rounded-[16px] border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] p-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                    <div className="relative mx-3 mt-2 rounded-[16px] border border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] p-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
@@ -1437,7 +1437,7 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Budget */}
-                  <div className={plainLayout ? 'relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-3 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5'}>
+                  <div className={plainLayout ? 'relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-3 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
                     <div className={plainLayout ? 'flex min-w-0 items-center gap-1.5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
@@ -1463,7 +1463,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-3 mt-0 cursor-pointer rounded-[16px] border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                    className={`${plainLayout ? 'mx-3 mt-0 cursor-pointer rounded-[16px] border border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-center gap-3">
@@ -1512,7 +1512,7 @@ const EnquiryDetail = () => {
                   </div>
 
                   {/* Posted + expiry — one bar, two halves split by a hairline */}
-                  <div className={plainLayout ? "relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#B3121F] px-3 py-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
+                  <div className={plainLayout ? "relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border border-white ring-1 ring-[#C9D4E2] bg-[#B3121F] px-3 py-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
                     <div className="flex min-w-0 items-center">
                       {/* Expires In — deadline date above the live countdown */}
                       <div className="flex min-w-0 flex-nowrap items-center gap-1.5">
@@ -1541,7 +1541,7 @@ const EnquiryDetail = () => {
                   {/* Reference images — card row, between Posted and Additional notes */}
                   {enquiry.referenceImages && enquiry.referenceImages.length > 0 && (
                     plainLayout ? (
-                      <div className="relative mx-3 mt-0 rounded-[16px] border-[3px] border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-3.5 py-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                      <div className="relative mx-3 mt-0 rounded-[16px] border border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-3.5 py-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                         <div className="flex items-center gap-3">
                         <div className="flex flex-col items-center justify-center self-center">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
@@ -1610,10 +1610,10 @@ const EnquiryDetail = () => {
                   {/* Posted by + share — row of the card, above the Connect block */}
                   <div className="relative mx-3 mt-3 flex items-center justify-end gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-2 border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-2 py-2 text-[9px] font-medium tracking-[0.01em] text-neutral-600 shadow-[0_4px_12px_rgba(20,40,80,0.06)]" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
+                    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-2 py-2 text-[9px] font-medium tracking-[0.01em] text-neutral-600 shadow-[0_4px_12px_rgba(20,40,80,0.06)]" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
                       Posted On <span className="ml-1 font-semibold text-neutral-900">{enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}</span>
                     </span>
-                    <div className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border-2 border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-2 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                    <div className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border border-white ring-1 ring-[#C9D4E2] bg-[#F7FAFC] px-2 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                       <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                         {posterProfile?.profilePicture ? (
                           <img loading="lazy" decoding="async" src={posterProfile.profilePicture} alt="" className="h-full w-full object-cover" />

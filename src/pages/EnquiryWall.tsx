@@ -5364,7 +5364,7 @@ export default function EnquiryWall() {
               </span>
             </button>
             {/* Page heading — same treatment as the Marketplace / For Sale header title */}
-            <div className="relative z-10 flex justify-center items-center pointer-events-none">
+            <div className="relative z-10 flex justify-center items-center pointer-events-none max-sm:mt-4">
               <h1 className="text-lg sm:text-2xl lg:text-3xl xl:text-4xl font-black text-white tracking-tighter text-center drop-shadow-2xl inline-flex items-center gap-2 dashboard-header-no-emoji">
                 <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 lg:w-3 lg:h-3 xl:w-3.5 xl:h-3.5 rounded-full bg-green-500 flex-shrink-0"></span>
                 <span className="bg-gradient-to-r from-white via-white to-blue-300 bg-clip-text text-transparent">Enquiries.</span>

@@ -1052,7 +1052,7 @@ export default function ListingDetail() {
         <div className="relative">
           <div className="px-0 pt-5 pb-8 sm:pt-7">
             {/* Card holding the title and every detail under it, down to the share row */}
-            <div className={`relative z-10 -mx-4 rounded-[24px] border-[3px] bg-white px-4 pb-3 pt-2 shadow-[0_10px_26px_-18px_rgba(8,13,25,0.45)] transition-colors duration-200 sm:mx-0 sm:px-5 ${cardScrolled ? 'border-[#E2E8F2] border-b-[6px] border-b-[#C6D0E0]' : 'border-white'}`}>
+            <div className={`relative z-10 -mx-4 rounded-[24px] border bg-white px-4 pb-3 pt-2 transition-colors duration-200 sm:mx-0 sm:px-5 ${cardScrolled ? 'border-[#E2E8F2]' : 'border-white'}`}>
             {/* Title + price */}
             <div className="relative w-full">
 
@@ -1114,10 +1114,12 @@ export default function ListingDetail() {
               </div>
               {/* Location — centred under the title and the amount, with the pin. */}
               {listing.location && (
-                <p className="mx-auto mt-6 flex w-fit max-w-full items-start justify-center gap-1 rounded-xl border-[3px] border-white bg-[#8B0F17] px-3 py-2 text-center text-[11px] font-semibold leading-[1.35] text-white">
-                  <MapPin className="mt-[2px] h-[11px] w-[11px] shrink-0 text-black" fill="#FFFFFF" strokeWidth={1.8} />
-                  <span className="min-w-0 break-words">{listing.location}</span>
-                </p>
+                <div className="mt-4 flex w-full items-center gap-2 rounded-[16px] border-[3px] border-white bg-[#F7FAFC] px-2.5 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#DC2626] text-white">
+                    <MapPin className="h-[13px] w-[13px]" strokeWidth={2.2} aria-hidden="true" />
+                  </span>
+                  <p className="min-w-0 flex-1 break-words text-left text-[11.5px] font-semibold leading-[1.35] text-[#0B1730]">{listing.location}</p>
+                </div>
               )}
               {/* Every selected cleaning type, so nothing is lost when the title is
                   shortened. */}
@@ -1148,51 +1150,6 @@ export default function ListingDetail() {
               )}
             </div>
 
-            {/* Overview strip — the three leading specs, from the listing's own data */}
-            {(() => {
-              const entries = Object.entries(listing.details || {}).filter(([, v]) => !!v);
-              if (entries.length === 0) return null;
-              const order: Array<[string, string]> = [
-                ['year', 'Year'],
-                ['fuel', 'Fuel Type'],
-                ['fuelType', 'Fuel Type'],
-                ['transmission', 'Transmission'],
-                ['kmsDriven', 'KM Driven'],
-                ['houseBhk', 'BHK'],
-                ['builtUpArea', 'Area'],
-                ['houseArea', 'Area'],
-                ['salaryPeriod', 'Salary'],
-                ['experience', 'Experience'],
-              ];
-              const picked: Array<{ label: string; value: string }> = [];
-              for (const [key, label] of order) {
-                if (picked.length >= 3) break;
-                const entry = entries.find(([k]) => k === key);
-                if (!entry) continue;
-                if (picked.some((p) => p.label === label)) continue;
-                picked.push({ label, value: String(entry[1]) });
-              }
-              if (picked.length === 0) return null;
-              return (
-                <div
-                  className={`mt-3 grid ${picked.length === 1 ? 'grid-cols-1' : picked.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-[#D8E0EA] rounded-[16px] border-[3px] border-white bg-[#E6EBF2] px-1.5 py-1`}
-                >
-                  {picked.map((item) => (
-                    <div key={item.label} className="flex flex-col items-center gap-0.5 px-1 text-center">
-                      <span className="mx-auto mb-0.5 grid h-[19px] w-[19px] place-items-center rounded-full bg-black text-white">
-                        <OverviewGlyph label={item.label} />
-                      </span>
-                      <p className="max-w-full truncate text-[11px] font-semibold leading-tight text-[#080D19]">
-                        {item.value}
-                      </p>
-                      <p className="max-w-full truncate text-[9px] leading-tight text-[#16233B]">
-                        {item.label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              );
-            })()}
 
             {/* Detailed information — every remaining spec as a card */}
             {(() => {
@@ -1248,8 +1205,32 @@ export default function ListingDetail() {
                 thriftSize: 'Size',
                 diecastType: 'Die-cast type',
               };
+              // The leading specs (year, fuel, transmission…) join the same chip grid
+              // as the rest, so every row has a chip on the left and on the right.
+              const allDetailEntries = Object.entries(listing.details || {}).filter(([, v]) => !!v);
+              const overviewOrder: Array<[string, string]> = [
+                ['year', 'Year'],
+                ['fuel', 'Fuel Type'],
+                ['fuelType', 'Fuel Type'],
+                ['transmission', 'Transmission'],
+                ['kmsDriven', 'KM Driven'],
+                ['houseBhk', 'BHK'],
+                ['builtUpArea', 'Area'],
+                ['houseArea', 'Area'],
+                ['salaryPeriod', 'Salary'],
+                ['experience', 'Experience'],
+              ];
+              const overviewPick: Array<{ key: string; label: string; value: string }> = [];
+              for (const [key, label] of overviewOrder) {
+                if (overviewPick.length >= 3) break;
+                const entry = allDetailEntries.find(([k]) => k === key);
+                if (!entry) continue;
+                if (overviewPick.some((p) => p.label === label)) continue;
+                overviewPick.push({ key, label, value: String(entry[1]) });
+              }
+              const overviewKeys = overviewPick.map((p) => p.key);
               const entries = Object.entries(listing.details || {}).filter(
-                ([key, val]) => !!val && !key.includes('Area') && !['listingFor', 'houseBhk', 'cleaningTypes'].includes(key),
+                ([key, val]) => !!val && !key.includes('Area') && !['listingFor', 'houseBhk', 'cleaningTypes'].includes(key) && !overviewKeys.includes(key),
               );
               const cards = entries.map(([key, val], i) => {
                 const label = key in detailLabels ? detailLabels[key] : '';
@@ -1282,13 +1263,17 @@ export default function ListingDetail() {
               if (posted) {
                 cards.push({ key: 'posted', field: 'posted', label: 'Posted on', value: posted, brandLogo: null });
               }
+              // Leading specs lead the same grid, left and right.
+              cards.unshift(
+                ...overviewPick.map((p) => ({ key: `ov-${p.key}`, field: p.key, label: p.label, value: p.value, brandLogo: null })),
+              );
               if (cards.length === 0) return null;
               return (
-                <div className="mt-3 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
-                  {cards.map((card) => (
+                <div className="mt-2 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
+                  {cards.map((card, index) => (
                     <div
                       key={card.key}
-                      className="flex min-h-[50px] items-center gap-2 rounded-[16px] border-[3px] border-white bg-[#F7FAFC] px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
+                      className={`flex min-h-[56px] items-center gap-2 rounded-[16px] border-[3px] border-white bg-[#F7FAFC] px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] ${cards.length % 2 === 1 && index === cards.length - 1 ? 'min-[360px]:col-span-2 min-[360px]:w-[calc(50%-0.25rem)] min-[360px]:justify-self-center' : ''}`}
                     >
                       <span
                         className={`grid shrink-0 place-items-center rounded-full ${card.brandLogo ? 'h-9 w-9 bg-white ring-1 ring-inset ring-[#E5EAF2]' : 'h-6 w-6 bg-[#DC2626] text-white'}`}
@@ -1380,7 +1365,7 @@ export default function ListingDetail() {
                   {/* Share & more-actions sit under the posted-by row. */}
                   <ShareButton
                     listing={listing}
-                    className="[&>svg]:!h-6 [&>svg]:!w-6 [&>svg]:!text-white !text-white !bg-black hover:!bg-neutral-900 !w-14 !h-14 !p-0 !rounded-full !border-[1.5px] !border-black !shadow-none flex items-center justify-center"
+                    className="[&>svg]:!h-[22px] [&>svg]:!w-[22px] [&>svg]:!text-white !text-white !bg-gradient-to-b !from-[#1B6B45] !to-[#0B3A25] hover:!from-[#227B51] hover:!to-[#0E4A2F] !w-14 !h-14 !p-0 !rounded-full !border !border-[#0B3A25] !shadow-[0_8px_20px_-8px_rgba(11,58,37,0.65)] active:!scale-95 !transition-all !duration-150 flex items-center justify-center touch-manipulation"
                   />
               {/* More actions — plain black dots beside the title */}
               <button
