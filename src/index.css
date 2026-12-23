@@ -360,10 +360,6 @@
     will-change: auto;
   }
   
-  /* Optimize image loading performance */
-  img[loading="lazy"] {
-    content-visibility: auto;
-  }
   
   
   /* Fix for mobile Safari */
