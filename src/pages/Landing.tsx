@@ -1567,7 +1567,7 @@ const Landing = () => {
       
           // Set initial shuffled display (3 random from live enquiries, then expired)
           const initialShuffled = liveEnquiries.length > 0 ? getRandomThree(liveEnquiries) : [];
-          setShuffledEnquiries([...initialShuffled, ...expiredEnquiries]);
+          setShuffledEnquiries(initialShuffled);
       } catch (error) {
         console.error('Error processing enquiries:', error);
         // Set empty arrays on error
@@ -1714,10 +1714,10 @@ const Landing = () => {
       new Map(initialShuffled.map(e => [e.id, e])).values()
     );
       // Combine: live (shuffled) first, then expired
-      setShuffledEnquiries([...uniqueInitial, ...expiredOnlyEnquiries]);
+      setShuffledEnquiries(uniqueInitial);
     } else {
-      // No live enquiries, just show expired
-      setShuffledEnquiries(expiredOnlyEnquiries);
+      // No live enquiries, show nothing (expired hidden on home)
+      setShuffledEnquiries([]);
     }
     
     // Only set up interval if there are live enquiries to shuffle
@@ -1770,7 +1770,7 @@ const Landing = () => {
             new Map(shuffled.map(e => [e.id, e])).values()
           );
           // Combine: live (shuffled) first, then expired
-          setShuffledEnquiries([...uniqueShuffled, ...currentExpiredEnquiries]);
+          setShuffledEnquiries(uniqueShuffled);
           
           // Smooth fade in new cards (small delay for seamless transition)
           setTimeout(() => {
@@ -1779,10 +1779,10 @@ const Landing = () => {
         }, 300);
       } else if (currentLiveEnquiries.length === 1) {
         // Only one live enquiry, just combine with expired
-        setShuffledEnquiries([...currentLiveEnquiries, ...currentExpiredEnquiries]);
+        setShuffledEnquiries(currentLiveEnquiries);
       } else {
-        // No live enquiries, just show expired
-        setShuffledEnquiries(currentExpiredEnquiries);
+        // No live enquiries, show nothing (expired hidden on home)
+        setShuffledEnquiries([]);
       }
     }, 10000); // 10 seconds
     return () => clearInterval(interval);
@@ -2776,9 +2776,10 @@ const Landing = () => {
             </div>
             {/* Recent Enquiries - Overlapped Deck Layout */}
             {!enquiriesReady ? (
-              <div className="text-center py-16" role="status" aria-live="polite">
-                <div className="w-10 h-10 border-[3px] border-black/15 border-t-black rounded-full animate-spin mx-auto mb-4" />
-                <p className="text-sm font-semibold text-muted-foreground">Loading live enquiries…</p>
+              <div className="py-8 space-y-3 animate-pulse" style={{ minHeight: '450px' }} role="status" aria-live="polite">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="rounded-2xl bg-gray-200 h-24" />
+                ))}
               </div>
             ) : filteredEnquiries.length > 0 ? (
               <>
@@ -2955,10 +2956,10 @@ const Landing = () => {
                     }
                     
                     // Smooth initial and exit animations with elegant curves
-                    const initialX = isTinyMobile ? 5 : (isSmallMobile ? 8 : (isMobile ? 12 : 25));
-                    const initialY = isTinyMobile ? 5 : (isSmallMobile ? 6 : (isMobile ? 10 : 18));
-                    const initialRotateZ = isMobile ? 0 : (isSmallMobile ? -1 : -6);
-                    const initialRotateY = isMobile ? 0 : (isSmallMobile ? 2 : 12);
+                    const initialX = isTinyMobile ? 2 : (isSmallMobile ? 4 : (isMobile ? 6 : 12));
+                    const initialY = isTinyMobile ? 2 : (isSmallMobile ? 3 : (isMobile ? 5 : 8));
+                    const initialRotateZ = isMobile ? 0 : (isSmallMobile ? 0 : -3);
+                    const initialRotateY = isMobile ? 0 : (isSmallMobile ? 1 : 6);
 
                     // Mobile (stacked 3-card view): title capsule floats across the full screen width — styling only
                     const mobileCapsuleSlide = (!showAllEnquiries && windowWidth < 640)
@@ -3493,7 +3494,11 @@ const Landing = () => {
                         <span className="h-px w-8 sm:w-10 bg-black/15"></span>
                       </div>
                     </div>
-                    <div className="w-8 h-8 border-[3px] border-black/15 border-t-black rounded-full animate-spin" />
+                    <div className="w-full space-y-3 animate-pulse mt-4" style={{ minHeight: '410px' }}>
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <div key={i} className="rounded-2xl bg-gray-200 h-20" />
+                      ))}
+                    </div>
                   </div>
                 ) : shuffledSellListings.length > 0 && (
                   <div className="mt-4 w-full flex flex-col items-center">

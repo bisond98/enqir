@@ -17,7 +17,7 @@ import { db } from "../firebase";
 import { collection, query, where, doc, updateDoc, deleteDoc, orderBy, getDocs, getDoc, onSnapshot, limit, serverTimestamp, arrayRemove, documentId } from "firebase/firestore";
 import VerifiedUser from "../components/VerifiedUser";
 import ShareMenu from "../components/ShareMenu";
-import { buildEnquiryShareText, buildRegionalEnquiryPoster } from "../lib/enquiryShare";
+import { buildEnquiryShareText } from "../lib/enquiryShare";
 import { toast } from "../hooks/use-toast";
 import { useUsage } from "../contexts/UsageContext";
 import { Crown } from "lucide-react";
@@ -2678,7 +2678,6 @@ const Dashboard = () => {
                           text={buildEnquiryShareText(shareEnquiry, `${window.location.origin}/enquiry/${shareEnquiry.id}`)}
                           url={`${window.location.origin}/enquiry/${shareEnquiry.id}`}
                           imageUrl={(shareEnquiry as any).referenceImages?.[0]}
-                          regional={buildRegionalEnquiryPoster(shareEnquiry)}
                         />
                       )}
 
