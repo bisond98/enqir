@@ -67,7 +67,7 @@ import EnquiryLocationMap from '@/components/EnquiryLocationMap';
 import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
-import { buildEnquiryShareText, buildWantedCard, wantedPhoto, buildRegionalEnquiryPoster } from '@/lib/enquiryShare';
+import { buildEnquiryShareText, buildWantedCard, wantedPhoto } from '@/lib/enquiryShare';
 import { searchPlaces } from '@/lib/reverseGeocode';
 
 interface Enquiry {
@@ -1671,7 +1671,6 @@ const EnquiryDetail = () => {
                       url={`${window.location.origin}/enquiry/${enquiry.id}`}
                       imageUrl={wantedPhoto(enquiry)}
                       wanted={buildWantedCard(enquiry)}
-                      regional={buildRegionalEnquiryPoster(enquiry)}
                     />
                   )}
 
