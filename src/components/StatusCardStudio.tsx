@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Copy, Download, Share2, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import type { RegionalPosterData } from '@/lib/regionalListingPoster';
 
 type CardStyle =
   | 'wanted'
@@ -9,6 +10,7 @@ type CardStyle =
   | 'classic'
   | 'photo'
   | 'paper'
+  | 'regional'
   | 'ticket'
   | 'blueprint'
   | 'banner'
@@ -77,6 +79,8 @@ interface StatusCardStudioProps {
   showcase?: ShowcaseData;
   /** Facts for the Wanted (story) design — the vehicle enquiry card. */
   wanted?: WantedData;
+  /** Regional-language facts for the For Sale status poster. */
+  regional?: RegionalPosterData;
 }
 
 const CARD_W = 1080;
@@ -93,6 +97,7 @@ const STYLES: { id: CardStyle; label: string }[] = [
   { id: 'post', label: 'Post' },
   { id: 'poster', label: 'Poster' },
   { id: 'photo', label: 'Photo' },
+  { id: 'regional', label: 'Regional' },
   { id: 'classic', label: 'Classic' },
   { id: 'paper', label: 'Paper' },
   { id: 'ticket', label: 'Ticket' },
@@ -1650,6 +1655,134 @@ function drawWanted(
 }
 
 /**
+ * Regional For Sale poster — cream page, regional headline/labels, big photo,
+ * price, two fact columns, dark call-to-action pill and the listing link.
+ */
+function drawRegionalPoster(
+  ctx: CanvasRenderingContext2D,
+  data: RegionalPosterData,
+  url: string,
+  photo: HTMLImageElement | null
+) {
+  const m = 64;
+  const innerW = CARD_W - m * 2;
+  const ink = '#111111';
+  const muted = '#5F6368';
+  const rule = '#D8D2C7';
+
+  ctx.clearRect(0, 0, CARD_W, CARD_H);
+  ctx.fillStyle = '#F5F2EC';
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  ctx.textBaseline = 'alphabetic';
+
+  // Wordmark left, regional place right.
+  ctx.textAlign = 'left';
+  ctx.fillStyle = ink;
+  ctx.font = `800 46px ${FONT}`;
+  ctx.fillText('enqir.in', m, 108);
+  if (data.place) {
+    const placeSize = fitLine(ctx, data.place, innerW * 0.56, 36, 600, FONT);
+    ctx.textAlign = 'right';
+    ctx.font = `600 ${placeSize}px ${FONT}`;
+    ctx.fillText(data.place, CARD_W - m, 108);
+  }
+
+  // Regional headline ("For Sale" / "Wanted" / …).
+  ctx.textAlign = 'left';
+  ctx.fillStyle = data.headlineColor || ink;
+  const saleSize = fitLine(ctx, data.forSale, innerW, 108, 800, FONT);
+  ctx.font = `800 ${saleSize}px ${FONT}`;
+  ctx.fillText(data.forSale, m, 224);
+
+  if (data.brand) {
+    const brandSize = fitLine(ctx, data.brand, innerW, 46, 600, FONT);
+    ctx.fillStyle = muted;
+    ctx.font = `600 ${brandSize}px ${FONT}`;
+    ctx.fillText(data.brand, m, 310);
+  }
+
+  // Listing title.
+  const title = fitHeadline(ctx, data.title, innerW, 94, 2, 800);
+  ctx.fillStyle = ink;
+  ctx.font = `800 ${title.size}px ${FONT}`;
+  const titleLead = Math.round(title.size * 1.12);
+  let y = 400;
+  for (const line of title.lines) {
+    ctx.fillText(line, m, y + title.size);
+    y += titleLead;
+  }
+
+  // Main photo panel.
+  const photoTop = Math.max(552, y + 26);
+  const photoBottom = 1188;
+  const photoH = Math.max(260, photoBottom - photoTop);
+  if (photo && photo.width && photo.height) {
+    const fit = Math.max(innerW / photo.width, photoH / photo.height);
+    const pw = photo.width * fit;
+    const ph = photo.height * fit;
+    ctx.save();
+    roundRect(ctx, m, photoTop, innerW, photoH, 34);
+    ctx.clip();
+    ctx.drawImage(photo, m + (innerW - pw) / 2, photoTop + (photoH - ph) / 2, pw, ph);
+    ctx.restore();
+  } else {
+    roundRect(ctx, m, photoTop, innerW, photoH, 34);
+    ctx.fillStyle = '#E7E1D7';
+    ctx.fill();
+  }
+
+  // Price.
+  ctx.textAlign = 'left';
+  ctx.fillStyle = muted;
+  ctx.font = `600 30px ${FONT}`;
+  ctx.fillText(data.priceLabel, m, 1262);
+  const priceSize = fitLine(ctx, data.price, innerW, 96, 800, FONT);
+  ctx.fillStyle = ink;
+  ctx.font = `800 ${priceSize}px ${FONT}`;
+  ctx.fillText(data.price, m, 1370);
+  ctx.fillStyle = rule;
+  ctx.fillRect(m, 1400, innerW, 2);
+
+  // Two fact columns.
+  const facts = data.facts.slice(0, 2);
+  const gap = 44;
+  const colW = facts.length === 2 ? (innerW - gap) / 2 : innerW;
+  facts.forEach((fact, index) => {
+    const x = m + index * (colW + gap);
+    ctx.fillStyle = rule;
+    ctx.fillRect(x, 1450, colW, 2);
+    const labelSize = fitLine(ctx, fact.label, colW, 28, 600, FONT);
+    ctx.fillStyle = muted;
+    ctx.font = `600 ${labelSize}px ${FONT}`;
+    ctx.fillText(fact.label, x, 1498);
+    const valueSize = fitLine(ctx, fact.value, colW, 44, 800, FONT);
+    ctx.fillStyle = ink;
+    ctx.font = `800 ${valueSize}px ${FONT}`;
+    ctx.fillText(fact.value, x, 1552);
+  });
+
+  // Dark call-to-action pill.
+  const ctaTop = 1620;
+  const ctaH = 122;
+  roundRect(ctx, m, ctaTop, innerW, ctaH, ctaH / 2);
+  ctx.fillStyle = ink;
+  ctx.fill();
+  const ctaSize = fitLine(ctx, data.cta, innerW - 96, 46, 800, FONT);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `800 ${ctaSize}px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.fillText(data.cta, CARD_W / 2, ctaTop + ctaH / 2 + ctaSize * 0.35);
+
+  // Footer link.
+  const link = url.replace(/^https?:\/\//, '');
+  const linkSize = fitLine(ctx, link, innerW, 28, 500, FONT);
+  ctx.fillStyle = muted;
+  ctx.font = `500 ${linkSize}px ${FONT}`;
+  ctx.fillText(link, CARD_W / 2, 1828);
+  ctx.textAlign = 'left';
+}
+
+/**
  * Poster — the cream editorial page: wordmark, WANTED pill, the model as a
  * huge headline, the budget / deadline pair under a rule, three circled facts,
  * then the photograph in a rounded panel and the foot line. Same facts as the
@@ -1923,8 +2056,13 @@ export function drawCard(
   url: string,
   photo: HTMLImageElement | null = null,
   showcase: ShowcaseData | null = null,
-  wanted: WantedData | null = null
+  wanted: WantedData | null = null,
+  regional: RegionalPosterData | null = null
 ) {
+  if (style === 'regional' && regional) {
+    drawRegionalPoster(ctx, regional, url, photo);
+    return;
+  }
   if (style === 'poster' && wanted) {
     drawPoster(ctx, wanted, url, photo);
     return;
@@ -2098,6 +2236,7 @@ export async function shareStatusCard({
   imageUrl,
   style = 'classic',
   wanted = null,
+  regional = null,
 }: {
   title: string;
   text: string;
@@ -2105,6 +2244,7 @@ export async function shareStatusCard({
   imageUrl?: string;
   style?: CardStyle;
   wanted?: WantedData | null;
+  regional?: RegionalPosterData | null;
 }): Promise<StatusCardShareResult> {
   try {
     const canvas = document.createElement('canvas');
@@ -2115,7 +2255,7 @@ export async function shareStatusCard({
 
     const { kicker, details } = splitText(text, url);
     const photo =
-      (style === 'photo' || style === 'showcase' || style === 'wanted') && imageUrl
+      (style === 'photo' || style === 'showcase' || style === 'wanted' || style === 'regional') && imageUrl
         ? await loadCardImage(imageUrl)
         : null;
     // Draw with the webfont in place, so the raster is not made from a
@@ -2128,7 +2268,7 @@ export async function shareStatusCard({
     ctx.setTransform(EXPORT_SCALE, 0, 0, EXPORT_SCALE, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    drawCard(ctx, style, title, kicker, details, url, photo, null, wanted);
+    drawCard(ctx, style, title, kicker, details, url, photo, null, wanted, regional);
 
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob((b) => resolve(b), 'image/png');
@@ -2153,10 +2293,10 @@ export async function shareStatusCard({
   }
 }
 
-export default function StatusCardStudio({ open, onClose, title, text, url, imageUrl, showcase, wanted }: StatusCardStudioProps) {
-  // Story is the default whenever the card has the facts for it: the Wanted
-  // poster for a vehicle enquiry, else the listing Showcase, else Classic.
-  const [style, setStyle] = useState<CardStyle>(wanted ? 'wanted' : showcase ? 'showcase' : 'classic');
+export default function StatusCardStudio({ open, onClose, title, text, url, imageUrl, showcase, wanted, regional }: StatusCardStudioProps) {
+  // Enquiries open on the Poster design; other flows keep their existing
+  // Story / Classic defaults.
+  const [style, setStyle] = useState<CardStyle>(wanted ? 'poster' : showcase ? 'showcase' : 'classic');
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
@@ -2175,9 +2315,11 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
         (s) =>
           (s.id !== 'photo' || !!imageUrl) &&
           (s.id !== 'showcase' || !!showcase) &&
-          (s.id !== 'wanted' || !!wanted)
+          (s.id !== 'wanted' || !!wanted) &&
+          (s.id !== 'regional' || !!regional) &&
+          (s.id !== 'paper' || !regional)
       ),
-    [imageUrl, showcase, wanted]
+    [imageUrl, showcase, wanted, regional]
   );
 
   useEffect(() => {
@@ -2202,16 +2344,16 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
 
   useEffect(() => {
     if (!open) return;
-    // Every time the sheet opens, land on Story again rather than whatever was
-    // picked last time.
-    setStyle(wanted ? 'wanted' : showcase ? 'showcase' : 'classic');
+    // Every time the sheet opens, land on the default again rather than
+    // whatever was picked last time.
+    setStyle(wanted ? 'poster' : showcase ? 'showcase' : 'classic');
     if (!justOpenedRef.current) justOpenedRef.current = Date.now();
     // The first tap that opened the sheet must not immediately close it.
     const closeGuard = setTimeout(() => {
       justOpenedRef.current = 0;
     }, 400);
     return () => clearTimeout(closeGuard);
-  }, [open, wanted, showcase]);
+  }, [open, wanted, showcase, regional]);
 
   useEffect(() => {
     if (!open) return;
@@ -2222,7 +2364,7 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
     ctx.setTransform(EXPORT_SCALE, 0, 0, EXPORT_SCALE, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    drawCard(ctx, style, title, kicker, details, url, photo, showcase ?? null, wanted ?? null);
+    drawCard(ctx, style, title, kicker, details, url, photo, showcase ?? null, wanted ?? null, regional ?? null);
     setFile(null);
     const timer = setTimeout(() => {
       canvas.toBlob((blob) => {
@@ -2232,7 +2374,7 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
       }, 'image/png');
     }, 60);
     return () => clearTimeout(timer);
-  }, [open, style, title, kicker, details, url, photo, showcase, wanted]);
+  }, [open, style, title, kicker, details, url, photo, showcase, wanted, regional]);
 
   if (!open) return null;
 

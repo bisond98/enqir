@@ -18,7 +18,7 @@ import { collection, query, where, orderBy, limit, doc, updateDoc, setDoc, array
 import { createPortal } from "react-dom";
 import { formatIndianCurrency } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
-import { buildEnquiryShareText } from "@/lib/enquiryShare";
+import { buildEnquiryShareText, buildRegionalEnquiryPoster, buildWantedCard } from "@/lib/enquiryShare";
 import ShareMenu from "@/components/ShareMenu";
 import heroPosterVideo from "@/assets/hero-poster.mp4";
 import heroPosterVideo5 from "@/assets/hero-poster-5.mp4";
@@ -4239,6 +4239,8 @@ const Landing = () => {
           text={buildEnquiryShareText(shareMenuEnquiry, `${window.location.origin}/respond/${shareMenuEnquiry.id}`)}
           url={`${window.location.origin}/respond/${shareMenuEnquiry.id}`}
           imageUrl={(shareMenuEnquiry.referenceImages || shareMenuEnquiry.imageUrls || [])[0]}
+          wanted={buildWantedCard(shareMenuEnquiry)}
+          regional={buildRegionalEnquiryPoster(shareMenuEnquiry)}
           onShared={() => {
             // Keep the existing share-count behavior from the old direct-share flow
             const enquiryRef = doc(db, 'enquiries', shareMenuEnquiry.id);

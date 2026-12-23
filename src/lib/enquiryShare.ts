@@ -1,6 +1,10 @@
-import { ACCOMMODATION_SUBTYPES } from '@/constants/categories';
+import { ACCOMMODATION_SUBTYPES, APP_CATEGORIES } from '@/constants/categories';
 import type { WantedData } from '@/components/StatusCardStudio';
+import type { RegionalPosterData } from '@/lib/regionalListingPoster';
 import { modelImageUrl } from '@/constants/modelImages';
+import { resolveRegion, translateCategory, LABELS } from '@/lib/regionalListingPoster';
+import { localizePosterText } from '@/lib/indicTransliteration';
+import type { PosterLang as LangKey } from '@/lib/indicTransliteration';
 
 interface ShareableEnquiry {
   id?: string;
@@ -349,6 +353,203 @@ export const buildWantedCard = (enquiry: ShareableEnquiry): WantedData | null =>
     figure,
     accent,
     chips: chips.slice(0, 3),
+  };
+};
+
+/** Regional-language headline for an enquiry poster. */
+const ENQUIRY_HEADLINE: Record<string, string> = {
+  en: 'Wanted',
+  hi: 'चाहिए',
+  te: 'కావాలి',
+  ta: 'வேண்டும்',
+  kn: 'ಬೇಕು',
+  ml: 'ആവശ്യമുണ്ട്',
+  mr: 'हवे आहे',
+  gu: 'જોઈએ',
+  bn: 'চাই',
+  or: 'ଚାହିଁ',
+  pa: 'ਚਾਹੀਦਾ',
+  as: 'লাগে',
+  ne: 'चाहिन्छ',
+  kok: 'हवे',
+  mni: 'চাই',
+  ur: 'درکار',
+};
+
+/** Fully-translated CTA phrases for the enquiry poster capsule. */
+const CTA_TRANSLATIONS: Record<string, Partial<Record<LangKey, string>>> = {
+  'Can you supply this? Respond here →': {
+    en: 'Can you supply this? Respond here →',
+    hi: 'क्या आप यह दे सकते हैं? यहाँ जवाब दें →',
+    te: 'మీరు దీన్ని సరఫరా చేయగలరా? ఇక్కడ స్పందించండి →',
+    ta: 'இதை நீங்கள் வழங்க முடியுமா? இங்கே பதிலளிக்கவும் →',
+    kn: 'ನೀವು ಇದನ್ನು ಪೂರೈಸಬಹುದೇ? ಇಲ್ಲಿ ಪ್ರತಿಕ್ರಿಯಿಸಿ →',
+    ml: 'നൽകാൻ കഴിയുമോ? ഇവിടെ മറുപടി നൽകുക →',
+    mr: 'तुम्ही हे पुरवू शकता? इथे उत्तर द्या →',
+    gu: 'શું તમે આ પૂરું પાડી શકો છો? અહીં જવાબ આપો →',
+    bn: 'আপনি কি এটি সরবরাহ করতে পারেন? এখানে উত্তর দিন →',
+    or: 'ଆପଣ ଏହା ଯୋଗାଇ ପାରିବେ କି? ଏଠାରେ ଉତ୍ତର ଦିଅନ୍ତୁ →',
+    pa: 'ਕੀ ਤੁਸੀਂ ਇਹ ਸਪਲਾਈ ਕਰ ਸਕਦੇ ਹੋ? ਇੱਥੇ ਜਵਾਬ ਦਿਓ →',
+    as: 'আপুনি ইয়াক যোগান ধৰিব পাৰেনে? ইয়াত উত্তৰ দিয়ক →',
+    ne: 'के तपाईं यो आपूर्ति गर्न सक्नुहुन्छ? यहाँ जवाफ दिनुहोस् →',
+    kok: 'तुमी हें पुरवूं येता? हांगा जाप दियात →',
+    mni: 'আপনি এইটো যোগান ধৰিব পাৰেনে? ইয়াত উত্তৰ দিয়ক →',
+    ur: 'کیا آپ یہ فراہم کر سکتے ہیں؟ یہاں جواب دیں →',
+  },
+  'Hiring for this role? Respond here →': {
+    en: 'Hiring for this role? Respond here →',
+    hi: 'इस भूमिका के लिए भर्ती? यहाँ जवाब दें →',
+    te: 'ఈ పాత్ర కోసం నియామకం? ఇక్కడ స్పందించండి →',
+    ta: 'இந்த பாத்திரத்திற்கு பணியமர்த்தலா? இங்கே பதிலளிக்கவும் →',
+    kn: 'ಈ ಪಾತ್ರಕ್ಕೆ ನೇಮಕ? ಇಲ್ಲಿ ಪ್ರತಿಕ್ರಿಯಿಸಿ →',
+    ml: 'ഈ റോളിലേക്ക് നിയമനം? ഇവിടെ മറുപടി നൽകുക →',
+    mr: 'या भूमिकेसाठी भरती? इथे उत्तर द्या →',
+    gu: 'આ ભૂમિકા માટે ભરતી? અહીં જવાબ આપો →',
+    bn: 'এই ভূমিকার জন্য নিয়োগ? এখানে উত্তর দিন →',
+    or: 'ଏହି ଭୂମିକା ପାଇଁ ନିଯୁକ୍ତି? ଏଠାରେ ଉତ୍ତର ଦିଅନ୍ତୁ →',
+    pa: 'ਇਸ ਭੂਮਿਕਾ ਲਈ ਭਰਤੀ? ਇੱਥੇ ਜਵਾਬ ਦਿਓ →',
+    as: 'এই ভূমিকাৰ বাবে নিয়োগ? ইয়াত উত্তৰ দিয়ক →',
+    ne: 'यस भूमिकाका लागि भर्ती? यहाँ जवाफ दिनुहोस् →',
+    kok: 'हे पदाखातीर भरती? हांगा जाप दियात →',
+    mni: 'এই ভূমিকাৰ বাবে নিয়োগ? ইয়াত উত্তৰ দিয়ক →',
+    ur: 'اس کردار کے لیے بھرتی؟ یہاں جواب دیں →',
+  },
+  'Apply or refer someone →': {
+    en: 'Apply or refer someone →',
+    hi: 'आवेदन करें या किसी को रेफर करें →',
+    te: 'దరఖాస్తు చేయండి లేదా ఎవరినైనా సిఫార్సు చేయండి →',
+    ta: 'விண்ணப்பிக்கவும் அல்லது யாரையாவது பரிந்துரைக்கவும் →',
+    kn: 'ಅರ್ಜಿ ಸಲ್ಲಿಸಿ ಅಥವಾ ಯಾರನ್ನಾದರೂ ಶಿಫಾರಸು ಮಾಡಿ →',
+    ml: 'അപേക്ഷിക്കുക അല്ലെങ്കിൽ ആരെയെങ്കിലും റഫർ ചെയ്യുക →',
+    mr: 'अर्ज करा किंवा कोणाला तरी रेफर करा →',
+    gu: 'અરજી કરો અથવા કોઈને રેફર કરો →',
+    bn: 'আবেদন করুন বা কাউকে রেফার করুন →',
+    or: 'ଆବେଦନ କରନ୍ତୁ କିମ୍ବା କାହାକୁ ରେଫର କରନ୍ତୁ →',
+    pa: 'ਅਰਜ਼ੀ ਦਿਓ ਜਾਂ ਕਿਸੇ ਨੂੰ ਰੈਫਰ ਕਰੋ →',
+    as: 'আবেদন কৰক বা কোনোবাক ৰেফাৰ কৰক →',
+    ne: 'आवेदन गर्नुहोस् वा कसैलाई रेफर गर्नुहोस् →',
+    kok: 'अर्ज करात वा कोणाक तरी रेफर करात →',
+    mni: 'আবেদন কৰক বা কোনোবাক ৰেফাৰ কৰক →',
+    ur: 'درخواست دیں یا کسی کو ریفر کریں →',
+  },
+  'Have a property like this? Respond here →': {
+    en: 'Have a property like this? Respond here →',
+    hi: 'ऐसी संपत्ति है? यहाँ जवाब दें →',
+    te: 'ఇలాంటి ఆస్తి ఉందా? ఇక్కడ స్పందించండి →',
+    ta: 'இதுபோன்ற சொத்து உள்ளதா? இங்கே பதிலளிக்கவும் →',
+    kn: 'ಇಂತಹ ಆಸ್ತಿ ಇದೆಯೇ? ಇಲ್ಲಿ ಪ್ರತಿಕ್ರಿಯಿಸಿ →',
+    ml: 'ഇതുപോലെ ഒരു സ്വത്തുണ്ടോ? ഇവിടെ മറുപടി നൽകുക →',
+    mr: 'अशी मालमत्ता आहे? इथे उत्तर द्या →',
+    gu: 'આવી મિલકત છે? અહીં જવાબ આપો →',
+    bn: 'এমন সম্পত্তি আছে? এখানে উত্তর দিন →',
+    or: 'ଏପରି ସମ୍ପତ୍ତି ଅଛି କି? ଏଠାରେ ଉତ୍ତର ଦିଅନ୍ତୁ →',
+    pa: 'ਅਜਿਹੀ ਜਾਇਦਾਦ ਹੈ? ਇੱਥੇ ਜਵਾਬ ਦਿਓ →',
+    as: 'এনে সম্পত্তি আছে নে? ইয়াত উত্তৰ দিয়ক →',
+    ne: 'यस्तो सम्पत्ति छ? यहाँ जवाफ दिनुहोस् →',
+    kok: 'अशी मालमत्ता आसा? हांगा जाप दियात →',
+    mni: 'এনে সম্পত্তি আছে নে? ইয়াত উত্তৰ দিয়ক →',
+    ur: 'ایسی جائیداد ہے؟ یہاں جواب دیں →',
+  },
+  'Have a place like this? Respond here →': {
+    en: 'Have a place like this? Respond here →',
+    hi: 'ऐसी जगह है? यहाँ जवाब दें →',
+    te: 'ఇలాంటి స్థలం ఉందా? ఇక్కడ స్పందించండి →',
+    ta: 'இதுபோன்ற இடம் உள்ளதா? இங்கே பதிலளிக்கவும் →',
+    kn: 'ಇಂತಹ ಸ್ಥಳ ಇದೆಯೇ? ಇಲ್ಲಿ ಪ್ರತಿಕ್ರಿಯಿಸಿ →',
+    ml: 'ഇതുപോലെ ഒരു സ്ഥലമുണ്ടോ? ഇവിടെ മറുപടി നൽകുക →',
+    mr: 'अशी जागा आहे? इथे उत्तर द्या →',
+    gu: 'આવું સ્થળ છે? અહીં જવાબ આપો →',
+    bn: 'এমন জায়গা আছে? এখানে উত্তর দিন →',
+    or: 'ଏପରି ସ୍ଥାନ ଅଛି କି? ଏଠାରେ ଉତ୍ତର ଦିଅନ୍ତୁ →',
+    pa: 'ਅਜਿਹੀ ਥਾਂ ਹੈ? ਇੱਥੇ ਜਵਾਬ ਦਿਓ →',
+    as: 'এনে স্থান আছে নে? ইয়াত উত্তৰ দিয়ক →',
+    ne: 'यस्तो ठाउँ छ? यहाँ जवाफ दिनुहोस् →',
+    kok: 'अशें स्थळ आसा? हांगा जाप दियात →',
+    mni: 'এনে স্থান আছে নে? ইয়াত উত্তৰ দিয়ক →',
+    ur: 'ایسی جگہ ہے؟ یہاں جواب دیں →',
+  },
+};
+
+/**
+ * Regional-language version of the enquiry share poster (same cream layout as
+ * the For Sale poster, with regional text). Reuses RegionalPosterData so it
+ * renders through the existing drawRegionalPoster.
+ */
+export const buildRegionalEnquiryPoster = (enquiry: ShareableEnquiry): RegionalPosterData => {
+  const { lang, place } = resolveRegion(enquiry.location || '');
+  const details: any = enquiry.details || {};
+
+  // Headline (Wanted / Hiring / Seeking work / Looking to thrift).
+  const job = isJobEnquiry(enquiry);
+  const seeking = job && details.jobDirection === 'seeking';
+  const thrift = isThriftEnquiry(enquiry);
+  let headlineEn = 'Wanted';
+  if (seeking) headlineEn = 'Seeking work';
+  else if (job) headlineEn = 'Hiring';
+  else if (thrift) headlineEn = 'Looking to thrift';
+  const headline = seeking || job || thrift
+    ? localizePosterText(headlineEn, lang)
+    : (ENQUIRY_HEADLINE[lang] || ENQUIRY_HEADLINE.en);
+
+  // Brand / category line.
+  const catValue = enquiry.category || (enquiry.categories && enquiry.categories[0]) || '';
+  const categoryLabel =
+    APP_CATEGORIES.find((c) => c.value === catValue)?.label
+    || (catValue ? catValue.charAt(0).toUpperCase() + catValue.slice(1).toLowerCase() : '');
+  const translatedCategory = catValue ? translateCategory(catValue, categoryLabel, lang) : '';
+  const brand = details.brand?.trim()
+    ? details.brand.trim()
+    : (translatedCategory || localizePosterText(categoryLabel, lang));
+
+  // Money line. The budget label and "Open to discussion" stay in English
+  // even on the regional poster.
+  const moneyLabelEn = moneyLabel(enquiry);
+  let money = '—';
+  if (enquiry.budgetOpenToDiscussion) {
+    money = 'Open to discussion';
+  } else if (enquiry.budget && enquiry.budget > 0) {
+    money = '₹' + Number(enquiry.budget).toLocaleString('en-IN');
+    if (moneyLabelIsMonthly(enquiry)) money = money + '/month';
+  }
+
+  // Facts.
+  const facts: { label: string; value: string }[] = [];
+  const deadline = formatDeadline(enquiry.deadline);
+  const deadlineLabelEn = seeking ? 'Available by' : 'Needed by';
+  if (deadline) {
+    facts.push({
+      label: localizePosterText(deadlineLabelEn, lang),
+      value: sentenceCase(deadline),
+    });
+  }
+  const labels = LABELS[lang] || LABELS.en;
+  if (details.year) {
+    facts.push({ label: labels.year, value: String(details.year) });
+  } else if (translatedCategory) {
+    facts.push({ label: labels.category, value: translatedCategory });
+  }
+  if (facts.length < 2 && translatedCategory && !facts.some((f) => f.value === translatedCategory)) {
+    facts.push({ label: labels.category, value: translatedCategory });
+  }
+
+  // CTA.
+  let ctaEn = 'Can you supply this? Respond here →';
+  if (job) ctaEn = seeking ? 'Hiring for this role? Respond here →' : 'Apply or refer someone →';
+  else if (isEstateEnquiry(enquiry) && details.listingType === 'Rent') ctaEn = 'Have a property like this? Respond here →';
+  else if (isAccommodationEnquiry(enquiry)) ctaEn = 'Have a place like this? Respond here →';
+  const cta = CTA_TRANSLATIONS[ctaEn]?.[lang] || localizePosterText(ctaEn, lang);
+
+  return {
+    forSale: headline,
+    headlineColor: '#D92D20',
+    place,
+    brand,
+    title: enquiry.title || '',
+    priceLabel: moneyLabelEn,
+    price: money,
+    facts: facts.slice(0, 2),
+    cta,
+    language: lang,
   };
 };
 

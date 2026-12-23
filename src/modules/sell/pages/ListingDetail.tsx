@@ -1669,9 +1669,11 @@ function MessageSellerInline({
   // Height kept at the card's place while the card is pinned, so the page
   // does not jump when it lifts off.
   const [slotHeight, setSlotHeight] = useState(0);
-  // Plays the slide-in once when the card lands back in its place.
-  const [backAnim, setBackAnim] = useState(false);
-  const prevInSlot = useRef(false);
+  // Plays the rise animation only when the card pins while its own place is
+  // off screen. At the landing line it swaps over silently so it never jumps.
+  const [pinAnim, setPinAnim] = useState(false);
+  const inSlotRef = useRef(false);
+  const scrolledRef = useRef(false);
   // Long press on the play button asks before deleting the recorded note.
   const [showDeleteVoice, setShowDeleteVoice] = useState(false);
   const holdTimer = useRef<number | null>(null);
@@ -1691,31 +1693,58 @@ function MessageSellerInline({
     }
   };
   useEffect(() => {
+    let rafId = 0;
+    let lastHeight = 0;
     const update = () => {
-      setScrolled(window.scrollY > 40);
+      rafId = 0;
+      const scrolledNext = window.scrollY > 40;
       const el = slotRef.current;
+      const card = cardRef.current;
+      // Read layout before any writes, once per animation frame.
+      const h = card?.offsetHeight ?? 0;
+      const vh = window.innerHeight;
+      let top = 0;
       if (el) {
-        const top = el.getBoundingClientRect().top;
-        // The card sits in its place while that place is inside the screen.
-        const nextInSlot = top >= 0 && top <= window.innerHeight - 200;
-        if (nextInSlot !== prevInSlot.current) {
-          prevInSlot.current = nextInSlot;
-          if (nextInSlot && window.innerWidth < 1024) {
-            setBackAnim(true);
-            window.setTimeout(() => setBackAnim(false), 1700);
-          }
+        top = el.getBoundingClientRect().top;
+        // Top edge of the floating card. When the card's own place reaches
+        // this line, the in-page position equals the floating position, so the
+        // swap between the two happens at the same pixel — no jump, no flicker.
+        const landLine = vh - 64 - (h || lastHeight || 0);
+        let nextInSlot = inSlotRef.current;
+        if (nextInSlot) {
+          if (top < 0 || top > landLine + 4) nextInSlot = false;
+        } else if (top >= 0 && top <= landLine - 4) {
+          nextInSlot = true;
         }
-        setInSlot(nextInSlot);
+        if (nextInSlot !== inSlotRef.current) {
+          inSlotRef.current = nextInSlot;
+          setInSlot(nextInSlot);
+          // Rise in only when the place is off screen (below or above).
+          if (!nextInSlot) setPinAnim(top < 0 || top > vh);
+        }
       }
-      const h = cardRef.current?.offsetHeight ?? 0;
-      if (h) setSlotHeight((prev) => (prev === h ? prev : h));
+      if (scrolledNext !== scrolledRef.current) {
+        scrolledRef.current = scrolledNext;
+        setScrolled(scrolledNext);
+        // First lift-off: play the rise animation only if the card's place is
+        // off screen. Within the landing zone it appears in place directly.
+        if (scrolledNext && !inSlotRef.current) setPinAnim(top < 0 || top > vh);
+      }
+      if (h && h !== lastHeight) {
+        lastHeight = h;
+        setSlotHeight(h);
+      }
     };
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     update();
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
   const pinned = scrolled && !inSlot;
@@ -1747,7 +1776,7 @@ function MessageSellerInline({
       {/* Same soft card as the Description tile above it. */}
       <div
         ref={cardRef}
-        className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] bg-white border border-[#C6D0E0] ${pinned ? 'connect-footer-in max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px]' : `${backAnim ? 'connect-footer-back' : ''}`}`}>
+        className={`space-y-3 px-4 pb-4 pt-3 rounded-[24px] bg-white border border-[#C6D0E0] ${pinned ? `max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[64px] max-lg:z-40 max-lg:mx-auto max-lg:max-w-[520px] ${pinAnim ? 'connect-footer-in' : ''}` : ''}`}>
       <div className="text-left mb-1 sm:mb-2">
         <h3 className="text-xs sm:text-sm lg:text-base font-bold tracking-tight leading-none font-heading text-black">
           <span className="flex items-center justify-start gap-1.5 sm:gap-2 whitespace-nowrap">

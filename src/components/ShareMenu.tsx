@@ -7,6 +7,7 @@ import { shareToTarget } from '@/lib/socialShare';
 import type { SocialShareTarget } from '@/lib/socialShare';
 import StatusCardStudio from '@/components/StatusCardStudio';
 import type { WantedData } from '@/components/StatusCardStudio';
+import type { RegionalPosterData } from '@/lib/regionalListingPoster';
 
 interface ShareMenuProps {
   open: boolean;
@@ -22,6 +23,8 @@ interface ShareMenuProps {
   onShared?: () => void;
   /** Vehicle-enquiry facts — turns on the full-photo Wanted story poster. */
   wanted?: WantedData | null;
+  /** Regional-language poster data for the enquiry share card. */
+  regional?: RegionalPosterData | null;
 }
 
 /**
@@ -74,7 +77,7 @@ export function ShareRow({
   );
 }
 
-export default function ShareMenu({ open, onClose, anchorRef, title, text, url, imageUrl, onShared, wanted }: ShareMenuProps) {
+export default function ShareMenu({ open, onClose, anchorRef, title, text, url, imageUrl, onShared, wanted, regional }: ShareMenuProps) {
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [studioOpen, setStudioOpen] = useState(false);
@@ -235,18 +238,22 @@ export default function ShareMenu({ open, onClose, anchorRef, title, text, url, 
         <div className="mt-1 space-y-0.5">
           <ShareRow
             icon={<WhatsAppIcon className="h-[18px] w-[18px] text-white" />}
+            tile="bg-[#128C7E]"
+            label="Share as status"
+            hint="WhatsApp or Instagram story"
+            adjacent={
+              <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] shadow-sm">
+                <InstagramIcon className="h-[18px] w-[18px] text-white" />
+              </span>
+            }
+            onClick={() => handleShare('whatsapp_status')}
+          />
+          <ShareRow
+            icon={<WhatsAppIcon className="h-[18px] w-[18px] text-white" />}
             tile="bg-[#25D366]"
             label="WhatsApp"
             hint="Send the link in a chat"
             onClick={() => handleShare('whatsapp')}
-          />
-          <ShareRow
-            icon={<WhatsAppIcon className="h-[18px] w-[18px] text-white" />}
-            tile="bg-[#128C7E]"
-            label="WhatsApp Status"
-            hint="Post it as an image card"
-            badge="Card"
-            onClick={() => handleShare('whatsapp_status')}
           />
           <ShareRow
             icon={<FacebookIcon className="h-[18px] w-[18px] text-white" />}
@@ -306,6 +313,7 @@ export default function ShareMenu({ open, onClose, anchorRef, title, text, url, 
       url={url}
       imageUrl={imageUrl}
       wanted={wanted ?? undefined}
+      regional={regional ?? undefined}
     />
     </>,
     document.body

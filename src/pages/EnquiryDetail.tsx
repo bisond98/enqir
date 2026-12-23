@@ -67,7 +67,7 @@ import EnquiryLocationMap from '@/components/EnquiryLocationMap';
 import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
-import { buildEnquiryShareText, buildWantedCard, wantedPhoto } from '@/lib/enquiryShare';
+import { buildEnquiryShareText, buildWantedCard, buildRegionalEnquiryPoster, wantedPhoto } from '@/lib/enquiryShare';
 import { searchPlaces } from '@/lib/reverseGeocode';
 
 interface Enquiry {
@@ -189,8 +189,6 @@ const EnquiryDetail = () => {
   const [connectCardHeight, setConnectCardHeight] = useState(0);
   // The Connect card only lifts above the footer after a small scroll.
   const [connectScrolled, setConnectScrolled] = useState(false);
-  // Live bottom offset so the card rides up with the page near its place.
-  const [connectBottom, setConnectBottom] = useState('calc(64px + env(safe-area-inset-bottom))');
 
   // The card stops floating once the site footer comes into view.
   const [connectAtFooter, setConnectAtFooter] = useState(false);
@@ -867,11 +865,19 @@ const EnquiryDetail = () => {
   const connectFloating = connectScrolled && !connectAtFooter;
 
   // Measure the fixed card once, so a spacer can hold its space in the page.
+  // Runs at most once per animation frame, and moves the floating card with a
+  // direct style write — no React re-render per scroll frame, so the pop-up
+  // stays smooth while scrolling.
   useEffect(() => {
+    let rafId = 0;
+    let lastHeight = 0;
     const measure = () => {
+      rafId = 0;
       const y = window.scrollY;
       const slot = connectSlotRef.current;
       let fullyVisible = false;
+      const card = connectCardRef.current;
+      const h = card?.offsetHeight ?? 0;
       if (slot) {
         const rect = slot.getBoundingClientRect();
         // The floating card's bottom edge sits 64 px above the viewport.
@@ -889,9 +895,11 @@ const EnquiryDetail = () => {
         }
         // While glued, the card tracks its own place exactly, so the swap
         // back into the page matches the scroll and never jumps.
-        const desired = window.innerHeight - rect.bottom;
-        const next = desired > 80 ? `${Math.round(desired)}px` : 'calc(64px + env(safe-area-inset-bottom))';
-        setConnectBottom((prev) => (prev === next ? prev : next));
+        if (card) {
+          const desired = window.innerHeight - rect.bottom;
+          const next = desired > 80 ? `${Math.round(desired)}px` : 'calc(64px + env(safe-area-inset-bottom))';
+          if (card.style.bottom !== next) card.style.bottom = next;
+        }
       }
       // Hysteresis on the scroll gate, so a small bounce at the top cannot
       // lift and drop the card twice in a row. Float only when the card's own
@@ -904,15 +912,21 @@ const EnquiryDetail = () => {
         connectScrolledRef.current = false;
         setConnectScrolled(false);
       }
-      const h = connectCardRef.current?.offsetHeight ?? 0;
-      if (h) setConnectCardHeight((prev) => (prev === h ? prev : h));
+      if (h && h !== lastHeight) {
+        lastHeight = h;
+        setConnectCardHeight(h);
+      }
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(measure);
     };
     measure();
-    window.addEventListener('scroll', measure, { passive: true });
-    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
-      window.removeEventListener('scroll', measure);
-      window.removeEventListener('resize', measure);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, [enquiry?.id, isEnquiryOwner]);
   // Label chips match the "for sale" detail page: borderless white chips with a
@@ -1671,6 +1685,7 @@ const EnquiryDetail = () => {
                       url={`${window.location.origin}/enquiry/${enquiry.id}`}
                       imageUrl={wantedPhoto(enquiry)}
                       wanted={buildWantedCard(enquiry)}
+                      regional={buildRegionalEnquiryPoster(enquiry)}
                     />
                   )}
 
@@ -1691,8 +1706,8 @@ const EnquiryDetail = () => {
                     }}
                     className={isEnquiryOwner
                       ? `${plainSectionCls} mb-3 overflow-hidden p-0 !ring-0`
-                      : `${connectFloating ? 'connect-footer-in' : 'mt-5'} mb-3 rounded-[20px] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(15,23,42,0.07),inset_1px_0_0_rgba(255,255,255,0.7),inset_-1px_0_0_rgba(15,23,42,0.04),0_1px_1px_rgba(15,23,42,0.06),0_8px_18px_-6px_rgba(20,40,80,0.28),0_18px_36px_-12px_rgba(20,40,80,0.22)] ${connectFloating ? 'max-lg:fixed max-lg:inset-x-3 max-lg:z-[60] max-lg:mx-auto max-lg:max-w-[520px]' : ''}`}
-                    style={!isEnquiryOwner && isPhone && connectFloating ? { bottom: connectBottom } : undefined}
+                      : `${connectFloating ? 'connect-footer-in' : 'mt-5'} mb-3 rounded-[24px] border border-black/10 bg-gray-100 p-3 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.28),0_2px_6px_rgba(15,23,42,0.08)] ${connectFloating ? 'max-lg:fixed max-lg:inset-x-3 max-lg:z-[60] max-lg:mx-auto max-lg:max-w-[520px]' : ''}`}
+                    style={!isEnquiryOwner && isPhone && connectFloating ? { bottom: 'calc(64px + env(safe-area-inset-bottom))' } : undefined}
                   >
                   <div className="space-y-4">
                     {user && enquiry.userId === user.uid ? (

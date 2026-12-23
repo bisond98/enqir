@@ -5,6 +5,7 @@ import { WhatsAppIcon, XIcon, FacebookIcon, InstagramIcon } from '@/components/B
 import { toast } from '@/hooks/use-toast';
 import { shareListing, generateShareMessage, getListingUrl } from '../services/shareService';
 import StatusCardStudio, { type ShowcaseChip, type ShowcaseData } from '@/components/StatusCardStudio';
+import { buildRegionalListingPoster } from '@/lib/regionalListingPoster';
 import { APP_CATEGORIES } from '@/constants/categories';
 import { ShareRow } from '@/components/ShareMenu';
 import type { SellListing } from '../types';
@@ -93,6 +94,7 @@ export default function ShareButton({ listing, variant = 'icon', className = '' 
 
   const hasNativeShare = typeof navigator !== 'undefined' && !!navigator.share;
   const showcase = useMemo(() => buildShowcase(listing), [listing]);
+  const regional = useMemo(() => buildRegionalListingPoster(listing), [listing]);
 
   // Phones get a bottom sheet; wider screens get an anchored popover.
   useEffect(() => {
@@ -241,7 +243,6 @@ export default function ShareButton({ listing, variant = 'icon', className = '' 
             tile="bg-[#128C7E]"
             label="Share as status"
             hint="WhatsApp or Instagram story"
-            badge="Card"
             adjacent={
               <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] shadow-sm">
                 <InstagramIcon className="h-[18px] w-[18px] text-white" />
@@ -344,6 +345,7 @@ export default function ShareButton({ listing, variant = 'icon', className = '' 
           url={getListingUrl(listing.id)}
           imageUrl={listing.images?.[0]}
           showcase={showcase}
+          regional={regional}
         />
       )}
     </div>

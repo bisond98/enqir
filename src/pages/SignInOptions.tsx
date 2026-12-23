@@ -291,7 +291,8 @@ const SignInOptions = () => {
             Card styled like the Enter-Phone-Number page's form card (border, shadow stack, padding). */}
         <div className="signup-buttons-card relative z-10 w-full max-w-sm mt-auto sm:mt-0 -translate-y-[3rem]">
           <div className="border-[0.25px] border-black/30 bg-white/95 backdrop-blur-sm rounded-3xl px-7 py-9 sm:px-10 sm:py-12 shadow-[0_2px_0_0_rgba(0,0,0,0.09),0_0_14px_rgba(0,0,0,0.08),0_10px_26px_rgba(0,0,0,0.14)]">
-            <div className="w-full space-y-3">
+            {/* min-height keeps the card the same size as it was with 3 options */}
+            <div className="w-full flex flex-col justify-center gap-3 min-h-[192px] sm:min-h-[216px]">
           {/* Mobile */}
           <button
             onClick={() => navigate('/signin/mobile', { state: (location.state as any) || undefined })}
