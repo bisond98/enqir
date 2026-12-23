@@ -23,13 +23,6 @@ const MobileIcon = () => (
   </svg>
 );
 
-const MailIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-    <polyline points="22,6 12,13 2,6" />
-  </svg>
-);
-
 /**
  * Exact copy of the homescreen "minimal professional sketch" story doodle
  * (the one drawn around the logo on the landing page), reused here so the
@@ -308,14 +301,7 @@ const SignInOptions = () => {
             Continue with Mobile
           </button>
 
-          {/* Email */}
-          <button
-            onClick={() => navigate('/signin/email', { state: (location.state as any) || undefined })}
-            className="w-full h-14 sm:h-16 min-h-[52px] flex items-center justify-center gap-3 border-[0.5px] border-black bg-gradient-to-b from-white to-slate-100 text-gray-900 font-bold text-base sm:text-lg rounded-xl hover:translate-y-[-1px] active:translate-y-[2px] transition-all duration-200 transform cursor-pointer"
-          >
-            <MailIcon />
-            Continue with Email
-          </button>
+          {/* Email option is hidden for now — only Mobile and Google are shown. */}
 
           {/* Google */}
           <button

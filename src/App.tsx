@@ -94,7 +94,7 @@ const DetailedResponses = lazy(() => import("./pages/DetailedResponses"));
 const EnquiryResponsesPage = lazy(() => import("./pages/EnquiryResponsesPage"));
 const EnquiryDetail = lazy(() => import("./pages/EnquiryDetail"));
 const DataClear = lazy(() => import("./pages/DataClear"));
-const Profile = lazy(() => import("./pages/Profile"));  const SignIn = lazy(() => import("./pages/SignIn"));
+const Profile = lazy(() => import("./pages/Profile"));
   const SignInOptions = lazy(() => import("./pages/SignInOptions"));
   const SignInMobile = lazy(() => import("./pages/SignInMobile"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
@@ -351,7 +351,8 @@ const App = () => {
                   <Route path="/likes" element={<ErrorBoundary><AuthGuard><MyLikes /></AuthGuard></ErrorBoundary>} />
                   <Route path="/notifications" element={<ErrorBoundary><AuthGuard><Notifications /></AuthGuard></ErrorBoundary>} />
                   <Route path="/signin" element={<ErrorBoundary><SignInOptions /></ErrorBoundary>} />
-                  <Route path="/signin/email" element={<ErrorBoundary><SignIn /></ErrorBoundary>} />
+                  {/* Email sign-in is hidden for now — send old links to the options page */}
+                  <Route path="/signin/email" element={<Navigate to="/signin" replace />} />
                   <Route path="/signin/mobile" element={<ErrorBoundary><SignInMobile /></ErrorBoundary>} />
                   <Route path="/forgot-password" element={<ErrorBoundary><ForgotPassword /></ErrorBoundary>} />
                   <Route path="/reset-password" element={<ErrorBoundary><ResetPassword /></ErrorBoundary>} />
