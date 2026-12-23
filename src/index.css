@@ -2454,6 +2454,13 @@ body {
 .enquiry-capsule-track {
   animation: enquiryCapsuleAcross 13s linear infinite;
   will-change: transform;
+  /* WebKit: keep the layer alive while the page scrolls (the classic
+     translateZ(0) + perspective + backface trio, applied without a base
+     transform so the keyframes are never overridden). */
+  -webkit-perspective: 1000px;
+  perspective: 1000px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   /* magnify grows from the capsule's centre so the glide never hiccups */
   transform-origin: center;
 }
@@ -2530,6 +2537,11 @@ body {
   height: 100%;
   animation: saleGlobeSpin 26s linear infinite;
   will-change: transform;
+  /* WebKit promotion hints for smooth rotation during scroll */
+  -webkit-perspective: 1000px;
+  perspective: 1000px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 .sale-globe-map img {
   width: 50%;
