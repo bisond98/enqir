@@ -17,7 +17,7 @@ import { db } from "../firebase";
 import { collection, query, where, doc, updateDoc, deleteDoc, orderBy, getDocs, getDoc, onSnapshot, limit, serverTimestamp, arrayRemove, documentId } from "firebase/firestore";
 import VerifiedUser from "../components/VerifiedUser";
 import ShareMenu from "../components/ShareMenu";
-import { buildEnquiryShareText } from "../lib/enquiryShare";
+import { buildEnquiryShareText, buildRegionalEnquiryPoster } from "../lib/enquiryShare";
 import { toast } from "../hooks/use-toast";
 import { useUsage } from "../contexts/UsageContext";
 import { Crown } from "lucide-react";
@@ -2069,7 +2069,22 @@ const Dashboard = () => {
   }, [enquiries, enquiryResponses, getVisibleResponses, getLockedResponses]);
 
   if (loading) {
-    return <LoadingAnimation message="Loading your dashboard" />;
+    return (
+      <Layout>
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 animate-pulse px-4 py-6 space-y-4">
+          <div className="h-8 w-1/3 rounded bg-gray-200" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="rounded-2xl bg-white p-4 space-y-2 shadow-sm">
+                <div className="h-4 w-2/3 rounded bg-gray-200" />
+                <div className="h-4 w-1/2 rounded bg-gray-200" />
+                <div className="h-4 w-1/3 rounded bg-gray-200" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </Layout>
+    );
   }
 
   return (
@@ -2663,6 +2678,7 @@ const Dashboard = () => {
                           text={buildEnquiryShareText(shareEnquiry, `${window.location.origin}/enquiry/${shareEnquiry.id}`)}
                           url={`${window.location.origin}/enquiry/${shareEnquiry.id}`}
                           imageUrl={(shareEnquiry as any).referenceImages?.[0]}
+                          regional={buildRegionalEnquiryPoster(shareEnquiry)}
                         />
                       )}
 

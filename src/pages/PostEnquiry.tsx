@@ -39,12 +39,12 @@ import VerificationStatus from "@/components/VerificationStatus";
 import TimeLimitSelector from "@/components/TimeLimitSelector";
 import { PAYMENT_PLANS, PaymentPlan } from "@/config/paymentPlans";
 import { PET_TYPES, PET_TRAINING_OPTIONS, petBreedsFor, OFFICE_SUPPLIES_SUBCATEGORIES } from "@/constants/petsCatalog";
-import { APP_CATEGORIES, filterCategoriesBySearch, BLOOD_GROUPS, ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, ACCOMMODATION_GENDER_OPTIONS, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, DIECAST_MODEL_TYPES, DIECAST_MODELS_SUBCATEGORY, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES, PHOTOGRAPHY_SUBCATEGORIES, REAL_ESTATE_SERVICES_SUBCATEGORIES, RENEWABLE_ENERGY_SUBCATEGORIES, SECURITY_SUBCATEGORIES, SOUVENIRS_SUBCATEGORIES, SPORTS_SUBCATEGORIES, TECHNOLOGY_SUBCATEGORIES, TOOLS_EQUIPMENT_SUBCATEGORIES, TRANSPORTATION_SUBCATEGORIES, TRAVEL_SUBCATEGORIES, TUTORING_SUBCATEGORIES, VINTAGE_SUBCATEGORIES, WASTE_MANAGEMENT_SUBCATEGORIES, WEDDING_SUBCATEGORIES, DIGITAL_IT_SUBCATEGORIES } from "@/constants/categories";
+import { APP_CATEGORIES, filterCategoriesBySearch, BLOOD_GROUPS, ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, ACCOMMODATION_GENDER_OPTIONS, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, ARTIST_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, CAR_ACCESSORIES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, CONSULTATION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, HUMAN_RESOURCES_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, DIECAST_MODEL_TYPES, DIECAST_MODELS_SUBCATEGORY, MOTORCYCLE_ACCESSORIES_SUBCATEGORIES, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES, PHOTOGRAPHY_SUBCATEGORIES, REAL_ESTATE_SERVICES_SUBCATEGORIES, RENEWABLE_ENERGY_SUBCATEGORIES, SECURITY_SUBCATEGORIES, SOUVENIRS_SUBCATEGORIES, SPORTS_SUBCATEGORIES, TECHNOLOGY_SUBCATEGORIES, TOOLS_EQUIPMENT_SUBCATEGORIES, TRANSPORTATION_SUBCATEGORIES, TRAVEL_SUBCATEGORIES, TUTORING_SUBCATEGORIES, VINTAGE_SUBCATEGORIES, WASTE_MANAGEMENT_SUBCATEGORIES, WEDDING_SUBCATEGORIES, DIGITAL_IT_SUBCATEGORIES } from "@/constants/categories";
 import { THRIFT_GENDERS, THRIFT_TYPES, thriftItemsFor, thriftSizesFor } from "@/constants/thriftClothing";
 import { categoriesRequireImage } from "@/lib/imageRequiredCategories";
 import { MOBILE_OTHER, getMobileModels } from "@/constants/mobileCatalog";
 import { getBicycleBrands, getBicycleModels, BICYCLE_FRAME_TYPES, BICYCLE_PART_TYPES, BICYCLE_ACCESSORY_TYPES, BICYCLE_STORAGE_TYPES, BICYCLE_REPAIR_TYPES } from "@/constants/bicycleCatalog";
-import { CAR_BRANDS, BIKE_BRANDS, MOBILE_BRANDS, SNEAKER_BRANDS, VEHICLE_BRANDS, VEHICLE_TYPES, getVehicleBrandsForType } from "@/modules/sell/categoryBrands";
+import { CAR_BRANDS, BIKE_BRANDS, MOBILE_BRANDS, SNEAKER_BRANDS, VEHICLE_BRANDS, VEHICLE_TYPES, getVehicleBrandsForType, CAR_COLORS, CAR_COLOR_HEX } from "@/modules/sell/categoryBrands";
 import { getCarModels, getCarVariants } from "@/constants/carCatalog";
 import { getBikeModels } from "@/constants/bikeCatalog";
 import { VEHICLE_MODEL_OTHER, getVehicleModels } from "@/constants/vehicleCatalog";
@@ -170,7 +170,7 @@ const ENQUIRY_STORAGE_KEY = 'post_enquiry_draft';
 // Every answer on the enquiry preview wears the same pill as the location and
 // description chips: white capsule, red round glyph, soft depth.
 const PreviewChip = ({ icon: Icon, children, label, multiline, strokeWidth = 2.2 }: { icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label?: string; children: React.ReactNode; multiline?: boolean; strokeWidth?: number }) => (
-  <span className="inline-flex max-w-full items-center gap-2 rounded-2xl border-[3px] border-[#D8DFE8] bg-[#F7FAFC] px-2 py-[5px] pr-2.5">
+  <span className="inline-flex max-w-full items-center gap-2 rounded-2xl border-2 border-black bg-[#F7FAFC] px-2 py-[5px] pr-2.5">
     <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
       <Icon className="h-3.5 w-3.5 text-white" strokeWidth={strokeWidth} />
     </span>
@@ -415,7 +415,7 @@ const DEADLINE_STEP = 5;
   // Vehicle details (brand/year/variant + transmission/fuel for cars) — filled when a vehicle category is selected
   // `type` is the body type (truck, lorry, pickup …) for the Vehicles category, so
   // `variant` is free to hold the real model — the same split as the sell form.
-  const [vehicleDetails, setVehicleDetails] = useState<{ listingType: string; type: string; brand: string; model: string; year: string; variant: string; transmission: string; fuelType: string }>({ listingType: 'For Sale', type: '', brand: '', model: '', year: '', variant: '', transmission: '', fuelType: '' });
+  const [vehicleDetails, setVehicleDetails] = useState<{ listingType: string; type: string; brand: string; model: string; year: string; variant: string; transmission: string; fuelType: string; color: string }>({ listingType: 'For Sale', type: '', brand: '', model: '', year: '', variant: '', transmission: '', fuelType: '', color: '' });
   // Mobile details (brand/RAM/memory) — filled when the mobiles category is selected
   const [mobileDetails, setMobileDetails] = useState<{ brand: string; model: string; ram: string; memory: string }>({ brand: '', model: '', ram: '', memory: '' });
   // Bicycles: type -> brand -> model plus the year and parts pickers, all on the
@@ -471,6 +471,8 @@ const DEADLINE_STEP = 5;
   // Subcategory for the main categories that have their own list (Electronics,
   // Agriculture). The list follows the chosen category and a switch clears it.
   const [subcategory, setSubcategory] = useState('');
+  const [carAccessoryBrand, setCarAccessoryBrand] = useState('');
+  const [motorcycleAccessoryBrand, setMotorcycleAccessoryBrand] = useState('');
   // Die-cast / scale-model type — only for the Collectibles subcategory
   // "Die-Cast Models & Miniatures", shown under it on the description tab.
   const [diecastType, setDiecastType] = useState('');
@@ -539,9 +541,15 @@ const DEADLINE_STEP = 5;
   const isAppliances =
     selectedCategories.includes('appliances') || (category || '').toLowerCase() === 'appliances';
   const isArt = selectedCategories.includes('art') || (category || '').toLowerCase() === 'art';
+  const isArtists =
+    selectedCategories.includes('artists') ||
+    (category || '').toLowerCase() === 'artists';
   const isBabyKids =
     selectedCategories.includes('baby-kids') ||
     (category || '').toLowerCase().includes('baby');
+  const isCarAccessories =
+    selectedCategories.includes('car-accessories') ||
+    (category || '').toLowerCase().includes('car-accessories');
   const isBagsLuggage =
     selectedCategories.includes('bags-luggage') ||
     (category || '').toLowerCase().includes('bag');
@@ -559,6 +567,9 @@ const DEADLINE_STEP = 5;
   const isConstruction =
     selectedCategories.includes('construction-renovation') ||
     (category || '').toLowerCase().includes('construction');
+  const isConsultation =
+    selectedCategories.includes('consultation') ||
+    (category || '').toLowerCase() === 'consultation';
   const isEducation =
     selectedCategories.includes('education-training') ||
     (category || '').toLowerCase().includes('education');
@@ -583,6 +594,9 @@ const DEADLINE_STEP = 5;
   const isHealth = selectedCategories.includes('health-beauty') || (category || '').toLowerCase() === 'health-beauty';
   const isBlood = selectedCategories.includes('blood') || (category || '').toLowerCase() === 'blood';
   const isHome = selectedCategories.includes('home') || (category || '').toLowerCase() === 'home';
+  const isHumanResources =
+    selectedCategories.includes('human-resources') ||
+    (category || '').toLowerCase() === 'human-resources';
   const isIndustrial =
     selectedCategories.includes('raw-materials-industrial') ||
     (category || '').toLowerCase().includes('industrial');
@@ -601,6 +615,9 @@ const DEADLINE_STEP = 5;
   const isMarketing =
     selectedCategories.includes('marketing-advertising') ||
     (category || '').toLowerCase().includes('marketing');
+  const isMotorcycleAccessories =
+    selectedCategories.includes('motorcycle-accessories') ||
+    (category || '').toLowerCase().includes('motorcycle-accessories');
   const isMedicalEquipment =
     selectedCategories.includes('medical-equipment') ||
     (category || '').toLowerCase().includes('medical');
@@ -683,11 +700,15 @@ const DEADLINE_STEP = 5;
           ? APPLIANCE_SUBCATEGORIES
           : isArt
             ? ART_SUBCATEGORIES
-            : isBabyKids
+            : isArtists
+              ? ARTIST_SUBCATEGORIES
+              : isBabyKids
               ? BABY_KIDS_SUBCATEGORIES
               : isBagsLuggage
                 ? BAGS_LUGGAGE_SUBCATEGORIES
-                : isBeauty
+                : isCarAccessories
+                  ? CAR_ACCESSORIES_SUBCATEGORIES
+                  : isBeauty
                   ? BEAUTY_SUBCATEGORIES
                   : isBicycles
                     ? BICYCLES_SUBCATEGORIES
@@ -699,7 +720,9 @@ const DEADLINE_STEP = 5;
                           ? COLLECTIBLES_SUBCATEGORIES
                           : isConstruction
                             ? CONSTRUCTION_SUBCATEGORIES
-                            : isEducation
+                            : isConsultation
+                              ? CONSULTATION_SUBCATEGORIES
+                              : isEducation
                               ? EDUCATION_SUBCATEGORIES
                               : isEntertainment
                                 ? ENTERTAINMENT_SUBCATEGORIES
@@ -723,7 +746,9 @@ const DEADLINE_STEP = 5;
                                                   ? HEALTH_SUBCATEGORIES
                                                   : isHome
                                                     ? HOME_SUBCATEGORIES
-                                                    : isIndustrial
+                                                    : isHumanResources
+                                                      ? HUMAN_RESOURCES_SUBCATEGORIES
+                                                      : isIndustrial
                                                       ? INDUSTRIAL_SUBCATEGORIES
                                                       : isInsurance
                                                         ? INSURANCE_SUBCATEGORIES
@@ -735,7 +760,9 @@ const DEADLINE_STEP = 5;
                                                               ? LEGAL_SUBCATEGORIES
                                                               : isMarketing
                                                                 ? MARKETING_SUBCATEGORIES
-                                                                : isMedicalEquipment
+                                                                : isMotorcycleAccessories
+                                                                  ? MOTORCYCLE_ACCESSORIES_SUBCATEGORIES
+                                                                  : isMedicalEquipment
                                                                   ? MEDICAL_EQUIPMENT_SUBCATEGORIES
                                                                   : isMemorabilia
                                                                     ? MEMORABILIA_SUBCATEGORIES
@@ -1528,6 +1555,7 @@ const DEADLINE_STEP = 5;
               ...(vehicleDetails.variant && { variant: vehicleDetails.variant }),
               ...(vehicleDetails.transmission && { transmission: vehicleDetails.transmission }),
               ...(vehicleDetails.fuelType && { fuelType: vehicleDetails.fuelType }),
+              ...(vehicleDetails.color && { color: vehicleDetails.color }),
               ...(mobileDetails.brand && { mobileBrand: mobileDetails.brand }),
             ...(mobileDetails.model && { mobileModel: mobileDetails.model }),
             ...(bicycleDetails.subcategory && { bicycleType: bicycleDetails.subcategory }),
@@ -1723,6 +1751,7 @@ const DEADLINE_STEP = 5;
             ...(vehicleDetails.variant && { variant: vehicleDetails.variant }),
             ...(vehicleDetails.transmission && { transmission: vehicleDetails.transmission }),
             ...(vehicleDetails.fuelType && { fuelType: vehicleDetails.fuelType }),
+              ...(vehicleDetails.color && { color: vehicleDetails.color }),
             ...(mobileDetails.brand && { mobileBrand: mobileDetails.brand }),
             ...(mobileDetails.model && { mobileModel: mobileDetails.model }),
             ...(bicycleDetails.subcategory && { bicycleType: bicycleDetails.subcategory }),
@@ -1750,6 +1779,8 @@ const DEADLINE_STEP = 5;
             ...(isThriftEnquiry && thriftSize && { thriftSize }),
             ...(repairType && { repairType }),
             ...(subcategory && subcategoryOptions && { subcategory }),
+              ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
+              ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
             ...(diecastType && { diecastType }),
             ...(isPets && petBreed && { petBreed }),
             ...(isPets && petTraining && { petTraining }),
@@ -1920,6 +1951,7 @@ const DEADLINE_STEP = 5;
             ...(vehicleDetails.variant && { variant: vehicleDetails.variant }),
             ...(vehicleDetails.transmission && { transmission: vehicleDetails.transmission }),
             ...(vehicleDetails.fuelType && { fuelType: vehicleDetails.fuelType }),
+              ...(vehicleDetails.color && { color: vehicleDetails.color }),
             ...(mobileDetails.brand && { mobileBrand: mobileDetails.brand }),
             ...(mobileDetails.model && { mobileModel: mobileDetails.model }),
             ...(bicycleDetails.subcategory && { bicycleType: bicycleDetails.subcategory }),
@@ -1943,6 +1975,8 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+              ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
+              ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
           ...(diecastType && { diecastType }),
           ...(isPets && petBreed && { petBreed }),
           ...(isPets && petTraining && { petTraining }),
@@ -2120,6 +2154,7 @@ const DEADLINE_STEP = 5;
               ...(vehicleDetails.variant && { variant: vehicleDetails.variant }),
               ...(vehicleDetails.transmission && { transmission: vehicleDetails.transmission }),
               ...(vehicleDetails.fuelType && { fuelType: vehicleDetails.fuelType }),
+              ...(vehicleDetails.color && { color: vehicleDetails.color }),
               ...(mobileDetails.brand && { mobileBrand: mobileDetails.brand }),
             ...(mobileDetails.model && { mobileModel: mobileDetails.model }),
             ...(bicycleDetails.subcategory && { bicycleType: bicycleDetails.subcategory }),
@@ -2160,6 +2195,8 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+              ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
+              ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
           ...(diecastType && { diecastType }),
           ...(isPets && petBreed && { petBreed }),
           ...(isPets && petTraining && { petTraining }),
@@ -2568,7 +2605,7 @@ const DEADLINE_STEP = 5;
     setNotes('');
     setSubcategory('');
     setBloodGroup('');
-    setVehicleDetails({ listingType: 'For Sale', type: '', brand: '', model: '', year: '', variant: '', transmission: '', fuelType: '' });
+    setVehicleDetails({ listingType: 'For Sale', type: '', brand: '', model: '', year: '', variant: '', transmission: '', fuelType: '', color: '' });
     setMobileDetails({ brand: '', model: '', ram: '', memory: '' });
     setBicycleDetails({ subcategory: '', brand: '', model: '', year: '', frames: '', parts: '', accessories: '', storage: '', repair: '' });
     setLaptopDetails({ brand: '', model: '', processor: '', storage: '' });
@@ -2943,6 +2980,7 @@ const DEADLINE_STEP = 5;
           ...(vehicleDetails.variant && { variant: vehicleDetails.variant }),
           ...(vehicleDetails.transmission && { transmission: vehicleDetails.transmission }),
           ...(vehicleDetails.fuelType && { fuelType: vehicleDetails.fuelType }),
+              ...(vehicleDetails.color && { color: vehicleDetails.color }),
           ...(mobileDetails.brand && { mobileBrand: mobileDetails.brand }),
           ...(sneakerBrand && { sneakerBrand }),
           ...((sneakerAudience || sneakerSize || sneakerModel) && { sneakerAudience, ...(sneakerSize && { sneakerSize }), ...(sneakerModel && { sneakerModel }) }),
@@ -2961,6 +2999,8 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+              ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
+              ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
           ...(diecastType && { diecastType }),
           ...(isPets && petBreed && { petBreed }),
           ...(isPets && petTraining && { petTraining }),
@@ -3229,7 +3269,7 @@ const DEADLINE_STEP = 5;
     return (
       <Layout>
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
-          <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+                     <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
             {/* Header Section - Gray Background */}
             <div className="mb-4 sm:mb-6">
               <div className="bg-black rounded-lg p-4 sm:p-6">
@@ -3425,7 +3465,7 @@ const DEADLINE_STEP = 5;
           </div>
           </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-6 pb-6 sm:pb-8 lg:pb-10">
+                 <div className="relative z-10 max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 -mt-4 sm:-mt-6 pb-6 sm:pb-8 lg:pb-10">
           {/* Success Message - Enhanced Professional Design */}
           {isSubmitted && (
             <Card className="border-2 border-green-200 shadow-lg mb-6 sm:mb-8 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-green-50 to-white overflow-hidden">
@@ -3586,7 +3626,7 @@ const DEADLINE_STEP = 5;
                               value={catSearch}
                               onChange={(e) => { setCatSearch(e.target.value); setCatPage(0); }}
                               placeholder="Search categories..."
-                              className="w-full h-12 sm:h-14 min-h-[48px] text-sm border-[1.5px] border-black rounded-[12px] pr-10 text-slate-900 font-medium placeholder:text-black placeholder:font-semibold placeholder:text-[11px] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus:outline-none transition-all duration-200 bg-white"
+                              className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-black focus-visible:border-2 focus:outline-none transition-all duration-200 min-touch pl-12 pr-10 placeholder:text-gray-400 placeholder:font-semibold placeholder:text-[11px] text-black"
                               style={{ paddingLeft: '2.75rem' }}
                             />
                             {catSearch && (
@@ -4290,8 +4330,8 @@ const DEADLINE_STEP = 5;
                           Bicycles skip it: their own "Bicycle type" picker below
                           already carries the same list and drives brand/model. */}
                       {subcategoryOptions && !isBicycles && (
-                        <div className="mb-4">
-                          <div className="relative">
+                        <div className="mb-4 space-y-1">
+                          <div className="relative flex-1">
                             <select
                               id="enquiry-subcategory"
                               aria-label="Choose a type"
@@ -4321,6 +4361,30 @@ const DEADLINE_STEP = 5;
                               <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
                             </span>
                           </div>
+
+                          {(isCarAccessories || isMotorcycleAccessories) && (
+                            <div className="relative flex-1">
+                              <select
+                                value={isCarAccessories ? carAccessoryBrand : motorcycleAccessoryBrand}
+                                onChange={(e) => isCarAccessories ? setCarAccessoryBrand(e.target.value) : setMotorcycleAccessoryBrand(e.target.value)}
+                                className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${(isCarAccessories ? carAccessoryBrand : motorcycleAccessoryBrand)
+                                  ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
+                                  : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
+                              >
+                                <option value="">{isCarAccessories ? 'Car Brand' : 'Bike Brand'}</option>
+                                {(isCarAccessories ? CAR_BRANDS : BIKE_BRANDS).filter(b => b !== 'Other').map((b) => (
+                                  <option key={b} value={b} className="bg-white text-black">{b}</option>
+                                ))}
+                                <option value="Other" className="bg-white text-black">Other</option>
+                              </select>
+                              <span
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${(isCarAccessories ? carAccessoryBrand : motorcycleAccessoryBrand) ? 'bg-white text-black' : 'bg-black text-white'}`}
+                              >
+                                <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
+                              </span>
+                            </div>
+                          )}
                         </div>
                       )}
                       {/* Pets — breed follows the picked pet type (Dog → dog breeds,
@@ -4415,7 +4479,7 @@ const DEADLINE_STEP = 5;
                             <div className="relative">
                               <select
                                 value={vehicleDetails.brand}
-                                onChange={(e) => setVehicleDetails(v => ({ ...v, brand: e.target.value, model: '', variant: '', transmission: '', fuelType: '' }))}
+                                onChange={(e) => setVehicleDetails(v => ({ ...v, brand: e.target.value, model: '', variant: '', transmission: '', fuelType: '', color: '' }))}
                                 className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.brand ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.brand) ? ` !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 ${pickedBrandLogo ? '!text-transparent' : '!text-white'} !border-blue-700 !shadow-none` : ''}`}
                               >
                                 <option value="">Brand</option>
@@ -4561,7 +4625,7 @@ const DEADLINE_STEP = 5;
                                   <div className="relative">
                                     <select
                                       value={vehicleDetails.model}
-                                      onChange={(e) => setVehicleDetails(v => ({ ...v, model: e.target.value, variant: '', transmission: '', fuelType: '' }))}
+                                      onChange={(e) => setVehicleDetails(v => ({ ...v, model: e.target.value, variant: '', transmission: '', fuelType: '', color: '' }))}
                                       className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.model ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.model) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                     >
                                       <option value="">Model</option>
@@ -4695,6 +4759,32 @@ const DEADLINE_STEP = 5;
                                   </div>
                                   <div className="h-3">
                                   </div>
+                                </div>
+                              </div>
+                            )}
+                            {isCarLike && (
+                              <div className="mt-0.5">
+                                <div className="relative">
+                                  <select
+                                    value={vehicleDetails.color}
+                                    onChange={(e) => setVehicleDetails(v => ({ ...v, color: e.target.value }))}
+                                    aria-label="Colour"
+                                    className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.color ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.color) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'}`}
+                                  >
+                                    <option value="">Colour</option>
+                                    {CAR_COLORS.map((c) => (
+                                      <option key={c} value={c}>{c}</option>
+                                    ))}
+                                  </select>
+                                  {!vehicleDetails.color && (
+                                    <span className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center pr-6">
+                                      <span className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full" style={{ background: 'conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #14b8a6, #3b82f6, #6366f1, #a855f7, #ec4899, #ef4444)' }} />
+                                      <span className="relative text-[10px] font-black uppercase tracking-wide text-white drop-shadow">Colours</span>
+                                    </span>
+                                  )}
+                                  <ChevronDown className={`pointer-events-none absolute right-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-white`} strokeWidth={2.5} />
+                                </div>
+                                <div className="h-3">
                                 </div>
                               </div>
                             )}
@@ -5415,9 +5505,9 @@ const DEADLINE_STEP = 5;
 
                   {/* Step 6: Photos & Verify */}
                   {step === 6 && (
-                    <div className="max-w-lg mx-auto w-full space-y-6">
+                    <div className="max-w-7xl mx-auto w-full space-y-10">
                       {/* Quiet guidance — the same compact card as the other tabs. */}
-                      <div className="rounded-2xl border border-slate-200 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <div className="rounded-2xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                         <div className="flex items-stretch justify-between">
                           {[
                             { Icon: Camera, title: 'Clear photos', note: 'Builds trust' },
@@ -5634,7 +5724,7 @@ const DEADLINE_STEP = 5;
                           )}
                           {/* Tab 2 — the description box, last on that tab */}
                           {description.trim() && (
-                            <span className="inline-flex max-w-full items-start gap-2 rounded-2xl border-[3px] border-[#D8DFE8] bg-[#F7FAFC] px-2 py-1.5 pr-2.5">
+                            <span className="inline-flex max-w-full items-start gap-2 rounded-2xl border-2 border-black bg-[#F7FAFC] px-2 py-1.5 pr-2.5">
                               <span className="mt-[1px] grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
                                 <FileText className="h-3.5 w-3.5 text-white" strokeWidth={2.2} />
                               </span>

@@ -122,7 +122,7 @@ export default function SellShell({
               >
                 <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </Button>
-              <div className="max-w-4xl mx-auto px-4 sm:px-4 lg:px-8 relative z-10 flex w-full items-center justify-center min-h-[117px] sm:min-h-[44px]">
+              <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-8 relative z-10 flex w-full items-center justify-center min-h-[117px] sm:min-h-[44px]">
                 <div className="relative w-full max-w-[340px] min-w-0 flex-1 text-left">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <h1 className="text-[clamp(20px,5.6vw,23px)] font-bold leading-[1.15] tracking-[-0.02em] text-white dashboard-header-no-emoji min-w-0">
@@ -216,7 +216,7 @@ export default function SellShell({
           )}
         </div>)}
         <div className={isCreate
-          ? "max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-6 pb-6 sm:pb-8 lg:pb-10"
+          ? "max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 -mt-4 sm:-mt-6 pb-6 sm:pb-8 lg:pb-10"
           : hideHeader
             ? "max-w-5xl mx-auto px-0 pb-8"
             : enquirySizedHeader

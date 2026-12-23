@@ -22,9 +22,9 @@ import { WATCH_BRAND_OPTIONS } from '@/constants/watchCatalog';
 // so inputs never overcrowd — they slot into the existing flow.
 // Values are stored as a flat `details` map on the listing document.
 
-import { CAR_BRANDS, BIKE_BRANDS, SNEAKER_BRANDS, VEHICLE_BRANDS, VEHICLE_TYPES } from './categoryBrands';
+import { CAR_BRANDS, BIKE_BRANDS, SNEAKER_BRANDS, VEHICLE_BRANDS, VEHICLE_TYPES, CAR_COLORS } from './categoryBrands';
 import { MOBILE_BRANDS as SHARED_MOBILE_BRANDS } from '@/constants/mobileCatalog';
-import { ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, REPAIR_SERVICE_TYPES, BLOOD_GROUPS, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, DIECAST_MODEL_TYPES, DIECAST_MODELS_SUBCATEGORY, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES } from '@/constants/categories';
+import { ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, REPAIR_SERVICE_TYPES, BLOOD_GROUPS, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, ARTIST_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, CAR_ACCESSORIES_SUBCATEGORIES, MOTORCYCLE_ACCESSORIES_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, CONSULTATION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, HUMAN_RESOURCES_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, DIECAST_MODEL_TYPES, DIECAST_MODELS_SUBCATEGORY, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES } from '@/constants/categories';
 import { THRIFT_GENDERS, THRIFT_TYPES } from '@/constants/thriftClothing';
 import { PET_TYPES, PET_TRAINING_OPTIONS, petBreedsFor, OFFICE_SUPPLIES_SUBCATEGORIES } from '@/constants/petsCatalog';
 import { BICYCLE_FRAME_TYPES, BICYCLE_PART_TYPES, BICYCLE_ACCESSORY_TYPES, BICYCLE_STORAGE_TYPES, BICYCLE_REPAIR_TYPES } from '@/constants/bicycleCatalog';
@@ -205,6 +205,7 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
     { key: 'year', label: 'Year of manufacture', type: 'select', options: [...YEAR_OPTIONS], placeholder: 'Year of manufacture', step: 'description' },
     { key: 'transmission', label: 'Transmission', type: 'select', options: ['Manual', 'Automatic'], placeholder: 'Transmission', step: 'description' },
     { key: 'fuel', label: 'Fuel type', type: 'select', options: ['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid'], placeholder: 'Fuel type', step: 'description' },
+    { key: 'color', label: 'Colour', type: 'select', options: CAR_COLORS, placeholder: 'Colour', step: 'description' },
     { key: 'kmsDriven', label: 'Kilometers driven', type: 'number', placeholder: 'Kilometers driven', suffix: 'km', min: 0, step: 'details' },
     { key: 'ownership', label: 'Ownership', type: 'select', options: ['1st owner', '2nd owner', '3rd owner', '4+ owner'], placeholder: 'Select owner', step: 'details' },
     { key: 'accidentHistory', label: 'Accident history', type: 'select', options: ['No accidents', 'Minor accidents', 'Major accidents'], placeholder: 'Select accident history', step: 'details' },
@@ -226,6 +227,7 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
     { key: 'year', label: 'Year of manufacture', type: 'select', options: [...YEAR_OPTIONS], placeholder: 'Year of manufacture', step: 'description' },
     { key: 'transmission', label: 'Transmission', type: 'select', options: ['Manual', 'Automatic'], placeholder: 'Transmission', step: 'description' },
     { key: 'fuel', label: 'Fuel type', type: 'select', options: ['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid'], placeholder: 'Fuel type', step: 'description' },
+    { key: 'color', label: 'Colour', type: 'select', options: CAR_COLORS, placeholder: 'Colour', step: 'description' },
     { key: 'kmsDriven', label: 'Kilometers driven', type: 'number', placeholder: 'Kilometers driven', suffix: 'km', min: 0, step: 'details' },
     { key: 'ownership', label: 'Ownership', type: 'select', options: ['1st owner', '2nd owner', '3rd owner', '4+ owner'], placeholder: 'Select owner', step: 'details' },
     { key: 'accidentHistory', label: 'Accident history', type: 'select', options: ['No accidents', 'Minor accidents', 'Major accidents'], placeholder: 'Select accident history', step: 'details' },
@@ -449,6 +451,10 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
   art: [
     { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...ART_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
   ],
+  // Artists: same shared subcategory dropdown as the other categories.
+  'artists': [
+    { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...ARTIST_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
+  ],
   // Baby & Kids: same shared subcategory dropdown as the other product categories.
   'baby-kids': [
     { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...BABY_KIDS_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
@@ -456,6 +462,16 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
   // Bags & Luggage: same shared subcategory dropdown as the other product categories.
   'bags-luggage': [
     { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...BAGS_LUGGAGE_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
+  ],
+  // Car Accessories: subcategory plus a car brand picker next to it.
+  'car-accessories': [
+    { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...CAR_ACCESSORIES_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
+    { key: 'brand', label: 'Car Brand', type: 'select', options: CAR_BRANDS, placeholder: 'Select brand', step: 'title' },
+  ],
+  // Motorcycle Accessories: subcategory plus a bike brand picker.
+  'motorcycle-accessories': [
+    { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...MOTORCYCLE_ACCESSORIES_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
+    { key: 'brand', label: 'Bike Brand', type: 'select', options: BIKE_BRANDS, placeholder: 'Select brand', step: 'title' },
   ],
   // Beauty: same shared subcategory dropdown as the other product categories.
   'beauty-products': [
@@ -495,6 +511,10 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
   // Construction: same shared subcategory dropdown as the other categories.
   'construction-renovation': [
     { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...CONSTRUCTION_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
+  ],
+  // Consultation: same shared subcategory dropdown as the other categories.
+  'consultation': [
+    { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...CONSULTATION_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
   ],
   // Education: same shared subcategory dropdown as the other categories.
   'education-training': [
@@ -548,6 +568,10 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
   // Home: same shared subcategory dropdown as the other categories.
   home: [
     { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...HOME_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
+  ],
+  // Human Resources: same shared subcategory dropdown as the other categories.
+  'human-resources': [
+    { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...HUMAN_RESOURCES_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
   ],
   // Industrial: same shared subcategory dropdown as the other categories.
   'raw-materials-industrial': [

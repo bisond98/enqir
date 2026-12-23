@@ -240,7 +240,7 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
 // The listing preview's chips wear the same white card, red round glyph and
 // soft depth as the enquiry form's preview, so both forms end on the same note.
 const SellPreviewChip = ({ icon: Icon, children, label, multiline, strokeWidth = 2.2 }: { icon: LucideIcon; label?: string; children: ReactNode; multiline?: boolean; strokeWidth?: number }) => (
-  <span className="inline-flex max-w-full items-center gap-2 rounded-2xl border-[3px] border-[#D8DFE8] bg-[#F7FAFC] px-2 py-[5px] pr-2.5">
+  <span className="inline-flex max-w-full items-center gap-2 rounded-2xl border-2 border-black bg-[#F7FAFC] px-2 py-[5px] pr-2.5">
     <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
       <Icon className="h-3.5 w-3.5 text-white" strokeWidth={strokeWidth} />
     </span>
@@ -1303,7 +1303,7 @@ export default function CreateListing() {
                       value={catSearch}
                       onChange={(e) => { setCatSearch(e.target.value); setCatPage(0); }}
                       placeholder="Search categories..."
-                      className="w-full h-12 sm:h-14 min-h-[48px] pr-10 rounded-[12px] border border-black bg-white text-sm font-medium text-slate-900 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus:outline-none transition-all duration-200 placeholder:text-black placeholder:font-semibold placeholder:text-[11px]"
+                      className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-black focus-visible:border-2 focus:outline-none transition-all duration-200 min-touch pl-12 pr-10 placeholder:text-gray-400 placeholder:font-semibold placeholder:text-[11px] text-black"
                       style={{ paddingLeft: '2.75rem' }}
                     />
                     {catSearch && (
@@ -1574,7 +1574,7 @@ export default function CreateListing() {
                 {/* Tabs holding a single dropdown lose the gap under the row so the
                     dropdown can sit lower without moving the title field. */}
                 {fieldsForCategoryStep(category, 'title').length > 0 && (
-                  <div className="order-first flex flex-wrap items-center justify-end gap-3 -mt-1" style={{ marginBottom: fieldsForCategoryStep(category, 'title').filter((field) => !isFieldHiddenForDetails(field, details)).filter((field) => !field.typeable && field.type !== 'text' && field.type !== 'number').length === 1 ? 0 : '1rem' }}>
+                  <div className={`order-first flex ${category === 'car-accessories' || category === 'motorcycle-accessories' ? 'flex-col' : 'flex-wrap'} items-center justify-end gap-3 -mt-1`} style={{ marginBottom: (category === 'car-accessories' || category === 'motorcycle-accessories') ? '0.5rem' : (fieldsForCategoryStep(category, 'title').filter((field) => !isFieldHiddenForDetails(field, details)).filter((field) => !field.typeable && field.type !== 'text' && field.type !== 'number').length === 1 ? 0 : '1rem') }}>
                     {fieldsForCategoryStep(category, 'title').map((f, fieldIdx) => {
                       // Pets keep the breed/training pickers hidden until a pet type
                       // is chosen (same gating the Description-step fields use).
@@ -1646,7 +1646,7 @@ export default function CreateListing() {
                       // pushed to the right edge with the rest of the row.
                       // Dropdowns sit a touch lower than the field above them, moved
                       // with a transform so the rows above and below stay put.
-                      <div key={f.key} className={`relative ${isDropdown ? 'translate-y-[28px]' : ''} ${f.key === 'listingType' ? 'w-full' : bigTitleSelect ? 'w-full' : category === 'pets' ? (f.key === 'petBreed' ? 'w-[62%]' : 'w-[47%]') : f.key === 'subcategory' ? 'max-w-full' : 'w-[48%]'} max-w-full`} style={f.key === 'listingType' ? { width: '100%', maxWidth: '100%' } : bigTitleSelect ? { width: '100%', maxWidth: '100%', marginTop: '1rem' } : category === 'bicycles' && (f.key === 'subcategory' || f.key === 'year') ? { marginLeft: 'auto', marginRight: 'auto' } : hugText ? { width: '70%', maxWidth: '360px', marginLeft: 'auto', marginRight: 'auto', marginTop: '1rem' } : f.key === 'repairType' ? { marginLeft: 'auto' } : titleDropdowns === 3 && fieldIdx === 2 ? { marginLeft: 'auto', marginRight: 'auto' } : undefined}>
+                      <div key={f.key} className={`relative ${isDropdown ? 'translate-y-[28px]' : ''} ${f.key === 'listingType' ? 'w-full' : bigTitleSelect ? 'w-full' : category === 'car-accessories' || category === 'motorcycle-accessories' ? 'w-full' : category === 'pets' ? (f.key === 'petBreed' ? 'w-[62%]' : 'w-[47%]') : f.key === 'subcategory' ? 'max-w-full' : 'w-[48%]'} max-w-full`} style={f.key === 'listingType' ? { width: '100%', maxWidth: '100%' } : bigTitleSelect ? { width: '100%', maxWidth: '100%', marginTop: '1rem' } : category === 'bicycles' && (f.key === 'subcategory' || f.key === 'year') ? { marginLeft: 'auto', marginRight: 'auto' } : hugText ? { width: '70%', maxWidth: '360px', marginLeft: 'auto', marginRight: 'auto', marginTop: '1rem' } : f.key === 'repairType' ? { marginLeft: 'auto' } : titleDropdowns === 3 && fieldIdx === 2 ? { marginLeft: 'auto', marginRight: 'auto' } : undefined}>
                         {f.key !== 'brand' && f.key !== 'model' && f.key !== 'storage' && f.key !== 'subcategory' && f.key !== 'repairType' && f.key !== 'transmission' && f.key !== 'vehicleType' && f.key !== 'cleaningTypes' && f.key !== 'listingType' && category !== 'pets' && !((category === 'car' || category === 'bike') && f.key === 'year') && (
                           // The bicycle year and the jobs "Listing for" pick add no
                           // label: their placeholder names them, and the node stays in
@@ -1882,8 +1882,23 @@ export default function CreateListing() {
                                 }
                                 // Kitchen & Dining: the subcategory is the listing's name,
                                 // except "Other", which the seller has to describe themselves.
-                                if (f.key === 'subcategory') {
+                                if (f.key === 'subcategory' && (category === 'car-accessories' || category === 'motorcycle-accessories')) {
+                                  const acc = e.target.value.startsWith('Other ') ? '' : e.target.value;
+                                  const br = details['brand'] ?? '';
+                                  setTitle(acc && br ? `${acc} for ${br}` : acc);
+                                } else if (f.key === 'subcategory') {
                                   setTitle(e.target.value.startsWith('Other ') ? '' : e.target.value);
+                                }
+                                // Car Accessories: picking a brand rewrites the title as
+                                // "accessory for brand".
+                                if (f.key === 'brand' && (category === 'car-accessories' || category === 'motorcycle-accessories')) {
+                                  const acc = details['subcategory'] ?? '';
+                                  const br = e.target.value;
+                                  if (acc && br && !acc.startsWith('Other ')) {
+                                    setTitle(`${acc} for ${br}`);
+                                  } else if (br && !br.startsWith('Other')) {
+                                    // keep accessory-only title if no accessory
+                                  }
                                 }
                                 // Picking a service prefills the title (editable).
                                 // Only overwrite when the title is empty or still
@@ -1919,7 +1934,10 @@ export default function CreateListing() {
                                 </span>
                               </span>
                             )}
-                            {!details[f.key] && !bigTitleSelect && (
+                            {f.key === 'color' && !details[f.key] && !bigTitleSelect && (
+                                                             <span className="pointer-events-none absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #14b8a6, #3b82f6, #6366f1, #a855f7, #ec4899, #ef4444)' }} />
+                            )}
+                            {f.key !== 'color' && !details[f.key] && !bigTitleSelect && (
                               <span className="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 truncate px-4 pr-12 text-center text-[10px] font-semibold text-white">
                                 {f.placeholder ?? 'Select'}
                               </span>
@@ -3006,7 +3024,7 @@ export default function CreateListing() {
             )}
 
             {step === 6 && (
-              <div className="max-w-lg mx-auto w-full space-y-5">
+              <div className="max-w-7xl mx-auto w-full space-y-5">
                 {/* Quiet guidance — the same compact card the other tabs open on. */}
                 <div className="relative top-1.5 rounded-2xl border border-slate-300 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                   <div className="flex items-stretch justify-between">

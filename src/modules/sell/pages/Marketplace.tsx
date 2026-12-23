@@ -1084,8 +1084,17 @@ export default function Marketplace() {
       {/* Results */}
       <div className="space-y-3">
         {loading && !error && displayListings.length === 0 && (
-          <div className="text-center py-10">
-            <LoadingAnimation message="Searching" showBackButton={false} compact />
+          <div className="space-y-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="flex gap-3 rounded-2xl border border-black/10 bg-white p-3 animate-pulse">
+                <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl bg-gray-200 shrink-0" />
+                <div className="flex-1 space-y-2 py-1">
+                  <div className="h-3 w-2/3 rounded bg-gray-200" />
+                  <div className="h-3 w-1/2 rounded bg-gray-200" />
+                  <div className="h-3 w-1/3 rounded bg-gray-200" />
+                </div>
+              </div>
+            ))}
           </div>
         )}
 

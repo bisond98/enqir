@@ -67,7 +67,7 @@ import EnquiryLocationMap from '@/components/EnquiryLocationMap';
 import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
-import { buildEnquiryShareText, buildWantedCard, wantedPhoto } from '@/lib/enquiryShare';
+import { buildEnquiryShareText, buildWantedCard, wantedPhoto, buildRegionalEnquiryPoster } from '@/lib/enquiryShare';
 import { searchPlaces } from '@/lib/reverseGeocode';
 
 interface Enquiry {
@@ -1003,7 +1003,26 @@ const EnquiryDetail = () => {
   };
 
   if (loading) {
-    return <LoadingAnimation message="Loading enquiry details" />;
+    return (
+      <Layout>
+        <div className="min-h-screen bg-[#F6F6F3] animate-pulse">
+          <div className="sticky top-14 z-0 min-h-[300px] overflow-hidden rounded-b-[40px] bg-[#020307] pb-12 pt-[70px] sm:top-20" />
+          <div className="-mt-12 px-3 sm:px-4 pb-6 space-y-4">
+            <div className="rounded-3xl bg-white p-4 space-y-3 shadow-sm">
+              <div className="h-5 w-2/3 rounded bg-gray-200" />
+              <div className="h-4 w-1/3 rounded bg-gray-200" />
+              <div className="h-4 w-1/2 rounded bg-gray-200" />
+            </div>
+            <div className="rounded-3xl bg-white p-4 space-y-3 shadow-sm">
+              <div className="h-4 w-full rounded bg-gray-200" />
+              <div className="h-4 w-5/6 rounded bg-gray-200" />
+              <div className="h-4 w-4/6 rounded bg-gray-200" />
+            </div>
+            <div className="rounded-3xl bg-gray-200 aspect-video" />
+          </div>
+        </div>
+      </Layout>
+    );
   }
 
   if (!enquiry) {
@@ -1652,6 +1671,7 @@ const EnquiryDetail = () => {
                       url={`${window.location.origin}/enquiry/${enquiry.id}`}
                       imageUrl={wantedPhoto(enquiry)}
                       wanted={buildWantedCard(enquiry)}
+                      regional={buildRegionalEnquiryPoster(enquiry)}
                     />
                   )}
 

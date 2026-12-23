@@ -872,8 +872,18 @@ export default function ListingDetail() {
   if (loading) {
     return (
       <SellShell title="For Sale" hidePanel compactHeader enquirySizedHeader hideQuickNav>
-        <div className="flex flex-col items-center justify-center py-20 gap-3 w-full">
-          <LoadingAnimation message="Loading listing" showBackButton={false} compact />
+        <div className="w-full max-w-5xl mx-auto px-3 sm:px-4 py-6 space-y-4 animate-pulse">
+          <div className="aspect-square sm:aspect-[4/3] rounded-2xl bg-gray-200" />
+          <div className="space-y-2">
+            <div className="h-6 w-2/3 rounded bg-gray-200" />
+            <div className="h-4 w-1/3 rounded bg-gray-200" />
+            <div className="h-4 w-1/2 rounded bg-gray-200" />
+          </div>
+          <div className="rounded-2xl bg-white p-4 space-y-2 shadow-sm">
+            <div className="h-4 w-full rounded bg-gray-200" />
+            <div className="h-4 w-5/6 rounded bg-gray-200" />
+            <div className="h-4 w-4/6 rounded bg-gray-200" />
+          </div>
         </div>
       </SellShell>
     );

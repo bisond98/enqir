@@ -11,7 +11,7 @@ export const CAR_BRANDS = [
   'Lexus', 'Lotus', 'Mahindra', 'Maruti Suzuki', 'Maserati', 'Maybach',
   'McLaren', 'Mercedes-AMG', 'Mercedes-Benz', 'MG', 'Mini', 'Mitsubishi',
   'Morris', 'Nissan', 'Omoda', 'Opel', 'Pagani', 'Peugeot', 'Porsche', 'Premier',
-  'Renault', 'Rolls-Royce', 'Rover', 'Saab', 'San Motors', 'Shelby', 'Simca',
+  'Renault', 'Rolls-Royce', 'Range Rover', 'Saab', 'San Motors', 'Shelby', 'Simca',
   'Sipani', 'Skoda', 'Standard', 'Tata', 'Tesla', 'Toyota', 'Triumph', 'Vauxhall',
   'VinFast', 'Volkswagen', 'Volvo', 'Wiesmann', 'Willys', 'Wolseley', 'Other',
 ];
@@ -202,3 +202,28 @@ export function getVehicleBrandsForType(type: string): string[] {
   return filtered.length > 0 ? [...filtered, 'Other'] : VEHICLE_BRANDS;
 }
 
+
+// Common car colours across all brands — used by the Post Enquiry car form.
+export const CAR_COLORS = [
+  'White', 'Black', 'Silver', 'Grey', 'Red', 'Blue', 'Brown', 'Green', 'Yellow',
+  'Orange', 'Gold', 'Beige', 'Maroon', 'Purple', 'Pink', 'Cream', 'Navy Blue',
+  'Dark Blue', 'Light Blue', 'Bronze', 'Burgundy', 'Olive', 'Turquoise', 'Teal',
+  'Cyan', 'Magenta', 'Violet', 'Indigo', 'Lime', 'Other',
+];
+
+
+// Hex approximations for CAR_COLORS, used to render a coloured swatch in
+// dropdown options. Falls back to grey for any unknown name.
+export const CAR_COLOR_HEX: Record<string, string> = {
+  'White': '#ffffff', 'Black': '#000000', 'Silver': '#c0c0c0', 'Grey': '#808080',
+  'Red': '#dc2626', 'Blue': '#2563eb', 'Brown': '#7c3a1a', 'Green': '#16a34a',
+  'Yellow': '#eab308', 'Orange': '#ea580c', 'Gold': '#d4a017', 'Beige': '#d6c6a0',
+  'Maroon': '#7f1d1d', 'Purple': '#7c3aed', 'Pink': '#ec4899', 'Bronze': '#8c6239',
+  'Cream': '#fffdd0', 'Navy Blue': '#1e3a8a', 'Wine Red': '#722f37',
+  'Pearl White': '#f8f6f0', 'Metallic Grey': '#8a8a8a', 'Dark Blue': '#1e40af',
+  'Light Blue': '#93c5fd', 'Champagne': '#f7e7ce', 'Titanium': '#878681',
+  'Burgundy': '#800020', 'Olive': '#556b2f', 'Turquoise': '#14b8a6',
+  'Teal': '#0d9488', 'Cyan': '#06b6d4', 'Magenta': '#d946ef', 'Violet': '#7c3aed',
+  'Indigo': '#4f46e5', 'Lime': '#84cc16',
+  'Other': '#9ca3af',
+};
