@@ -143,6 +143,7 @@ if (typeof window !== 'undefined') {
     import("./modules/sell/pages/Marketplace").catch(() => {});
     import("./pages/PostEnquiry").catch(() => {});
     import("./pages/MyChats").catch(() => {});
+    import("./pages/SignInOptions").catch(() => {});
   };
 
   const prefetchSecondaryRoutes = () => {
@@ -177,6 +178,7 @@ if (typeof window !== 'undefined') {
     '/enquiries': () => import('./pages/EnquiryWall'),
     '/browse': () => import('./pages/EnquiryWall'),
     '/post-enquiry': () => import('./pages/PostEnquiry'),
+    '/signin': () => import('./pages/SignInOptions'),
     '/my-enquiries': () => import('./pages/MyEnquiries'),
     '/my-responses': () => import('./pages/MyResponses'),
     '/saved-enquiries': () => import('./pages/SavedEnquiries'),
