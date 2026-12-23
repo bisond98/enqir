@@ -358,9 +358,6 @@
   img {
     image-rendering: auto;
     will-change: auto;
-    /* GPU acceleration for image transforms */
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
   }
   
   /* Optimize image loading performance */
@@ -368,14 +365,6 @@
     content-visibility: auto;
   }
   
-  /* Optimize cards and containers */
-  [class*="Card"],
-  [class*="card"],
-  .card {
-    will-change: transform, opacity;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-  }
   
   /* Fix for mobile Safari */
   @supports (-webkit-touch-callout: none) {
@@ -411,10 +400,6 @@
       min-height: 44px;
       min-width: 44px;
       touch-action: manipulation;
-      /* Performance: GPU acceleration for touch interactions */
-      will-change: transform;
-      transform: translateZ(0);
-      -webkit-transform: translateZ(0);
     }
     
     /* Better spacing for mobile */
@@ -424,10 +409,13 @@
       max-width: 100%;
     }
     
-    /* Prevent horizontal scroll but allow vertical scroll */
+    /* Prevent horizontal scroll without turning html/body into scroll
+       containers. `overflow-x: hidden` + `overflow-y: auto` here made the
+       body the scroller on phones, which breaks the compositor fast scroll
+       and makes CSS animations stutter during scroll. `clip` cuts the
+       horizontal overflow and keeps the page on the root scroller. */
     body {
-      overflow-x: hidden;
-      overflow-y: auto !important;
+      overflow-x: clip;
       width: 100%;
       max-width: 100vw;
       height: auto;
@@ -435,8 +423,7 @@
     }
     
     html {
-      overflow-y: auto !important;
-      overflow-x: hidden;
+      overflow-x: clip;
       height: auto;
       width: 100%;
       max-width: 100vw;
@@ -2433,30 +2420,32 @@ body {
 /* Home-screen enquiry cards: title capsule glides left → right (styling only) */
 @keyframes enquiryTitleSlideLR {
   0%, 12% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   50%, 62% {
-    transform: translateX(calc(100cqw - 100%));
+    transform: translate3d(calc(100cqw - 100%), 0, 0);
   }
   100% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 .enquiry-title-capsule {
   animation: enquiryTitleSlideLR 4.5s ease-in-out infinite;
   will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 /* Mobile: title capsule floats across the whole screen width, screen-edge to screen-edge (styling only) */
 @keyframes enquiryTitleSlideScreen {
   0%, 12% {
-    transform: translateX(var(--capsule-slide-from, 0px));
+    transform: translate3d(var(--capsule-slide-from, 0px), 0, 0);
   }
   50%, 62% {
-    transform: translateX(var(--capsule-slide-to, 0px));
+    transform: translate3d(var(--capsule-slide-to, 0px), 0, 0);
   }
   100% {
-    transform: translateX(var(--capsule-slide-from, 0px));
+    transform: translate3d(var(--capsule-slide-from, 0px), 0, 0);
   }
 }
 .enquiry-title-capsule-screen {
@@ -2474,10 +2463,10 @@ body {
 }
 @keyframes enquiryCapsuleAcross {
   from {
-    transform: translateX(-55vw);
+    transform: translate3d(-55vw, 0, 0);
   }
   to {
-    transform: translateX(112vw);
+    transform: translate3d(112vw, 0, 0);
   }
 }
 .enquiry-capsule {
@@ -2505,7 +2494,6 @@ body {
   background: linear-gradient(to right, #dc2626 0 20%, #0a0a0a 20% 100%);
   animation: speckAcross 12s linear infinite;
   animation-delay: var(--d, 0s);
-  will-change: transform;
 }
 @keyframes speckAcross {
   from {
@@ -2532,6 +2520,10 @@ body {
   border-radius: 9999px;
   overflow: hidden;
   background: #ffffff;
+  /* Safari: keep the rounded clip container on its own layer so the moving
+     map inside stays GPU-composited during scroll. */
+  transform: translateZ(0);
+  isolation: isolate;
 }
 /* Map track holds the world twice side by side → translating -50% loops seamlessly */
 .sale-globe-map {
@@ -2568,10 +2560,10 @@ body {
 }
 @keyframes saleGlobeSpin {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 /* Pop card: springs up from its pin, holds, and springs back down */

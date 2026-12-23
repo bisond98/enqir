@@ -204,45 +204,89 @@ const MobileEnquiryCapsules: React.FC<{
     });
   }, [enquiries]);
 
-  // Magnifier effect: grow the glass + only the ONE capsule closest to its centre
+  // Magnifier effect: grow the glass + only the ONE capsule closest to its centre.
+  // Reads layout on a light timer only while the section is on screen, and only
+  // writes classes when the magnified capsule actually changes. (The old loop
+  // ran requestAnimationFrame + getBoundingClientRect forever, even off-screen.)
+  const sectionRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    let rafId = 0;
-    const tick = () => {
+    let timer: number | undefined;
+    let visible = true;
+    let lastBest = -2;
+    const measure = () => {
       const glass = glassRef.current;
-      if (glass) {
-        const g = glass.getBoundingClientRect();
-        const cx = g.left + g.width / 2;
-        const cy = g.top + g.height / 2;
-        const r = g.width * 0.4; // radius of the drawn circle (lucide Search)
-        let bestIndex = -1;
-        let bestDist = Infinity;
-        trackRefs.current.forEach((el, i) => {
-          if (!el) return;
-          const b = el.getBoundingClientRect();
-          const dx = b.left + b.width / 2 - cx;
-          const dy = b.top + b.height / 2 - cy;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < r && dist < bestDist) {
-            bestDist = dist;
-            bestIndex = i;
-          }
-        });
-        // Only the single nearest capsule is magnified at any moment
-        trackRefs.current.forEach((el, i) => {
-          if (el) el.classList.toggle('is-magnified', i === bestIndex);
-        });
-        glass.classList.toggle('is-active', bestIndex !== -1);
-      }
-      rafId = requestAnimationFrame(tick);
+      if (!glass) return;
+      const g = glass.getBoundingClientRect();
+      const cx = g.left + g.width / 2;
+      const cy = g.top + g.height / 2;
+      const r = g.width * 0.4; // radius of the drawn circle (lucide Search)
+      let bestIndex = -1;
+      let bestDist = Infinity;
+      trackRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const b = el.getBoundingClientRect();
+        const dx = b.left + b.width / 2 - cx;
+        const dy = b.top + b.height / 2 - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < r && dist < bestDist) {
+          bestDist = dist;
+          bestIndex = i;
+        }
+      });
+      if (bestIndex === lastBest) return;
+      lastBest = bestIndex;
+      // Only the single nearest capsule is magnified at any moment
+      trackRefs.current.forEach((el, i) => {
+        if (el) el.classList.toggle('is-magnified', i === bestIndex);
+      });
+      glass.classList.toggle('is-active', bestIndex !== -1);
     };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const start = () => {
+      if (timer === undefined) timer = window.setInterval(measure, 80);
+    };
+    const stop = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    const section = sectionRef.current;
+    let io: IntersectionObserver | undefined;
+    if (section && "IntersectionObserver" in window) {
+      io = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !document.hidden) {
+          measure();
+          start();
+        } else {
+          stop();
+        }
+      }, { rootMargin: "50px" });
+      io.observe(section);
+    } else {
+      measure();
+      start();
+    }
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else if (visible) {
+        measure();
+        start();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stop();
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   return (
     // Whole section (glass + padding + gaps) → Live Enquiries; capsules stop
     // propagation below so a title tap only opens that enquiry
     <div
+      ref={sectionRef}
       className="relative w-full h-[340px] mb-4 sm:hidden cursor-pointer"
       onClick={() => navigate('/enquiries')}
     >
@@ -538,35 +582,47 @@ const Landing = () => {
       const v = event.currentTarget as HTMLVideoElement;
       if (!v.paused) v.setAttribute("data-ready", "true");
     };
-    const kick = () => {
-      clips().forEach((v) => {
-        v.muted = true;
-        if (v.paused) void v.play().catch(() => {});
-        markReady(v);
+    // Play only the clip whose slot is on screen (0–12s, 16–25s, 29–35s,
+    // 39–51s of the 55s cycle). The other clips stay paused, so a phone runs
+    // one video decoder instead of four — this keeps scroll and the CSS
+    // animations smooth. All clips also pause while the hero is scrolled away.
+    const offsetSeconds = Math.abs(parseFloat(posterStartOffset)) || 0;
+    const startedAt = performance.now();
+    const sync = () => {
+      const videos = clips();
+      if (videos.length === 0) return;
+      // Visible check reads one rect per tick — the hero frame can be replaced
+      // by a re-render, so a fixed IntersectionObserver target can go stale.
+      const frame = videos[0].parentElement;
+      const r = frame?.getBoundingClientRect();
+      const inView = !!r && r.width > 0 && r.height > 0 && r.bottom > -100 && r.top < window.innerHeight + 100;
+      const t = (offsetSeconds + (performance.now() - startedAt) / 1000) % 55;
+      const active = t < 12 ? 0 : t >= 16 && t < 25 ? 1 : t >= 29 && t < 35 ? 2 : t >= 39 && t < 51 ? 3 : -1;
+      videos.forEach((v, i) => {
+        if (inView && !document.hidden && i === active) {
+          v.muted = true;
+          if (v.paused) void v.play().catch(() => {});
+          markReady(v);
+        } else if (!v.paused) {
+          v.pause();
+        }
       });
     };
-    const pauseAll = () => clips().forEach((v) => v.pause());
-    const onVisibility = () => (document.hidden ? pauseAll() : kick());
     const attached = clips();
     attached.forEach((v) => v.addEventListener("playing", onPlaying));
-    kick();
-    let tries = 0;
-    const id = setInterval(() => {
-      kick();
-      tries += 1;
-      if (tries > 8) clearInterval(id);
-    }, 1500);
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("touchstart", kick, { passive: true });
-    window.addEventListener("click", kick);
+    sync();
+    const id = window.setInterval(sync, 200);
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("touchstart", sync, { passive: true });
+    window.addEventListener("click", sync);
     return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("touchstart", kick);
-      window.removeEventListener("click", kick);
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("touchstart", sync);
+      window.removeEventListener("click", sync);
       attached.forEach((v) => v.removeEventListener("playing", onPlaying));
     };
-  }, []);
+  }, [posterStartOffset]);
 
   // Three clips are longer than the 6s standard: clip 1 is 12s, clip 2 is 9s
   // and clip 4 is 12s. Their slots match those lengths, and each clip restarts
