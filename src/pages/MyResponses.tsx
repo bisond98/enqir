@@ -570,7 +570,7 @@ const MyResponses = () => {
                         
                         {/* Stats & Details */}
                         <div className="flex flex-wrap items-center gap-6 sm:gap-8 pt-1">
-                          {submission.govIdUrl && (
+                          {(submission.isIdentityVerified || (submission as any).hasGovId || submission.govIdUrl) && (
                             <span className="flex items-center space-x-1 text-[9px] sm:text-xs text-gray-700 font-black">
                               <Shield className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-blue-600" />
                               <span>ID Verified</span>

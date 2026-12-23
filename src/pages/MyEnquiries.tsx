@@ -735,7 +735,7 @@ const MyEnquiries = () => {
                                userProfile?.isVerified || 
                                userProfile?.trustBadge || 
                                userProfile?.isIdentityVerified) || 
-                              (enquiry as any).idFrontImage || (enquiry as any).idBackImage) && (
+                              (enquiry as any).userProfileVerified || (enquiry as any).isProfileVerified || (enquiry as any).userVerified || (enquiry as any).idFrontImage || (enquiry as any).idBackImage) && (
                               <div className={`flex items-center justify-center w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-4 lg:h-4 xl:w-4.5 xl:h-4.5 rounded-full flex-shrink-0 shadow-lg ring-1 ring-white/20 ${
                                 isExpired ? 'bg-gray-500' : 'bg-blue-500'
                               }`}>

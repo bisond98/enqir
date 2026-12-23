@@ -32,9 +32,37 @@ import CallNumberPopup from "@/components/CallNumberPopup";
 import ScamAlertOverlay from "@/components/ScamAlertOverlay";
 import { LoadingAnimation } from "../components/LoadingAnimation";
 import { listMyListings, listResponsesForSeller } from "../modules/sell/services/sellDb";
+import { fetchPrivateContact } from "@/services/privateData";
 import SellerDashboard from "../modules/sell/pages/SellerDashboard";
 import type { SellListing, SellListingResponse } from "../modules/sell/types";
 import { computeUserMatches, type UserMatches } from "../modules/sell/services/matchEngine";
+
+function CallSellerTelButton({ listing }: { listing: SellListing }) {
+  const [number, setNumber] = useState('');
+  const hasNumber = !!(listing && ((listing as any).hasMobileNumber ?? (listing.mobileNumber && String(listing.mobileNumber).trim())));
+  useEffect(() => {
+    let cancelled = false;
+    setNumber('');
+    if (!hasNumber || !listing?.id) return;
+    if (listing.mobileNumber) { setNumber(String(listing.mobileNumber)); return; }
+    fetchPrivateContact('listing', listing.id, 'mobileNumber', listing.id).then((value) => {
+      if (!cancelled && value) setNumber(String(value));
+    });
+    return () => { cancelled = true; };
+  }, [listing?.id, hasNumber, listing?.mobileNumber]);
+  if (!number) return null;
+  return (
+    <a
+      href={`tel:${number.replace(/[^\d+]/g, '')}`}
+      aria-label="Call seller"
+      title="Call seller"
+      onClick={(e) => e.stopPropagation()}
+      className="group/call flex h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 items-center justify-center !rounded-full !border-0 !bg-blue-600 hover:!bg-blue-700 !text-white ring-[8px] ring-blue-100 !shadow-[0_10px_24px_-14px_rgba(37,99,235,0.9)] active:!shadow-[0_10px_24px_-14px_rgba(37,99,235,0.9)] !transition-colors !duration-150 touch-manipulation select-none"
+    >
+      <Phone className="h-9 w-9 sm:h-10 sm:w-10 group-hover/call:scale-110 transition-transform" />
+    </a>
+  );
+}
 
 interface Enquiry {
   id: string;
@@ -162,7 +190,8 @@ const Dashboard = () => {
     }
     if (scamAlertPending.action === 'call') {
       const respondedEnquiry = respondedEnquiriesById[scamAlertPending.enquiryId];
-      const enquiryMobile = respondedEnquiry?.mobileNumber && String(respondedEnquiry.mobileNumber).trim() ? String(respondedEnquiry.mobileNumber).trim() : null;
+      const enquiryMobile = respondedMobiles[scamAlertPending.enquiryId]
+        || (respondedEnquiry?.mobileNumber && String(respondedEnquiry.mobileNumber).trim() ? String(respondedEnquiry.mobileNumber).trim() : null);
       if (enquiryMobile) {
         setCallPopupNumber(enquiryMobile);
         setShowCallPopup(true);
@@ -179,6 +208,21 @@ const Dashboard = () => {
   const [callPopupNumber, setCallPopupNumber] = useState<string | null>(null);
   // Enquiries the user responded to (buyers' enquiries) — keyed by id, used for the Call button lookup
   const [respondedEnquiriesById, setRespondedEnquiriesById] = useState<{ [key: string]: Enquiry }>({});
+  const [respondedMobiles, setRespondedMobiles] = useState<{ [key: string]: string }>({});
+  useEffect(() => {
+    if (!user) return;
+    Object.keys(respondedEnquiriesById || {}).forEach((enquiryId) => {
+      const legacy = respondedEnquiriesById[enquiryId]?.mobileNumber;
+      if (respondedMobiles[enquiryId]) return;
+      if (legacy && String(legacy).trim()) {
+        setRespondedMobiles(prev => prev[enquiryId] ? prev : { ...prev, [enquiryId]: String(legacy).trim() });
+        return;
+      }
+      fetchPrivateContact('enquiry', enquiryId, 'mobileNumber').then((value) => {
+        if (value) setRespondedMobiles(prev => prev[enquiryId] ? prev : { ...prev, [enquiryId]: value });
+      });
+    });
+  }, [respondedEnquiriesById, user, respondedMobiles]);
   const [, forceUpdate] = useState({});
   const [sellListings, setSellListings] = useState<SellListing[]>([]);
   const [sellResponses, setSellResponses] = useState<SellListingResponse[]>([]);
@@ -2750,17 +2794,7 @@ const Dashboard = () => {
 
                               {/* Chat centred with the call button when the seller listed a number */}
                               <div className="relative flex items-center justify-center gap-4 pt-3" onClick={(e) => e.stopPropagation()}>
-                                {listing.mobileNumber && String(listing.mobileNumber).trim() && (
-                                  <a
-                                    href={`tel:${String(listing.mobileNumber).replace(/[^\d+]/g, '')}`}
-                                    aria-label="Call seller"
-                                    title="Call seller"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="group/call flex h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 items-center justify-center !rounded-full !border-0 !bg-blue-600 hover:!bg-blue-700 !text-white ring-[8px] ring-blue-100 !shadow-[0_10px_24px_-14px_rgba(37,99,235,0.9)] active:!shadow-[0_10px_24px_-14px_rgba(37,99,235,0.9)] !transition-colors !duration-150 touch-manipulation select-none"
-                                  >
-                                    <Phone className="h-9 w-9 sm:h-10 sm:w-10 group-hover/call:scale-110 transition-transform" />
-                                  </a>
-                                )}
+                                <CallSellerTelButton listing={listing} />
                                 <Link
                                   to={`/sell/listing/${listing.id}/chat/${user?.uid}`}
                                   aria-label="Chat with Seller"
@@ -3205,7 +3239,8 @@ const Dashboard = () => {
                                 <div className="flex items-center justify-center gap-3 sm:gap-4 w-full">
                                 {submission.status === 'approved' && !isEnquiryDeleted && !isEnquiryExpired && (() => {
                                   const respondedEnquiry = respondedEnquiriesById[submission.enquiryId];
-                                  const enquiryMobile = respondedEnquiry?.mobileNumber && String(respondedEnquiry.mobileNumber).trim() ? String(respondedEnquiry.mobileNumber).trim() : null;
+                                  const enquiryMobile = respondedMobiles[submission.enquiryId]
+                                    || (respondedEnquiry?.mobileNumber && String(respondedEnquiry.mobileNumber).trim() ? String(respondedEnquiry.mobileNumber).trim() : null);
                                   if (!enquiryMobile) return null;
                                   return (
                                     <Button

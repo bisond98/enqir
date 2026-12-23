@@ -21,6 +21,7 @@ import { collection, query, where, addDoc, serverTimestamp, onSnapshot, doc, get
 import { toast } from '@/hooks/use-toast';
 import { displayNameForUser } from '@/lib/userDisplayName';
 import { getListing, listResponsesForListing } from '../services/sellDb';
+import { fetchPrivateContact } from '@/services/privateData';
 import type { SellListing } from '../types';
 import { LoadingAnimation } from '@/components/LoadingAnimation';
 
@@ -124,7 +125,19 @@ export default function ListingChat() {
   // Call seller popup — buyer only; number lives on the listing, revealed here since chat = premium unlocked
   const [showCallPopup, setShowCallPopup] = useState(false);
   const isBuyer = !!user && !!listing && user.uid !== listing.sellerId;
-  const sellerHasNumber = !!(listing?.mobileNumber && String(listing.mobileNumber).trim());
+  const listingHasNumber = !!(listing && ((listing as any).hasMobileNumber ?? (listing.mobileNumber && String(listing.mobileNumber).trim())));
+  const sellerHasNumber = listingHasNumber;
+  const [sellerNumber, setSellerNumber] = useState<string>('');
+  useEffect(() => {
+    let cancelled = false;
+    setSellerNumber('');
+    if (!isBuyer || !listing?.id || !listingHasNumber) return;
+    fetchPrivateContact('listing', listing.id, 'mobileNumber', listing.id).then((value) => {
+      if (cancelled) return;
+      setSellerNumber(value ? String(value) : (listing?.mobileNumber ? String(listing.mobileNumber) : ''));
+    });
+    return () => { cancelled = true; };
+  }, [isBuyer, listing?.id, listingHasNumber, listing?.mobileNumber]);
 
   // Counterpart's profile — the header avatar shows their photo when they have one
   const [chatCounterpartProfile, setChatCounterpartProfile] = useState<any>(null);
@@ -144,19 +157,31 @@ export default function ListingChat() {
   const [buyerNumber, setBuyerNumber] = useState<string | null>(null);
   const isSellerView = !!user && !!listing && user.uid === listing.sellerId;
   useEffect(() => {
-    if (!isSellerView || !buyerId) {
+    let cancelled = false;
+    if (!isSellerView || !buyerId || !listing?.id) {
       setBuyerNumber(null);
       return;
     }
-    getDoc(doc(db, 'users', buyerId)).then((snap) => {
-      const num = snap.exists() ? (snap.data() as any)?.phoneNumber : null;
-      setBuyerNumber(num ? String(num) : null);
-    }).catch(() => setBuyerNumber(null));
-  }, [isSellerView, buyerId]);
+    fetchPrivateContact('user', buyerId, 'phoneNumber', listing.id).then(async (value) => {
+      if (cancelled) return;
+      if (value) {
+        setBuyerNumber(String(value));
+        return;
+      }
+      try {
+        const snap = await getDoc(doc(db, 'users', buyerId));
+        const num = snap.exists() ? (snap.data() as any)?.phoneNumber : null;
+        if (!cancelled) setBuyerNumber(num ? String(num) : null);
+      } catch {
+        if (!cancelled) setBuyerNumber(null);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [isSellerView, buyerId, listing?.id]);
 
   // Number shown in the call popup depends on who is viewing
   const callPopupNumber = isBuyer
-    ? (listing?.mobileNumber ? String(listing.mobileNumber) : '')
+    ? (sellerNumber || (listing?.mobileNumber ? String(listing.mobileNumber) : ''))
     : (buyerNumber || '');
 
   const handleChatCallClick = () => {

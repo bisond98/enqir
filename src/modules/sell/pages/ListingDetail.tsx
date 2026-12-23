@@ -20,6 +20,7 @@ import { db } from '@/firebase';
 import { doc, getDoc, updateDoc, arrayUnion, arrayRemove, collection, query, where, getDocs } from 'firebase/firestore';
 import { suggestEnquiriesForListing } from '../services/aiMatching';
 import { processPayment } from '@/services/paymentService';
+import { fetchPrivateContact } from '@/services/privateData';
 import { PAYMENT_PLANS } from '@/config/paymentPlans';
 import { uploadToCloudinaryAuto } from '@/integrations/cloudinary';
 import { getCarBrandLogoUrl, getBikeBrandLogoUrl } from '@/lib/carBrandLogos';
@@ -448,6 +449,20 @@ export default function ListingDetail() {
   };
   const [callingPayment, setCallingPayment] = useState(false);
 
+  const listingHasNumber = !!(listing && ((listing as any).hasMobileNumber ?? (listing.mobileNumber && String(listing.mobileNumber).trim())));
+  const [sellerNumber, setSellerNumber] = useState('');
+  useEffect(() => {
+    let cancelled = false;
+    setSellerNumber('');
+    if (!listing || !user || user.uid === listing.sellerId || !listingHasNumber) return;
+    fetchPrivateContact('listing', listing.id, 'mobileNumber', listing.id).then((value) => {
+      if (cancelled) return;
+      if (value) setSellerNumber(String(value));
+      else if (listing.mobileNumber) setSellerNumber(String(listing.mobileNumber));
+    });
+    return () => { cancelled = true; };
+  }, [listing?.id, (listing as any)?.hasMobileNumber, listing?.mobileNumber, listing?.sellerId, user?.uid, listingHasNumber, responses.length]);
+
   const handleCallClick = async () => {
     if (!user) {
       sessionStorage.setItem('returnAfterSignIn', window.location.pathname + '#message-seller');
@@ -456,7 +471,7 @@ export default function ListingDetail() {
     }
     if (!listing) return;
     // Seller never added a number — tell the user to use chat (before any payment)
-    if (!listing.mobileNumber || !String(listing.mobileNumber).trim()) {
+    if (!listingHasNumber) {
       toast({ title: 'No number available', description: "User didn't put the number, use chat.", variant: 'destructive' });
       return;
     }
@@ -922,9 +937,9 @@ export default function ListingDetail() {
         document.body
       )}
       {/* Call popup — shows the seller's number; tapping it makes the real call */}
-      {showCallPopup && listing?.mobileNumber && createPortal(
+      {showCallPopup && (sellerNumber || listing?.mobileNumber) && createPortal(
         <CallNumberPopup
-          number={String(listing.mobileNumber)}
+          number={sellerNumber || String(listing.mobileNumber || '')}
           onClose={() => setShowCallPopup(false)}
         />,
         document.body
@@ -1441,7 +1456,7 @@ export default function ListingDetail() {
               {/* Message Seller — integrated inside the main card (not for the owner) */}
               {!isOwner && (chatUnlocked ? (
                 <div className="mt-4 w-full space-y-2">
-                  {listing.mobileNumber && String(listing.mobileNumber).trim() && (
+                  {listingHasNumber && (
                     <button
                       type="button"
                       onClick={handleCallClick}
@@ -1490,7 +1505,7 @@ export default function ListingDetail() {
                     submitResponse={submitResponse}
                     navigate={navigate}
                     listingId={listing.id}
-                    callButton={listing.mobileNumber && String(listing.mobileNumber).trim() ? (
+                    callButton={listingHasNumber ? (
                       <button
                         type="button"
                         onClick={handleCallClick}

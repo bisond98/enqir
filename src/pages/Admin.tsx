@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { db } from '@/firebase';
+import { getPrivateImageUrl } from '@/integrations/cloudinary';
 import { collection, query, where, updateDoc, doc, deleteDoc, orderBy, serverTimestamp, getDocs, writeBatch, addDoc, getDoc, onSnapshot, increment, setDoc } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
 import { Crown, Trash2, Eye, EyeOff, Search, MessageSquare, AlertTriangle, CheckCircle, Lock, Rocket, Bot, X, TrendingUp, TrendingDown, Activity, Zap, Database, Server, FileText } from 'lucide-react';
@@ -22,6 +23,62 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PremiumPlanTester from '@/components/PremiumPlanTester';
 import { LoadingAnimation } from '@/components/LoadingAnimation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+
+const ADMIN_PRIVATE_IMAGE_URL_TTL_SECONDS = 300;
+
+/** Generate a short-lived authenticated URL for an admin-only ID image. */
+async function resolveAdminPrivateImageUrl(publicId: any, fallbackUrl: any): Promise<string> {
+  if (typeof publicId === 'string' && publicId.trim()) {
+    try {
+      return await getPrivateImageUrl(publicId.trim(), ADMIN_PRIVATE_IMAGE_URL_TTL_SECONDS);
+    } catch {
+      // Fall back to the stored URL for legacy records or if refresh fails.
+    }
+  }
+  return typeof fallbackUrl === 'string' ? fallbackUrl : '';
+}
+
+/** Merge private buyer ID images (admin-readable) into enquiries. */
+async function withPrivateEnquiryIdImages(items: Enquiry[]): Promise<Enquiry[]> {
+  return Promise.all(items.map(async (item) => {
+    if (item.idFrontImage && item.idBackImage) return item;
+    try {
+      const priv = await getDoc(doc(db, 'enquiries', item.id, 'private', 'contact'));
+      if (!priv.exists()) return item;
+      const p: any = priv.data() || {};
+      const [idFrontImage, idBackImage] = await Promise.all([
+        item.idFrontImage || resolveAdminPrivateImageUrl(p.idFrontImagePublicId, p.idFrontImage),
+        item.idBackImage || resolveAdminPrivateImageUrl(p.idBackImagePublicId, p.idBackImage),
+      ]);
+      return { ...item, idFrontImage, idBackImage };
+    } catch {
+      return item;
+    }
+  }));
+}
+
+/** Merge private seller identity fields (admin-readable) into seller submissions. */
+async function withPrivateIdentity(items: SellerSubmission[]): Promise<SellerSubmission[]> {
+  return Promise.all(items.map(async (item) => {
+    try {
+      const priv = await getDoc(doc(db, 'sellerSubmissions', item.id, 'private', 'identity'));
+      if (!priv.exists()) return item;
+      const p: any = priv.data();
+      return {
+        ...item,
+        sellerEmail: p.sellerEmail || item.sellerEmail || '',
+        govIdType: p.govIdType || item.govIdType || '',
+        govIdNumber: p.govIdNumber || item.govIdNumber || '',
+        govIdUrl: p.govIdPublicId
+          ? await resolveAdminPrivateImageUrl(p.govIdPublicId, p.govIdUrl || item.govIdUrl || '')
+          : (p.govIdUrl || item.govIdUrl || ''),
+        govIdFileName: p.govIdFileName || item.govIdFileName || '',
+      };
+    } catch {
+      return item;
+    }
+  }));
+}
 
 type Enquiry = {
   id: string;
@@ -424,7 +481,7 @@ const Admin = () => {
           return 0;
         });
         console.log('✅ Admin: Setting pending enquiries:', pendingItems.length);
-        setPending(pendingItems);
+        withPrivateEnquiryIdImages(pendingItems).then(setPending);
         setLoading(false);
       },
       (error) => {
@@ -471,7 +528,7 @@ const Admin = () => {
             }
           });
           console.log('✅ Admin: Fallback loaded pending enquiries:', allItems.length);
-          setPending(allItems);
+          withPrivateEnquiryIdImages(allItems).then(setPending);
           setLoading(false);
         }).catch((fallbackError) => {
           console.error('❌ Admin: Fallback also failed:', fallbackError);
@@ -556,7 +613,7 @@ const Admin = () => {
         
         console.log('✅ Admin: Setting live enquiries:', sortedEnquiries.length, 'out of', snapshot.docs.length, 'total');
         console.log('   - Live:', liveEnquiriesList.length, 'Expired:', expiredEnquiriesList.length);
-        setLiveEnquiries(sortedEnquiries);
+        withPrivateEnquiryIdImages(sortedEnquiries).then(setLiveEnquiries);
         // Reset visible count if it exceeds the new list length
         setVisibleLiveEnquiriesCount(prev => Math.min(prev, sortedEnquiries.length || 10));
       },
@@ -598,7 +655,7 @@ const Admin = () => {
             }
           });
           console.log('✅ Admin: Fallback loaded live enquiries:', allItems.length);
-          setLiveEnquiries(allItems);
+          withPrivateEnquiryIdImages(allItems).then(setLiveEnquiries);
         }).catch((fallbackError) => {
           console.error('❌ Admin: Fallback also failed:', fallbackError);
           setLiveEnquiries([]);
@@ -730,7 +787,7 @@ const Admin = () => {
           return 0;
         });
         console.log('✅ Admin: Setting seller submissions:', sellerItems.length);
-        setSellerSubmissions(sellerItems);
+        withPrivateIdentity(sellerItems).then(setSellerSubmissions).catch(() => setSellerSubmissions(sellerItems));
       },
       (error) => {
         console.error('❌ Admin: Error in seller submissions listener:', error);
@@ -767,7 +824,7 @@ const Admin = () => {
             }
           });
           console.log('✅ Admin: Fallback loaded seller submissions:', allItems.length);
-          setSellerSubmissions(allItems);
+          withPrivateIdentity(allItems).then(setSellerSubmissions);
         }).catch((fallbackError) => {
           console.error('❌ Admin: Fallback also failed:', fallbackError);
           setSellerSubmissions([]);
@@ -946,26 +1003,40 @@ const Admin = () => {
         for (let i = 0; i < docs.length; i += batchSize) {
           const batch = docs.slice(i, i + batchSize);
           
-          batch.forEach((d) => {
+          for (const d of batch) {
             const data: any = d.data();
-            
-            // Only include profiles that have ID images uploaded and are pending verification
-            if (data.frontImageUrl && data.verificationStatus === 'pending') {
-              items.push({
-                id: d.id,
-                userId: data.userId,
-                fullName: data.fullName || 'Unknown',
-                phone: data.phone || 'No phone',
-                idType: data.idType || 'Unknown',
-                idNumber: data.idNumber || 'No number',
-                frontImageUrl: data.frontImageUrl,
-                backImageUrl: data.backImageUrl || null,
-                verificationStatus: data.verificationStatus,
-                verificationRequestedAt: data.verificationRequestedAt,
-                updatedAt: data.updatedAt
-              });
+            if (data.verificationStatus !== 'pending') continue;
+            // Private profile data is used for review; legacy docs still fall back to public fields.
+            let priv: any = {};
+            try {
+              const privSnap = await getDoc(doc(db, 'userProfiles', d.id, 'private', 'profile'));
+              if (privSnap.exists()) priv = privSnap.data() || {};
+            } catch (e) {
+              console.warn('Could not read private profile for review:', d.id);
             }
-          });
+            const frontImageUrl = await resolveAdminPrivateImageUrl(
+              priv.frontImagePublicId,
+              priv.frontImageUrl || data.frontImageUrl
+            );
+            if (!frontImageUrl) continue;
+            const backImageUrl = (await resolveAdminPrivateImageUrl(
+              priv.backImagePublicId,
+              priv.backImageUrl || data.backImageUrl || null
+            )) || null;
+            items.push({
+              id: d.id,
+              userId: data.userId || d.id,
+              fullName: data.fullName || 'Unknown',
+              phone: priv.phone || data.phone || 'No phone',
+              idType: priv.idType || data.idType || 'Unknown',
+              idNumber: priv.idNumber || data.idNumber || 'No number',
+              frontImageUrl,
+              backImageUrl,
+              verificationStatus: data.verificationStatus,
+              verificationRequestedAt: data.verificationRequestedAt || priv.verificationRequestedAt,
+              updatedAt: data.updatedAt
+            });
+          }
           
           // Update UI after each batch for better responsiveness
           if (i === 0) {
@@ -2872,9 +2943,12 @@ const Admin = () => {
                                       // Get user email from profile
                                       let userEmail = '';
                                       try {
-                                        const userProfileDoc = await getDoc(doc(db, 'userProfiles', report.reportedUserId));
-                                        if (userProfileDoc.exists()) {
-                                          userEmail = userProfileDoc.data().email || '';
+                                        const contactDoc = await getDoc(doc(db, 'users', report.reportedUserId, 'private', 'contact'));
+                                        if (contactDoc.exists()) {
+                                          userEmail = contactDoc.data().email || '';
+                                        } else {
+                                          const legacyProfileDoc = await getDoc(doc(db, 'userProfiles', report.reportedUserId));
+                                          if (legacyProfileDoc.exists()) userEmail = legacyProfileDoc.data().email || '';
                                         }
                                       } catch (e) {
                                         console.error('Error getting user email:', e);
@@ -2892,8 +2966,7 @@ const Admin = () => {
                                         restrictedAt: serverTimestamp(),
                                         restrictedBy: authUser?.uid || 'admin',
                                         restrictionReason: `Reported: ${report.reason}`,
-                                        restrictionExpiresAt: restrictionExpiry,
-                                        email: userEmail
+                                        restrictionExpiresAt: restrictionExpiry
                                       }, { merge: true });
                                       
                                       // Store email in blocked emails collection for login/signup checks
@@ -2994,9 +3067,12 @@ const Admin = () => {
                                       // Get user email from profile
                                       let userEmail = '';
                                       try {
-                                        const userProfileDoc = await getDoc(doc(db, 'userProfiles', report.reportedUserId));
-                                        if (userProfileDoc.exists()) {
-                                          userEmail = userProfileDoc.data().email || '';
+                                        const contactDoc = await getDoc(doc(db, 'users', report.reportedUserId, 'private', 'contact'));
+                                        if (contactDoc.exists()) {
+                                          userEmail = contactDoc.data().email || '';
+                                        } else {
+                                          const legacyProfileDoc = await getDoc(doc(db, 'userProfiles', report.reportedUserId));
+                                          if (legacyProfileDoc.exists()) userEmail = legacyProfileDoc.data().email || '';
                                         }
                                       } catch (e) {
                                         console.error('Error getting user email:', e);
@@ -3014,8 +3090,7 @@ const Admin = () => {
                                         frozenAt: serverTimestamp(),
                                         frozenBy: authUser?.uid || 'admin',
                                         freezeReason: `Reported: ${report.reason}`,
-                                        freezeExpiresAt: freezeExpiry,
-                                        email: userEmail
+                                        freezeExpiresAt: freezeExpiry
                                       }, { merge: true });
                                       
                                       // Store email in blocked emails collection for login/signup checks

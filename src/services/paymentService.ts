@@ -1,4 +1,4 @@
-import { db } from '@/firebase';
+import { db, functionsBaseUrl } from '@/firebase';
 import { doc, updateDoc, setDoc, getDoc, serverTimestamp, arrayUnion, deleteField } from 'firebase/firestore';
 import { PaymentPlan } from '@/config/paymentPlans';
 
@@ -97,7 +97,7 @@ const createRazorpayOrder = async (
 ): Promise<{ orderId: string; amount: number; currency: string }> => {
   try {
     // Use Firebase Cloud Functions URL
-    const functionsUrl = 'https://us-central1-pal-519d0.cloudfunctions.net';
+    const functionsUrl = functionsBaseUrl;
     const orderUrl = `${functionsUrl}/createRazorpayOrder`;
     
     console.log('🌐 Creating Razorpay order:', {
@@ -143,10 +143,27 @@ const createRazorpayOrder = async (
       amountInRupees: (amountInPaise / 100).toFixed(2)
     });
     
+    // Attach the caller's Firebase ID token. The backend requires it and
+    // checks that the token uid matches userId.
+    let orderAuthHeaders: Record<string, string> = {};
+    try {
+      const { auth } = await import('@/firebase');
+      const { getIdToken } = await import('firebase/auth');
+      const currentUser = auth.currentUser;
+      if (!currentUser) {
+        throw new Error('Please sign in to continue with payment.');
+      }
+      const token = await getIdToken(currentUser);
+      orderAuthHeaders = { Authorization: `Bearer ${token}` };
+    } catch (authError: any) {
+      throw new Error(authError?.message || 'Please sign in to continue with payment.');
+    }
+
     const response = await fetch(orderUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...orderAuthHeaders,
       },
       body: JSON.stringify(requestBody),
     });
@@ -199,7 +216,7 @@ const verifyRazorpayPayment = async (
 ): Promise<{ success: boolean; error?: string }> => {
   try {
     // Use Firebase Cloud Functions URL
-    const functionsUrl = 'https://us-central1-pal-519d0.cloudfunctions.net';
+    const functionsUrl = functionsBaseUrl;
     const verifyUrl = `${functionsUrl}/verifyRazorpayPayment`;
     console.log('🔍 Verifying payment via Cloud Functions:', verifyUrl);
 

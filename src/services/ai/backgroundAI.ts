@@ -1,5 +1,5 @@
 import { db } from '@/firebase';
-import { collection, query, where, orderBy, onSnapshot, doc, updateDoc, serverTimestamp, getDocs } from 'firebase/firestore';
+import { collection, query, where, orderBy, onSnapshot, doc, updateDoc, serverTimestamp, getDocs, getDoc } from 'firebase/firestore';
 import { autoApprovalAI } from './autoApproval';
 
 class BackgroundAIService {
@@ -192,13 +192,21 @@ class BackgroundAIService {
 
       console.log('🤖 Background AI: Processing profile verification:', profile.id);
       
+      // Merge private profile data (sensitive fields are not on the public doc).
+      let mergedProfile = profile;
+      try {
+        const privSnap = await getDoc(doc(db, 'userProfiles', profile.id, 'private', 'profile'));
+        if (privSnap.exists()) mergedProfile = { ...profile, ...(privSnap.data() as any) };
+      } catch (e) {
+        console.warn('Background AI: private profile unavailable:', profile.id);
+      }
       // Get ID images from the profile
       const idImages = {
-        front: profile.idFrontImage || '',
-        back: profile.idBackImage || ''
+        front: mergedProfile.frontImageUrl || mergedProfile.idFrontImage || '',
+        back: mergedProfile.backImageUrl || mergedProfile.idBackImage || ''
       };
 
-      const success = await autoApprovalAI.executeProfileVerification(profile.id, profile, idImages);
+      const success = await autoApprovalAI.executeProfileVerification(mergedProfile.id, mergedProfile, idImages);
       
       if (success) {
         console.log('✅ Background AI: Profile auto-verified:', profile.id);
@@ -227,8 +235,15 @@ class BackgroundAIService {
       if (!this.isRunning) return;
 
       console.log('🤖 Background AI: Processing seller response:', response.id);
+      let mergedResponse = response;
+      try {
+        const privSnap = await getDoc(doc(db, 'sellerSubmissions', response.id, 'private', 'identity'));
+        if (privSnap.exists()) mergedResponse = { ...response, ...(privSnap.data() as any) };
+      } catch (e) {
+        console.warn('Background AI: private submission unavailable:', response.id);
+      }
       
-      const success = await autoApprovalAI.executeSellerResponseApproval(response.id, response);
+      const success = await autoApprovalAI.executeSellerResponseApproval(response.id, mergedResponse);
       
       if (success) {
         console.log('✅ Background AI: Seller response auto-approved:', response.id);

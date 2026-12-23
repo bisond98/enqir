@@ -3,8 +3,32 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { db } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { createEnquiryWithPrivateContact } from '@/services/enquiryCreation';
 import { useAuth } from '@/contexts/AuthContext';
+
+/** Save a test seller submission with sensitive fields in the private identity doc. */
+async function saveTestSubmission(data: any) {
+  const { sellerEmail, govIdType, govIdNumber, govIdUrl, govIdFileName, mobileNumber, ...publicData } = data;
+  const ref = doc(collection(db, 'sellerSubmissions'));
+  const batch = writeBatch(db);
+  batch.set(ref, {
+    ...publicData,
+    hasGovId: !!(govIdType || govIdNumber || govIdUrl),
+    hasMobileNumber: !!mobileNumber,
+  });
+  batch.set(doc(db, 'sellerSubmissions', ref.id, 'private', 'identity'), {
+    sellerEmail: sellerEmail || '',
+    govIdType: govIdType || '',
+    govIdNumber: govIdNumber || '',
+    govIdUrl: govIdUrl || '',
+    govIdFileName: govIdFileName || '',
+    mobileNumber: mobileNumber || null,
+    updatedAt: serverTimestamp(),
+  });
+  await batch.commit();
+  return ref.id;
+}
 import { Loader2, Database, CheckCircle, AlertCircle } from 'lucide-react';
 import Layout from '@/components/Layout';
 
@@ -67,9 +91,9 @@ const PremiumTestDataGenerator = () => {
           responseCount: 0
         };
 
-        const enquiryRef = await addDoc(collection(db, 'enquiries'), enquiryData);
-        enquiryIds.push(enquiryRef.id);
-        console.log(`✅ Created ${plan} enquiry: ${enquiryRef.id}`);
+        const enquiryId = await createEnquiryWithPrivateContact(enquiryData, user.uid);
+        enquiryIds.push(enquiryId);
+        console.log(`✅ Created ${plan} enquiry: ${enquiryId}`);
 
         // Generate seller responses based on scenario
         const responseCount = scenario.count;
@@ -77,8 +101,8 @@ const PremiumTestDataGenerator = () => {
         // Create seller responses
         for (let j = 0; j < responseCount; j++) {
           const submissionData = {
-            enquiryId: enquiryRef.id,
-            sellerId: `test_seller_${j + 1}`,
+            enquiryId,
+            sellerId: user.uid,
             sellerName: `Test Seller ${j + 1}`,
             sellerEmail: `seller${j + 1}@test.com`,
             title: `Response to ${plan.toUpperCase()} Enquiry`,
@@ -100,7 +124,7 @@ const PremiumTestDataGenerator = () => {
             chatEnabled: true
           };
 
-          await addDoc(collection(db, 'sellerSubmissions'), submissionData);
+          await saveTestSubmission(submissionData);
         }
 
         console.log(`✅ Created ${responseCount} responses for ${plan} enquiry`);
@@ -130,14 +154,14 @@ const PremiumTestDataGenerator = () => {
         responseCount: 0
       };
 
-      const expiredEnquiryRef = await addDoc(collection(db, 'enquiries'), expiredEnquiryData);
-      console.log(`✅ Created expired enquiry: ${expiredEnquiryRef.id}`);
+      const expiredEnquiryId = await createEnquiryWithPrivateContact(expiredEnquiryData, user.uid);
+      console.log(`✅ Created expired enquiry: ${expiredEnquiryId}`);
 
       // Create 3 responses for expired enquiry
       for (let j = 0; j < 3; j++) {
         const submissionData = {
-          enquiryId: expiredEnquiryRef.id,
-          sellerId: `test_seller_expired_${j + 1}`,
+          enquiryId: expiredEnquiryId,
+          sellerId: user.uid,
           sellerName: `Test Seller ${j + 1}`,
           sellerEmail: `seller${j + 1}@test.com`,
           title: 'Response to EXPIRED Enquiry',
@@ -159,7 +183,7 @@ const PremiumTestDataGenerator = () => {
           chatEnabled: true
         };
 
-        await addDoc(collection(db, 'sellerSubmissions'), submissionData);
+        await saveTestSubmission(submissionData);
       }
 
       console.log('✅ Created 3 responses for expired enquiry');
@@ -219,7 +243,7 @@ const PremiumTestDataGenerator = () => {
           chatEnabled: true
         };
 
-        await addDoc(collection(db, 'sellerSubmissions'), submissionData);
+        await saveTestSubmission(submissionData);
         console.log(`✅ Created seller submission #${i + 1}`);
       }
 

@@ -9,7 +9,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { db } from '@/firebase';
-import { collection, addDoc, serverTimestamp, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
+import { collection, serverTimestamp, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
+import { createEnquiryWithPrivateContact } from '@/services/enquiryCreation';
 import { toast } from '@/hooks/use-toast';
 // import Layout from '@/components/Layout';
 
@@ -202,7 +203,7 @@ export default function AddDummyEnquiries() {
             enquiryData.details = { listingType: (enquiry as any).listingType };
           }
 
-          await addDoc(collection(db, 'enquiries'), enquiryData);
+          await createEnquiryWithPrivateContact(enquiryData, user.uid);
           successCount++;
           setProgress({ current: i + 1, total: enquiriesList.length });
           

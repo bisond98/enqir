@@ -6,109 +6,165 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 
+type DeleteMethod = 'password' | 'google' | 'phone';
+
+const detectDeleteMethod = (user: { email?: string | null; phoneNumber?: string | null; providerData?: { providerId: string }[] } | null): DeleteMethod => {
+  const providerIds = user?.providerData?.map((provider) => provider.providerId) || [];
+  if (providerIds.includes('password') && user?.email) return 'password';
+  if (providerIds.includes('google.com')) return 'google';
+  if (providerIds.includes('phone') || user?.phoneNumber) return 'phone';
+  if (user?.email) return 'password';
+  return 'google';
+};
+
 interface DeleteAccountDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: (password: string) => Promise<{ error: any | null }>;
+  onConfirm: (password?: string) => Promise<{ error: any | null }>;
   userName?: string;
 }
 
 export const DeleteAccountDialog = ({ isOpen, onClose, onConfirm, userName }: DeleteAccountDialogProps) => {
-  const { verifyPassword } = useAuth();
+  const {
+    user,
+    verifyPassword,
+    verifyGoogleForDelete,
+    sendDeletePhoneOTP,
+    verifyDeletePhoneOTP,
+    resetDeletePhoneReauth,
+  } = useAuth();
+  const [method, setMethod] = useState<DeleteMethod>('password');
   const [isLoading, setIsLoading] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [confirmationText, setConfirmationText] = useState('');
   const [password, setPassword] = useState('');
+  const [phoneCode, setPhoneCode] = useState('');
+  const [phoneCodeSent, setPhoneCodeSent] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
-  const [isPasswordValid, setIsPasswordValid] = useState(false);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [isVerified, setIsVerified] = useState(false);
+  const [verificationError, setVerificationError] = useState<string | null>(null);
   const verifyingRef = useRef(false);
 
-  // Reset form when dialog opens/closes
+  // Reset form when dialog opens/closes and choose the account's sign-in method.
   useEffect(() => {
+    if (isOpen) {
+      setMethod(detectDeleteMethod(user));
+    }
     if (!isOpen) {
-      setConfirmationText('');
-      setPassword('');
-      setIsConfirmed(false);
-      setIsLoading(false);
-      setIsPasswordValid(false);
-      setPasswordError(null);
-      setIsVerifying(false);
-      verifyingRef.current = false;
+      resetDeletePhoneReauth();
     }
-  }, [isOpen]);
+    setConfirmationText('');
+    setPassword('');
+    setPhoneCode('');
+    setPhoneCodeSent(false);
+    setIsConfirmed(false);
+    setIsLoading(false);
+    setIsVerified(false);
+    setVerificationError(null);
+    setIsVerifying(false);
+    verifyingRef.current = false;
+    // resetDeletePhoneReauth is stable enough for this open/close reset.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, user?.uid]);
 
-  // Verify password when both password and DELETE are entered
+  // Verify password when both password and DELETE are entered.
   useEffect(() => {
-    // Don't verify if already verifying or if requirements not met
+    if (method !== 'password') {
+      setIsVerifying(false);
+      verifyingRef.current = false;
+      return;
+    }
     if (!password.trim() || !isConfirmed) {
-      setIsPasswordValid(false);
-      setPasswordError(null);
+      setIsVerified(false);
+      setVerificationError(null);
       setIsVerifying(false);
       verifyingRef.current = false;
       return;
     }
 
-    // Prevent multiple simultaneous verifications
-    if (verifyingRef.current) {
-      return;
-    }
+    if (verifyingRef.current) return;
 
     let isCancelled = false;
-
     const checkPassword = async () => {
       verifyingRef.current = true;
       setIsVerifying(true);
-      setPasswordError(null);
-      
+      setVerificationError(null);
       try {
         const result = await verifyPassword(password);
-        
         if (!isCancelled) {
           setIsVerifying(false);
-          setIsPasswordValid(result.isValid);
+          setIsVerified(result.isValid);
           verifyingRef.current = false;
-          
-          if (!result.isValid) {
-            setPasswordError(result.error || 'Password verification failed');
-          } else {
-            setPasswordError(null);
-          }
+          setVerificationError(result.isValid ? null : (result.error || 'Password verification failed'));
         }
-      } catch (error) {
+      } catch {
         if (!isCancelled) {
           setIsVerifying(false);
-          setIsPasswordValid(false);
+          setIsVerified(false);
           verifyingRef.current = false;
-          setPasswordError('Password verification failed');
+          setVerificationError('Password verification failed');
         }
       }
     };
 
-    // Debounce password verification
     const timer = setTimeout(checkPassword, 500);
     return () => {
       isCancelled = true;
       verifyingRef.current = false;
       clearTimeout(timer);
     };
-  }, [password, isConfirmed, verifyPassword]);
+  }, [password, isConfirmed, method, verifyPassword]);
+
+  const handleGoogleVerify = async () => {
+    setIsVerifying(true);
+    setVerificationError(null);
+    const result = await verifyGoogleForDelete();
+    setIsVerifying(false);
+    setIsVerified(result.isValid);
+    setVerificationError(result.isValid ? null : (result.error || 'Google verification failed.'));
+  };
+
+  const handleSendPhoneCode = async () => {
+    setIsVerifying(true);
+    setVerificationError(null);
+    const result = await sendDeletePhoneOTP();
+    setIsVerifying(false);
+    if (result.error) {
+      setVerificationError(result.error);
+      return;
+    }
+    setPhoneCode('');
+    setPhoneCodeSent(true);
+    setIsVerified(false);
+  };
+
+  const handleVerifyPhoneCode = async () => {
+    if (!phoneCode.trim()) return;
+    setIsVerifying(true);
+    setVerificationError(null);
+    const result = await verifyDeletePhoneOTP(phoneCode);
+    setIsVerifying(false);
+    setIsVerified(result.isValid);
+    setVerificationError(result.isValid ? null : (result.error || 'Phone verification failed.'));
+  };
 
   const handleConfirm = async () => {
-    if (!isConfirmed || !isPasswordValid || !password.trim()) return;
-    
+    if (!isConfirmed || !isVerified) return;
+
     setIsLoading(true);
-    const result = await onConfirm(password);
+    const result = await onConfirm();
     setIsLoading(false);
-    
+
     // Only close if deletion was successful (no error)
     if (!result?.error) {
+      resetDeletePhoneReauth();
       setPassword('');
+      setPhoneCode('');
       setConfirmationText('');
       setIsConfirmed(false);
-      setIsPasswordValid(false);
-      setPasswordError(null);
-    onClose();
+      setIsVerified(false);
+      setVerificationError(null);
+      onClose();
     }
   };
 
@@ -121,8 +177,13 @@ export const DeleteAccountDialog = ({ isOpen, onClose, onConfirm, userName }: De
 
   if (!isOpen) return null;
 
+  const maskedPhone = user?.phoneNumber
+    ? user.phoneNumber.replace(/.(?=.{4})/g, '•')
+    : 'your linked phone number';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div id="delete-account-recaptcha" aria-hidden="true" />
       <Card className="w-80 sm:w-96 mx-4 max-h-[90vh] overflow-y-auto">
         <CardHeader className="text-center pb-4">
           <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -132,7 +193,7 @@ export const DeleteAccountDialog = ({ isOpen, onClose, onConfirm, userName }: De
             Delete Account
           </CardTitle>
         </CardHeader>
-        
+
         <CardContent className="space-y-4">
           <div className="text-center">
             <p className="text-sm sm:text-base text-slate-600 mb-4">
@@ -153,40 +214,6 @@ export const DeleteAccountDialog = ({ isOpen, onClose, onConfirm, userName }: De
                 </ul>
               </div>
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="password" className="text-sm font-medium">
-              Enter your password to confirm:
-            </Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              className={`text-sm ${
-                isPasswordValid ? 'border-green-500 focus:border-green-500' : 
-                passwordError ? 'border-[#800020] focus:border-[#800020]' : ''
-              }`}
-              disabled={isLoading || isVerifying}
-              autoComplete="current-password"
-            />
-            {isVerifying && (
-              <p className="text-xs text-gray-600">
-                Verifying password...
-              </p>
-            )}
-            {passwordError && !isVerifying && (
-              <p className="text-xs text-red-600">
-                {passwordError}
-              </p>
-            )}
-            {isPasswordValid && !isVerifying && (
-              <p className="text-xs text-green-600 font-medium">
-                ✓ Password verified
-              </p>
-            )}
           </div>
 
           <div className="space-y-2">
@@ -213,6 +240,105 @@ export const DeleteAccountDialog = ({ isOpen, onClose, onConfirm, userName }: De
             )}
           </div>
 
+          {method === 'password' && (
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-sm font-medium">
+                Enter your password to confirm:
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className={`text-sm ${
+                  isVerified ? 'border-green-500 focus:border-green-500' :
+                  verificationError ? 'border-[#800020] focus:border-[#800020]' : ''
+                }`}
+                disabled={isLoading || isVerifying}
+                autoComplete="current-password"
+              />
+              {isVerifying && (
+                <p className="text-xs text-gray-600">Verifying password...</p>
+              )}
+              {verificationError && !isVerifying && (
+                <p className="text-xs text-red-600">{verificationError}</p>
+              )}
+              {isVerified && !isVerifying && (
+                <p className="text-xs text-green-600 font-medium">✓ Password verified</p>
+              )}
+            </div>
+          )}
+
+          {method === 'google' && (
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">
+                Confirm with your Google account:
+              </Label>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleGoogleVerify}
+                disabled={isLoading || isVerifying || isVerified}
+                className="w-full"
+              >
+                {isVerifying ? 'Verifying with Google...' : isVerified ? 'Google verified' : 'Verify with Google'}
+              </Button>
+              {verificationError && (
+                <p className="text-xs text-red-600">{verificationError}</p>
+              )}
+              {isVerified && (
+                <p className="text-xs text-green-600 font-medium">✓ Google account verified</p>
+              )}
+            </div>
+          )}
+
+          {method === 'phone' && (
+            <div className="space-y-2">
+              <Label htmlFor="delete-phone-code" className="text-sm font-medium">
+                Confirm with a code sent to {maskedPhone}:
+              </Label>
+              {!phoneCodeSent ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleSendPhoneCode}
+                  disabled={isLoading || isVerifying || !user?.phoneNumber}
+                  className="w-full"
+                >
+                  {isVerifying ? 'Sending code...' : 'Send code'}
+                </Button>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    id="delete-phone-code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={phoneCode}
+                    onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="6-digit code"
+                    className="text-sm"
+                    disabled={isLoading || isVerifying || isVerified}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleVerifyPhoneCode}
+                    disabled={isLoading || isVerifying || isVerified || phoneCode.length < 6}
+                  >
+                    {isVerifying ? 'Checking...' : 'Verify'}
+                  </Button>
+                </div>
+              )}
+              {verificationError && (
+                <p className="text-xs text-red-600">{verificationError}</p>
+              )}
+              {isVerified && (
+                <p className="text-xs text-green-600 font-medium">✓ Phone number verified</p>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-2">
             <Button
               variant="outline"
@@ -225,7 +351,7 @@ export const DeleteAccountDialog = ({ isOpen, onClose, onConfirm, userName }: De
             <Button
               variant="destructive"
               onClick={handleConfirm}
-              disabled={!isConfirmed || !isPasswordValid || isLoading || isVerifying}
+              disabled={!isConfirmed || !isVerified || isLoading || isVerifying}
               className="flex-1"
             >
               <Trash2 className="h-4 w-4 mr-2" />

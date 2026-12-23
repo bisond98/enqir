@@ -19,8 +19,8 @@ import LoadingAnimation from "@/components/LoadingAnimation";
 
 import { NotificationContext } from "@/contexts/NotificationContext";
 import { db } from "@/firebase";
-import { addDoc, collection, serverTimestamp, doc, getDoc, updateDoc, query, where, getDocs, onSnapshot, increment } from "firebase/firestore";
-import { uploadToCloudinaryUnsigned, uploadToCloudinaryAuto } from "@/integrations/cloudinary";
+import { addDoc, collection, serverTimestamp, doc, getDoc, updateDoc, query, where, getDocs, onSnapshot, increment, writeBatch } from "firebase/firestore";
+import { uploadToCloudinaryUnsigned, uploadToCloudinaryAuto, uploadToCloudinaryPrivate } from "@/integrations/cloudinary";
 import { processPayment } from "@/services/paymentService";
 import { PAYMENT_PLANS } from "@/config/paymentPlans";
 import { realtimeAI } from "@/services/ai/realtimeAI";
@@ -120,6 +120,7 @@ const SellerResponse = () => {
   const [govIdType, setGovIdType] = useState("");
   const [govIdNumber, setGovIdNumber] = useState("");
   const [govIdUrl, setGovIdUrl] = useState("");
+  const [govIdPublicId, setGovIdPublicId] = useState("");
   const [govIdFile, setGovIdFile] = useState<File | null>(null);
   const [verifyingId, setVerifyingId] = useState(false);
   const [verificationCountdown, setVerificationCountdown] = useState(60);
@@ -339,8 +340,7 @@ const SellerResponse = () => {
       try {
         if (authUser) {
           await firestoreWrite(
-            setDoc(doc(db, 'userProfiles', authUser.uid), {
-              userId: authUser.uid,
+            setDoc(doc(db, 'userProfiles', authUser.uid, 'private', 'profile'), {
               phone: national.replace(/\D/g, ''),
               countryCode,
               phoneVerified: true,
@@ -819,9 +819,10 @@ const SellerResponse = () => {
     try {
       setGovIdProgress(25);
       const compressedFile = await compressImage(file);
-      const uploadedUrl = await uploadToCloudinaryUnsigned(compressedFile);
+      const uploaded = await uploadToCloudinaryPrivate(compressedFile);
       setGovIdProgress(100);
-      setGovIdUrl(uploadedUrl);
+      setGovIdUrl(uploaded.url);
+      setGovIdPublicId(uploaded.publicId);
       // Don't verify automatically - wait for verify button click
     } catch (error) {
       console.error('Error uploading government ID:', error);
@@ -833,6 +834,7 @@ const SellerResponse = () => {
   const removeGovId = () => {
     setGovIdFile(null);
     setGovIdUrl("");
+    setGovIdPublicId("");
     setGovIdProgress(0);
     setErrors(prev => ({ ...prev, govId: "" }));
   };
@@ -939,16 +941,17 @@ const SellerResponse = () => {
       const blob = await response.blob();
       const file = new File([blob], `id-photo-${Date.now()}.jpg`, { type: 'image/jpeg' });
       
-      // Upload to Cloudinary (same as file upload)
-      const uploadedUrl = await uploadToCloudinaryUnsigned(file);
+      // Upload to Cloudinary as a private authenticated asset
+      const uploaded = await uploadToCloudinaryPrivate(file);
       
       // Set state exactly like file upload does
       setIdFrontImage(file);
-      setIdFrontUrl(uploadedUrl);
+      setIdFrontUrl(uploaded.url);
+      setGovIdPublicId(uploaded.publicId);
       setIdErrors(prev => ({ ...prev, idFront: "" }));
       setIdVerificationResult(null);
       // Keep backward compatibility with govIdUrl
-      if (!govIdUrl) setGovIdUrl(uploadedUrl);
+      if (!govIdUrl) setGovIdUrl(uploaded.url);
       
       // Close camera modal after successful upload
       stopCamera();
@@ -1124,36 +1127,48 @@ const SellerResponse = () => {
           ? fileNames
           : validImageUrls.map((_, i) => `image-${i + 1}.jpg`);
 
-        const responseData: SellerSubmission = {
+        const privateIdentity = {
+          sellerEmail: authUser?.email || "",
+          // Cleared field = no number; otherwise only the verified one is sent.
+          mobileNumber: mobileNumber.trim() ? verifiedMobileValue : null,
+          govIdType: govIdType.trim(),
+          govIdNumber: govIdNumber.trim(),
+          govIdUrl: idFrontUrl || govIdUrl || "",
+          govIdPublicId: govIdPublicId || null,
+          govIdFileName: idFrontImage?.name || govIdFile?.name || "",
+          updatedAt: serverTimestamp(),
+        };
+        const hasGovId = !!(govIdType.trim() && govIdNumber.trim() && (idFrontUrl || govIdUrl));
+        const publicResponseData: any = {
           enquiryId: enquiryId!,
           sellerId: authUser?.uid || "",
           sellerName: myName || "A user",
-          sellerEmail: authUser?.email || "",
           title: title.trim(),
           message: description.trim(),
           price: price.trim(),
           notes: notes.trim(),
-          // Cleared field = no number; otherwise only the verified one is sent.
-          mobileNumber: mobileNumber.trim() ? verifiedMobileValue : null,
+          hasMobileNumber: !!privateIdentity.mobileNumber,
+          hasGovId,
           imageUrls: validImageUrls,
           imageNames: validImageNames,
           imageCount: validImageUrls.length,
-          govIdType: govIdType.trim(),
-          govIdNumber: govIdNumber.trim(),
-          govIdUrl: idFrontUrl || govIdUrl || "",
-          govIdFileName: idFrontImage?.name || govIdFile?.name || "",
-          isIdentityVerified: isUserVerified || !!(govIdType && govIdNumber && (idFrontUrl || govIdUrl)),
+          isIdentityVerified: isUserVerified || hasGovId,
           status: "approved" as const,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
           buyerViewed: false,
           chatEnabled: false,
-          userVerified: isUserVerified || !!(govIdType && govIdNumber && (idFrontUrl || govIdUrl)),
-          isProfileVerified: isUserVerified || !!(govIdType && govIdNumber && (idFrontUrl || govIdUrl)),
+          userVerified: isUserVerified || hasGovId,
+          isProfileVerified: isUserVerified || hasGovId,
           budgetAccepted: budgetAccepted && !!enquiry?.budget
         };
+        const responseData: any = { ...publicResponseData, ...privateIdentity };
 
-        const docRef = await addDoc(collection(db, "sellerSubmissions"), responseData);
+        const docRef = doc(collection(db, "sellerSubmissions"));
+        const submissionBatch = writeBatch(db);
+        submissionBatch.set(docRef, publicResponseData);
+        submissionBatch.set(doc(db, "sellerSubmissions", docRef.id, "private", "identity"), privateIdentity);
+        await submissionBatch.commit();
         console.log('✅ Offer saved with ID:', docRef.id);
         trackResponseSubmitted(enquiryId!, docRef.id);
 
@@ -1662,7 +1677,7 @@ const SellerResponse = () => {
               {/* Title and Category Row */}
               <div className="flex items-center justify-between mb-1.5 sm:mb-2">
                 <div className="flex items-center gap-2 sm:gap-3">
-                {enquiry.idFrontImage || enquiry.idBackImage ? (
+                {enquiry.idFrontImage || enquiry.idBackImage || (enquiry as any).userProfileVerified || (enquiry as any).isProfileVerified || (enquiry as any).userVerified ? (
                     <>
                   <CheckCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-400" />
                       <span className="text-[9px] sm:text-[10px] text-white font-medium">

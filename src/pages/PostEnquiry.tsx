@@ -28,9 +28,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { splitE164Phone, formatNationalForInput } from "@/lib/phonePrefill";
 import { displayNameForUser } from "@/lib/userDisplayName";
 import { db } from "@/firebase";
-import { collection, addDoc, serverTimestamp, query, limit, getDocs, updateDoc, doc, onSnapshot, getDoc, setDoc } from "firebase/firestore";
+import { collection, serverTimestamp, query, limit, getDocs, updateDoc, doc, onSnapshot, getDoc, setDoc } from "firebase/firestore";
 import { firestoreWrite } from "@/lib/firestoreSafe";
-import { uploadToCloudinary, uploadToCloudinaryUnsigned } from "@/integrations/cloudinary";
+import { uploadToCloudinaryPrivate } from "@/integrations/cloudinary";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "@/hooks/use-toast";
@@ -74,6 +74,7 @@ import {
 import { CAMERA_BRAND_OPTIONS, CAMERA_OTHER, getCameraModels } from '@/constants/cameraCatalog';
 import { WATCH_BRAND_OPTIONS, WATCH_OTHER, getWatchModels } from '@/constants/watchCatalog';
 import { processPayment, savePaymentRecord, updateUserPaymentPlan } from "@/services/paymentService";
+import { createEnquiryWithPrivateContact } from "@/services/enquiryCreation";
 import { verifyIdNumberMatch } from '@/services/ai/idVerification';
 import { improveDescription, isVehicleCategory } from '@/services/ai/descriptionAssistant';
 import { canAutoScroll, canAutoFocus, resetAutoScrollGuard, revealNewPageTop, revealNewStep, revealStepTop } from '@/utils/autoScrollGuard';
@@ -857,6 +858,13 @@ const DEADLINE_STEP = 5;
   const locationStepRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
+  const createEnquirySecurely = async (enquiryData: Record<string, unknown>): Promise<string> => {
+    if (!user?.uid) {
+      throw new Error("Enquiry creation requires a signed-in user.");
+    }
+    return createEnquiryWithPrivateContact(enquiryData, user.uid);
+  };
+
   // Session-drop handling: no toast — the sign-in prompt below speaks for itself.
   const sessionToastShown = useRef(false);
   const enquiryImageInputRef = useRef<HTMLInputElement>(null);
@@ -992,8 +1000,7 @@ const DEADLINE_STEP = 5;
       try {
         if (user) {
           await firestoreWrite(
-            setDoc(doc(db, "userProfiles", user.uid), {
-              userId: user.uid,
+            setDoc(doc(db, "userProfiles", user.uid, "private", "profile"), {
               phone: national.replace(/\D/g, ""),
               countryCode,
               phoneVerified: true,
@@ -1576,8 +1583,7 @@ const DEADLINE_STEP = 5;
           }
 
           // Add enquiry to database
-          const docRef = await addDoc(collection(db, "enquiries"), enquiryData);
-          const enquiryId = docRef.id;
+          const enquiryId = await createEnquirySecurely(enquiryData);
           console.log('Premium enquiry saved successfully with ID:', enquiryId);
           // Notify users who liked this enquiry's categories (non-blocking)
           import('@/services/categoryNotifications').then(({ notifyNewEnquiry }) =>
@@ -1772,17 +1778,17 @@ const DEADLINE_STEP = 5;
         };
         const validImages = referenceImageUrls.filter(url => url.trim() !== "");
         if (validImages.length > 0) enquiryData.referenceImages = validImages;
-        const docRef = await addDoc(collection(db, "enquiries"), enquiryData);
+        const enquiryId = await createEnquirySecurely(enquiryData);
         // Non-blocking bookkeeping (see main path comment)
         await savePaymentRecord(
-          docRef.id,
+          enquiryId,
           user.uid,
           plan,
           successfulPayment.transactionId
         )
-          .then((paymentRecordId) => updateUserPaymentPlan(user.uid, plan.id, paymentRecordId, docRef.id))
+          .then((paymentRecordId) => updateUserPaymentPlan(user.uid, plan.id, paymentRecordId, enquiryId))
           .catch((err) => console.error('⚠️ Payment bookkeeping failed (enquiry is still live):', err));
-        setSubmittedEnquiryId(docRef.id);
+        setSubmittedEnquiryId(enquiryId);
         setEnquiryStatus('live');
         setIsEnquiryApproved(true);
         incrementEnquiries();
@@ -1970,8 +1976,7 @@ const DEADLINE_STEP = 5;
         }
 
         // Add enquiry to database
-        const docRef = await addDoc(collection(db, "enquiries"), enquiryData);
-        const enquiryId = docRef.id;
+        const enquiryId = await createEnquirySecurely(enquiryData);
         console.log('Premium enquiry saved successfully with ID:', enquiryId);
         
         // Save payment record + update plan — non-blocking bookkeeping.
@@ -2007,8 +2012,7 @@ const DEADLINE_STEP = 5;
         try {
           console.log('🔁 Retrying premium enquiry creation...');
           await new Promise(r => setTimeout(r, 1500));
-          const retryRef = await addDoc(collection(db, "enquiries"), enquiryData);
-          const retryId = retryRef.id;
+          const retryId = await createEnquirySecurely(enquiryData);
           console.log('✅ Retry succeeded — premium enquiry saved with ID:', retryId);
           // Non-blocking bookkeeping (see main path comment)
           await savePaymentRecord(
@@ -2189,12 +2193,12 @@ const DEADLINE_STEP = 5;
       }
 
       // Add enquiry to database
-      const docRef = await addDoc(collection(db, "enquiries"), enquiryData);
-      console.log('Premium enquiry saved successfully with ID:', docRef.id);
+      const enquiryId = await createEnquirySecurely(enquiryData);
+      console.log('Premium enquiry saved successfully with ID:', enquiryId);
       console.log('Premium enquiry data:', enquiryData);
       // AI Match engine (non-blocking)
       matchesForEnquiry({
-        id: docRef.id,
+        id: enquiryId,
         title: enquiryData.title,
         description: enquiryData.description,
         category: enquiryData.category,
@@ -2208,7 +2212,7 @@ const DEADLINE_STEP = 5;
           notifyMatch({ userId: user.uid, side: 'buyer', count: matches.length, topScore: matches[0].score, listingTitle: matches[0].listing?.title, targetUrl: `/sell/listing/${matches[0].listingId}` }).catch(() => {});
         }
       }).catch(() => {});
-      setSubmittedEnquiryId(docRef.id);
+      setSubmittedEnquiryId(enquiryId);
       setEnquiryStatus('pending');
       setIsEnquiryApproved(false);
       
@@ -2230,7 +2234,7 @@ const DEADLINE_STEP = 5;
         const { enquiryApprovalAI } = await import('@/services/ai/enquiryApproval');
         
         const enquiryForAI = {
-          id: docRef.id,
+          id: enquiryId,
           title: enquiryData.title,
           description: enquiryData.description,
           category: enquiryData.category,
@@ -2242,11 +2246,11 @@ const DEADLINE_STEP = 5;
           createdAt: enquiryData.createdAt
         };
         
-        const aiApproved = await enquiryApprovalAI.processEnquiry(docRef.id, enquiryForAI);
+        const aiApproved = await enquiryApprovalAI.processEnquiry(enquiryId, enquiryForAI);
         
         if (aiApproved) {
           // AI approved - update status to live
-          await updateDoc(doc(db, "enquiries", docRef.id), {
+          await updateDoc(doc(db, "enquiries", enquiryId), {
             status: 'live',
             adminNotes: 'AI Approved - High quality enquiry'
           });
@@ -2805,6 +2809,8 @@ const DEADLINE_STEP = 5;
       
       let idFrontUrlFinal = null;
       let idBackUrlFinal = null;
+      let idFrontPublicIdFinal = null;
+      let idBackPublicIdFinal = null;
       
       // 🚀 CRITICAL FIX: Check for ID upload attempt BEFORE upload processing
       // This ensures trust badge shows even if upload fails silently in production
@@ -2826,7 +2832,9 @@ const DEADLINE_STEP = 5;
           } else if (idFrontImage) {
             setUploadStage('Uploading front ID to Cloudinary...');
             setUploadProgress(25);
-            idFrontUrlFinal = await uploadToCloudinary(idFrontImage);
+            const uploadedFront = await uploadToCloudinaryPrivate(idFrontImage);
+            idFrontUrlFinal = uploadedFront.url;
+            idFrontPublicIdFinal = uploadedFront.publicId;
             console.log('Front ID uploaded to Cloudinary');
           }
           
@@ -2838,7 +2846,9 @@ const DEADLINE_STEP = 5;
           } else if (idBackImage) {
             setUploadStage('Uploading back ID to Cloudinary...');
             setUploadProgress(50);
-            idBackUrlFinal = await uploadToCloudinary(idBackImage);
+            const uploadedBack = await uploadToCloudinaryPrivate(idBackImage);
+            idBackUrlFinal = uploadedBack.url;
+            idBackPublicIdFinal = uploadedBack.publicId;
             console.log('Back ID uploaded to Cloudinary');
           }
           
@@ -2998,9 +3008,11 @@ const DEADLINE_STEP = 5;
       if (idFrontUrlFinal || idBackUrlFinal) {
         if (idFrontUrlFinal) {
           enquiryData.idFrontImage = idFrontUrlFinal;
+          if (idFrontPublicIdFinal) enquiryData.idFrontImagePublicId = idFrontPublicIdFinal;
         }
         if (idBackUrlFinal) {
           enquiryData.idBackImage = idBackUrlFinal;
+          if (idBackPublicIdFinal) enquiryData.idBackImagePublicId = idBackPublicIdFinal;
         }
       }
       
@@ -3020,20 +3032,20 @@ const DEADLINE_STEP = 5;
       }
       
       try {
-        const docRef = await addDoc(collection(db, "enquiries"), enquiryData);
-        console.log('Enquiry saved successfully with ID:', docRef.id);
+        const enquiryId = await createEnquirySecurely(enquiryData);
+        console.log('Enquiry saved successfully with ID:', enquiryId);
         // Notify users who liked this enquiry's categories (non-blocking)
         import('@/services/categoryNotifications').then(({ notifyNewEnquiry }) =>
           notifyNewEnquiry({
             categories: Array.isArray(enquiryData.categories) && enquiryData.categories.length > 0 ? enquiryData.categories : [enquiryData.category],
             authorId: enquiryData.userId,
             title: enquiryData.title,
-            targetUrl: `/enquiry/${docRef.id}`,
+            targetUrl: `/enquiry/${enquiryId}`,
           })
         ).catch(() => {});
         // AI Match engine (non-blocking)
         matchesForEnquiry({
-          id: docRef.id,
+          id: enquiryId,
           title: enquiryData.title,
           description: enquiryData.description,
           category: enquiryData.category,
@@ -3049,7 +3061,7 @@ const DEADLINE_STEP = 5;
         }).catch(() => {});
         // Mark as submitted immediately after successful creation to prevent duplicates
         setIsSubmitted(true);
-        setSubmittedEnquiryId(docRef.id);
+        setSubmittedEnquiryId(enquiryId);
         setEnquiryStatus('pending');
         setIsEnquiryApproved(false);
         setUploadProgress(100);
@@ -3065,7 +3077,7 @@ const DEADLINE_STEP = 5;
           const { enquiryApprovalAI } = await import('@/services/ai/enquiryApproval');
           
           const enquiryForAI = {
-            id: docRef.id,
+            id: enquiryId,
             title: enquiryData.title,
             description: enquiryData.description,
             category: enquiryData.category,
@@ -3077,11 +3089,11 @@ const DEADLINE_STEP = 5;
             createdAt: enquiryData.createdAt
           };
           
-          const aiApproved = await enquiryApprovalAI.processEnquiry(docRef.id, enquiryForAI);
+          const aiApproved = await enquiryApprovalAI.processEnquiry(enquiryId, enquiryForAI);
           
           if (aiApproved) {
             // AI approved - update status to live
-            await updateDoc(doc(db, "enquiries", docRef.id), {
+            await updateDoc(doc(db, "enquiries", enquiryId), {
               status: 'live',
               adminNotes: 'AI Approved - High quality enquiry'
             });
@@ -3101,7 +3113,7 @@ const DEADLINE_STEP = 5;
             console.log('📋 Free enquiry sent to manual review');
             
             // Check if it was flagged as duplicate
-            const enquiryDoc = await getDoc(doc(db, "enquiries", docRef.id));
+            const enquiryDoc = await getDoc(doc(db, "enquiries", enquiryId));
             const enquiryStatus = enquiryDoc.data();
             
             if (enquiryStatus?.isDuplicate) {
@@ -3160,8 +3172,8 @@ const DEADLINE_STEP = 5;
           }, 3000);
         } else {
           // Process the enquiry with AI in real-time (non-blocking)
-          console.log('🤖 PostEnquiry: Starting AI processing for enquiry:', docRef.id, 'User verified:', isProfileVerified);
-          realtimeAI.processEnquirySubmission(docRef.id, enquiryData)
+          console.log('🤖 PostEnquiry: Starting AI processing for enquiry:', enquiryId, 'User verified:', isProfileVerified);
+          realtimeAI.processEnquirySubmission(enquiryId, enquiryData)
             .then((result) => {
               if (result.success) {
                 console.log('✅ AI: Enquiry auto-approved and made live instantly!');

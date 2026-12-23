@@ -4,10 +4,12 @@ import {
   collection,
   doc,
   documentId,
+  getDoc,
   onSnapshot,
   query,
   where,
 } from "firebase/firestore";
+import { fetchPrivateContact } from "@/services/privateData";
 import { motion } from "framer-motion";
 import { ArrowLeft, LayoutDashboard, Phone, Reply, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import { db } from "@/firebase";
@@ -178,6 +180,7 @@ export default function MyCalls() {
     let active = true;
     let nestedUnsubs: Array<() => void> = [];
     const responders = new Map<string, any>();
+    const sellerNumbers = new Map<string, string>();
     let enquiryData = new Map<string, any>();
 
     const rebuild = () => {
@@ -185,7 +188,7 @@ export default function MyCalls() {
       const rows: CallRow[] = [];
       responders.forEach((response, id) => {
         if (response?.status !== "approved") return;
-        const number = cleanNumber(response?.mobileNumber);
+        const number = cleanNumber(sellerNumbers.get(id)) || cleanNumber(response?.mobileNumber);
         if (!number) return;
         const enquiryId = String(response?.enquiryId || "");
         const enquiry = enquiryData.get(enquiryId);
@@ -223,7 +226,17 @@ export default function MyCalls() {
                     if (String(value?.enquiryId) === enquiryId) responders.delete(key);
                   });
                 });
-                responseSnap.docs.forEach((d) => responders.set(d.id, d.data()));
+                responseSnap.docs.forEach((d) => {
+                  const data: any = d.data();
+                  responders.set(d.id, data);
+                  if (data?.status === "approved" && !sellerNumbers.has(d.id)) {
+                    fetchPrivateContact("sellerSubmission", d.id, "mobileNumber").then((value) => {
+                      if (!active || !value) return;
+                      sellerNumbers.set(d.id, String(value));
+                      rebuild();
+                    });
+                  }
+                });
                 rebuild();
               },
               () => active && setError("Couldn't load your numbers right now."),
@@ -261,13 +274,14 @@ export default function MyCalls() {
     // enquiryId -> my approved submission id (the card the "i" button opens)
     let approvedIds = new Map<string, string>();
     const enquiries = new Map<string, any>();
+    const enquiryNumbers = new Map<string, string>();
 
     const rebuild = () => {
       if (!active) return;
       const rows: CallRow[] = [];
       enquiries.forEach((enquiry, id) => {
         if (!approvedIds.has(id)) return;
-        const number = cleanNumber(enquiry?.mobileNumber);
+        const number = cleanNumber(enquiryNumbers.get(id)) || cleanNumber(enquiry?.mobileNumber);
         if (!number) return;
         rows.push({
           key: `sell-${id}`,
@@ -307,6 +321,14 @@ export default function MyCalls() {
               (enquirySnap) => {
                 chunkIds.forEach((id) => enquiries.delete(id));
                 enquirySnap.docs.forEach((d) => enquiries.set(d.id, d.data()));
+                chunkIds.forEach((id) => {
+                  if (enquiryNumbers.has(id)) return;
+                  fetchPrivateContact("enquiry", id, "mobileNumber").then((value) => {
+                    if (!active || !value) return;
+                    enquiryNumbers.set(id, String(value));
+                    rebuild();
+                  });
+                });
                 rebuild();
               },
               () => active && setError("Couldn't load your numbers right now."),
@@ -374,22 +396,28 @@ export default function MyCalls() {
 
     const watchBuyer = (buyerId: string) => {
       if (!buyerId || buyerUnsubs.has(buyerId)) return;
-      buyerUnsubs.set(
-        buyerId,
-        onSnapshot(
-          doc(db, "users", buyerId),
-          (snap) => {
-            const number = snap.exists() ? cleanNumber((snap.data() as any)?.phoneNumber) : "";
-            if (number) buyerNumbers.set(buyerId, number);
-            else buyerNumbers.delete(buyerId);
-            rebuild();
-          },
-          () => {
-            buyerNumbers.delete(buyerId);
-            rebuild();
-          },
-        ),
-      );
+      buyerUnsubs.set(buyerId, () => {});
+      const contextListingId = Array.from(responses.values()).find((r: any) => r?.buyerId === buyerId)?.listingId;
+      (async () => {
+        const value = contextListingId
+          ? await fetchPrivateContact("user", buyerId, "phoneNumber", contextListingId)
+          : null;
+        if (value) {
+          buyerNumbers.set(buyerId, cleanNumber(value));
+          rebuild();
+          return;
+        }
+        try {
+          const snap = await getDoc(doc(db, "users", buyerId));
+          const number = snap.exists() ? cleanNumber((snap.data() as any)?.phoneNumber) : "";
+          if (number) buyerNumbers.set(buyerId, number);
+          else buyerNumbers.delete(buyerId);
+          rebuild();
+        } catch {
+          buyerNumbers.delete(buyerId);
+          rebuild();
+        }
+      })();
     };
 
     const unsubListings = onSnapshot(

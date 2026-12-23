@@ -6,6 +6,78 @@ import * as sgMail from "@sendgrid/mail";
 // Initialize Firebase Admin
 admin.initializeApp();
 
+// CORS allowlist. Requests without an Origin header are allowed (they must
+// still pass authentication); browser origins must be on the allowlist.
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS
+  || "https://www.enqir.in,https://enqir.in,http://localhost:5173,http://localhost:8083")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const applyCors = (req: functions.https.Request, res: functions.Response): boolean => {
+  const origin = req.headers.origin;
+  const allowed = !origin || ALLOWED_ORIGINS.includes(origin);
+  if (origin && allowed) {
+    res.set("Access-Control-Allow-Origin", origin);
+    res.set("Vary", "Origin");
+  }
+  res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  return allowed;
+};
+
+const requireAuth = async (
+  req: functions.https.Request,
+  res: functions.Response
+): Promise<admin.auth.DecodedIdToken | null> => {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : null;
+  if (!token) {
+    res.status(401).json({ error: "Authentication required" });
+    return null;
+  }
+  try {
+    return await admin.auth().verifyIdToken(token);
+  } catch {
+    res.status(401).json({ error: "Invalid or expired authentication token" });
+    return null;
+  }
+};
+
+const isValidEmail = (value: unknown): value is string =>
+  typeof value === "string" && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+const isAllowedContinueUrl = (value: unknown): value is string => {
+  if (typeof value !== "string" || value.length > 500) return false;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return false;
+    const allowedHosts = new Set(["enqir.in", "www.enqir.in"]);
+    if (allowedHosts.has(url.hostname)) return url.pathname === "/auth/callback";
+    return ALLOWED_ORIGINS.includes(url.origin) && url.pathname === "/auth/callback";
+  } catch {
+    return false;
+  }
+};
+
+// Lightweight in-memory rate limiting for the pre-auth email link endpoint.
+const emailLinkRate = new Map<string, { count: number; resetAt: number }>();
+const EMAIL_LINK_WINDOW_MS = 15 * 60 * 1000;
+const EMAIL_LINK_MAX = 5;
+const allowEmailLinkRequest = (key: string): boolean => {
+  const now = Date.now();
+  const entry = emailLinkRate.get(key);
+  if (!entry || entry.resetAt <= now) {
+    emailLinkRate.set(key, { count: 1, resetAt: now + EMAIL_LINK_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= EMAIL_LINK_MAX) return false;
+  entry.count += 1;
+  return true;
+};
+
+export { getPrivateContact, getCloudinarySignature, getPrivateImageUrl, deleteUserAccount } from "./security";
+
 // Initialize SendGrid (will be set if API key is configured)
 let sendGridInitialized = false;
 const initializeSendGrid = (): boolean => {
@@ -54,10 +126,10 @@ const getRazorpayInstance = (): any => {
 
 // Create Razorpay order
 export const createRazorpayOrder = functions.https.onRequest(async (req, res): Promise<void> => {
-  // Set CORS headers
-  res.set("Access-Control-Allow-Origin", "*");
-  res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (!applyCors(req, res)) {
+    res.status(403).json({ error: "Origin not allowed" });
+    return;
+  }
 
   // Handle preflight request
   if (req.method === "OPTIONS") {
@@ -74,18 +146,38 @@ export const createRazorpayOrder = functions.https.onRequest(async (req, res): P
   try {
     console.log("📥 Received request body:", JSON.stringify(req.body));
     
-    const { amount, currency = "INR", enquiryId, userId, planId } = req.body;
+    const caller = await requireAuth(req, res);
+    if (!caller) return;
+
+    const { amount, currency = "INR", enquiryId, userId, planId } = req.body || {};
 
     // Validate input
-    if (!amount || amount <= 0) {
+    if (typeof amount !== "number" || !Number.isInteger(amount) || amount <= 0) {
       console.error("❌ Invalid amount:", amount);
-      res.status(400).json({ error: "Invalid amount", receivedAmount: amount });
+      res.status(400).json({ error: "Invalid amount" });
       return;
     }
 
-    if (!enquiryId || !userId || !planId) {
-      console.error("❌ Missing required fields:", { enquiryId, userId, planId });
-      res.status(400).json({ error: "Missing required fields", received: { enquiryId, userId, planId } });
+    if (typeof enquiryId !== "string" || !enquiryId.trim() || enquiryId.length > 200
+      || typeof userId !== "string" || !userId.trim() || userId.length > 200
+      || typeof planId !== "string" || !planId.trim() || planId.length > 100) {
+      res.status(400).json({ error: "Missing or invalid required fields" });
+      return;
+    }
+
+    if (userId !== caller.uid) {
+      res.status(403).json({ error: "Authenticated user does not match userId" });
+      return;
+    }
+
+    // Server-side plan pricing (mirror of src/config/paymentPlans.ts).
+    const PLAN_PRICES_PAISE: Record<string, number> = { premium: 1000 };
+    if (!PLAN_PRICES_PAISE[planId] || amount !== PLAN_PRICES_PAISE[planId]) {
+      res.status(400).json({ error: "Invalid plan or amount" });
+      return;
+    }
+    if (currency !== "INR") {
+      res.status(400).json({ error: "Invalid currency" });
       return;
     }
 
@@ -160,10 +252,10 @@ export const createRazorpayOrder = functions.https.onRequest(async (req, res): P
 
 // Send custom sign-in email link with "enqir.in" branding
 export const sendCustomSignInLink = functions.https.onRequest(async (req, res): Promise<void> => {
-  // Set CORS headers
-  res.set("Access-Control-Allow-Origin", "*");
-  res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (!applyCors(req, res)) {
+    res.status(403).json({ error: "Origin not allowed" });
+    return;
+  }
 
   // Handle preflight request
   if (req.method === "OPTIONS") {
@@ -178,14 +270,24 @@ export const sendCustomSignInLink = functions.https.onRequest(async (req, res): 
   }
 
   try {
-    const { email, continueUrl } = req.body;
+    const { email, continueUrl } = req.body || {};
 
-    if (!email) {
-      res.status(400).json({ error: "Email is required" });
+    if (!isValidEmail(email)) {
+      res.status(400).json({ error: "A valid email is required" });
       return;
     }
 
     const callbackUrl = continueUrl || "https://enqir.in/auth/callback";
+    if (!isAllowedContinueUrl(callbackUrl)) {
+      res.status(400).json({ error: "Invalid continueUrl" });
+      return;
+    }
+
+    const clientIp = String(req.headers["x-forwarded-for"] || req.ip || "unknown").split(",")[0].trim();
+    if (!allowEmailLinkRequest(`email:${email.toLowerCase()}`) || !allowEmailLinkRequest(`ip:${clientIp}`)) {
+      res.status(429).json({ error: "Too many sign-in email requests. Please try again later." });
+      return;
+    }
 
     // Generate sign-in link using Firebase Admin SDK
     // Note: generateSignInWithEmailLink returns the link string (doesn't send email automatically)
@@ -315,10 +417,10 @@ Your enqir.in team
 
 // Verify Razorpay payment
 export const verifyRazorpayPayment = functions.https.onRequest(async (req, res): Promise<void> => {
-  // Set CORS headers
-  res.set("Access-Control-Allow-Origin", "*");
-  res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (!applyCors(req, res)) {
+    res.status(403).json({ error: "Origin not allowed" });
+    return;
+  }
 
   // Handle preflight request
   if (req.method === "OPTIONS") {
@@ -333,6 +435,9 @@ export const verifyRazorpayPayment = functions.https.onRequest(async (req, res):
   }
 
   try {
+    const caller = await requireAuth(req, res);
+    if (!caller) return;
+
     const {
       razorpay_order_id,
       razorpay_payment_id,
@@ -341,14 +446,36 @@ export const verifyRazorpayPayment = functions.https.onRequest(async (req, res):
       userId,
       planId,
       amount,
-    } = req.body;
+    } = req.body || {};
 
     // Validate input
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    if (
+      typeof razorpay_order_id !== "string" || !razorpay_order_id.trim() || razorpay_order_id.length > 200 ||
+      typeof razorpay_payment_id !== "string" || !razorpay_payment_id.trim() || razorpay_payment_id.length > 200 ||
+      typeof razorpay_signature !== "string" || !razorpay_signature.trim() || razorpay_signature.length > 200
+    ) {
       res.status(400).json({
         success: false,
         error: "Missing payment verification data",
       });
+      return;
+    }
+
+    if (
+      typeof userId !== "string" || !userId.trim() || userId.length > 200 ||
+      typeof enquiryId !== "string" || !enquiryId.trim() || enquiryId.length > 200 ||
+      typeof planId !== "string" || !planId.trim() || planId.length > 100 ||
+      typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0
+    ) {
+      res.status(400).json({
+        success: false,
+        error: "Missing or invalid required fields",
+      });
+      return;
+    }
+
+    if (userId !== caller.uid) {
+      res.status(403).json({ success: false, error: "Authenticated user does not match userId" });
       return;
     }
 

@@ -16,6 +16,7 @@ import { db } from "@/firebase";
 import { collection, query, where, doc, getDoc, addDoc, orderBy, serverTimestamp, getDocs, limit, updateDoc, onSnapshot, deleteDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
 import { getPrivacyProtectedName, isUserVerified, getSafeLogData } from "@/utils/privacy";
+import { fetchPrivateContact } from "@/services/privateData";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import { LoadingAnimation } from "@/components/LoadingAnimation";
 import { withTimeout } from "@/lib/firestoreSafe";
@@ -154,9 +155,29 @@ const EnquiryResponses = () => {
   
   // The other party's mobile number: buyer sees seller's number, seller sees buyer's number
   const isBuyerInChat = !!enquiry && !!user && enquiry.userId === user.uid;
-  const otherPartyMobile = isBuyerInChat
-    ? (selectedResponse?.mobileNumber && String(selectedResponse.mobileNumber).trim() ? String(selectedResponse.mobileNumber).trim() : null)
-    : (enquiry?.mobileNumber && String(enquiry.mobileNumber).trim() ? String(enquiry.mobileNumber).trim() : null);
+  const [otherPartyMobile, setOtherPartyMobile] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setOtherPartyMobile(null);
+    if (!enquiry || !user) return;
+    const legacy = isBuyerInChat
+      ? (selectedResponse?.mobileNumber && String(selectedResponse.mobileNumber).trim() ? String(selectedResponse.mobileNumber).trim() : null)
+      : (enquiry?.mobileNumber && String(enquiry.mobileNumber).trim() ? String(enquiry.mobileNumber).trim() : null);
+    if (isBuyerInChat) {
+      if (!selectedResponse?.id) {
+        if (legacy) setOtherPartyMobile(legacy);
+        return;
+      }
+      fetchPrivateContact('sellerSubmission', selectedResponse.id, 'mobileNumber').then((value) => {
+        if (!cancelled) setOtherPartyMobile(value || legacy || null);
+      });
+    } else {
+      fetchPrivateContact('enquiry', enquiry.id || enquiryId, 'mobileNumber').then((value) => {
+        if (!cancelled) setOtherPartyMobile(value || legacy || null);
+      });
+    }
+    return () => { cancelled = true; };
+  }, [enquiry, selectedResponse, user, isBuyerInChat, enquiryId]);
   
   // Microphone permission state
   const [microphonePermission, setMicrophonePermission] = useState<MicrophonePermissionStatus>('checking');

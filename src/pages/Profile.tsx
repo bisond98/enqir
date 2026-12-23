@@ -16,9 +16,9 @@ import { Upload, Shield, User, Camera, CheckCircle, XCircle, Edit, Save, Trash2,
 import { useAuth } from "@/contexts/AuthContext";
 import { NotificationContext } from "@/contexts/NotificationContext";
 import { db } from "@/firebase";
-import { doc, setDoc, getDoc, serverTimestamp, collection, query, where, getDocs, orderBy, onSnapshot, updateDoc, deleteField } from "firebase/firestore";
+import { doc, setDoc, getDoc, serverTimestamp, collection, query, where, getDocs, orderBy, onSnapshot, updateDoc, deleteField, writeBatch } from "firebase/firestore";
 import { toast } from "@/components/ui/use-toast";
-import { uploadToCloudinary, uploadToCloudinaryUnsigned } from "@/integrations/cloudinary";
+import { uploadToCloudinaryPrivate, uploadToCloudinaryUnsigned } from "@/integrations/cloudinary";
 import { realtimeAI } from "@/services/ai/realtimeAI";
 import VerificationStatus from "@/components/VerificationStatus";
 import { verifyIdNumberMatch, verifyIdNumberMatchBothSides } from '@/services/ai/idVerification';
@@ -73,6 +73,7 @@ const Profile = () => {
   const [idFront, setIdFront] = useState<File | null>(null);
   const [idBack, setIdBack] = useState<File | null>(null);
   const [idFrontUrl, setIdFrontUrl] = useState("");
+  const [idFrontPublicId, setIdFrontPublicId] = useState("");
   const [idBackUrl, setIdBackUrl] = useState("");
   const [verifyingId, setVerifyingId] = useState(false);
   const [idVerificationResult, setIdVerificationResult] = useState<{matches: boolean; error?: string; extractedNumber?: string} | null>(null);
@@ -175,6 +176,8 @@ const Profile = () => {
     console.log('🔄 Profile: Setting up real-time profile listener for:', authUser.uid);
     
     const profileRef = doc(db, 'userProfiles', authUser.uid);
+    const privateProfileRef = doc(db, 'userProfiles', authUser.uid, 'private', 'profile');
+    let privateProfileExists = false;
     const unsubscribe = onSnapshot(profileRef, (profileDoc) => {
       if (profileDoc.exists()) {
         const profileData = profileDoc.data();
@@ -185,8 +188,11 @@ const Profile = () => {
         setUsername(loadedUsername);
         setPhotoUrl(profileData.profilePicture || "");
         setIsEditingUsername(!loadedUsername.trim());
-        setPhone(profileData.phone || "");
-        setCountryCode(profileData.countryCode || "+91");
+        // Legacy fallback: older profile docs stored phone publicly.
+        if (!privateProfileExists) {
+          setPhone(profileData.phone || "");
+          setCountryCode(profileData.countryCode || "+91");
+        }
         setIsProfileVerified(profileData.isProfileVerified || false);
         setVerificationStatus(profileData.verificationStatus || null);
       } else {
@@ -201,10 +207,26 @@ const Profile = () => {
       setIsProfileVerified(false);
       setVerificationStatus(null);
     });
+    const unsubscribePrivate = onSnapshot(privateProfileRef, (privateDoc) => {
+      if (privateDoc.exists()) {
+        privateProfileExists = true;
+        const p = privateDoc.data();
+        setPhone(p.phone || "");
+        setCountryCode(p.countryCode || "+91");
+        if (p.idType) setIdType(p.idType);
+        if (p.idNumber) setIdNumber(p.idNumber);
+        if (p.frontImageUrl) setIdFrontUrl(p.frontImageUrl);
+        if (p.frontImagePublicId) setIdFrontPublicId(p.frontImagePublicId);
+        if (p.backImageUrl) setIdBackUrl(p.backImageUrl);
+      }
+    }, () => {
+      // Private profile read is optional; legacy public fields still load above.
+    });
     
     return () => {
       console.log('🔄 Profile: Cleaning up profile listener');
       unsubscribe();
+      unsubscribePrivate();
     };
   }, [authUser]);
 
@@ -393,8 +415,7 @@ const Profile = () => {
       try {
         if (authUser) {
           await firestoreWrite(
-            setDoc(doc(db, 'userProfiles', authUser.uid), {
-              userId: authUser.uid,
+            setDoc(doc(db, 'userProfiles', authUser.uid, 'private', 'profile'), {
               phone: phone.replace(/\D/g, ""),       // national digits, same shape the forms use
               countryCode: countryCode,
               phoneVerified: true,
@@ -479,15 +500,20 @@ const Profile = () => {
     if (!authUser || !fullName.trim()) return;
     
     try {
-      await setDoc(doc(db, 'userProfiles', authUser.uid), {
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'userProfiles', authUser.uid), {
         userId: authUser.uid,
         fullName: fullName.trim(),
-        phone: phone.trim(),
-        countryCode: countryCode,
         isProfileVerified: isProfileVerified,
         verificationStatus: verificationStatus,
         updatedAt: serverTimestamp()
       }, { merge: true });
+      batch.set(doc(db, 'userProfiles', authUser.uid, 'private', 'profile'), {
+        phone: phone.trim(),
+        countryCode: countryCode,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      await batch.commit();
       
       // Exit edit mode after successful save
       setIsEditingProfile(false);
@@ -523,18 +549,29 @@ const Profile = () => {
     setIsRemoving(true);
     try {
       const profileRef = doc(db, 'userProfiles', authUser.uid);
-      // Use updateDoc with deleteField to properly remove fields
+      // Public doc only clears status; sensitive ID fields are removed from the private doc.
       await updateDoc(profileRef, {
         isProfileVerified: false,
         verificationStatus: deleteField(),
-        idType: deleteField(),
-        idNumber: deleteField(),
-        frontImageUrl: deleteField(),
-        backImageUrl: deleteField(),
-        verificationRequestedAt: deleteField(),
         verificationDate: deleteField(),
         updatedAt: serverTimestamp()
       });
+      try {
+        await updateDoc(doc(db, 'userProfiles', authUser.uid, 'private', 'profile'), {
+          idType: deleteField(),
+          idNumber: deleteField(),
+          frontImageUrl: deleteField(),
+          backImageUrl: deleteField(),
+          frontImagePublicId: deleteField(),
+          backImagePublicId: deleteField(),
+          ocrVerification: deleteField(),
+          verificationRequestedAt: deleteField(),
+          verificationDate: deleteField(),
+          updatedAt: serverTimestamp()
+        });
+      } catch (privateError) {
+        console.warn('Private profile cleanup skipped:', privateError);
+      }
 
       // Close dialog
       setShowRemoveConfirmDialog(false);
@@ -709,12 +746,13 @@ const Profile = () => {
       const blob = await response.blob();
       const file = new File([blob], `id-photo-${Date.now()}.jpg`, { type: 'image/jpeg' });
       
-      // Upload to Cloudinary (same as file upload)
-      const uploadedUrl = await uploadToCloudinaryUnsigned(file);
+      // Upload to Cloudinary as a private authenticated asset
+      const uploaded = await uploadToCloudinaryPrivate(file);
       
       // Set state exactly like file upload does
       setIdFront(file);
-      setIdFrontUrl(uploadedUrl);
+      setIdFrontUrl(uploaded.url);
+      setIdFrontPublicId(uploaded.publicId);
       setIdErrors(prev => ({ ...prev, idFront: "" }));
       setIdVerificationResult(null);
       
@@ -838,17 +876,17 @@ const Profile = () => {
       console.log('💾 Storing verification data in Firestore...');
       setUploadProgress(90);
 
-      // SIMPLE: Update userProfiles collection with verification request
-      const profileData = {
-        userId: authUser.uid,
-        fullName: fullName || authUser.displayName || "",
+      // Sensitive verification data stays in the private profile subdocument.
+      const privateProfileData = {
         phone: phone || "",
-        isProfileVerified: false,
-        verificationStatus: 'pending',
+        countryCode,
+        phoneVerified: isPhoneVerified,
         idType: idType,
         idNumber: idNumber,
         frontImageUrl: frontImageUrl,
+        frontImagePublicId: idFrontPublicId || null,
         backImageUrl: null, // Removed back image requirement
+        backImagePublicId: null,
         // Store OCR verification result - MANDATORY for AI approval
         ocrVerification: {
           verified: idVerificationResult?.matches === true,
@@ -861,12 +899,23 @@ const Profile = () => {
         verificationRequestedAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
+      const publicProfileData = {
+        userId: authUser.uid,
+        fullName: fullName || authUser.displayName || "",
+        isProfileVerified: false,
+        verificationStatus: 'pending',
+        verificationRequestedAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      const profileData = { ...publicProfileData, ...privateProfileData };
 
-      console.log('📝 Profile data to store:', profileData);
+      console.log('📝 Profile verification request ready to store');
 
-      const profileRef = doc(db, 'userProfiles', authUser.uid);
-      await setDoc(profileRef, profileData, { merge: true });
-      console.log('✅ Profile verification request stored successfully in userProfiles');
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'userProfiles', authUser.uid), publicProfileData, { merge: true });
+      batch.set(doc(db, 'userProfiles', authUser.uid, 'private', 'profile'), privateProfileData, { merge: true });
+      await batch.commit();
+      console.log('✅ Profile verification request stored securely');
       setSubmittedProfileId(authUser.uid);
 
       // 🤖 AI Processing - Runs in background without interrupting user experience
@@ -1663,16 +1712,23 @@ const Profile = () => {
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-                        setIdFront(file);
+                        setIdFront(null);
+                        setIdFrontUrl("");
+                        setIdFrontPublicId("");
                         setIdErrors(prev => ({ ...prev, idFront: "" }));
                         setIdVerificationResult(null);
                         
                         try {
-                          const uploadedUrl = await uploadToCloudinaryUnsigned(file);
-                          setIdFrontUrl(uploadedUrl);
+                          const uploaded = await uploadToCloudinaryPrivate(file);
+                          setIdFront(file);
+                          setIdFrontUrl(uploaded.url);
+                          setIdFrontPublicId(uploaded.publicId);
                           setIdVerificationResult(null);
                         } catch (error) {
                           console.error('Error uploading ID:', error);
+                          setIdFront(null);
+                          setIdFrontUrl("");
+                          setIdFrontPublicId("");
                           toast({
                             title: "Upload Failed",
                             description: "Failed to upload image. Please try again.",
@@ -1801,7 +1857,10 @@ const Profile = () => {
                       let imageUrl = idFrontUrl;
                       if (!imageUrl && idFront) {
                         try {
-                          imageUrl = await uploadToCloudinaryUnsigned(idFront);
+                          const uploaded = await uploadToCloudinaryPrivate(idFront);
+                          imageUrl = uploaded.url;
+                          setIdFrontUrl(uploaded.url);
+                          setIdFrontPublicId(uploaded.publicId);
                           setIdFrontUrl(imageUrl);
                         } catch (error) {
                           console.error('Error uploading ID:', error);

@@ -1855,8 +1855,10 @@ const Landing = () => {
 
         // Load responses if we have enquiries
         if (sortedItems.length > 0) {
+          // Use the active, public-safe sellerSubmissions collection. Legacy
+          // submissions can contain identity images and are admin/seller-only.
           const responsesQuery = query(
-            collection(db, 'submissions'),
+            collection(db, 'sellerSubmissions'),
             where('enquiryId', 'in', sortedItems.map(e => e.id)),
             limit(10)
           );
@@ -1867,7 +1869,7 @@ const Landing = () => {
             const data = doc.data();
             responseItems.push({
               id: doc.id,
-              enquiryTitle: data.enquiryTitle,
+              enquiryTitle: data.title || data.enquiryTitle,
               message: data.message,
               price: data.price,
               status: data.status,

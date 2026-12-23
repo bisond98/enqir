@@ -26,14 +26,24 @@ export type ListingCreateInput = Omit<SellListing, 'id' | 'sellerId' | 'createdA
 };
 
 export async function createListing(sellerId: string, input: ListingCreateInput) {
+  const { mobileNumber, ...publicInput } = input as ListingCreateInput & { mobileNumber?: string | null };
+  const hasMobileNumber = !!(mobileNumber && String(mobileNumber).trim());
   const payload = {
-    ...input,
+    ...publicInput,
     sellerId,
+    hasMobileNumber,
     status: input.status ?? 'live',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
-  const ref = await addDoc(collection(db, LISTINGS_COLLECTION), payload);
+  const ref = doc(collection(db, LISTINGS_COLLECTION));
+  const batch = writeBatch(db);
+  batch.set(ref, payload);
+  batch.set(doc(db, LISTINGS_COLLECTION, ref.id, 'private', 'contact'), {
+    mobileNumber: hasMobileNumber ? String(mobileNumber).trim() : null,
+    updatedAt: serverTimestamp(),
+  });
+  await batch.commit();
   return ref.id;
 }
 
@@ -80,7 +90,23 @@ export async function expireOverdueListings() {
 
 export async function updateListing(listingId: string, patch: Partial<SellListing>) {
   const ref = doc(db, LISTINGS_COLLECTION, listingId);
-  await updateDoc(ref, { ...patch, updatedAt: serverTimestamp() } as any);
+  const { mobileNumber, ...publicPatch } = patch as Partial<SellListing> & { mobileNumber?: string | null };
+  if (mobileNumber === undefined) {
+    await updateDoc(ref, { ...publicPatch, updatedAt: serverTimestamp() } as any);
+    return;
+  }
+  const hasMobileNumber = !!(mobileNumber && String(mobileNumber).trim());
+  const batch = writeBatch(db);
+  batch.update(ref, {
+    ...publicPatch,
+    hasMobileNumber,
+    updatedAt: serverTimestamp(),
+  } as any);
+  batch.set(doc(db, LISTINGS_COLLECTION, listingId, 'private', 'contact'), {
+    mobileNumber: hasMobileNumber ? String(mobileNumber).trim() : null,
+    updatedAt: serverTimestamp(),
+  }, { merge: true });
+  await batch.commit();
 }
 
 export async function softDeleteListing(listingId: string) {
@@ -89,6 +115,7 @@ export async function softDeleteListing(listingId: string) {
 
 export async function hardDeleteListing(listingId: string) {
   // Not used by default; keep available for admin/testing.
+  await deleteDoc(doc(db, LISTINGS_COLLECTION, listingId, 'private', 'contact')).catch(() => undefined);
   await deleteDoc(doc(db, LISTINGS_COLLECTION, listingId));
 }
 

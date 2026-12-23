@@ -1,3 +1,5 @@
+import { functionsBaseUrl } from '@/firebase';
+
 const CLOUDINARY_CONFIG = {
   cloudName: 'dlsddhj4m',
   uploadPreset: 'ml_default',
@@ -287,6 +289,105 @@ export const uploadToCloudinaryUnsigned = async (file: File, retries: number = 2
   
   // All retries failed
   throw new Error(lastError?.message || 'Failed to upload image after multiple attempts. Please try again.');
+};
+
+export interface PrivateUploadResult {
+  /** Short-lived signed URL for immediate preview/OCR. */
+  url: string;
+  /** Cloudinary public id (with extension) stored in the private document. */
+  publicId: string;
+}
+
+const getCallerIdToken = async (): Promise<string> => {
+  const { auth } = await import('@/firebase');
+  const { getIdToken } = await import('firebase/auth');
+  if (!auth.currentUser) {
+    throw new Error('Please sign in to upload identity documents.');
+  }
+  return getIdToken(auth.currentUser);
+};
+
+export const getPrivateImageUrl = async (publicId: string, expiresInSeconds?: number): Promise<string> => {
+  const token = await getCallerIdToken();
+  const response = await fetch(`${functionsBaseUrl}/getPrivateImageUrl`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ publicId, ...(expiresInSeconds ? { expiresInSeconds } : {}) }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data?.url) {
+    throw new Error(data?.error || 'Could not load private image.');
+  }
+  return data.url as string;
+};
+
+/**
+ * Upload an identity document to Cloudinary as an authenticated (private)
+ * asset inside the caller's own folder. Uses a server-signed upload request
+ * (never the public unsigned preset).
+ */
+export const uploadToCloudinaryPrivate = async (file: File): Promise<PrivateUploadResult> => {
+  if (!navigator.onLine) {
+    throw new Error('No internet connection. Please check your network and try again.');
+  }
+
+  file = await compressImage(file);
+  const maxSize = 10 * 1024 * 1024;
+  if (file.size > maxSize) {
+    throw new Error(`Image is too large. Maximum size is 10MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)}MB.`);
+  }
+  if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
+    throw new Error('Invalid file type. Please upload an image or PDF file.');
+  }
+
+  const token = await getCallerIdToken();
+  const sigResponse = await fetch(`${functionsBaseUrl}/getCloudinarySignature`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: '{}',
+  });
+  const sigData = await sigResponse.json().catch(() => ({}));
+  if (!sigResponse.ok) {
+    throw new Error(sigData?.error || 'Private upload service is unavailable. Please try again.');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('api_key', sigData.apiKey);
+  formData.append('timestamp', String(sigData.timestamp));
+  formData.append('signature', sigData.signature);
+  formData.append('folder', sigData.folder);
+  formData.append('type', sigData.type || 'authenticated');
+  formData.append('allowed_formats', sigData.allowedFormats);
+  formData.append('max_file_size', String(sigData.maxFileSize));
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  try {
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${sigData.cloudName}/image/upload`, {
+      method: 'POST',
+      body: formData,
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => '');
+      throw new Error(`Private upload failed (${response.status})${errorText ? ': ' + errorText.slice(0, 200) : ''}`);
+    }
+    const result = await response.json();
+    if (!result.public_id) {
+      throw new Error('Upload succeeded but no public id was returned. Please try again.');
+    }
+    const publicId = `${result.public_id}.${result.format || 'jpg'}`;
+    const url = await getPrivateImageUrl(publicId);
+    return { url, publicId };
+  } catch (error: any) {
+    clearTimeout(timeoutId);
+    if (error?.name === 'AbortError') {
+      throw new Error('Upload timed out. Please check your internet connection and try again.');
+    }
+    throw error;
+  }
 };
 
 // Upload any file type (audio, video, documents) to Cloudinary using auto resource type

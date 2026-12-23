@@ -529,8 +529,7 @@ export default function CreateListing() {
       try {
         if (user) {
           await firestoreWrite(
-            setDoc(doc(db, 'userProfiles', user.uid), {
-              userId: user.uid,
+            setDoc(doc(db, 'userProfiles', user.uid, 'private', 'profile'), {
               phone: national.replace(/\D/g, ''),
               countryCode: MOBILE_CODE,
               phoneVerified: true,

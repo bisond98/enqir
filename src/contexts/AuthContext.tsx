@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { toast } from '@/hooks/use-toast';
-import { auth } from '@/firebase';
+import { auth, functionsBaseUrl } from '@/firebase';
 import { WelcomePopup } from '@/components/WelcomePopup';
 import {
   onAuthStateChanged,
@@ -14,6 +14,8 @@ import {
   updateProfile,
   deleteUser as firebaseDeleteUser,
   reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  reauthenticateWithPhoneNumber,
   User as FirebaseUser,
   RecaptchaVerifier,
   signInWithPhoneNumber,
@@ -25,7 +27,7 @@ import {
   GoogleAuthProvider,
   OAuthProvider,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, onSnapshot, deleteDoc, collection, query, where, getDocs } from 'firebase/firestore';
+import { doc, setDoc, getDoc, onSnapshot, deleteDoc } from 'firebase/firestore';
 import { fetchSignInMethodsForEmail } from 'firebase/auth';
 import { db } from '@/firebase';
 import { displayNameForUser } from '@/lib/userDisplayName';
@@ -54,8 +56,12 @@ interface AuthContextType {
   sendPhoneOTP: (phoneNumber: string) => Promise<{ error: any | null; verificationId?: string }>;
   signInWithGoogle: () => Promise<{ error: any | null }>;
   signInWithApple: () => Promise<{ error: any | null }>;
-  deleteAccount: (password: string) => Promise<{ error: any | null }>;
+  deleteAccount: (password?: string) => Promise<{ error: any | null }>;
   verifyPassword: (password: string) => Promise<{ error: any | null; isValid: boolean }>;
+  verifyGoogleForDelete: () => Promise<{ error: any | null; isValid: boolean }>;
+  sendDeletePhoneOTP: () => Promise<{ error: any | null; verificationId?: string }>;
+  verifyDeletePhoneOTP: (otp: string) => Promise<{ error: any | null; isValid: boolean }>;
+  resetDeletePhoneReauth: () => void;
   closeWelcomePopup: () => void;
   clearAuthState: () => void;
 }
@@ -78,9 +84,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (currentUser) {
       // Setting up real-time profile listener
       const profileRef = doc(db, 'userProfiles', currentUser.uid);
+      const privateProfileRef = doc(db, 'userProfiles', currentUser.uid, 'private', 'profile');
+      let privateProfileExists = false;
+
+      const applyPhone = (data: any) => {
+        // Forms expect an E.164 string ("+919747460245") for splitE164Phone.
+        const rawPhone = String(data?.phone || '').trim();
+        if (!rawPhone) {
+          setSavedPhone('');
+        } else if (rawPhone.startsWith('+')) {
+          setSavedPhone(rawPhone);
+        } else {
+          const digits = rawPhone.replace(/\D/g, '');
+          setSavedPhone(digits ? `${data?.countryCode || '+91'}${digits}` : '');
+        }
+      };
+
+      // Set up real-time listener for private profile changes (phone/country code)
+      const unsubscribePrivate = onSnapshot(privateProfileRef, (privateDoc) => {
+        if (privateDoc.exists()) {
+          privateProfileExists = true;
+          applyPhone(privateDoc.data());
+        } else {
+          privateProfileExists = false;
+        }
+      }, () => {
+        // Private profile read is optional; legacy fallback below still works.
+      });
       
       // Set up real-time listener for profile changes
-      const unsubscribe = onSnapshot(profileRef, (profileDoc) => {
+      const unsubscribePublic = onSnapshot(profileRef, (profileDoc) => {
         if (profileDoc.exists()) {
           const profileData = profileDoc.data();
           // Profile data updated
@@ -88,17 +121,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setProfileVerificationStatus(profileData.verificationStatus || null);
           setSavedFullName(profileData.fullName || '');
           setSavedUsername(profileData.username || '');
-          // Forms expect an E.164 string ("+919747460245") for splitE164Phone.
-          // Older docs stored bare national digits ("9747460245"), which no
-          // dial-code prefix matched — so non-phone sign-ins never pre-filled.
-          const rawPhone = (profileData.phone || '').trim();
-          if (!rawPhone) {
-            setSavedPhone('');
-          } else if (rawPhone.startsWith('+')) {
-            setSavedPhone(rawPhone);
-          } else {
-            const digits = rawPhone.replace(/\D/g, '');
-            setSavedPhone(digits ? `${profileData.countryCode || '+91'}${digits}` : '');
+          // Legacy fallback: older documents stored phone/countryCode publicly.
+          if (!privateProfileExists) {
+            applyPhone(profileData);
           }
         } else {
           // No profile found, setting defaults
@@ -106,7 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setProfileVerificationStatus(null);
           setSavedFullName('');
           setSavedUsername('');
-          setSavedPhone('');
+          if (!privateProfileExists) setSavedPhone('');
         }
       }, (error) => {
         console.log('Error in profile listener:', error);
@@ -117,7 +142,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       
       // Return unsubscribe function for cleanup
-      return unsubscribe;
+      return () => {
+        unsubscribePrivate();
+        unsubscribePublic();
+      };
     } else {
       setIsProfileVerified(false);
       setProfileVerificationStatus(null);
@@ -280,7 +308,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               fullName: userData?.full_name || '',
               firstName: userData?.first_name || '',
               lastName: userData?.last_name || '',
-              phone: '',
               isProfileVerified: false,
               verificationMethod: 'manual',
               createdAt: new Date(),
@@ -293,6 +320,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
+        // Store the account email in the private contact subdocument only.
+        try {
+          firestoreWriteBackground(setDoc(doc(db, 'users', result.user.uid, 'private', 'contact'), {
+            email: identifier,
+            updatedAt: new Date()
+          }, { merge: true }), 'Signup private contact write');
+        } catch (contactError) {
+          console.warn('Signup private contact write failed:', contactError);
+        }
+
         // Send email verification
         let emailSent = false;
         try {
@@ -301,8 +338,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           
           // Try custom email via Cloud Function first (with enqir.in branding)
           try {
-            const functionsUrl = 'https://us-central1-pal-519d0.cloudfunctions.net';
-            const customEmailUrl = `${functionsUrl}/sendCustomSignInLink`;
+            const customEmailUrl = `${functionsBaseUrl}/sendCustomSignInLink`;
             
             console.log('📧 Attempting to send custom email via Cloud Function...');
             const response = await fetch(customEmailUrl, {
@@ -410,6 +446,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const result = await signInWithEmailAndPassword(auth, identifier, password);
         const blockedEmailDoc = await blockedEmailPromise;
         console.log('🔐 Sign-in result:', { uid: result.user.uid, emailVerified: result.user.emailVerified });
+        try {
+          firestoreWriteBackground(setDoc(doc(db, 'users', result.user.uid, 'private', 'contact'), {
+            email: identifier,
+            updatedAt: new Date()
+          }, { merge: true }), 'Signin private contact write');
+        } catch (contactError) {
+          console.warn('Signin private contact write failed:', contactError);
+        }
         
         // Handle the parallel blocked-email check result
         if (blockedEmailDoc?.exists()) {
@@ -620,78 +664,138 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const deleteAccount = async (password: string) => {
+  const verifyGoogleForDelete = async () => {
+    try {
+      if (!auth.currentUser) {
+        return { error: 'No user is currently signed in.', isValid: false };
+      }
+      await reauthenticateWithPopup(auth.currentUser, new GoogleAuthProvider());
+      return { error: null, isValid: true };
+    } catch (error: any) {
+      const code = error?.code || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return { error: 'Google verification was cancelled. Please try again.', isValid: false };
+      }
+      if (code === 'auth/too-many-requests') {
+        return { error: 'Too many failed attempts. Please try again later.', isValid: false };
+      }
+      return { error: friendlyError(error, 'Google verification failed. Please try again.'), isValid: false };
+    }
+  };
+
+  let deletePhoneVerifier: RecaptchaVerifier | null = null;
+  let deletePhoneConfirmation: Awaited<ReturnType<typeof reauthenticateWithPhoneNumber>> | null = null;
+
+  const resetDeletePhoneReauth = () => {
+    deletePhoneConfirmation = null;
+    try {
+      deletePhoneVerifier?.clear();
+    } catch {
+      // Verifier already cleared.
+    }
+    deletePhoneVerifier = null;
+  };
+
+  const sendDeletePhoneOTP = async () => {
+    const currentUser = auth.currentUser;
+    if (!currentUser || !currentUser.phoneNumber) {
+      return { error: 'No phone number is linked to this account.' };
+    }
+    resetDeletePhoneReauth();
+    try {
+      deletePhoneVerifier = new RecaptchaVerifier(auth, 'delete-account-recaptcha', {
+        size: 'invisible',
+      });
+      deletePhoneConfirmation = await reauthenticateWithPhoneNumber(
+        currentUser,
+        currentUser.phoneNumber,
+        deletePhoneVerifier,
+      );
+      try {
+        deletePhoneVerifier?.clear();
+      } catch {
+        // Verifier already consumed.
+      }
+      deletePhoneVerifier = null;
+      return { error: null, verificationId: deletePhoneConfirmation.verificationId };
+    } catch (error: any) {
+      resetDeletePhoneReauth();
+      const code = error?.code || '';
+      if (code === 'auth/too-many-requests' || code === 'auth/sms-quota-exceeded') {
+        return { error: 'Too many attempts. Please wait a few minutes and try again.' };
+      }
+      return { error: friendlyError(error, 'Failed to send the verification code. Please try again.') };
+    }
+  };
+
+  const verifyDeletePhoneOTP = async (otp: string) => {
+    if (!deletePhoneConfirmation) {
+      return { error: 'No verification is in progress. Please send a new code.', isValid: false };
+    }
+    try {
+      await deletePhoneConfirmation.confirm(otp.trim());
+      deletePhoneConfirmation = null;
+      return { error: null, isValid: true };
+    } catch (error: any) {
+      const code = error?.code || '';
+      if (code === 'auth/invalid-verification-code' || code === 'auth/code-expired') {
+        return { error: 'That code is incorrect or expired. Please try again.', isValid: false };
+      }
+      if (code === 'auth/too-many-requests') {
+        return { error: 'Too many failed attempts. Please try again later.', isValid: false };
+      }
+      return { error: friendlyError(error, 'Phone verification failed. Please try again.'), isValid: false };
+    }
+  };
+
+  const deleteAccount = async (password?: string) => {
     try {
       if (!auth.currentUser) {
         throw new Error('No user is currently signed in.');
       }
 
       const currentUser = auth.currentUser;
-      const userId = currentUser.uid;
 
-      // Re-authenticate user before deletion (required by Firebase for security)
-      if (!currentUser.email) {
-        throw new Error('User email is required for account deletion.');
-      }
-
-      try {
-        const credential = EmailAuthProvider.credential(currentUser.email, password);
-        await reauthenticateWithCredential(currentUser, credential);
-      } catch (reauthError: any) {
-        if (reauthError.code === 'auth/wrong-password') {
-          throw new Error('Incorrect password. Please try again.');
-        } else if (reauthError.code === 'auth/invalid-credential') {
-          throw new Error('Invalid credentials. Please check your password.');
-        } else if (reauthError.code === 'auth/too-many-requests') {
-          throw new Error('Too many failed attempts. Please try again later.');
+      // Direct password callers still re-auth here. The dialog verifies
+      // password, Google or phone first, so it calls this without a password.
+      if (password) {
+        if (!currentUser.email) {
+          throw new Error('User email is required for password verification.');
         }
-        throw reauthError;
+        try {
+          const credential = EmailAuthProvider.credential(currentUser.email, password);
+          await reauthenticateWithCredential(currentUser, credential);
+        } catch (reauthError: any) {
+          if (reauthError.code === 'auth/wrong-password') {
+            throw new Error('Incorrect password. Please try again.');
+          } else if (reauthError.code === 'auth/invalid-credential') {
+            throw new Error('Invalid credentials. Please check your password.');
+          } else if (reauthError.code === 'auth/too-many-requests') {
+            throw new Error('Too many failed attempts. Please try again later.');
+          }
+          throw reauthError;
+        }
       }
 
-      // Delete user profile data
-      try {
-        await deleteDoc(doc(db, 'userProfiles', userId));
-      } catch (error) {
-        console.error('Error deleting user profile:', error);
-        // Continue with account deletion even if profile deletion fails
+      // Delete all user data and the Auth account on the trusted backend.
+      // The backend removes enquiries, listings, responses, chats, notifications,
+      // private subdocuments, identity assets and the Firebase Auth user.
+      // Payment records are retained pending an owner retention decision.
+      const { deleteAccountOnServer } = await import('@/services/privateData');
+      const result = await deleteAccountOnServer();
+      if (!result?.success) {
+        throw new Error('Account deletion did not complete. Please try again.');
       }
-
-      // Delete user's enquiries
-      try {
-        const enquiriesQuery = query(collection(db, 'enquiries'), where('userId', '==', userId));
-        const enquiriesSnapshot = await getDocs(enquiriesQuery);
-        const deletePromises = enquiriesSnapshot.docs.map(doc => deleteDoc(doc.ref));
-        await Promise.all(deletePromises);
-      } catch (error) {
-        console.error('Error deleting user enquiries:', error);
-        // Continue with account deletion even if enquiries deletion fails
-      }
-
-      // Delete user's responses
-      try {
-        const responsesQuery = query(collection(db, 'responses'), where('userId', '==', userId));
-        const responsesSnapshot = await getDocs(responsesQuery);
-        const deletePromises = responsesSnapshot.docs.map(doc => deleteDoc(doc.ref));
-        await Promise.all(deletePromises);
-      } catch (error) {
-        console.error('Error deleting user responses:', error);
-        // Continue with account deletion even if responses deletion fails
-      }
-
-      // Delete the Firebase Auth user (this permanently removes the account)
-      // After this, the email/password combination will NEVER work again
-      await firebaseDeleteUser(currentUser);
 
       // Explicitly clear all local auth state to ensure immediate logout
       clearAuthState();
       
-      // Clear all local storage and session storage
-      localStorage.clear();
-      sessionStorage.clear();
-      
-      // Clear email link sign-in flag if it exists
+      // Clear ONLY this account's email-link state. Unrelated settings, drafts,
+      // caches and view preferences must survive account deletion.
       try {
         window.localStorage.removeItem('signedInViaEmailLink');
+        window.localStorage.removeItem('emailForSignIn');
+        window.localStorage.removeItem('pendingEmailLink');
       } catch (e) {
         // Ignore if already cleared
       }
@@ -883,13 +987,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // even though sign-in succeeded). Fire-and-forget: sign-in must NEVER be
       // blocked by a slow Firestore write (the button would spin forever).
       const persistUser = (uid: string, phoneNumber: string | null, displayName: string | null) => {
+        // Contact details stay in the private subdocument; the public user doc
+        // only carries non-sensitive display fields.
         withTimeout(setDoc(doc(db, 'users', uid), {
           uid,
-          phoneNumber,
           displayName,
           createdAt: new Date(),
         }, { merge: true }), 8000, 'User doc write').catch((writeError) => {
           console.warn('Phone sign-in: user doc write delayed/failed (sign-in still valid):', writeError);
+        });
+        withTimeout(setDoc(doc(db, 'users', uid, 'private', 'contact'), {
+          phoneNumber,
+          updatedAt: new Date(),
+        }, { merge: true }), 8000, 'User private contact write').catch((writeError) => {
+          console.warn('Phone sign-in: private contact write delayed/failed (sign-in still valid):', writeError);
         });
       };
       
@@ -947,7 +1058,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (!snap.exists()) {
             await firestoreWrite(setDoc(userDocRef, {
               uid: u.uid,
-              email: u.email,
               // Never store an email prefix as a display name — nameless
               // Google users resolve to the neutral #userXXXX instead.
               displayName: u.displayName || '',
@@ -957,6 +1067,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               createdAt: new Date(),
               provider: 'google.com',
             }), 'Google user doc write');
+            await firestoreWrite(setDoc(doc(db, 'users', u.uid, 'private', 'contact'), {
+              email: u.email || null,
+              updatedAt: new Date(),
+            }, { merge: true }), 'Google user private contact write');
           }
         } catch (docError) {
           console.warn('Google sign-in: user doc sync delayed/failed (sign-in still valid):', docError);
@@ -1028,6 +1142,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       signInWithApple,
       deleteAccount,
       verifyPassword,
+      verifyGoogleForDelete,
+      sendDeletePhoneOTP,
+      verifyDeletePhoneOTP,
+      resetDeletePhoneReauth,
       closeWelcomePopup,
       clearAuthState
     }}>

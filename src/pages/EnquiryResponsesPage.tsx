@@ -19,6 +19,7 @@ import { PaymentPlan, PAYMENT_PLANS } from "@/config/paymentPlans";
 import { LoadingAnimation } from "@/components/LoadingAnimation";
 import { withTimeout } from "@/lib/firestoreSafe";
 import { isDocumentUrl, attachmentFileName, downloadAttachment } from "@/lib/attachmentUrl";
+import { fetchPrivateContact } from "@/services/privateData";
 
 // Sort popovers: one calm white tile with a hairline edge, and each option a
 // rounded row — icon in a soft disc, label in tabular-weight text, a check on
@@ -153,6 +154,7 @@ const EnquiryResponsesPage = () => {
   const fullscreenModalRef = useRef<HTMLDivElement>(null);
   // User profiles for trust badge checking
   const [userProfiles, setUserProfiles] = useState<{[key: string]: any}>({});
+  const [sellerMobiles, setSellerMobiles] = useState<Record<string, string>>({});
   
   // Payment plan selector state
   const [showPaymentSelector, setShowPaymentSelector] = useState(false);
@@ -239,6 +241,7 @@ const EnquiryResponsesPage = () => {
           (response as any).isProfileVerified ||
           (response as any).userVerified ||
           response.isIdentityVerified ||
+          (response as any).hasGovId ||
           (response as any).govIdUrl
         );
       });
@@ -247,6 +250,24 @@ const EnquiryResponsesPage = () => {
     // Apply sorting
     return sortResponses(filteredResponses, sortBy);
   }, [enquiry, user, responses, sortBy, showOnlyTrustBadged, userProfiles]);
+
+  // Load seller contact numbers through the authorized backend helper (owner only).
+  useEffect(() => {
+    if (!user || !enquiry || enquiry.userId !== user.uid) return;
+    let cancelled = false;
+    responses.forEach((response: any) => {
+      const legacy = response.mobileNumber && String(response.mobileNumber).trim() ? String(response.mobileNumber).trim() : null;
+      if (legacy) {
+        setSellerMobiles(prev => prev[response.id] ? prev : { ...prev, [response.id]: legacy });
+        return;
+      }
+      if (!response.id || sellerMobiles[response.id]) return;
+      fetchPrivateContact('sellerSubmission', response.id, 'mobileNumber').then((value) => {
+        if (!cancelled && value) setSellerMobiles(prev => ({ ...prev, [response.id]: value }));
+      });
+    });
+    return () => { cancelled = true; };
+  }, [responses, enquiry, user, sellerMobiles]);
 
   // Debug logging (can be removed in production)
   console.log('EnquiryResponsesPage: Debug info:', {
@@ -922,6 +943,7 @@ const EnquiryResponsesPage = () => {
                           (response as any).isProfileVerified ||
                           (response as any).userVerified ||
                           response.isIdentityVerified ||
+                          (response as any).hasGovId ||
                           (response as any).govIdUrl) && (
                           <CheckCircle className="h-2.5 w-2.5 sm:h-3 sm:w-3 flex-shrink-0 text-blue-600" fill="currentColor" stroke="#ffffff" strokeWidth={2.5} />
                         )}
@@ -1170,7 +1192,7 @@ const EnquiryResponsesPage = () => {
                   {/* Call Seller + Start Chat — side by side, Call first */}
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
                   {(() => {
-                    const sellerMobile = response.mobileNumber && String(response.mobileNumber).trim() ? String(response.mobileNumber).trim() : null;
+                    const sellerMobile = (sellerMobiles[response.id] || (response.mobileNumber && String(response.mobileNumber).trim() ? String(response.mobileNumber).trim() : null)) || null;
                     if (!sellerMobile) return null;
                     return (
                       <Button

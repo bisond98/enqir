@@ -22,6 +22,9 @@ const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 
+/** One base URL for every Cloud Function call. */
+export const functionsBaseUrl = 'https://us-central1-pal-519d0.cloudfunctions.net';
+
 // Configure Firestore: fast WebChannel streams by default, with automatic
 // fallback to long polling only when the stream channel fails (some proxies,
 // ad-blockers, strict networks). This keeps normal connections fast — long

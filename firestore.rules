@@ -15,27 +15,78 @@ service cloud.firestore {
     }
 
     // ─── Users ──────────────────────────────────────────
+    // Contact details (email/phone) live in users/{uid}/private/contact.
+    function userSensitiveKeys() {
+      return ['email', 'phoneNumber', 'phone', 'mobileNumber'];
+    }
+
     match /users/{userId} {
       allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId
+        && !request.resource.data.keys().hasAny(userSensitiveKeys());
+      allow update: if request.auth != null && request.auth.uid == userId
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(userSensitiveKeys());
+      allow delete: if request.auth != null && request.auth.uid == userId;
+
+      match /private/{privateId} {
+        allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
+        allow create, update: if request.auth != null && request.auth.uid == userId;
+        allow delete: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      }
     }
 
     // ─── Enquiries ──────────────────────────────────────
+    function enquirySensitiveKeys() {
+      return [
+        'userEmail', 'mobileNumber', 'phone', 'phoneNumber', 'email',
+        'idFrontImage', 'idBackImage', 'frontImageUrl', 'backImageUrl',
+        'frontImagePublicId', 'backImagePublicId',
+        'idFrontImagePublicId', 'idBackImagePublicId',
+        'govIdType', 'govIdNumber', 'govIdUrl', 'govIdPublicId', 'govIdFileName',
+        'idType', 'idNumber', 'governmentId', 'governmentIdFront', 'governmentIdBack',
+        'governmentIdFrontPublicId', 'governmentIdBackPublicId'
+      ];
+    }
+
     match /enquiries/{enquiryId} {
       allow read: if true;
-      allow create: if request.auth != null;
+      allow create: if request.auth != null
+        && !request.resource.data.keys().hasAny(enquirySensitiveKeys());
       // Owner can fully update/delete. Admins can update any enquiry (withhold /
       // release from the admin console). Any signed-in user may update ONLY
       // lightweight public counters (views/shares/responses) — used when
       // viewing an enquiry or when a response is approved.
-      allow update: if request.auth != null && (
-        resource.data.userId == request.auth.uid
-        || isAdmin()
-        || request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['views', 'shares', 'responses', 'lastResponseAt', 'updatedAt'])
-      );
+      allow update: if request.auth != null
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(enquirySensitiveKeys())
+        && (
+          resource.data.userId == request.auth.uid
+          || isAdmin()
+          || request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['views', 'shares', 'responses', 'lastResponseAt', 'updatedAt'])
+        );
       // Owners delete their own enquiry; admins moderate any enquiry.
       allow delete: if isAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+
+      // Buyer contact details and ID documents for this enquiry are private.
+      match /private/{privateId} {
+        allow read: if request.auth != null && (
+          isAdmin()
+          || (exists(/databases/$(database)/documents/enquiries/$(enquiryId))
+              && get(/databases/$(database)/documents/enquiries/$(enquiryId)).data.userId == request.auth.uid)
+        );
+        allow create: if request.auth != null && (
+          isAdmin()
+          || (existsAfter(/databases/$(database)/documents/enquiries/$(enquiryId))
+              && getAfter(/databases/$(database)/documents/enquiries/$(enquiryId)).data.userId == request.auth.uid)
+          || (exists(/databases/$(database)/documents/enquiries/$(enquiryId))
+              && get(/databases/$(database)/documents/enquiries/$(enquiryId)).data.userId == request.auth.uid)
+        );
+        allow update, delete: if request.auth != null && (
+          isAdmin()
+          || (exists(/databases/$(database)/documents/enquiries/$(enquiryId))
+              && get(/databases/$(database)/documents/enquiries/$(enquiryId)).data.userId == request.auth.uid)
+        );
+      }
     }
 
     // ─── Submissions (seller responses to enquiries) ────
@@ -49,35 +100,108 @@ service cloud.firestore {
     // NOTE: public read is required for trust badges; the doc also carries the
     // admin flag, so admin checks below tolerate this (admin grant happens via
     // the secure admin link; abuse here only exposes what's already public).
+    // Sensitive profile data lives in userProfiles/{uid}/private/profile.
+    function profileSensitiveKeys() {
+      return ['phone', 'phoneNumber', 'mobileNumber', 'countryCode', 'phoneVerified', 'email', 'idType', 'idNumber',
+        'frontImageUrl', 'backImageUrl', 'frontImagePublicId', 'backImagePublicId',
+        'ocrVerification', 'idFrontImage', 'idBackImage',
+        'governmentId', 'governmentIdFront', 'governmentIdBack',
+        'idFrontImagePublicId', 'idBackImagePublicId',
+        'governmentIdFrontPublicId', 'governmentIdBackPublicId', 'govIdUrl', 'govIdPublicId'];
+    }
+
     match /userProfiles/{profileId} {
       allow read: if true;
-      allow create: if request.auth != null && request.auth.uid == profileId;
+      allow create: if request.auth != null && request.auth.uid == profileId
+        && !request.resource.data.keys().hasAny(profileSensitiveKeys());
       allow update: if request.auth != null && (
         request.auth.uid == profileId || isAdmin()
-      );
+      ) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(profileSensitiveKeys());
       allow delete: if isAdmin();
+
+      match /private/{privateId} {
+        allow read: if request.auth != null && (request.auth.uid == profileId || isAdmin());
+        allow create, update: if request.auth != null && request.auth.uid == profileId;
+        allow delete: if request.auth != null && (request.auth.uid == profileId || isAdmin());
+      }
     }
 
     // ─── Seller submissions ─────────────────────────────
+    // Seller identity/contact fields are never stored on the public doc.
+    function sellerSubmissionSensitiveKeys() {
+      return ['sellerEmail', 'govIdType', 'govIdNumber', 'govIdUrl', 'govIdFileName', 'govIdPublicId', 'mobileNumber', 'phoneNumber', 'phone', 'email'];
+    }
+
     match /sellerSubmissions/{docId} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null && resource.data.sellerId == request.auth.uid;
+      allow create: if request.auth != null
+        && !request.resource.data.keys().hasAny(sellerSubmissionSensitiveKeys())
+        && request.resource.data.get('sellerId', '') == request.auth.uid;
+      allow update: if request.auth != null
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(sellerSubmissionSensitiveKeys())
+        && resource.data.sellerId == request.auth.uid;
       // Admins can remove a submitted response during moderation.
       allow delete: if isAdmin() || (request.auth != null && resource.data.sellerId == request.auth.uid);
+
+      match /private/{privateId} {
+        allow read: if request.auth != null && (
+          isAdmin()
+          || (exists(/databases/$(database)/documents/sellerSubmissions/$(docId))
+              && get(/databases/$(database)/documents/sellerSubmissions/$(docId)).data.sellerId == request.auth.uid)
+        );
+        allow create: if request.auth != null && (
+          isAdmin()
+          || (existsAfter(/databases/$(database)/documents/sellerSubmissions/$(docId))
+              && getAfter(/databases/$(database)/documents/sellerSubmissions/$(docId)).data.sellerId == request.auth.uid)
+          || (exists(/databases/$(database)/documents/sellerSubmissions/$(docId))
+              && get(/databases/$(database)/documents/sellerSubmissions/$(docId)).data.sellerId == request.auth.uid)
+        );
+        allow update, delete: if request.auth != null && (
+          isAdmin()
+          || (exists(/databases/$(database)/documents/sellerSubmissions/$(docId))
+              && get(/databases/$(database)/documents/sellerSubmissions/$(docId)).data.sellerId == request.auth.uid)
+        );
+      }
     }
 
     // ─── Sell listings (PUBLIC read for marketplace) ────
+    function listingSensitiveKeys() {
+      return ['mobileNumber', 'phoneNumber', 'phone', 'email', 'sellerEmail'];
+    }
+
     match /sell_listings/{listingId} {
       allow read: if true;
-      allow create: if request.auth != null;
+      allow create: if request.auth != null
+        && !request.resource.data.keys().hasAny(listingSensitiveKeys());
       // Seller edits their own listing; admins can update any listing
       // (withhold / release from the admin console).
-      allow update: if request.auth != null && (
-        resource.data.sellerId == request.auth.uid || isAdmin()
-      );
+      allow update: if request.auth != null
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(listingSensitiveKeys())
+        && (
+          resource.data.sellerId == request.auth.uid || isAdmin()
+        );
       // Admins can take a listing down from the admin console.
       allow delete: if isAdmin() || (request.auth != null && resource.data.sellerId == request.auth.uid);
+
+      match /private/{privateId} {
+        allow read: if request.auth != null && (
+          isAdmin()
+          || (exists(/databases/$(database)/documents/sell_listings/$(listingId))
+              && get(/databases/$(database)/documents/sell_listings/$(listingId)).data.sellerId == request.auth.uid)
+        );
+        allow create: if request.auth != null && (
+          isAdmin()
+          || (existsAfter(/databases/$(database)/documents/sell_listings/$(listingId))
+              && getAfter(/databases/$(database)/documents/sell_listings/$(listingId)).data.sellerId == request.auth.uid)
+          || (exists(/databases/$(database)/documents/sell_listings/$(listingId))
+              && get(/databases/$(database)/documents/sell_listings/$(listingId)).data.sellerId == request.auth.uid)
+        );
+        allow update, delete: if request.auth != null && (
+          isAdmin()
+          || (exists(/databases/$(database)/documents/sell_listings/$(listingId))
+              && get(/databases/$(database)/documents/sell_listings/$(listingId)).data.sellerId == request.auth.uid)
+        );
+      }
     }
 
     // ─── Sell listing responses ─────────────────────────
