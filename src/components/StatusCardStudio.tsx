@@ -1674,8 +1674,10 @@ function drawRegionalPoster(
   ctx.fillStyle = '#F5F2EC';
   ctx.fillRect(0, 0, CARD_W, CARD_H);
   ctx.textBaseline = 'alphabetic';
+  const hasPhoto = Boolean(photo && photo.width && photo.height);
 
-  // Wordmark left, regional place right.
+  // Wordmark left, regional place lower on the right below it. Without an
+  // image the place, headline, brand and title sit lower on the page.
   ctx.textAlign = 'left';
   ctx.fillStyle = ink;
   ctx.font = `800 46px ${FONT}`;
@@ -1684,7 +1686,7 @@ function drawRegionalPoster(
     const placeSize = fitLine(ctx, data.place, innerW * 0.56, 36, 600, FONT);
     ctx.textAlign = 'right';
     ctx.font = `600 ${placeSize}px ${FONT}`;
-    ctx.fillText(data.place, CARD_W - m, 108);
+    ctx.fillText(data.place, CARD_W - m, hasPhoto ? 178 : 330);
   }
 
   // Regional headline ("For Sale" / "Wanted" / …).
@@ -1692,31 +1694,40 @@ function drawRegionalPoster(
   ctx.fillStyle = data.headlineColor || ink;
   const saleSize = fitLine(ctx, data.forSale, innerW, 108, 800, FONT);
   ctx.font = `800 ${saleSize}px ${FONT}`;
-  ctx.fillText(data.forSale, m, 224);
+  ctx.fillText(data.forSale, m, hasPhoto ? 288 : 450);
 
   if (data.brand) {
     const brandSize = fitLine(ctx, data.brand, innerW, 46, 600, FONT);
     ctx.fillStyle = muted;
     ctx.font = `600 ${brandSize}px ${FONT}`;
-    ctx.fillText(data.brand, m, 310);
+    ctx.fillText(data.brand, m, hasPhoto ? 370 : 530);
   }
 
-  // Listing title.
+  // Listing title. Centred when there is no image.
   const title = fitHeadline(ctx, data.title, innerW, 94, 2, 800);
   ctx.fillStyle = ink;
   ctx.font = `800 ${title.size}px ${FONT}`;
   const titleLead = Math.round(title.size * 1.12);
-  let y = 400;
+  ctx.textAlign = hasPhoto ? 'left' : 'center';
+  const titleX = hasPhoto ? m : CARD_W / 2;
+  let y = hasPhoto ? 430 : 600;
   for (const line of title.lines) {
-    ctx.fillText(line, m, y + title.size);
+    ctx.fillText(line, titleX, y + title.size);
     y += titleLead;
   }
+  ctx.textAlign = 'left';
+  let priceLabelY = 1262;
+  let priceY = 1370;
+  let ruleY = 1400;
+  let factRuleY = 1450;
+  let factLabelY = 1498;
+  let factValueY = 1552;
 
-  // Main photo panel.
-  const photoTop = Math.max(552, y + 26);
-  const photoBottom = 1188;
-  const photoH = Math.max(260, photoBottom - photoTop);
-  if (photo && photo.width && photo.height) {
+  if (hasPhoto && photo) {
+    // Main photo panel.
+    const photoTop = Math.max(552, y + 26);
+    const photoBottom = 1188;
+    const photoH = Math.max(260, photoBottom - photoTop);
     const fit = Math.max(innerW / photo.width, photoH / photo.height);
     const pw = photo.width * fit;
     const ph = photo.height * fit;
@@ -1726,22 +1737,28 @@ function drawRegionalPoster(
     ctx.drawImage(photo, m + (innerW - pw) / 2, photoTop + (photoH - ph) / 2, pw, ph);
     ctx.restore();
   } else {
-    roundRect(ctx, m, photoTop, innerW, photoH, 34);
-    ctx.fillStyle = '#E7E1D7';
-    ctx.fill();
+    // No uploaded image: skip the photo panel and spread the details over the
+    // whole space between the title and the call-to-action pill.
+    const span = 1620 - y;
+    priceLabelY = Math.round(y + span * 0.2);
+    priceY = Math.round(y + span * 0.4);
+    ruleY = Math.round(y + span * 0.46);
+    factRuleY = Math.round(y + span * 0.58);
+    factLabelY = Math.round(y + span * 0.66);
+    factValueY = Math.round(y + span * 0.78);
   }
 
   // Price.
   ctx.textAlign = 'left';
   ctx.fillStyle = muted;
   ctx.font = `600 30px ${FONT}`;
-  ctx.fillText(data.priceLabel, m, 1262);
+  ctx.fillText(data.priceLabel, m, priceLabelY);
   const priceSize = fitLine(ctx, data.price, innerW, 96, 800, FONT);
   ctx.fillStyle = ink;
   ctx.font = `800 ${priceSize}px ${FONT}`;
-  ctx.fillText(data.price, m, 1370);
+  ctx.fillText(data.price, m, priceY);
   ctx.fillStyle = rule;
-  ctx.fillRect(m, 1400, innerW, 2);
+  ctx.fillRect(m, ruleY, innerW, 2);
 
   // Two fact columns.
   const facts = data.facts.slice(0, 2);
@@ -1750,15 +1767,15 @@ function drawRegionalPoster(
   facts.forEach((fact, index) => {
     const x = m + index * (colW + gap);
     ctx.fillStyle = rule;
-    ctx.fillRect(x, 1450, colW, 2);
+    ctx.fillRect(x, factRuleY, colW, 2);
     const labelSize = fitLine(ctx, fact.label, colW, 28, 600, FONT);
     ctx.fillStyle = muted;
     ctx.font = `600 ${labelSize}px ${FONT}`;
-    ctx.fillText(fact.label, x, 1498);
+    ctx.fillText(fact.label, x, factLabelY);
     const valueSize = fitLine(ctx, fact.value, colW, 44, 800, FONT);
     ctx.fillStyle = ink;
     ctx.font = `800 ${valueSize}px ${FONT}`;
-    ctx.fillText(fact.value, x, 1552);
+    ctx.fillText(fact.value, x, factValueY);
   });
 
   // Dark call-to-action pill.
