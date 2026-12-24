@@ -757,6 +757,10 @@ export function MapLocationPicker({
     Math.abs(position[1] - DEFAULT_CENTER.lng) < 0.005;
 
   const handleConfirm = async () => {
+    if (travelMode) {
+      onOpenChange(false);
+      return;
+    }
     await doConfirm(position);
   };
 
