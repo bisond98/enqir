@@ -208,10 +208,8 @@ export function MapLocationPicker({
       setPlaceOpen(false);
       setPickedLabel(null);
       pickedLabelRef.current = null;
-      fromPickedLabelRef.current = null;
-      toPickedLabelRef.current = null;
-      setFromQuery(''); setFromResults([]); setFromOpen(false); setFromError(null); setFromSearching(false);
-      setToQuery(''); setToResults([]); setToOpen(false); setToError(null); setToSearching(false);
+      setFromResults([]); setFromOpen(false); setFromError(null); setFromSearching(false);
+      setToResults([]); setToOpen(false); setToError(null); setToSearching(false);
       setBoundsTarget(null);
       setFlyTarget(null);
     }
@@ -778,7 +776,7 @@ export function MapLocationPicker({
                 onFocus={() => { if (fromResults.length > 0) setFromOpen(true); }}
                 placeholder="From: search a place…"
                 autoComplete="off"
-                style={{ paddingLeft: fromQuery ? '1rem' : '5rem' }}
+                style={{ paddingLeft: fromQuery ? '1rem' : '5rem', overflowX: 'auto' }}
                 className={`rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full ${fromQuery ? 'pl-4' : 'pl-20'} pr-14 text-base font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900`}
             />
               {fromQuery && (
@@ -865,6 +863,7 @@ export function MapLocationPicker({
               center={position}
               zoom={defaultLocation ? 13 : (travelMode ? 2 : 4)}
             className="h-full w-full z-0"
+            style={{ touchAction: 'none' }}
             scrollWheelZoom
             preferCanvas
           >
@@ -878,10 +877,10 @@ export function MapLocationPicker({
             <MapCenterController centerTarget={centerTarget} onDone={() => setCenterTarget(null)} />
             {travelMode ? (
               <>
-                {fromPosition && <Marker position={fromPosition} />}
-                {toPosition && <Marker position={toPosition} />}
-                {fromPosition && toPosition && (
-                  <Polyline positions={[fromPosition, toPosition]} color="#1d4ed8" weight={4} opacity={0.85} dashArray="10 6" lineCap="round" lineJoin="round" />
+                {fromPosition && fromQuery.trim() && <Marker position={fromPosition} />}
+                {toPosition && toQuery.trim() && <Marker position={toPosition} />}
+                                 {fromPosition && toPosition && toQuery.trim() && (
+                   <Polyline positions={[fromPosition, toPosition]} color="#1d4ed8" weight={4} opacity={0.85} dashArray="10 6" lineCap="round" lineJoin="round" />
                 )}
               </>
             ) : (
@@ -903,8 +902,8 @@ export function MapLocationPicker({
             onFocus={() => { const open = travelMode ? toOpen : placeOpen; const res = travelMode ? toResults : placeResults; if (res.length > 0) (travelMode ? setToOpen : setPlaceOpen)(true); }}
             placeholder={travelMode ? "To: search a place…" : "Search for a place (e.g., MVP Colony, Visakhapatnam)…"}
             autoComplete="off"
-            style={{ paddingLeft: (travelMode ? toQuery : placeQuery) ? '1rem' : '5rem' }}
-            className={`rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full ${(travelMode ? toQuery : placeQuery) ? 'pl-4' : 'pl-20'} pr-14 text-base font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900`}
+                            style={{ paddingLeft: (travelMode ? toQuery : placeQuery) ? '1rem' : '5rem', overflowX: 'auto' }}
+            className={`rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full ${ (travelMode ? toQuery : placeQuery) ? 'pl-4' : 'pl-20'} pr-14 text-base font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900`}
           />
           {(travelMode ? toQuery : placeQuery) && (
             <button
@@ -950,7 +949,7 @@ export function MapLocationPicker({
         type="button"
         className="!w-full !h-14 sm:!h-16 !text-base !font-black !bg-blue-600 hover:!bg-blue-700 !text-white !rounded-2xl !border-0 !shadow-none !transition-all !duration-150 disabled:!opacity-50 !transform !relative !overflow-hidden group touch-manipulation select-none"
         onClick={handleConfirm}
-        disabled={confirming || pinAtDefault}
+        disabled={confirming || pinAtDefault || (travelMode && !(fromPosition && toPosition))}
       >
         {/* Physical button depth effect */}
         <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent rounded-2xl pointer-events-none" />
@@ -964,7 +963,7 @@ export function MapLocationPicker({
         ) : (
           <div className="flex items-center justify-center space-x-2 relative z-10">
             <MapPin className="mr-1 h-5 w-5" />
-            <span className="text-white">{travelMode ? 'To' : 'Use this location'}</span>
+            <span className="text-white">{travelMode ? 'Confirm' : 'Use this location'}</span>
           </div>
         )}
       </Button>

@@ -5504,11 +5504,18 @@ const DEADLINE_STEP = 5;
                           className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(0,0,0,0)_0%,rgba(3,14,26,0.10)_50%,rgba(2,10,20,0.34)_82%,rgba(1,6,12,0.50)_100%)]"
                         />
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-                          <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
-                            {mapLocation
-                              ? ([mapLocation.city, mapLocation.state].filter(Boolean).join(', ') || mapLocation.formatted_address || `${mapLocation.latitude.toFixed(4)}, ${mapLocation.longitude.toFixed(4)}`)
-                              : 'click'}
-                          </p>
+                          {isTravel ? (
+                            <div className="w-full px-1 flex flex-col items-center justify-center gap-2 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
+                              <span className="flex flex-col items-center gap-0.5"><span className="text-[9px] opacity-80">From</span><span className="flex items-center justify-center gap-1"><MapPin className="h-3 w-3" /> {fromLocation || 'click'}</span></span>
+                              <span className="flex flex-col items-center gap-0.5"><span className="text-[9px] opacity-80">To</span><span className="flex items-center justify-center gap-1"><MapPin className="h-3 w-3" /> {toLocation || 'click'}</span></span>
+                            </div>
+                          ) : (
+                            <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
+                              {mapLocation
+                                ? ([mapLocation.city, mapLocation.state].filter(Boolean).join(', ') || mapLocation.formatted_address || `${mapLocation.latitude.toFixed(4)}, ${mapLocation.longitude.toFixed(4)}`)
+                                : 'click'}
+                            </p>
+                          )}
                         </div>
                       </button>
 
