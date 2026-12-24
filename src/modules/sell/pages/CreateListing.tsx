@@ -438,6 +438,8 @@ export default function CreateListing() {
   const [uploadProgresses, setUploadProgresses] = useState<number[]>([]);
   const [publishing, setPublishing] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
+  // True once Razorpay captured the publish fee — a retry of the save must not charge again.
+  const paidPublishRef = useRef(false);
 
   // Contact mobile number (optional) — shown only to paid users via the call popup
   // Prefilled from the signed-in user's OTP number (editable, drafts win)
@@ -1071,38 +1073,40 @@ export default function CreateListing() {
     }
 
     try {
-      console.log('💳 Opening Razorpay checkout - ₹10 payment required to publish listing');
+      if (!paidPublishRef.current) {
+        console.log('💳 Opening Razorpay checkout - ₹10 payment required to publish listing');
 
-      // Open Razorpay for ₹10 payment
-      const paymentResult = await processPayment(
-        'temp-listing-id', // temporary — real listing not created yet
-        user.uid,
-        listingPlan,
-        {
-          name: displayNameForUser(user, savedFullName, savedUsername),
-          email: user.email || '',
-          contact: '',
+        // Open Razorpay for ₹10 payment
+        const paymentResult = await processPayment(
+          'temp-listing-id', // temporary — real listing not created yet
+          user.uid,
+          listingPlan,
+          {
+            name: displayNameForUser(user, savedFullName, savedUsername),
+            email: user.email || '',
+            contact: '',
+          }
+        );
+
+        if (!paymentResult.success) {
+          console.error('❌ Payment failed:', paymentResult.error);
+          toast({
+            title: 'Payment Unsuccessful',
+            description: paymentResult.error || 'Payment failed. Listing not published.',
+            variant: 'destructive',
+          });
+          setPublishing(false);
+          return;
         }
-      );
 
-      if (!paymentResult.success) {
-        console.error('❌ Payment failed:', paymentResult.error);
-        toast({
-          title: 'Payment Unsuccessful',
-          description: paymentResult.error || 'Payment failed. Listing not published.',
-          variant: 'destructive',
-        });
-        setPublishing(false);
-        return;
+        // Payment captured — remember it so a failed save can be retried for free.
+        paidPublishRef.current = true;
       }
 
       console.log('✅ Payment successful, publishing listing...');
 
-      // Payment succeeded — show success screen immediately so form fields don't flash
-      sessionStorage.setItem('listing-published', 'true');
-      setIsPublished(true);
-
-      // Create the listing in the background
+      // Create the listing first — only show the success screen once the
+      // Firestore commit actually succeeded.
       const effectivePriceType: ListingPriceType = priceOption === 'discussion' ? 'discussion' : priceType;
       const fixedPrice = effectivePriceType === 'fixed' ? Number(price.replace(/,/g, '')) : null;
       const rangeMin = effectivePriceType === 'range' ? Number(priceMin) : null;
@@ -1116,7 +1120,7 @@ export default function CreateListing() {
       if (details['houseAreaNum']) estateSaved.houseArea = `${details['houseAreaNum']} ${details['houseAreaUnit'] ?? 'Sqft'}`;
       if (details['houseBhk']) estateSaved.houseBhk = details['houseBhk'];
 
-      const newListingId = await createListing(user.uid, {
+      const listingInput = {
         mobileNumber: verifiedMobileValue,
         title: effectiveTitle,
         description: description.trim(),
@@ -1138,7 +1142,21 @@ export default function CreateListing() {
         details: Object.keys(estateSaved).length > 0
           ? { ...(category === 'sneakers' && !details['sneakerAudience'] ? { sneakerAudience: 'Adults' } : {}), ...details, ...estateSaved }
           : (Object.keys(details).length > 0 ? { ...(category === 'sneakers' && !details['sneakerAudience'] ? { sneakerAudience: 'Adults' } : {}), ...details } : null),
-      });
+      };
+
+      // Save the listing now (one retry on a transient failure). The success
+      // screen is shown only after this commit succeeds.
+      let newListingId: string;
+      try {
+        newListingId = await createListing(user.uid, listingInput);
+      } catch (firstError) {
+        console.warn('⚠️ First listing save failed — retrying once:', firstError);
+        await new Promise((r) => setTimeout(r, 1200));
+        newListingId = await createListing(user.uid, listingInput);
+      }
+      paidPublishRef.current = false;
+      sessionStorage.setItem('listing-published', 'true');
+      setIsPublished(true);
       toast({ title: 'Published', description: 'Your listing is live.' });
       // AI Match engine: how many buyers need this? Notify the seller (non-blocking)
       import('../services/matchEngine').then(({ matchesForListing, notifyMatch }) =>
@@ -1171,7 +1189,16 @@ export default function CreateListing() {
       }, 2000);
     } catch (error) {
       console.error('❌ Error:', error);
-      toast({ title: 'Publish failed', description: friendlyError(error, 'Could not publish listing. Please try again.'), variant: 'destructive' });
+      sessionStorage.removeItem('listing-published');
+      setIsPublished(false);
+      toast({
+        title: paidPublishRef.current ? 'Payment received — listing not saved' : 'Publish failed',
+        description: paidPublishRef.current
+          ? friendlyError(error, 'Tap Sell again to retry. You will NOT be charged again.')
+          : friendlyError(error, 'Could not publish listing. Please try again.'),
+        variant: 'destructive',
+        duration: 12000,
+      });
     } finally {
       setPublishing(false);
     }

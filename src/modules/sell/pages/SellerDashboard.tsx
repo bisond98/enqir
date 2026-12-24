@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { db } from '@/firebase';
 import { motion } from 'framer-motion';
 import SellShell from '../components/SellShell';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -61,6 +63,47 @@ export default function SellerDashboard({
 
   useEffect(() => {
     load();
+  }, [user?.uid]);
+
+  // Real-time updates for listings and their responses (no manual refresh needed).
+  useEffect(() => {
+    if (!user?.uid) return;
+    let listingsSnap: any[] = [];
+    let responsesSnap: any[] = [];
+    const publish = () => {
+      const ls = listingsSnap
+        .filter((l) => l.status === 'live' || l.status === 'draft' || l.status === 'expired')
+        .sort((a, b) => (b.updatedAt?.toMillis?.() ?? b.createdAt?.toMillis?.() ?? 0) - (a.updatedAt?.toMillis?.() ?? a.createdAt?.toMillis?.() ?? 0));
+      const rs = responsesSnap
+        .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
+      setListings(ls as SellListing[]);
+      setResponses(rs as SellListingResponse[]);
+      setLoading(false);
+    };
+    let gotListings = false;
+    let gotResponses = false;
+    const unsubListings = onSnapshot(
+      query(collection(db, 'sell_listings'), where('sellerId', '==', user.uid)),
+      (snap) => {
+        listingsSnap = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
+        gotListings = true;
+        if (gotResponses) publish();
+      },
+      () => { /* keep the values from load() on listener error */ },
+    );
+    const unsubResponses = onSnapshot(
+      query(collection(db, 'sell_listing_responses'), where('sellerId', '==', user.uid)),
+      (snap) => {
+        responsesSnap = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
+        gotResponses = true;
+        if (gotListings) publish();
+      },
+      () => { /* keep the values from load() on listener error */ },
+    );
+    return () => {
+      unsubListings();
+      unsubResponses();
+    };
   }, [user?.uid]);
 
   // Opened from a Calls tile: switch to the listing's page before scrolling to it.

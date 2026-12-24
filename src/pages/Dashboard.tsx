@@ -1501,25 +1501,46 @@ const Dashboard = () => {
     };
   }, [user, createNotification, isProfileVerified]);
 
-  // Load sell listings and buyer responses for the Listings tab
+  // Real-time sell listings and buyer responses for the Listings tab:
+  // onSnapshot keeps the dashboard in sync as soon as a listing is published.
   useEffect(() => {
     if (!user) return;
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const [ls, rs] = await Promise.all([listMyListings(user.uid), listResponsesForSeller(user.uid)]);
-        if (!cancelled) {
-          setSellListings(ls);
-          setSellResponses(rs);
-          setSellListingsReady(true);
-        }
-      } catch (err) {
-        console.error('Failed to load sell listings:', err);
-        if (!cancelled) setSellListingsReady(true);
-      }
+    let listingsSnap: any[] = [];
+    let responsesSnap: any[] = [];
+    let gotListings = false;
+    let gotResponses = false;
+    const publish = () => {
+      const ls = listingsSnap
+        .filter((l) => l.status === 'live' || l.status === 'draft' || l.status === 'expired')
+        .sort((a, b) => (b.updatedAt?.toMillis?.() ?? b.createdAt?.toMillis?.() ?? 0) - (a.updatedAt?.toMillis?.() ?? a.createdAt?.toMillis?.() ?? 0));
+      const rs = responsesSnap
+        .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
+      setSellListings(ls as SellListing[]);
+      setSellResponses(rs as SellListingResponse[]);
+      setSellListingsReady(true);
     };
-    load();
-    return () => { cancelled = true; };
+    const unsubListings = onSnapshot(
+      query(collection(db, 'sell_listings'), where('sellerId', '==', user.uid)),
+      (snap) => {
+        listingsSnap = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
+        gotListings = true;
+        if (gotResponses) publish();
+      },
+      (err) => { console.error('Failed to listen to sell listings:', err); setSellListingsReady(true); },
+    );
+    const unsubResponses = onSnapshot(
+      query(collection(db, 'sell_listing_responses'), where('sellerId', '==', user.uid)),
+      (snap) => {
+        responsesSnap = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
+        gotResponses = true;
+        if (gotListings) publish();
+      },
+      (err) => { console.error('Failed to listen to sell responses:', err); setSellListingsReady(true); },
+    );
+    return () => {
+      unsubListings();
+      unsubResponses();
+    };
   }, [user?.uid]);
 
   // Fetch listings the user has messaged about (interest listings)

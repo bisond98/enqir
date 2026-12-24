@@ -1915,11 +1915,12 @@ const DEADLINE_STEP = 5;
         return;
       }
       
+      let enquiryData: any;
       try {
         setLoading(true);
         
-        // Create enquiry data
-        const enquiryData: any = {
+        // Create enquiry data (declared outside try so the retry catch can reuse it)
+        enquiryData = {
           title: title.trim(),
           description: description.trim(),
           category: selectedCategories.length > 0 ? selectedCategories[0] : 'other',
