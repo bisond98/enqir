@@ -13,7 +13,7 @@ import worldMapSvg from "@/assets/World_map_-_low_resolution.svg";
 import { MapLocationPickerLazy as MapLocationPicker } from "@/components/MapLocationPickerLazy";
 import type { MapLocationAddress } from "@/types/mapLocation";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CalendarIcon, Shield, CheckCircle, ArrowLeft, Crown, Send, Upload, ChevronDown, X, Bot, Loader2, Pen, Rocket, Check, Briefcase, User, Wrench, Tractor, Landmark, Palette, Car, Baby, BookOpen, Flower2, Bike, Users, Smartphone, Trophy, HardHat, GraduationCap, Monitor, Headphones, Film, PartyPopper, Shirt, UtensilsCrossed, Gamepad2, Building2, HeartPulse, Droplet, Sofa, ShieldCheck, Gem, Scale, Megaphone, Stamp, HandHeart, PawPrint, Factory, Home, Truck, Zap, Lock, MapPin, Mic, Camera, Dumbbell, TreePine, FileText, Sparkles, MoreHorizontal, Music, ChevronRight, ChevronLeft, IndianRupee, Search, Type, AlignLeft, LayoutGrid, Package, Tag, CheckCircle2, LogIn, UserPlus, UserSearch, Phone, Fuel, Footprints, Globe, Watch, Laptop } from "lucide-react";
+import { CalendarIcon, Shield, CheckCircle, ArrowLeft, Crown, Send, Upload, ChevronDown, X, Bot, Loader2, Pen, Rocket, Check, Briefcase, User, Wrench, Tractor, Landmark, Palette, Car, Baby, BookOpen, Flower2, Bike, Users, Smartphone, Trophy, HardHat, GraduationCap, Monitor, Headphones, Film, PartyPopper, Shirt, UtensilsCrossed, Gamepad2, Building2, HeartPulse, Droplet, Sofa, ShieldCheck, Gem, Scale, Megaphone, Stamp, HandHeart, PawPrint, Factory, Home, Truck, Zap, Lock, MapPin, Mic, Camera, Dumbbell, TreePine, FileText, Sparkles, MoreHorizontal, Music, ChevronRight, ChevronLeft, IndianRupee, Search, Type, AlignLeft, LayoutGrid, Package, Tag, CheckCircle2, LogIn, UserPlus, UserSearch, Phone, Fuel, Footprints, Globe, Watch, Laptop, Plane } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -163,6 +163,52 @@ const isJobEnquiry = (cats: string[], legacy?: string) =>
   [...cats, legacy ?? ''].some((c) => c && (c === 'jobs' || c === 'job' || c.toLowerCase().includes('job')));
 
 const ENQUIRY_STORAGE_KEY = 'post_enquiry_draft';
+
+// Travel-only date field: pill button that opens a calendar popover.
+const TravelDateField = ({ label, value, onChange, minDate }: { label: string; value: Date | null; onChange: (d: Date | null) => void; minDate?: Date | null }) => (
+  <Popover>
+    <PopoverTrigger asChild>
+      <button
+        type="button"
+        aria-label={`Select ${label.toLowerCase()} date`}
+        className={`w-full flex items-center justify-between gap-2 rounded-full h-12 sm:h-14 pl-5 pr-3 text-left border-2 transition-all duration-200 focus:outline-none ${value
+          ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-white'
+          : 'border-black bg-gradient-to-b from-white to-slate-50 text-black hover:to-slate-100'}`}
+      >
+        <span className="flex min-w-0 flex-col leading-tight">
+          <span className={`text-[9px] font-semibold uppercase tracking-wide ${value ? 'text-white/75' : 'text-slate-900'}`}>{label}</span>
+          <span className="truncate text-xs sm:text-sm font-bold">{value ? format(value, 'dd MMM yyyy') : ''}</span>
+        </span>
+        <span className={`flex h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center rounded-full ${value ? 'bg-white text-black' : 'bg-black text-white'}`}>
+          <CalendarIcon className="h-4 w-4" strokeWidth={2.5} />
+        </span>
+      </button>
+    </PopoverTrigger>
+    <PopoverContent className="w-auto p-0" align="start">
+      <Calendar
+        mode="single"
+        selected={value ?? undefined}
+        defaultMonth={value ?? undefined}
+        onSelect={(d) => onChange(d ?? null)}
+        disabled={(date) => {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const check = new Date(date);
+          check.setHours(0, 0, 0, 0);
+          if (check < today) return true;
+          if (minDate) {
+            const min = new Date(minDate);
+            min.setHours(0, 0, 0, 0);
+            if (check < min) return true;
+          }
+          return false;
+        }}
+        showOutsideDays={false}
+        className="rounded-md border"
+      />
+    </PopoverContent>
+  </Popover>
+);
 
 // ✨ AI description assistant — golden sparkle icon (no background) inside the
 // textarea's bottom-right corner. Same style as the respond form's AI button.
@@ -407,7 +453,16 @@ const DEADLINE_STEP = 5;
   // Precise map location (lat/lng + structured address) picked from the map picker
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [mapLocation, setMapLocation] = useState<MapLocationAddress | null>(null);
+  const [fromLocation, setFromLocation] = useState("");
+  const [toLocation, setToLocation] = useState("");
+  const [fromMapLocation, setFromMapLocation] = useState<MapLocationAddress | null>(null);
+  const [toMapLocation, setToMapLocation] = useState<MapLocationAddress | null>(null);
   const [deadline, setDeadline] = useState<Date | null>(null);
+  // Travel enquiries: departure and arrival dates (shown once a subcategory is picked).
+  const [travelDeparture, setTravelDeparture] = useState<Date | null>(null);
+  const [travelArrival, setTravelArrival] = useState<Date | null>(null);
+  const [travelPreference, setTravelPreference] = useState('');
+  const [travelPreferenceOther, setTravelPreferenceOther] = useState('');
   const [selectedPlan, setSelectedPlan] = useState<PaymentPlan | null>(() => PAYMENT_PLANS.find(p => p.id === 'premium') || null);
   const [notes, setNotes] = useState("");
   // Scroll progress (0–1) for the short mobile scroll pill on the right edge.
@@ -817,6 +872,15 @@ const DEADLINE_STEP = 5;
     setPetBreed('');
     setPetTraining('');
   }, [isDigitalIT, isPets, isOfficeSupplies, isElectronics, isAgriculture, isAntiques, isAppliances, isArt, isBabyKids, isBagsLuggage, isBeauty, isBicycles, isBooks, isChildcare, isCollectibles, isConstruction, isEducation, isEntertainment, isEvents, isFashion, isFitness, isFood, isFurniture, isGaming, isGarden, isGovernment, isHealth, isHome, isIndustrial, isInsurance, isJewellery, isKitchenDining, isLegal, isMarketing, isMedicalEquipment, isMemorabilia, isMusicalAccessories, isMusicalInstruments, isMusicalServices, isNonProfit, isPhotographyServices, isRealEstateServices, isRenewableEnergy, isSecurity, isSouvenirs, isSports, isTechnology, isToolsEquipment, isTransportation, isTravel, isTutoring, isVintage, isWasteManagement, isWedding]);
+  // Leaving the Travel category clears its dates and preference.
+  useEffect(() => {
+    if (!isTravel) {
+      setTravelDeparture(null);
+      setTravelArrival(null);
+      setTravelPreference('');
+      setTravelPreferenceOther('');
+    }
+  }, [isTravel]);
   const isAccommodationEnquiry = (cats: string[], legacy?: string) =>
     [...cats, legacy ?? ''].some((c) => c && c.toLowerCase().includes('accommodation'));
   const isAccom = isAccommodationEnquiry(selectedCategories, category);
@@ -1304,6 +1368,12 @@ const DEADLINE_STEP = 5;
         if (d.budgetOpenToDiscussion) setBudgetOpenToDiscussion(true);
         if (d.location && !isDefaultPinAddress(d.location)) setLocation(d.location);
         if (d.deadline) setDeadline(new Date(d.deadline));
+        if (d.travelDeparture) setTravelDeparture(new Date(d.travelDeparture));
+        if (d.travelArrival) setTravelArrival(new Date(d.travelArrival));
+        if (d.travelPreference) setTravelPreference(d.travelPreference);
+        if (d.travelPreferenceOther) setTravelPreferenceOther(d.travelPreferenceOther);
+        if (d.fromLocation) setFromLocation(d.fromLocation);
+        if (d.toLocation) setToLocation(d.toLocation);
         if (d.notes) setNotes(d.notes);
         if (d.vehicleDetails) setVehicleDetails((prev) => ({ ...prev, ...d.vehicleDetails }));
         if (d.mobileDetails) setMobileDetails({ brand: '', model: '', ram: '', memory: '', ...d.mobileDetails });
@@ -1779,6 +1849,14 @@ const DEADLINE_STEP = 5;
             ...(isThriftEnquiry && thriftSize && { thriftSize }),
             ...(repairType && { repairType }),
             ...(subcategory && subcategoryOptions && { subcategory }),
+          ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
+          ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
+          ...(isTravel && travelPreference && { travelPreference }),
+          ...(isTravel && travelPreference === 'Other' && travelPreferenceOther && { travelPreferenceOther }),
+          ...(isTravel && fromLocation && { fromLocation }),
+          ...(isTravel && toLocation && { toLocation }),
+          ...(isTravel && fromMapLocation && { fromMapAddress: fromMapLocation }),
+          ...(isTravel && toMapLocation && { toMapAddress: toMapLocation }),
               ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
               ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
             ...(diecastType && { diecastType }),
@@ -1976,6 +2054,14 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+          ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
+          ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
+          ...(isTravel && travelPreference && { travelPreference }),
+          ...(isTravel && travelPreference === 'Other' && travelPreferenceOther && { travelPreferenceOther }),
+          ...(isTravel && fromLocation && { fromLocation }),
+          ...(isTravel && toLocation && { toLocation }),
+          ...(isTravel && fromMapLocation && { fromMapAddress: fromMapLocation }),
+          ...(isTravel && toMapLocation && { toMapAddress: toMapLocation }),
               ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
               ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
           ...(diecastType && { diecastType }),
@@ -2196,6 +2282,14 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+          ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
+          ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
+          ...(isTravel && travelPreference && { travelPreference }),
+          ...(isTravel && travelPreference === 'Other' && travelPreferenceOther && { travelPreferenceOther }),
+          ...(isTravel && fromLocation && { fromLocation }),
+          ...(isTravel && toLocation && { toLocation }),
+          ...(isTravel && fromMapLocation && { fromMapAddress: fromMapLocation }),
+          ...(isTravel && toMapLocation && { toMapAddress: toMapLocation }),
               ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
               ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
           ...(diecastType && { diecastType }),
@@ -3000,6 +3094,14 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+          ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
+          ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
+          ...(isTravel && travelPreference && { travelPreference }),
+          ...(isTravel && travelPreference === 'Other' && travelPreferenceOther && { travelPreferenceOther }),
+          ...(isTravel && fromLocation && { fromLocation }),
+          ...(isTravel && toLocation && { toLocation }),
+          ...(isTravel && fromMapLocation && { fromMapAddress: fromMapLocation }),
+          ...(isTravel && toMapLocation && { toMapAddress: toMapLocation }),
               ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
               ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
           ...(diecastType && { diecastType }),
@@ -4388,6 +4490,62 @@ const DEADLINE_STEP = 5;
                           )}
                         </div>
                       )}
+                      {/* Travel — departure and arrival dates and travel preference once a subcategory is picked. */}
+                      {isTravel && (
+                        <div className="mb-12 space-y-2">
+                          <div className="relative">
+                            <select
+                              id="enquiry-travel-preference"
+                              aria-label="Travel preference"
+                              value={travelPreference}
+                              onChange={(e) => {
+                                setTravelPreference(e.target.value);
+                                if (e.target.value !== 'Other') setTravelPreferenceOther('');
+                              }}
+                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${travelPreference
+                                ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
+                                : 'border-black bg-black text-xs sm:text-sm font-bold text-white hover:bg-gray-900 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-white/20'}`}
+                            >
+                              <option value="">Travel preference</option>
+                              {['Air', 'Bus', 'Taxi', 'Rented car', 'Railway', 'Other'].map((p) => (
+                                <option key={p} value={p} className="bg-white text-black">{p}</option>
+                              ))}
+                            </select>
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${travelPreference ? 'bg-white text-black' : 'bg-white text-black'}`}
+                            >
+                              <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
+                            </span>
+                          </div>
+                          {travelPreference === 'Other' && (
+                            <Input
+                              value={travelPreferenceOther}
+                              onChange={(e) => setTravelPreferenceOther(e.target.value)}
+                              placeholder="Specify other preference"
+                              maxLength={60}
+                              className="w-full rounded-[12px] h-12 sm:h-14 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                            />
+                          )}
+                          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                            <TravelDateField
+                              label="Departure"
+                              value={travelDeparture}
+                              onChange={(d) => {
+                                setTravelDeparture(d);
+                                if (d && travelArrival && travelArrival < d) setTravelArrival(null);
+                              }}
+                            />
+                            <TravelDateField
+                              label="Return"
+                              value={travelArrival}
+                              minDate={travelDeparture}
+                              onChange={setTravelArrival}
+                            />
+                          </div>
+                        </div>
+                      )}
+                      {isTravel && <div className="h-6 sm:h-8" aria-hidden="true" />}
                       {/* Pets — breed follows the picked pet type (Dog → dog breeds,
                           Cat → cat breeds). */}
                       {isPets && subcategory && petBreedsFor(subcategory).length > 0 && (
@@ -5357,7 +5515,10 @@ const DEADLINE_STEP = 5;
                       <MapLocationPicker
                         open={mapPickerOpen}
                         onOpenChange={(o) => setMapPickerOpen(o)}
-                        title="Where do you want it?"
+                        title={isTravel ? "" : "Where do you want it?"}
+                        travelMode={isTravel}
+                        onSelectFrom={isTravel ? (lat, lng, addr) => { setFromMapLocation(addr); setFromLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
+                        onSelectTo={isTravel ? (lat, lng, addr) => { setToMapLocation(addr); setToLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
                         defaultLocation={mapLocation ? { lat: mapLocation.latitude, lng: mapLocation.longitude } : undefined}
                         onSelect={(lat, lng, addr) => {
                           setMapLocation(addr);
@@ -5654,6 +5815,9 @@ const DEADLINE_STEP = 5;
                           {watchModelValue && <PreviewChip icon={Watch} label="Watch model">{watchModelValue}</PreviewChip>}
                           {isPets && petTraining && <PreviewChip icon={GraduationCap} label="Training">{petTraining}</PreviewChip>}
                           {subcategoryOptions && !isBicycles && subcategory && <PreviewChip icon={LayoutGrid} label="Type">{subcategory}</PreviewChip>}
+                          {isTravel && travelDeparture && <PreviewChip icon={CalendarIcon} label="Departure">{format(travelDeparture, 'dd MMM yyyy')}</PreviewChip>}
+                          {isTravel && travelArrival && <PreviewChip icon={CalendarIcon} label="Return">{format(travelArrival, 'dd MMM yyyy')}</PreviewChip>}
+                          {isTravel && travelPreference && <PreviewChip icon={Plane} label="Travel preference">{travelPreference === 'Other' && travelPreferenceOther ? `Other: ${travelPreferenceOther}` : travelPreference}</PreviewChip>}
                           {diecastType && <PreviewChip icon={LayoutGrid} label="Die-cast type">{diecastType}</PreviewChip>}
                           {isPets && petBreed && (
                             <PreviewChip icon={PawPrint} label={subcategory === 'Pet Food & Supplies' ? 'Supply type' : subcategory === 'Fish' ? 'Fish type' : subcategory === 'Bird' ? 'Bird species' : 'Breed'}>{petBreed}</PreviewChip>
@@ -5767,6 +5931,9 @@ const DEADLINE_STEP = 5;
                               localStorage.setItem(ENQUIRY_STORAGE_KEY, JSON.stringify({
                                 title, description, selectedCategories, budget, budgetOpenToDiscussion, location, vehicleDetails, mobileDetails, laptopDetails, laptopCustom, watchDetails, watchCustom, estateDetails, estateType, estateDealType,
                                 deadline: deadline?.toISOString(), notes,
+                                travelDeparture: travelDeparture?.toISOString(), travelArrival: travelArrival?.toISOString(),
+                                travelPreference, travelPreferenceOther,
+                                fromLocation, toLocation,
                                 referenceImageUrls, mobileNumber, selectedPlanId: selectedPlan?.id, jobDirection, jobSkills, jobDetails, accommodationType, subcategory, accommodationGender, accommodationPetFriendly, thriftGender, thriftType, thriftItem, thriftSize, sneakerBrand, sneakerAudience, sneakerSize, cleaningTypes
                               }));
                               navigate('/profile?returnTo=/post-enquiry');

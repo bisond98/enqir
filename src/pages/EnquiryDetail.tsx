@@ -80,6 +80,8 @@ interface Enquiry {
   /** True when the buyer selected "Open to discussion" instead of a specific budget */
   budgetOpenToDiscussion?: boolean;
   location: string;
+  fromLocation?: string;
+  toLocation?: string;
   /** Map point the poster picked (PostEnquiry saves `mapAddress` alongside the address text). */
   mapAddress?: {
     latitude: number;
@@ -1507,6 +1509,13 @@ const EnquiryDetail = () => {
                           <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
                             <span className="font-bold">At</span> {locationLine}
                           </p>
+                          {(enquiry.fromLocation || enquiry.toLocation) && (
+                            <p className="mt-1 break-words text-[12px] font-medium leading-[1.5] text-neutral-700">
+                              {enquiry.fromLocation && <>From: {enquiry.fromLocation}</>}
+                              {enquiry.fromLocation && enquiry.toLocation && ' · '}
+                              {enquiry.toLocation && <>To: {enquiry.toLocation}</>}
+                            </p>
+                          )}
                         </div>
                         {locationLine && (
                           <div className="relative isolate shrink-0 self-center">

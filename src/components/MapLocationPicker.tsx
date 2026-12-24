@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, Marker, TileLayer, useMapEvents, useMap } from "react-leaflet";
+import { MapContainer, Marker, TileLayer, useMapEvents, useMap, Polyline } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
@@ -59,6 +59,24 @@ function MapFlyController({
   return null;
 }
 
+/** Fits the map to show both From and To pins. */
+function MapBoundsController({
+  bounds,
+  onDone,
+}: {
+  bounds: [[number, number], [number, number]] | null;
+  onDone: () => void;
+}) {
+  const map = useMap();
+  useEffect(() => {
+    if (!bounds) return;
+    const b = L.latLngBounds(bounds);
+    map.fitBounds(b, { padding: [40, 40], maxZoom: 14 });
+    onDone();
+  }, [bounds, map, onDone]);
+  return null;
+}
+
 /** Smoothly centers an existing map on a new position WITHOUT remounting it.
  *  Used for geolocation fixes so the map glides to the pin instead of
  *  being destroyed/recreated (which snapped the zoom and lost pan state). */
@@ -87,6 +105,10 @@ export type MapLocationPickerProps = {
   title?: string;
   /** When true, automatically requests the device location as soon as the picker opens. */
   autoLocate?: boolean;
+  /** Travel mode: renames buttons and shows a place search above "Use my location". */
+  travelMode?: boolean;
+  onSelectFrom?: (lat: number, lng: number, address: MapLocationAddress) => void;
+  onSelectTo?: (lat: number, lng: number, address: MapLocationAddress) => void;
 };
 
 const DEFAULT_CENTER = { lat: 20.5937, lng: 78.9629 };
@@ -111,11 +133,15 @@ export function MapLocationPicker({
   onOpenChange,
   title = "Choose location",
   autoLocate = false,
+  travelMode = false,
+  onSelectFrom,
+  onSelectTo,
 }: MapLocationPickerProps) {
   const isMobile = useIsMobile();
+  const worldCenter = travelMode ? { lat: 0, lng: 0 } : DEFAULT_CENTER;
   const [position, setPosition] = useState<[number, number]>([
-    defaultLocation?.lat ?? DEFAULT_CENTER.lat,
-    defaultLocation?.lng ?? DEFAULT_CENTER.lng,
+    defaultLocation?.lat ?? worldCenter.lat,
+    defaultLocation?.lng ?? worldCenter.lng,
   ]);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -131,6 +157,30 @@ export function MapLocationPicker({
   const [placeOpen, setPlaceOpen] = useState(false);
   const [pickedLabel, setPickedLabel] = useState<string | null>(null);
   const pickedLabelRef = useRef<string | null>(null);
+
+  // Independent search state for Travel mode's From/To search bars.
+  const [fromQuery, setFromQuery] = useState('');
+  const [fromResults, setFromResults] = useState<PlaceSearchResult[]>([]);
+  const [fromSearching, setFromSearching] = useState(false);
+  const [fromError, setFromError] = useState<string | null>(null);
+  const [fromOpen, setFromOpen] = useState(false);
+  const [fromPosition, setFromPosition] = useState<[number, number] | null>(null);
+  const fromPickedLabelRef = useRef<string | null>(null);
+  const [toQuery, setToQuery] = useState('');
+  const [toResults, setToResults] = useState<PlaceSearchResult[]>([]);
+  const [toSearching, setToSearching] = useState(false);
+  const [toError, setToError] = useState<string | null>(null);
+  const [toOpen, setToOpen] = useState(false);
+  const [toPosition, setToPosition] = useState<[number, number] | null>(null);
+  const toPickedLabelRef = useRef<string | null>(null);
+  const [boundsTarget, setBoundsTarget] = useState<[[number, number], [number, number]] | null>(null);
+
+  // When both From and To pins exist, fit the map to show both.
+  useEffect(() => {
+    if (travelMode && fromPosition && toPosition) {
+      setBoundsTarget([fromPosition, toPosition]);
+    }
+  }, [travelMode, fromPosition, toPosition]);
   // Cleans up an in-flight "Use my location" attempt (timers + GPS watcher)
   // and marks it finished so queued callbacks become no-ops.
   const geoCleanupRef = useRef<(() => void) | null>(null);
@@ -158,6 +208,11 @@ export function MapLocationPicker({
       setPlaceOpen(false);
       setPickedLabel(null);
       pickedLabelRef.current = null;
+      fromPickedLabelRef.current = null;
+      toPickedLabelRef.current = null;
+      setFromQuery(''); setFromResults([]); setFromOpen(false); setFromError(null); setFromSearching(false);
+      setToQuery(''); setToResults([]); setToOpen(false); setToError(null); setToSearching(false);
+      setBoundsTarget(null);
       setFlyTarget(null);
     }
   }, [open]);
@@ -195,6 +250,50 @@ export function MapLocationPicker({
     return () => clearTimeout(t);
   }, [placeQuery, open]);
 
+  // Debounced search for Travel 'From' bar.
+  useEffect(() => {
+    const q = fromQuery.trim();
+    if (fromPickedLabelRef.current && q === fromPickedLabelRef.current.trim()) {
+      setFromResults([]); setFromOpen(false); setFromError(null); setFromSearching(false); return;
+    }
+    if (!open || !travelMode || q.length < 3) {
+      setFromResults([]); setFromOpen(false); setFromError(null); setFromSearching(false); return;
+    }
+    setFromSearching(true); setFromError(null);
+    const t = setTimeout(async () => {
+      try {
+        const results = await searchPlaces(q);
+        setFromResults(results); setFromOpen(true);
+        if (results.length === 0) setFromError(null);
+      } catch {
+        setFromResults([]); setFromError('Search failed — try again or pick on the map.');
+      } finally { setFromSearching(false); }
+    }, 600);
+    return () => clearTimeout(t);
+  }, [fromQuery, open, travelMode]);
+
+  // Debounced search for Travel 'To' bar.
+  useEffect(() => {
+    const q = toQuery.trim();
+    if (toPickedLabelRef.current && q === toPickedLabelRef.current.trim()) {
+      setToResults([]); setToOpen(false); setToError(null); setToSearching(false); return;
+    }
+    if (!open || !travelMode || q.length < 3) {
+      setToResults([]); setToOpen(false); setToError(null); setToSearching(false); return;
+    }
+    setToSearching(true); setToError(null);
+    const t = setTimeout(async () => {
+      try {
+        const results = await searchPlaces(q);
+        setToResults(results); setToOpen(true);
+        if (results.length === 0) setToError(null);
+      } catch {
+        setToResults([]); setToError('Search failed — try again or pick on the map.');
+      } finally { setToSearching(false); }
+    }, 600);
+    return () => clearTimeout(t);
+  }, [toQuery, open, travelMode]);
+
   const handlePickPlace = useCallback((r: PlaceSearchResult) => {
     cancelGeoAttempt(); // the user chose a place - stop the GPS attempt
     setPosition([r.lat, r.lng]);
@@ -209,6 +308,66 @@ export function MapLocationPicker({
     setFlyTarget({ lat: r.lat, lng: r.lng, nonce: Date.now() });
   }, []);
 
+  const handlePickFrom = useCallback(async (r: PlaceSearchResult) => {
+    setFromPosition([r.lat, r.lng]);
+    fromPickedLabelRef.current = r.label;
+    setFromOpen(false); setFromSearching(false); setFromError(null); setFromResults([]);
+    setFromQuery(r.label);
+    setFlyTarget({ lat: r.lat, lng: r.lng, nonce: Date.now() });
+    try {
+      const address = await reverseGeocodeToMapLocation(r.lat, r.lng);
+      onSelectFrom?.(r.lat, r.lng, address);
+    } catch {
+      // Ignore reverse-geocode failures; the pin is still shown.
+    }
+  }, [onSelectFrom]);
+
+  const handleUseMyLocationTravel = useCallback(() => {
+    if (!navigator.geolocation) {
+      setGeoError('Your browser does not support GPS location. Pick a point on the map instead.');
+      return;
+    }
+    setGeoLoading(true);
+    setGeoError(null);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setFromPosition([lat, lng]);
+        setFlyTarget({ lat, lng, nonce: Date.now() });
+        try {
+          const address = await reverseGeocodeToMapLocation(lat, lng);
+          onSelectFrom?.(lat, lng, address);
+          const text = address.formatted_address || address.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+          fromPickedLabelRef.current = text;
+          setFromQuery(text);
+        } catch {
+          // ignore
+        }
+        setGeoLoading(false);
+      },
+      (err) => {
+        setGeoError(geolocationErrorMessage(err.code, err.message));
+        setGeoLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }, [onSelectFrom]);
+
+  const handlePickTo = useCallback(async (r: PlaceSearchResult) => {
+    setToPosition([r.lat, r.lng]);
+    toPickedLabelRef.current = r.label;
+    setToOpen(false); setToSearching(false); setToError(null); setToResults([]);
+    setToQuery(r.label);
+    setFlyTarget({ lat: r.lat, lng: r.lng, nonce: Date.now() });
+    try {
+      const address = await reverseGeocodeToMapLocation(r.lat, r.lng);
+      onSelectTo?.(r.lat, r.lng, address);
+    } catch {
+      // Ignore reverse-geocode failures; the pin is still shown.
+    }
+  }, [onSelectTo]);
+
   useEffect(() => {
     if (!open) {
       geoCleanupRef.current?.();
@@ -220,8 +379,8 @@ export function MapLocationPicker({
       return;
     }
     setPosition([
-      defaultLocation?.lat ?? DEFAULT_CENTER.lat,
-      defaultLocation?.lng ?? DEFAULT_CENTER.lng,
+      defaultLocation?.lat ?? (travelMode ? 0 : DEFAULT_CENTER.lat),
+      defaultLocation?.lng ?? (travelMode ? 0 : DEFAULT_CENTER.lng),
     ]);
     setMapInstanceKey(0);
   }, [open, defaultLocation?.lat, defaultLocation?.lng]);
@@ -603,12 +762,72 @@ export function MapLocationPicker({
 
   const mapBlock = (
     <div className="flex flex-col space-y-2 sm:space-y-3 flex-1 min-h-0 sm:flex-none sm:block">
+      {travelMode && (
+        <div className="flex items-center gap-2">
+          <div className={cn("relative flex-1", (fromSearching || fromError || (fromOpen && fromResults.length > 0)) && "sm:mb-10")}>
+            <div className="relative">
+              {!fromQuery && <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-black pointer-events-none" strokeWidth={2.5} />}
+              <input
+                type="text"
+                value={fromQuery}
+                onChange={(e) => setFromQuery(e.target.value)}
+                onFocus={() => { if (fromResults.length > 0) setFromOpen(true); }}
+                placeholder="From: search a place…"
+                autoComplete="off"
+                style={{ paddingLeft: fromQuery ? '1rem' : '5rem' }}
+                className={`rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full ${fromQuery ? 'pl-4' : 'pl-20'} pr-14 text-base font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900`}
+            />
+              {fromQuery && (
+                <button
+                  type="button"
+                  onClick={() => { setFromQuery(''); setFromResults([]); setFromOpen(false); setFromError(null); }}
+                  className="absolute right-[1px] top-0 bottom-0 flex w-6 items-center justify-center rounded-r-lg border-y-[1.5px] border-r-[1.5px] border-l-0 border-black bg-black hover:bg-gray-800"
+                  aria-label="Clear place search"
+                >
+                  <X className="h-4 w-4 text-white" />
+                </button>
+              )}
+            </div>
+            {fromSearching && (
+              <p className="absolute left-3 top-full mt-1 text-[11px] text-muted-foreground flex items-center gap-1.5 z-20">
+                <Loader2 className="h-3 w-3 animate-spin" /> Searching places…
+              </p>
+            )}
+            {fromError && (
+              <p className="absolute left-3 top-full mt-1 text-[11px] text-red-600 font-medium z-20">{fromError}</p>
+            )}
+            {fromOpen && !fromSearching && fromResults.length > 0 && (
+              <div className="scrollbar-none absolute z-20 left-0 right-0 top-full mt-1 bg-white border-2 border-black rounded-none shadow-[0_6px_0_0_rgba(0,0,0,0.2)] max-h-44 sm:max-h-56 overflow-y-auto">
+                {fromResults.map((r, i) => (
+                  <button
+                    key={`${r.lat}-${r.lng}-${i}`}
+                    type="button"
+                    onClick={() => handlePickFrom(r)}
+                    className="w-full flex items-start gap-2 px-3 py-2.5 text-left text-xs font-medium text-black hover:bg-blue-50 border-b border-slate-100 last:border-b-0"
+                  >
+                    <MapPin className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-red-500" />
+                    <span className="leading-snug">{r.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            aria-label="Close"
+            className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition-colors hover:bg-red-700 active:scale-95"
+          >
+            <X className="h-5 w-5" strokeWidth={3} />
+          </button>
+        </div>
+      )}
       <div className="flex flex-col gap-2">
         <Button
           type="button"
           variant="outline"
           className="!w-full !h-14 sm:!h-16 !text-base !font-black !bg-[#16663A] hover:!bg-[#1A7544] !text-white !rounded-2xl !border-0 !shadow-none !transition-all !duration-150 disabled:!opacity-50 !transform !relative !overflow-hidden group touch-manipulation select-none"
-          onClick={handleUseMyLocation}
+          onClick={travelMode ? handleUseMyLocationTravel : handleUseMyLocation}
           disabled={geoLoading || confirming}
         >
           {/* Physical button depth effect */}
@@ -640,7 +859,7 @@ export function MapLocationPicker({
         {open ? (            <MapContainer
               key={mapKey}
               center={position}
-              zoom={defaultLocation ? 13 : 4}
+              zoom={defaultLocation ? 13 : (travelMode ? 2 : 4)}
             className="h-full w-full z-0"
             scrollWheelZoom
             preferCanvas
@@ -651,52 +870,64 @@ export function MapLocationPicker({
             />
             <MapClickHandler onPick={onMapClick} />
             <MapFlyController flyTarget={flyTarget} onFlyDone={() => setFlyTarget(null)} />
+            <MapBoundsController bounds={boundsTarget} onDone={() => setBoundsTarget(null)} />
             <MapCenterController centerTarget={centerTarget} onDone={() => setCenterTarget(null)} />
-            <Marker position={position} draggable eventHandlers={{ dragend: onMarkerDragEnd }} />
+            {travelMode ? (
+              <>
+                {fromPosition && <Marker position={fromPosition} />}
+                {toPosition && <Marker position={toPosition} />}
+                {fromPosition && toPosition && (
+                  <Polyline positions={[fromPosition, toPosition]} color="#1d4ed8" weight={4} opacity={0.85} dashArray="10 6" lineCap="round" lineJoin="round" />
+                )}
+              </>
+            ) : (
+              <Marker position={position} draggable eventHandlers={{ dragend: onMarkerDragEnd }} />
+            )}
           </MapContainer>
         ) : null}
       </div>
       {error ? <p className="text-xs text-red-600 font-medium">{error}</p> : null}
       {/* Place search — jump straight to a named location, just above the confirm button.
           Bottom margin only when the results dropdown is open, so there's no gap otherwise. */}
-      <div className={cn("relative", (placeSearching || placeError || (placeOpen && placeResults.length > 0)) && "sm:mb-10")}>
+      <div className={cn("relative", ((travelMode ? toSearching : placeSearching) || (travelMode ? toError : placeError) || ((travelMode ? toOpen : placeOpen) && (travelMode ? toResults : placeResults).length > 0)) && "sm:mb-10")}>
         <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+          {!(travelMode ? toQuery : placeQuery) && <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-black pointer-events-none" strokeWidth={2.5} />}
           <input
             type="text"
-            value={placeQuery}
-            onChange={(e) => setPlaceQuery(e.target.value)}
-            onFocus={() => { if (placeResults.length > 0) setPlaceOpen(true); }}
-            placeholder="Search for a place (e.g., MVP Colony, Visakhapatnam)…"
+            value={travelMode ? toQuery : placeQuery}
+            onChange={(e) => travelMode ? setToQuery(e.target.value) : setPlaceQuery(e.target.value)}
+            onFocus={() => { const open = travelMode ? toOpen : placeOpen; const res = travelMode ? toResults : placeResults; if (res.length > 0) (travelMode ? setToOpen : setPlaceOpen)(true); }}
+            placeholder={travelMode ? "To: search a place…" : "Search for a place (e.g., MVP Colony, Visakhapatnam)…"}
             autoComplete="off"
-            className="rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full pl-10 pr-9 text-base font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900"
+            style={{ paddingLeft: (travelMode ? toQuery : placeQuery) ? '1rem' : '5rem' }}
+            className={`rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full ${(travelMode ? toQuery : placeQuery) ? 'pl-4' : 'pl-20'} pr-14 text-base font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900`}
           />
-          {placeQuery && (
+          {(travelMode ? toQuery : placeQuery) && (
             <button
               type="button"
-              onClick={() => { setPlaceQuery(""); setPlaceResults([]); setPlaceOpen(false); setPlaceError(null); setPickedLabel(null); pickedLabelRef.current = null; }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-gray-100"
+              onClick={() => { if (travelMode) { setToQuery(''); setToResults([]); setToOpen(false); setToError(null); } else { setPlaceQuery(''); setPlaceResults([]); setPlaceOpen(false); setPlaceError(null); setPickedLabel(null); pickedLabelRef.current = null; } }}
+              className="absolute right-[1px] top-0 bottom-0 flex w-6 items-center justify-center rounded-r-lg border-y-[1.5px] border-r-[1.5px] border-l-0 border-black bg-black hover:bg-gray-800"
               aria-label="Clear place search"
             >
-              <X className="h-3.5 w-3.5 text-gray-500" />
+              <X className="h-4 w-4 text-white" />
             </button>
           )}
         </div>
-        {placeSearching && (
+        {(travelMode ? toSearching : placeSearching) && (
           <p className="absolute left-3 top-full mt-1 text-[11px] text-muted-foreground flex items-center gap-1.5 z-20">
             <Loader2 className="h-3 w-3 animate-spin" /> Searching places…
           </p>
         )}
-        {placeError && (
-          <p className="absolute left-3 top-full mt-1 text-[11px] text-red-600 font-medium z-20">{placeError}</p>
+        {(travelMode ? toError : placeError) && (
+          <p className="absolute left-3 top-full mt-1 text-[11px] text-red-600 font-medium z-20">{travelMode ? toError : placeError}</p>
         )}
-        {placeOpen && !placeSearching && placeResults.length > 0 && (
+        {(travelMode ? toOpen : placeOpen) && !(travelMode ? toSearching : placeSearching) && (travelMode ? toResults : placeResults).length > 0 && (
             <div className="scrollbar-none absolute z-20 left-0 right-0 bottom-full mb-1 sm:bottom-auto sm:top-full sm:mt-1 bg-white border-2 border-black rounded-none shadow-[0_6px_0_0_rgba(0,0,0,0.2)] max-h-44 sm:max-h-56 overflow-y-auto">
-              {placeResults.map((r, i) => (
+              {(travelMode ? toResults : placeResults).map((r, i) => (
                 <button
                   key={`${r.lat}-${r.lng}-${i}`}
                   type="button"
-                  onClick={() => handlePickPlace(r)}
+                  onClick={() => travelMode ? handlePickTo(r) : handlePickPlace(r)}
                   className="w-full flex items-start gap-2 px-3 py-2.5 text-left text-xs font-medium text-black hover:bg-blue-50 border-b border-slate-100 last:border-b-0"
                 >
                   <MapPin className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-red-500" />
@@ -729,7 +960,7 @@ export function MapLocationPicker({
         ) : (
           <div className="flex items-center justify-center space-x-2 relative z-10">
             <MapPin className="mr-1 h-5 w-5" />
-            <span className="text-white">Use this location</span>
+            <span className="text-white">{travelMode ? 'To' : 'Use this location'}</span>
           </div>
         )}
       </Button>
@@ -741,7 +972,7 @@ export function MapLocationPicker({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="bottom"
-          className="!z-[70] h-[86vh] max-h-[86vh] rounded-t-2xl border-t-2 border-black px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top,0px))] sm:p-5 flex flex-col gap-2 overflow-hidden [&>button:last-child]:!hidden"
+          className="!z-[70] h-[86vh] max-h-[86vh] rounded-t-2xl border-t-2 border-black px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top,0px))] sm:p-5 flex flex-col gap-2 overflow-visible [&>button:last-child]:!hidden"
         >
           {/* Grab handle — the sheet sits below the browser's own top bar now,
               so this reads as a sheet rather than a cut-off page. */}
@@ -751,14 +982,6 @@ export function MapLocationPicker({
                 Use my location button. This one lives in the title row instead. */}
             <div className="flex items-center justify-between gap-3">
               <SheetTitle className="min-w-0 truncate text-[19px] font-black leading-tight tracking-[-0.02em] text-black">{title}</SheetTitle>
-              <button
-                type="button"
-                onClick={() => onOpenChange(false)}
-                aria-label="Close"
-                className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-black transition-colors active:scale-95 active:bg-slate-200"
-              >
-                <X className="h-4 w-4 text-black" strokeWidth={3} />
-              </button>
             </div>
             <SheetDescription className="sr-only">
               Use my location or pick a point on the map, then confirm.
@@ -773,7 +996,7 @@ export function MapLocationPicker({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl w-[calc(100%-2rem)] sm:w-full border-2 border-black rounded-2xl p-4 sm:p-6 gap-3 [&>button:last-child]:!top-0 [&>button:last-child]:!right-2 [&>button:last-child]:!text-black [&>button:last-child>svg]:!opacity-100 [&>button:last-child>svg]:stroke-[3]">
+      <DialogContent className="max-w-2xl w-[calc(100%-2rem)] sm:w-full border-2 border-black rounded-2xl p-4 sm:p-6 gap-3 overflow-visible [&>button:last-child]:!hidden">
         <DialogHeader>
           <DialogTitle className="text-xl font-black tracking-[-0.02em] text-black">{title}</DialogTitle>
           <DialogDescription className="sr-only">
