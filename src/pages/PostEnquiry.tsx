@@ -722,6 +722,11 @@ const DEADLINE_STEP = 5;
   const isTravel =
     selectedCategories.includes('travel-tourism') ||
     (category || '').toLowerCase().includes('travel');
+  // Travel enquiries do not use the single `location` field: the From and To
+  // pins on the globe are the location. Fall back to them everywhere else
+  // (validation, progress, preview chip and saved enquiry data).
+  const travelRouteText = [fromLocation.trim(), toLocation.trim()].filter(Boolean).join(' to ');
+  const effectiveLocation = location.trim() || (isTravel ? travelRouteText : '');
   const isTutoring =
     selectedCategories.includes('tutoring-lessons') ||
     (category || '').toLowerCase().includes('tutoring');
@@ -1336,12 +1341,12 @@ const DEADLINE_STEP = 5;
       description.trim(),
       (selectedCategories.length > 0 || category.trim()),
       budget.trim() || budgetOpenToDiscussion,
-      location.trim(),
+      effectiveLocation,
       deadline !== null
     ];
     const completed = requiredFields.filter(field => field).length;
     const progress = (completed / requiredFields.length) * 100;
-    setFormProgress(progress);      }, [title, description, selectedCategories, category, budget, budgetOpenToDiscussion, location, deadline, jobDirection, jobSkills]);
+    setFormProgress(progress);      }, [title, description, selectedCategories, category, budget, budgetOpenToDiscussion, effectiveLocation, deadline, jobDirection, jobSkills]);
 
   // Listen for the moment Razorpay captures the payment money (fired from
   // the checkout handler before backend verification completes) so the post
@@ -1367,6 +1372,7 @@ const DEADLINE_STEP = 5;
         if (d.budget) setBudget(d.budget);
         if (d.budgetOpenToDiscussion) setBudgetOpenToDiscussion(true);
         if (d.location && !isDefaultPinAddress(d.location)) setLocation(d.location);
+        if (d.mapLocation) setMapLocation(d.mapLocation);
         if (d.deadline) setDeadline(new Date(d.deadline));
         if (d.travelDeparture) setTravelDeparture(new Date(d.travelDeparture));
         if (d.travelArrival) setTravelArrival(new Date(d.travelArrival));
@@ -1374,6 +1380,8 @@ const DEADLINE_STEP = 5;
         if (d.travelPreferenceOther) setTravelPreferenceOther(d.travelPreferenceOther);
         if (d.fromLocation) setFromLocation(d.fromLocation);
         if (d.toLocation) setToLocation(d.toLocation);
+        if (d.fromMapLocation) setFromMapLocation(d.fromMapLocation);
+        if (d.toMapLocation) setToMapLocation(d.toMapLocation);
         if (d.notes) setNotes(d.notes);
         if (d.vehicleDetails) setVehicleDetails((prev) => ({ ...prev, ...d.vehicleDetails }));
         if (d.mobileDetails) setMobileDetails({ brand: '', model: '', ram: '', memory: '', ...d.mobileDetails });
@@ -1444,6 +1452,13 @@ const DEADLINE_STEP = 5;
         }
         return true;
       case 3:
+        if (isTravel) {
+          if (!fromLocation.trim() || !toLocation.trim()) {
+            toast({ title: 'Add both locations', description: 'Tap the globe and pick both From and To.', variant: 'destructive' as any });
+            return false;
+          }
+          return true;
+        }
         if (!location.trim()) {
           toast({ title: 'Add a location', description: 'Where do you need this?', variant: 'destructive' as any });
           return false;
@@ -1796,7 +1811,7 @@ const DEADLINE_STEP = 5;
           categories: selectedCategories.length > 0 ? selectedCategories : ['other'],
           budget: budget ? parseFloat(budget.replace(/[^\d]/g, '')) : null,
           budgetOpenToDiscussion: !budget && budgetOpenToDiscussion,
-          location: location.trim(),
+          location: effectiveLocation,
           deadline: deadline,
           isUrgent: deadline ? (() => {
             const now = new Date();
@@ -2005,7 +2020,7 @@ const DEADLINE_STEP = 5;
           categories: selectedCategories.length > 0 ? selectedCategories : ['other'],
           budget: budget ? parseFloat(budget.replace(/[^\d]/g, '')) : null,
           budgetOpenToDiscussion: !budget && budgetOpenToDiscussion,
-          location: location.trim(),
+          location: effectiveLocation,
           deadline: deadline,
           isUrgent: deadline ? (() => {
             const now = new Date();
@@ -2217,7 +2232,7 @@ const DEADLINE_STEP = 5;
         categories: selectedCategories.length > 0 ? selectedCategories : ['other'],
         budget: budget ? parseFloat(budget.replace(/[^\d]/g, '')) : null,
         budgetOpenToDiscussion: !budget && budgetOpenToDiscussion,
-        location: location.trim(),
+        location: effectiveLocation,
         deadline: deadline,
         isUrgent: deadline ? (() => {
           const now = new Date();
@@ -2899,7 +2914,7 @@ const DEADLINE_STEP = 5;
     // Payment required for all enquiries (no free tier)
 
     // Validate required fields
-    if (!title.trim() || !description.trim() || (selectedCategories.length === 0 && !category) || (!isBloodEnquiry && !budget.trim() && !budgetOpenToDiscussion) || !location.trim()) {
+    if (!title.trim() || !description.trim() || (selectedCategories.length === 0 && !category) || (!isBloodEnquiry && !budget.trim() && !budgetOpenToDiscussion) || !effectiveLocation) {
       alert('Please fill in all required fields (title, description, categories, budget, location).');
       return;
     }
@@ -3047,7 +3062,7 @@ const DEADLINE_STEP = 5;
         categories: selectedCategories.length > 0 ? selectedCategories : ['other'], // All selected categories
         budget: budget ? parseFloat(budget.replace(/[^\d]/g, '')) : null,
         budgetOpenToDiscussion: !budget && budgetOpenToDiscussion,
-        location: location.trim(),
+        location: effectiveLocation,
         deadline: deadline,
         isUrgent: deadline ? (() => {
           const now = new Date();
@@ -5527,6 +5542,9 @@ const DEADLINE_STEP = 5;
                         onSelectFrom={isTravel ? (lat, lng, addr) => { setFromMapLocation(addr); setFromLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
                         onSelectTo={isTravel ? (lat, lng, addr) => { setToMapLocation(addr); setToLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
                         defaultLocation={mapLocation ? { lat: mapLocation.latitude, lng: mapLocation.longitude } : undefined}
+                        initialPlaceLabel={!isTravel ? location : null}
+                        initialFrom={isTravel ? { label: fromLocation, position: fromMapLocation ? [fromMapLocation.latitude, fromMapLocation.longitude] : null } : null}
+                        initialTo={isTravel ? { label: toLocation, position: toMapLocation ? [toMapLocation.latitude, toMapLocation.longitude] : null } : null}
                         onSelect={(lat, lng, addr) => {
                           setMapLocation(addr);
                           // Prefill the search box with the pin's city/address so both stay in sync
@@ -5907,7 +5925,7 @@ const DEADLINE_STEP = 5;
                             </span>
                           )}
                           {/* Tab 3 — Location */}
-                          <PreviewChip icon={MapPin}>{location || '—'}</PreviewChip>
+                          <PreviewChip icon={MapPin}>{isTravel ? (travelRouteText || '—') : (location || '—')}</PreviewChip>
                           {/* Tab 4 — Budget / Salary */}
                           {!isBloodEnquiry && (
                             <PreviewChip icon={IndianRupee} label={isJobEnquiry(selectedCategories, category) ? 'Salary' : 'Budget'} strokeWidth={3.2}>
@@ -5940,7 +5958,7 @@ const DEADLINE_STEP = 5;
                                 deadline: deadline?.toISOString(), notes,
                                 travelDeparture: travelDeparture?.toISOString(), travelArrival: travelArrival?.toISOString(),
                                 travelPreference, travelPreferenceOther,
-                                fromLocation, toLocation,
+                                fromLocation, toLocation, fromMapLocation, toMapLocation, mapLocation,
                                 referenceImageUrls, mobileNumber, selectedPlanId: selectedPlan?.id, jobDirection, jobSkills, jobDetails, accommodationType, subcategory, accommodationGender, accommodationPetFriendly, thriftGender, thriftType, thriftItem, thriftSize, sneakerBrand, sneakerAudience, sneakerSize, cleaningTypes
                               }));
                               navigate('/profile?returnTo=/post-enquiry');

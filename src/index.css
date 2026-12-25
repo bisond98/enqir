@@ -3531,3 +3531,13 @@ html.listing-sticky-scroll {
 html.listing-sticky-scroll body {
   overflow: visible !important;
 }
+
+/* Map popup: on touch screens the +/- zoom buttons are enlarged (44px) so a
+   finger can tap them easily. Leaflet adds .leaflet-touch on touch devices. */
+.leaflet-container.leaflet-touch .leaflet-bar a,
+.leaflet-container.leaflet-touch .leaflet-bar a:hover {
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  font-size: 22px !important;
+}

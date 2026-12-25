@@ -109,6 +109,12 @@ export type MapLocationPickerProps = {
   travelMode?: boolean;
   onSelectFrom?: (lat: number, lng: number, address: MapLocationAddress) => void;
   onSelectTo?: (lat: number, lng: number, address: MapLocationAddress) => void;
+  /** Already-chosen place text shown in the single search box when the picker opens again. */
+  initialPlaceLabel?: string | null;
+  /** Travel mode: already-chosen From place (label + optional pin position) shown on reopen. */
+  initialFrom?: { label: string; position?: [number, number] | null } | null;
+  /** Travel mode: already-chosen To place (label + optional pin position) shown on reopen. */
+  initialTo?: { label: string; position?: [number, number] | null } | null;
 };
 
 const DEFAULT_CENTER = { lat: 20.5937, lng: 78.9629 };
@@ -126,6 +132,118 @@ function geolocationErrorMessage(code: number, fallback: string): string {
   }
 }
 
+/** Search box for a place name. Long loaded location text can be scrolled
+ *  left/right by swiping inside the box on a touch screen, with the mouse
+ *  wheel, or with the caret keys while typing. No scrollbar is shown. */
+function PlaceSearchInput({
+  value,
+  onChange,
+  onFocus,
+  onActivate,
+  active = false,
+  onClear,
+  placeholder,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onFocus?: () => void;
+  /** Called when the box gains focus — marks it as the box a map tap fills. */
+  onActivate?: () => void;
+  /** Selected state: shown as a thicker border. */
+  active?: boolean;
+  onClear: () => void;
+  placeholder: string;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Touch swipe inside the box scrolls the loaded place text left/right.
+  // A vertical swipe is left alone so the sheet still scrolls normally.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    let startX = 0;
+    let startY = 0;
+    let startScroll = 0;
+    let axis: "none" | "x" | "y" = "none";
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      startScroll = el.scrollLeft;
+      axis = "none";
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      // Nothing to scroll: let the sheet take the swipe.
+      if (el.scrollWidth <= el.clientWidth + 1) { axis = "y"; return; }
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      if (axis === "none") {
+        if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+        axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      }
+      if (axis !== "x") return;
+      // Stop page scroll, caret moves and text selection during the swipe.
+      e.preventDefault();
+      el.scrollLeft = startScroll - dx;
+    };
+    const onTouchEnd = () => { axis = "none"; };
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, []);
+
+  // Mouse wheel / trackpad scrolls the loaded place text left-right.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta) return;
+      el.scrollLeft += delta;
+      e.preventDefault();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  return (
+    <div className="relative">
+      {!value && <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-black pointer-events-none" strokeWidth={2.5} />}
+      <input
+        ref={inputRef}
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={() => { onActivate?.(); onFocus?.(); }}
+        placeholder={placeholder}
+        autoComplete="off"
+        style={{ paddingLeft: value ? '1rem' : '5rem' }}
+        data-active={active || undefined}
+        className={`rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full ${value ? 'pl-4' : 'pl-20'} pr-14 text-base font-medium bg-white ${active ? 'border-[3px]' : 'border-[1.5px]'} border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900`}
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={onClear}
+          className="absolute right-[1px] top-0 bottom-0 flex w-6 items-center justify-center rounded-r-lg border-y-[1.5px] border-r-[1.5px] border-l-0 border-black bg-black hover:bg-gray-800"
+          aria-label="Clear place search"
+        >
+          <X className="h-4 w-4 text-white" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function MapLocationPicker({
   onSelect,
   defaultLocation,
@@ -136,8 +254,33 @@ export function MapLocationPicker({
   travelMode = false,
   onSelectFrom,
   onSelectTo,
+  initialPlaceLabel = null,
+  initialFrom = null,
+  initialTo = null,
 }: MapLocationPickerProps) {
   const isMobile = useIsMobile();
+  // Touch screens get bigger pins and a taller map so a finger can pick points easily.
+  const isTouchDevice =
+    typeof window !== "undefined" &&
+    (window.matchMedia?.("(pointer: coarse)").matches || "ontouchstart" in window);
+  const touchMarkerIcon = useMemo(
+    () =>
+      isTouchDevice
+        ? L.icon({
+            iconUrl: markerIcon,
+            iconRetinaUrl: markerIcon2x,
+            shadowUrl: markerShadow,
+            iconSize: [34, 56],
+            iconAnchor: [17, 56],
+            shadowSize: [54, 54],
+          })
+        : undefined,
+    [isTouchDevice]
+  );
+  // Only pass `icon` when a custom icon exists. Passing `icon={undefined}`
+  // overwrites Leaflet's default icon with undefined and crashes the map
+  // when a marker is added.
+  const touchIconProps = useMemo(() => (touchMarkerIcon ? { icon: touchMarkerIcon } : {}), [touchMarkerIcon]);
   const worldCenter = travelMode ? { lat: 0, lng: 0 } : DEFAULT_CENTER;
   const [position, setPosition] = useState<[number, number]>([
     defaultLocation?.lat ?? worldCenter.lat,
@@ -174,6 +317,10 @@ export function MapLocationPicker({
   const [toPosition, setToPosition] = useState<[number, number] | null>(null);
   const toPickedLabelRef = useRef<string | null>(null);
   const [boundsTarget, setBoundsTarget] = useState<[[number, number], [number, number]] | null>(null);
+  // Travel mode: which search box (From or To) is selected. A tap on the map
+  // then writes that place into the selected box.
+  const [activeTravelField, setActiveTravelField] = useState<'from' | 'to' | null>(null);
+  const mapTapSeqRef = useRef(0);
 
   // When both From and To pins exist, fit the map to show both.
   useEffect(() => {
@@ -197,6 +344,10 @@ export function MapLocationPicker({
   // Geolocation fixes glide the existing map here instead of remounting it.
   const [centerTarget, setCenterTarget] = useState<{ lat: number; lng: number; nonce: number } | null>(null);
   const searchSeqRef = useRef(0);
+  // Latest already-chosen places, read when the picker opens (refs keep the
+  // open effect from re-running on every parent render while the sheet is up).
+  const initialRef = useRef({ placeLabel: initialPlaceLabel ?? '', from: initialFrom, to: initialTo });
+  initialRef.current = { placeLabel: initialPlaceLabel ?? '', from: initialFrom, to: initialTo };
 
   // Reset place search whenever the picker opens/closes
   useEffect(() => {
@@ -208,10 +359,13 @@ export function MapLocationPicker({
       setPlaceOpen(false);
       setPickedLabel(null);
       pickedLabelRef.current = null;
-      setFromResults([]); setFromOpen(false); setFromError(null); setFromSearching(false);
-      setToResults([]); setToOpen(false); setToError(null); setToSearching(false);
+      fromPickedLabelRef.current = null;
+      toPickedLabelRef.current = null;
+      setFromQuery(''); setFromResults([]); setFromOpen(false); setFromError(null); setFromSearching(false); setFromPosition(null);
+      setToQuery(''); setToResults([]); setToOpen(false); setToError(null); setToSearching(false); setToPosition(null);
       setBoundsTarget(null);
       setFlyTarget(null);
+      setActiveTravelField(null);
     }
   }, [open]);
 
@@ -316,13 +470,25 @@ export function MapLocationPicker({
       const address = await reverseGeocodeToMapLocation(r.lat, r.lng);
       onSelectFrom?.(r.lat, r.lng, address);
     } catch {
-      // Ignore reverse-geocode failures; the pin is still shown.
+      // Reverse geocoding failed; keep the chosen place by reporting its label.
+      onSelectFrom?.(r.lat, r.lng, {
+        latitude: r.lat,
+        longitude: r.lng,
+        city: null,
+        state: null,
+        country: null,
+        formatted_address: r.label,
+      });
     }
   }, [onSelectFrom]);
 
   const handleUseMyLocationTravel = useCallback(() => {
     if (!navigator.geolocation) {
       setGeoError('Your browser does not support GPS location. Pick a point on the map instead.');
+      return;
+    }
+    if (window.isSecureContext === false) {
+      setGeoError('Location is blocked because this page is not on a secure connection. Open the app via https:// (or localhost during development), or pick a point on the map.');
       return;
     }
     setGeoLoading(true);
@@ -333,14 +499,27 @@ export function MapLocationPicker({
         const lng = pos.coords.longitude;
         setFromPosition([lat, lng]);
         setFlyTarget({ lat, lng, nonce: Date.now() });
+        const fallbackText = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        // Show a label immediately so the pin is visible even if reverse geocoding is slow or fails.
+        fromPickedLabelRef.current = fallbackText;
+        setFromQuery(fallbackText);
         try {
           const address = await reverseGeocodeToMapLocation(lat, lng);
           onSelectFrom?.(lat, lng, address);
-          const text = address.formatted_address || address.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+          const text = address.formatted_address || address.city || fallbackText;
           fromPickedLabelRef.current = text;
           setFromQuery(text);
         } catch {
-          // ignore
+          // Reverse geocoding failed; keep the coordinate label and emit a minimal address.
+          const address: MapLocationAddress = {
+            latitude: lat,
+            longitude: lng,
+            city: null,
+            state: null,
+            country: null,
+            formatted_address: fallbackText,
+          };
+          onSelectFrom?.(lat, lng, address);
         }
         setGeoLoading(false);
       },
@@ -362,7 +541,15 @@ export function MapLocationPicker({
       const address = await reverseGeocodeToMapLocation(r.lat, r.lng);
       onSelectTo?.(r.lat, r.lng, address);
     } catch {
-      // Ignore reverse-geocode failures; the pin is still shown.
+      // Reverse geocoding failed; keep the chosen place by reporting its label.
+      onSelectTo?.(r.lat, r.lng, {
+        latitude: r.lat,
+        longitude: r.lng,
+        city: null,
+        state: null,
+        country: null,
+        formatted_address: r.label,
+      });
     }
   }, [onSelectTo]);
 
@@ -381,6 +568,35 @@ export function MapLocationPicker({
       defaultLocation?.lng ?? (travelMode ? 0 : DEFAULT_CENTER.lng),
     ]);
     setMapInstanceKey(0);
+    // Reopening shows the places already chosen: the From/To inputs and pins
+    // (or the single search box) are filled again instead of blank.
+    const init = initialRef.current;
+    if (travelMode) {
+      const fLabel = init.from?.label?.trim() ?? '';
+      const tLabel = init.to?.label?.trim() ?? '';
+      setFromQuery(fLabel);
+      fromPickedLabelRef.current = fLabel || null;
+      setFromPosition(init.from?.position ?? null);
+      setFromResults([]); setFromOpen(false); setFromError(null); setFromSearching(false);
+      setToQuery(tLabel);
+      toPickedLabelRef.current = tLabel || null;
+      setToPosition(init.to?.position ?? null);
+      setToResults([]); setToOpen(false); setToError(null); setToSearching(false);
+      // One saved pin needs the map taken to it; with both pins the bounds
+      // effect frames the whole route.
+      const onlyPos = init.from?.position && !init.to?.position
+        ? init.from.position
+        : init.to?.position && !init.from?.position
+          ? init.to.position
+          : null;
+      if (onlyPos) setFlyTarget({ lat: onlyPos[0], lng: onlyPos[1], nonce: Date.now() });
+    } else {
+      const label = init.placeLabel.trim();
+      setPlaceQuery(label);
+      pickedLabelRef.current = label || null;
+      setPickedLabel(label || null);
+      setPlaceResults([]); setPlaceOpen(false); setPlaceError(null); setPlaceSearching(false);
+    }
   }, [open, defaultLocation?.lat, defaultLocation?.lng]);
 
   const mapKey = useMemo(
@@ -389,11 +605,60 @@ export function MapLocationPicker({
     [open]
   );
 
+  // Travel mode: write a tapped map point into the selected From/To box.
+  // The coordinates show at once, then the place name replaces them when the
+  // lookup finishes (or stays as coordinates if the lookup fails).
+  const fillTravelFieldFromMap = useCallback(async (lat: number, lng: number, field: 'from' | 'to') => {
+    const seq = ++mapTapSeqRef.current;
+    const coordsText = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    const pos: [number, number] = [lat, lng];
+    if (field === 'from') {
+      setFromPosition(pos);
+      fromPickedLabelRef.current = coordsText;
+      setFromQuery(coordsText);
+      setFromResults([]); setFromOpen(false); setFromError(null); setFromSearching(false);
+    } else {
+      setToPosition(pos);
+      toPickedLabelRef.current = coordsText;
+      setToQuery(coordsText);
+      setToResults([]); setToOpen(false); setToError(null); setToSearching(false);
+    }
+    try {
+      const address = await reverseGeocodeToMapLocation(lat, lng);
+      if (seq !== mapTapSeqRef.current) return; // a newer tap took over
+      const text = address.formatted_address || address.city || coordsText;
+      if (field === 'from') {
+        fromPickedLabelRef.current = text;
+        setFromQuery(text);
+        onSelectFrom?.(lat, lng, address);
+      } else {
+        toPickedLabelRef.current = text;
+        setToQuery(text);
+        onSelectTo?.(lat, lng, address);
+      }
+    } catch {
+      if (seq !== mapTapSeqRef.current) return;
+      const address: MapLocationAddress = {
+        latitude: lat,
+        longitude: lng,
+        city: null,
+        state: null,
+        country: null,
+        formatted_address: coordsText,
+      };
+      if (field === 'from') onSelectFrom?.(lat, lng, address);
+      else onSelectTo?.(lat, lng, address);
+    }
+  }, [onSelectFrom, onSelectTo]);
+
   const onMapClick = useCallback((lat: number, lng: number) => {
     cancelGeoAttempt(); // the user picked a point - stop the GPS attempt
     setPosition([lat, lng]);
     setError(null);
-  }, []);
+    if (travelMode && activeTravelField) {
+      void fillTravelFieldFromMap(lat, lng, activeTravelField);
+    }
+  }, [cancelGeoAttempt, travelMode, activeTravelField, fillTravelFieldFromMap]);
 
   const onMarkerDragEnd = useCallback((e: L.LeafletEvent) => {
     cancelGeoAttempt(); // the user moved the pin - stop the GPS attempt
@@ -766,30 +1031,16 @@ export function MapLocationPicker({
     <div className="flex flex-col space-y-2 sm:space-y-3 flex-1 min-h-0 sm:flex-none sm:block">
       {travelMode && (
         <div className="flex items-center gap-2">
-          <div className={cn("relative flex-1", (fromSearching || fromError || (fromOpen && fromResults.length > 0)) && "sm:mb-10")}>
-            <div className="relative">
-              {!fromQuery && <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-black pointer-events-none" strokeWidth={2.5} />}
-              <input
-                type="text"
-                value={fromQuery}
-                onChange={(e) => setFromQuery(e.target.value)}
-                onFocus={() => { if (fromResults.length > 0) setFromOpen(true); }}
-                placeholder="From: search a place…"
-                autoComplete="off"
-                style={{ paddingLeft: fromQuery ? '1rem' : '5rem', overflowX: 'auto' }}
-                className={`rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full ${fromQuery ? 'pl-4' : 'pl-20'} pr-14 text-base font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900`}
+          <div className={cn("relative min-w-0 flex-1", (fromSearching || fromError || (fromOpen && fromResults.length > 0)) && "sm:mb-10")}>
+            <PlaceSearchInput
+              value={fromQuery}
+              onChange={setFromQuery}
+              onFocus={() => { if (fromResults.length > 0) setFromOpen(true); }}
+              onActivate={() => { if (travelMode) setActiveTravelField('from'); }}
+              active={travelMode && activeTravelField === 'from'}
+              onClear={() => { setFromQuery(''); fromPickedLabelRef.current = null; setFromResults([]); setFromOpen(false); setFromError(null); }}
+              placeholder="From: search a place…"
             />
-              {fromQuery && (
-                <button
-                  type="button"
-                  onClick={() => { setFromQuery(''); setFromResults([]); setFromOpen(false); setFromError(null); }}
-                  className="absolute right-[1px] top-0 bottom-0 flex w-6 items-center justify-center rounded-r-lg border-y-[1.5px] border-r-[1.5px] border-l-0 border-black bg-black hover:bg-gray-800"
-                  aria-label="Clear place search"
-                >
-                  <X className="h-4 w-4 text-white" />
-                </button>
-              )}
-            </div>
             {fromSearching && (
               <p className="absolute left-3 top-full mt-1 text-[11px] text-muted-foreground flex items-center gap-1.5 z-20">
                 <Loader2 className="h-3 w-3 animate-spin" /> Searching places…
@@ -855,7 +1106,7 @@ export function MapLocationPicker({
       </p>      <div
         className={cn(
           "relative w-full overflow-hidden rounded-none bg-slate-100",
-          "flex-1 min-h-[120px] sm:min-h-0 sm:flex-none sm:h-[360px]"
+          "flex-1 min-h-[210px] sm:min-h-0 sm:flex-none sm:h-[360px]"
         )}
       >
         {open ? (            <MapContainer
@@ -866,6 +1117,7 @@ export function MapLocationPicker({
             style={{ touchAction: 'none' }}
             scrollWheelZoom
             preferCanvas
+            tapTolerance={25}
           >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -877,14 +1129,14 @@ export function MapLocationPicker({
             <MapCenterController centerTarget={centerTarget} onDone={() => setCenterTarget(null)} />
             {travelMode ? (
               <>
-                {fromPosition && fromQuery.trim() && <Marker position={fromPosition} />}
-                {toPosition && toQuery.trim() && <Marker position={toPosition} />}
+                {fromPosition && <Marker position={fromPosition} {...touchIconProps} />}
+                {toPosition && toQuery.trim() && <Marker position={toPosition} {...touchIconProps} />}
                                  {fromPosition && toPosition && toQuery.trim() && (
                    <Polyline positions={[fromPosition, toPosition]} color="#1d4ed8" weight={4} opacity={0.85} dashArray="10 6" lineCap="round" lineJoin="round" />
                 )}
               </>
             ) : (
-              <Marker position={position} draggable eventHandlers={{ dragend: onMarkerDragEnd }} />
+              <Marker position={position} {...touchIconProps} draggable eventHandlers={{ dragend: onMarkerDragEnd }} />
             )}
           </MapContainer>
         ) : null}
@@ -893,29 +1145,15 @@ export function MapLocationPicker({
       {/* Place search — jump straight to a named location, just above the confirm button.
           Bottom margin only when the results dropdown is open, so there's no gap otherwise. */}
       <div className={cn("relative", ((travelMode ? toSearching : placeSearching) || (travelMode ? toError : placeError) || ((travelMode ? toOpen : placeOpen) && (travelMode ? toResults : placeResults).length > 0)) && "sm:mb-10")}>
-        <div className="relative">
-          {!(travelMode ? toQuery : placeQuery) && <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-black pointer-events-none" strokeWidth={2.5} />}
-          <input
-            type="text"
-            value={travelMode ? toQuery : placeQuery}
-            onChange={(e) => travelMode ? setToQuery(e.target.value) : setPlaceQuery(e.target.value)}
-            onFocus={() => { const open = travelMode ? toOpen : placeOpen; const res = travelMode ? toResults : placeResults; if (res.length > 0) (travelMode ? setToOpen : setPlaceOpen)(true); }}
-            placeholder={travelMode ? "To: search a place…" : "Search for a place (e.g., MVP Colony, Visakhapatnam)…"}
-            autoComplete="off"
-                            style={{ paddingLeft: (travelMode ? toQuery : placeQuery) ? '1rem' : '5rem', overflowX: 'auto' }}
-            className={`rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full ${ (travelMode ? toQuery : placeQuery) ? 'pl-4' : 'pl-20'} pr-14 text-base font-medium bg-white border-[1.5px] border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900`}
-          />
-          {(travelMode ? toQuery : placeQuery) && (
-            <button
-              type="button"
-              onClick={() => { if (travelMode) { setToQuery(''); setToResults([]); setToOpen(false); setToError(null); } else { setPlaceQuery(''); setPlaceResults([]); setPlaceOpen(false); setPlaceError(null); setPickedLabel(null); pickedLabelRef.current = null; } }}
-              className="absolute right-[1px] top-0 bottom-0 flex w-6 items-center justify-center rounded-r-lg border-y-[1.5px] border-r-[1.5px] border-l-0 border-black bg-black hover:bg-gray-800"
-              aria-label="Clear place search"
-            >
-              <X className="h-4 w-4 text-white" />
-            </button>
-          )}
-        </div>
+        <PlaceSearchInput
+          value={travelMode ? toQuery : placeQuery}
+          onChange={(v) => (travelMode ? setToQuery(v) : setPlaceQuery(v))}
+          onFocus={() => { const isOpen = travelMode ? toOpen : placeOpen; const res = travelMode ? toResults : placeResults; if (res.length > 0) (travelMode ? setToOpen : setPlaceOpen)(true); }}
+          onActivate={() => { if (travelMode) setActiveTravelField('to'); }}
+          active={travelMode && activeTravelField === 'to'}
+          onClear={() => { if (travelMode) { setToQuery(''); toPickedLabelRef.current = null; setToResults([]); setToOpen(false); setToError(null); } else { setPlaceQuery(''); pickedLabelRef.current = null; setPickedLabel(null); setPlaceResults([]); setPlaceOpen(false); setPlaceError(null); } }}
+          placeholder={travelMode ? "To: search a place…" : "Search for a place (e.g., MVP Colony, Visakhapatnam)…"}
+        />
         {(travelMode ? toSearching : placeSearching) && (
           <p className="absolute left-3 top-full mt-1 text-[11px] text-muted-foreground flex items-center gap-1.5 z-20">
             <Loader2 className="h-3 w-3 animate-spin" /> Searching places…
@@ -975,6 +1213,7 @@ export function MapLocationPicker({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="bottom"
+          onOpenAutoFocus={(e) => e.preventDefault()}
           className="!z-[70] h-[86vh] max-h-[86vh] rounded-t-2xl border-t-2 border-black px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top,0px))] sm:p-5 flex flex-col gap-2 overflow-visible [&>button:last-child]:!hidden"
         >
           {/* Grab handle — the sheet sits below the browser's own top bar now,
@@ -999,7 +1238,7 @@ export function MapLocationPicker({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl w-[calc(100%-2rem)] sm:w-full border-2 border-black rounded-2xl p-4 sm:p-6 gap-3 overflow-visible [&>button:last-child]:!hidden">
+      <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="max-w-2xl w-[calc(100%-2rem)] sm:w-full border-2 border-black rounded-2xl p-4 sm:p-6 gap-3 overflow-visible [&>button:last-child]:!hidden">
         <DialogHeader>
           <DialogTitle className="text-xl font-black tracking-[-0.02em] text-black">{title}</DialogTitle>
           <DialogDescription className="sr-only">
