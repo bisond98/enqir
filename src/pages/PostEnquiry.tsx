@@ -37,7 +37,7 @@ import { toast } from "@/hooks/use-toast";
 import { realtimeAI } from "@/services/ai/realtimeAI";
 import VerificationStatus from "@/components/VerificationStatus";
 import TimeLimitSelector from "@/components/TimeLimitSelector";
-import { PAYMENT_PLANS, PaymentPlan } from "@/config/paymentPlans";
+import { PAYMENT_PLANS, PaymentPlan, getPostingFee } from "@/config/paymentPlans";
 import { PET_TYPES, PET_TRAINING_OPTIONS, petBreedsFor, OFFICE_SUPPLIES_SUBCATEGORIES } from "@/constants/petsCatalog";
 import { APP_CATEGORIES, filterCategoriesBySearch, BLOOD_GROUPS, ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, ACCOMMODATION_GENDER_OPTIONS, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, ARTIST_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, CAR_ACCESSORIES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, CONSULTATION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, HUMAN_RESOURCES_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, DIECAST_MODEL_TYPES, DIECAST_MODELS_SUBCATEGORY, MOTORCYCLE_ACCESSORIES_SUBCATEGORIES, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES, PHOTOGRAPHY_SUBCATEGORIES, REAL_ESTATE_SERVICES_SUBCATEGORIES, RENEWABLE_ENERGY_SUBCATEGORIES, SECURITY_SUBCATEGORIES, SOUVENIRS_SUBCATEGORIES, SPORTS_SUBCATEGORIES, TECHNOLOGY_SUBCATEGORIES, TOOLS_EQUIPMENT_SUBCATEGORIES, TRANSPORTATION_SUBCATEGORIES, TRAVEL_SUBCATEGORIES, TUTORING_SUBCATEGORIES, VINTAGE_SUBCATEGORIES, WASTE_MANAGEMENT_SUBCATEGORIES, WEDDING_SUBCATEGORIES, DIGITAL_IT_SUBCATEGORIES } from "@/constants/categories";
 import { THRIFT_GENDERS, THRIFT_TYPES, thriftItemsFor, thriftSizesFor } from "@/constants/thriftClothing";
@@ -952,7 +952,7 @@ const DEADLINE_STEP = 5;
   const [isEnquiryApproved, setIsEnquiryApproved] = useState(false);
   const [isPaymentSuccessful, setIsPaymentSuccessful] = useState(false);
   // Successful payment awaiting enquiry creation — enables one-click recovery if creation fails
-  const [successfulPayment, setSuccessfulPayment] = useState<{ transactionId: string; planId: string } | null>(null);
+  const [successfulPayment, setSuccessfulPayment] = useState<{ transactionId: string; planId: string; price?: number } | null>(null);
   // When true, the post button creates the enquiry WITHOUT charging again (payment already verified)
   const [recoverablePayment, setRecoverablePayment] = useState(false);
   
@@ -1674,13 +1674,14 @@ const DEADLINE_STEP = 5;
     
     setPaymentStep('processing');
     setPaymentLoading(true);
+    const feePlan = { ...selectedPlan, price: getPostingFee(budget) };
     
     try {
       // Process payment using payment service
       const paymentResult = await processPayment(
         'temp-enquiry-id', // Will be updated after enquiry is created
         user.uid,
-        selectedPlan,
+        feePlan,
         paymentDetails
       );
       
@@ -1724,7 +1725,7 @@ const DEADLINE_STEP = 5;
             status: "live",
             isPremium: selectedPlan.price > 0,
             selectedPlanId: selectedPlan.id,
-            selectedPlanPrice: selectedPlan.price,
+            selectedPlanPrice: feePlan.price,
             paymentStatus: "completed",
             createdAt: serverTimestamp(),
             userId: user?.uid,
@@ -1828,7 +1829,7 @@ const DEADLINE_STEP = 5;
           const paymentRecordId = await savePaymentRecord(
             enquiryId,
             user.uid,
-            selectedPlan,
+            feePlan,
             paymentResult.transactionId || ''
           );
           
@@ -1899,7 +1900,8 @@ const DEADLINE_STEP = 5;
     // Skip Razorpay entirely and create the enquiry now — no new charge.
     if (recoverablePayment && successfulPayment && !loading && !isSubmitted) {
       console.log('🔁 Recovery mode: creating paid enquiry without new payment...');
-      const plan = selectedPlan || PAYMENT_PLANS.find(p => p.id === successfulPayment.planId) || PAYMENT_PLANS.find(p => p.id === 'premium');
+      const basePlan = selectedPlan || PAYMENT_PLANS.find(p => p.id === successfulPayment.planId) || PAYMENT_PLANS.find(p => p.id === 'premium');
+      const plan = basePlan ? { ...basePlan, price: successfulPayment.price ?? getPostingFee(budget) } : undefined;
       if (!plan || !user) return;
       try {
         setLoading(true);
@@ -2053,9 +2055,10 @@ const DEADLINE_STEP = 5;
       return;
     }
     
+    const feePlan = { ...selectedPlan, price: getPostingFee(budget) };
     console.log('🚀 Starting direct payment process...', {
-      planId: selectedPlan.id,
-      planPrice: selectedPlan.price,
+      planId: feePlan.id,
+      planPrice: feePlan.price,
       userId: user.uid
     });
     
@@ -2069,7 +2072,7 @@ const DEADLINE_STEP = 5;
       const paymentPromise = processPayment(
         'temp-enquiry-id', // Will be updated after enquiry is created
         user.uid,
-        selectedPlan,
+        feePlan,
         {
           // Use user's info from Firebase auth - Razorpay will show its own card form
           name: displayNameForUser(user, savedFullName, savedUsername),
@@ -2097,7 +2100,7 @@ const DEADLINE_STEP = 5;
       
       // Remember the successful payment so the enquiry can be recovered
       // without charging again if creation fails
-      setSuccessfulPayment({ transactionId: paymentResult.transactionId || '', planId: selectedPlan.id });
+      setSuccessfulPayment({ transactionId: paymentResult.transactionId || '', planId: feePlan.id, price: feePlan.price });
       
       // Create enquiry immediately after successful payment
       // Prevent double submission
@@ -2129,7 +2132,7 @@ const DEADLINE_STEP = 5;
           status: "live",
           isPremium: selectedPlan.price > 0,
           selectedPlanId: selectedPlan.id,
-          selectedPlanPrice: selectedPlan.price,
+          selectedPlanPrice: feePlan.price,
           paymentStatus: "completed",
           createdAt: serverTimestamp(),
           userId: user?.uid,
@@ -2341,7 +2344,7 @@ const DEADLINE_STEP = 5;
         status: "pending", // Start as pending for admin verification
         isPremium: selectedPlan.price > 0,
         selectedPlanId: selectedPlan.id,
-        selectedPlanPrice: selectedPlan.price,
+        selectedPlanPrice: getPostingFee(budget),
         paymentStatus: "completed",
         createdAt: serverTimestamp(),
         userId: user?.uid,

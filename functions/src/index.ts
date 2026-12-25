@@ -171,8 +171,9 @@ export const createRazorpayOrder = functions.https.onRequest(async (req, res): P
     }
 
     // Server-side plan pricing (mirror of src/config/paymentPlans.ts).
-    const PLAN_PRICES_PAISE: Record<string, number> = { premium: 1000 };
-    if (!PLAN_PRICES_PAISE[planId] || amount !== PLAN_PRICES_PAISE[planId]) {
+    // Premium fee: ₹10 (1000 paise) up to ₹10,00,000, ₹20 (2000 paise) above.
+    const PLAN_PRICES_PAISE: Record<string, number[]> = { premium: [1000, 2000] };
+    if (!PLAN_PRICES_PAISE[planId] || !PLAN_PRICES_PAISE[planId].includes(amount)) {
       res.status(400).json({ error: "Invalid plan or amount" });
       return;
     }
@@ -514,8 +515,8 @@ export const verifyRazorpayPayment = functions.https.onRequest(async (req, res):
     const ENFORCE_PAYMENT_CHECKS = false;
 
     // Expected plan pricing (mirror of src/config/paymentPlans.ts)
-    const PLAN_PRICES_PASE: Record<string, number> = {
-      premium: 10 * 100, // ₹10 → 1000 paise
+    const PLAN_PRICES_PASE: Record<string, number[]> = {
+      premium: [10 * 100, 20 * 100], // ₹10 up to ₹10,00,000, ₹20 above
     };
 
     const authHeader = req.headers.authorization || "";
@@ -540,8 +541,8 @@ export const verifyRazorpayPayment = functions.https.onRequest(async (req, res):
     }
 
     const expectedPaise = PLAN_PRICES_PASE[planId];
-    if (expectedPaise && Number(amount) !== expectedPaise) {
-      warnings.push(`amount-mismatch: plan ${planId} should cost ${expectedPaise} paise but order was ${amount}`);
+    if (expectedPaise && !expectedPaise.includes(Number(amount))) {
+      warnings.push(`amount-mismatch: plan ${planId} should cost ${expectedPaise.join(" or ")} paise but order was ${amount}`);
     }
     if (!expectedPaise) {
       warnings.push(`unknown-plan: planId ${planId} has no server-side price`);

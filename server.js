@@ -157,8 +157,9 @@ app.post('/createRazorpayOrder', requireAuth, async (req, res) => {
       return res.status(403).json({ error: 'Authenticated user does not match userId' });
     }
 
-    const PLAN_PRICES_PAISE = { premium: 1000 };
-    if (!PLAN_PRICES_PAISE[planId] || amount !== PLAN_PRICES_PAISE[planId]) {
+    // Premium fee: ₹10 (1000 paise) up to ₹10,00,000, ₹20 (2000 paise) above.
+    const PLAN_PRICES_PAISE = { premium: [1000, 2000] };
+    if (!PLAN_PRICES_PAISE[planId] || !PLAN_PRICES_PAISE[planId].includes(amount)) {
       return res.status(400).json({ error: 'Invalid plan or amount' });
     }
     if (currency !== 'INR') {

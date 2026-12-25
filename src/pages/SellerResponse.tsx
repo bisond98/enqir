@@ -22,7 +22,7 @@ import { db } from "@/firebase";
 import { addDoc, collection, serverTimestamp, doc, getDoc, updateDoc, query, where, getDocs, onSnapshot, increment, writeBatch } from "firebase/firestore";
 import { uploadToCloudinaryUnsigned, uploadToCloudinaryAuto, uploadToCloudinaryPrivate } from "@/integrations/cloudinary";
 import { processPayment } from "@/services/paymentService";
-import { PAYMENT_PLANS } from "@/config/paymentPlans";
+import { PAYMENT_PLANS, getPostingFee } from "@/config/paymentPlans";
 import { realtimeAI } from "@/services/ai/realtimeAI";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -1068,13 +1068,15 @@ const SellerResponse = () => {
       // Don't block - just continue with submission
     }
 
-    // ALL offers require ₹10 Razorpay payment before submitting
-    const offerPlan = PAYMENT_PLANS.find(p => p.id === 'premium');
-    if (!offerPlan) {
+    // ALL offers require Razorpay payment before submitting.
+    // Same fee as the buyer paid: ₹10 up to ₹10,00,000, ₹20 above.
+    const offerPlanBase = PAYMENT_PLANS.find(p => p.id === 'premium');
+    if (!offerPlanBase) {
       toast({ title: 'Error', description: 'Payment plan not found.', variant: 'destructive' });
       submitLockRef.current = false;
       return;
     }
+    const offerPlan = { ...offerPlanBase, price: getPostingFee(enquiry?.budget) };
 
     setSubmitting(true);
 

@@ -9,6 +9,18 @@ export interface PaymentPlan {
   isPro?: boolean;
 }
 
+export const POSTING_FEE_LOW = 10;
+export const POSTING_FEE_HIGH = 20;
+export const POSTING_FEE_THRESHOLD = 1000000;
+
+/** Fee for posting or replying: ₹10 up to ₹10,00,000, ₹20 above. Open to discussion is ₹10. */
+export const getPostingFee = (amount?: number | string | null): number => {
+  const value = typeof amount === 'string'
+    ? Number(amount.replace(/[^0-9.]/g, ''))
+    : Number(amount);
+  return Number.isFinite(value) && value > POSTING_FEE_THRESHOLD ? POSTING_FEE_HIGH : POSTING_FEE_LOW;
+};
+
 export const PAYMENT_PLANS: PaymentPlan[] = [
   {
     id: 'premium',
@@ -20,6 +32,11 @@ export const PAYMENT_PLANS: PaymentPlan[] = [
     isPopular: true
   }
 ];
+
+export const getPostingPlan = (amount?: number | string | null): PaymentPlan | undefined => {
+  const base = PAYMENT_PLANS.find(plan => plan.id === 'premium');
+  return base ? { ...base, price: getPostingFee(amount) } : undefined;
+};
 
 export const getUpgradeOptions = (
   currentPlanId: string,

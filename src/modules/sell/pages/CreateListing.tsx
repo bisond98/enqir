@@ -46,7 +46,7 @@ import { LoadingAnimation } from '@/components/LoadingAnimation';
 import { processPayment } from '@/services/paymentService';
 import { displayNameForUser } from '@/lib/userDisplayName';
 import { isDefaultPinAddress } from '@/lib/reverseGeocode';
-import { PAYMENT_PLANS } from '@/config/paymentPlans';
+import { PAYMENT_PLANS, getPostingFee } from '@/config/paymentPlans';
 import TimeLimitSelector from '@/components/TimeLimitSelector';
 import {
   AlignLeft,
@@ -1090,19 +1090,27 @@ export default function CreateListing() {
 
     setPublishing(true);
 
-    // ALL listings require ₹10 Razorpay payment before publishing
-    const listingPlan = PAYMENT_PLANS.find(p => p.id === 'premium');
-    if (!listingPlan) {
+    // ALL listings require Razorpay payment before publishing.
+    // Fee: ₹10 up to ₹10,00,000, ₹20 above. Range listings use the higher price.
+    const listingFeeAmount =
+      priceOption === 'discussion'
+        ? 0
+        : priceType === 'range'
+          ? Math.max(Number(priceMin) || 0, Number(priceMax) || 0)
+          : Number(price.replace(/,/g, '')) || 0;
+    const listingPlanBase = PAYMENT_PLANS.find(p => p.id === 'premium');
+    if (!listingPlanBase) {
       toast({ title: 'Error', description: 'Payment plan not found.', variant: 'destructive' });
       setPublishing(false);
       return;
     }
+    const listingPlan = { ...listingPlanBase, price: getPostingFee(listingFeeAmount) };
 
     try {
       if (!paidPublishRef.current) {
-        console.log('💳 Opening Razorpay checkout - ₹10 payment required to publish listing');
+        console.log(`💳 Opening Razorpay checkout - ₹${listingPlan.price} payment required to publish listing`);
 
-        // Open Razorpay for ₹10 payment
+        // Open Razorpay for the listing fee
         const paymentResult = await processPayment(
           'temp-listing-id', // temporary — real listing not created yet
           user.uid,

@@ -21,7 +21,7 @@ import { doc, getDoc, updateDoc, arrayUnion, arrayRemove, collection, query, whe
 import { suggestEnquiriesForListing } from '../services/aiMatching';
 import { processPayment } from '@/services/paymentService';
 import { fetchPrivateContact } from '@/services/privateData';
-import { PAYMENT_PLANS } from '@/config/paymentPlans';
+import { PAYMENT_PLANS, getPostingFee } from '@/config/paymentPlans';
 import { uploadToCloudinaryAuto } from '@/integrations/cloudinary';
 import { getCarBrandLogoUrl, getBikeBrandLogoUrl } from '@/lib/carBrandLogos';
 import { getMobileBrandLogoUrl } from '@/lib/mobileBrandLogos';
@@ -39,6 +39,19 @@ function formatPrice(l: SellListing) {
   if ((l as any).priceType === 'discussion') return 'Open to discussion';
   if (l.priceType === 'range') return `₹${fmt(l.priceMin ?? 0)} – ₹${fmt(l.priceMax ?? 0)}`;
   return l.price ? `₹${fmt(l.price)}` : '₹—';
+}
+
+/** Same amount the seller used for the fee: fixed price, higher range price, or 0 for discussion. */
+function listingFeeAmount(l: SellListing) {
+  if ((l as any).priceType === 'discussion') return 0;
+  if (l.priceType === 'range') return Math.max(Number(l.priceMax ?? 0) || 0, Number(l.priceMin ?? 0) || 0);
+  return Number(l.price ?? 0) || 0;
+}
+
+/** Responder pays the same fee as the seller: ₹10 up to ₹10,00,000, ₹20 above. */
+function getListingPaymentPlan(l: SellListing) {
+  const base = PAYMENT_PLANS.find(p => p.id === 'premium');
+  return base ? { ...base, price: getPostingFee(listingFeeAmount(l)) } : undefined;
 }
 
 /** Manual gearbox glyph — H gate with 1/2/3/4, for Transmission. */
@@ -483,7 +496,7 @@ export default function ListingDetail() {
     // Not unlocked → open Razorpay ₹10 (same premium that unlocks Connect)
     setCallingPayment(true);
     try {
-      const plan = PAYMENT_PLANS.find(p => p.id === 'premium');
+      const plan = getListingPaymentPlan(listing);
       if (!plan) {
         toast({ title: 'Error', description: 'Payment plan not found.', variant: 'destructive' });
         setCallingPayment(false);
@@ -724,7 +737,7 @@ export default function ListingDetail() {
       console.log(alreadyPaid ? '✅ Chat already unlocked — skipping payment' : '💳 First message — opening Razorpay checkout');
 
       if (!alreadyPaid) {
-        const messagePlan = PAYMENT_PLANS.find(p => p.id === 'premium');
+        const messagePlan = getListingPaymentPlan(listing);
         if (!messagePlan) {
           toast({ title: 'Error', description: 'Payment plan not found.', variant: 'destructive' });
           setSending(false);
