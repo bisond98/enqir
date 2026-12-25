@@ -228,7 +228,7 @@ function PlaceSearchInput({
         autoComplete="off"
         style={{ paddingLeft: value ? '1rem' : '5rem' }}
         data-active={active || undefined}
-        className={`rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full ${value ? 'pl-4' : 'pl-20'} pr-14 text-base font-medium bg-white ${active ? 'border-[3px]' : 'border-[1.5px]'} border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900`}
+        className={`rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full ${value ? 'pl-4' : 'pl-20'} pr-14 text-base font-medium bg-white ${active ? 'border-[3px]' : 'border-[1.5px]'} border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus:outline-none focus-visible:outline-none focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 placeholder:text-black placeholder:opacity-100 placeholder:font-black placeholder:text-[11px] text-slate-900`}
       />
       {value && (
         <button
@@ -1039,7 +1039,7 @@ export function MapLocationPicker({
               onActivate={() => { if (travelMode) setActiveTravelField('from'); }}
               active={travelMode && activeTravelField === 'from'}
               onClear={() => { setFromQuery(''); fromPickedLabelRef.current = null; setFromResults([]); setFromOpen(false); setFromError(null); }}
-              placeholder="From: search a place…"
+              placeholder="From"
             />
             {fromSearching && (
               <p className="absolute left-3 top-full mt-1 text-[11px] text-muted-foreground flex items-center gap-1.5 z-20">
@@ -1152,7 +1152,7 @@ export function MapLocationPicker({
           onActivate={() => { if (travelMode) setActiveTravelField('to'); }}
           active={travelMode && activeTravelField === 'to'}
           onClear={() => { if (travelMode) { setToQuery(''); toPickedLabelRef.current = null; setToResults([]); setToOpen(false); setToError(null); } else { setPlaceQuery(''); pickedLabelRef.current = null; setPickedLabel(null); setPlaceResults([]); setPlaceOpen(false); setPlaceError(null); } }}
-          placeholder={travelMode ? "To: search a place…" : "Search for a place (e.g., MVP Colony, Visakhapatnam)…"}
+          placeholder={travelMode ? "To" : "Search for a place (e.g., MVP Colony, Visakhapatnam)…"}
         />
         {(travelMode ? toSearching : placeSearching) && (
           <p className="absolute left-3 top-full mt-1 text-[11px] text-muted-foreground flex items-center gap-1.5 z-20">

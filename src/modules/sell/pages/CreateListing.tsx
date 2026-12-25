@@ -391,6 +391,15 @@ export default function CreateListing() {
   // Precise map location (lat/lng + structured address) picked from the map picker
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [mapLocation, setMapLocation] = useState<MapLocationAddress | null>(null);
+  // Transportation listings pick a route (From → To) on the globe and map
+  // popup, the same way Travel enquiries do.
+  const [fromLocation, setFromLocation] = useState('');
+  const [toLocation, setToLocation] = useState('');
+  const [fromMapLocation, setFromMapLocation] = useState<MapLocationAddress | null>(null);
+  const [toMapLocation, setToMapLocation] = useState<MapLocationAddress | null>(null);
+  const isTransportation = category === 'transportation-logistics' || selectedCats.includes('transportation-logistics');
+  const routeLocationText = [fromLocation.trim(), toLocation.trim()].filter(Boolean).join(' to ');
+  const effectiveLocation = location.trim() || (isTransportation ? routeLocationText : '');
   const [condition, setCondition] = useState<ListingCondition>('used');
   // Categories where New/Used condition makes no sense (properties, stays,
   // services, perishables & live animals) — hides the selector and chips
@@ -670,6 +679,11 @@ export default function CreateListing() {
           committedCategoryRef.current = d.categories[0] ?? 'other';
         }
         if (d.location && !isDefaultPinAddress(d.location)) setLocation(d.location);
+        if (d.mapLocation) setMapLocation(d.mapLocation);
+        if (d.fromLocation) setFromLocation(d.fromLocation);
+        if (d.toLocation) setToLocation(d.toLocation);
+        if (d.fromMapLocation) setFromMapLocation(d.fromMapLocation);
+        if (d.toMapLocation) setToMapLocation(d.toMapLocation);
         if (d.condition) setCondition(d.condition);
         if (d.priceType) setPriceType(d.priceType);
       if (d.price) setPrice(d.price);
@@ -960,7 +974,14 @@ export default function CreateListing() {
         return true;
       case 3:
         // Location is required — sellers must say where the item is so
-        // nearby buyers can find it.
+        // nearby buyers can find it. Transportation takes a From/To route.
+        if (isTransportation) {
+          if (!fromLocation.trim() || !toLocation.trim()) {
+            toast({ title: 'Add both locations', description: 'Tap the globe and pick both From and To.', variant: 'destructive' });
+            return false;
+          }
+          return true;
+        }
         if (!location.trim()) {
           toast({ title: 'Add a location', description: 'Tell buyers where the item is located.', variant: 'destructive' });
           return false;
@@ -998,6 +1019,11 @@ export default function CreateListing() {
     setTitle('');
     setDescription('');
     setLocation('');
+    setMapLocation(null);
+    setFromLocation('');
+    setToLocation('');
+    setFromMapLocation(null);
+    setToMapLocation(null);
     setCondition('used');
     setPriceType('fixed');
     setPrice('');
@@ -1048,7 +1074,7 @@ export default function CreateListing() {
       toast({ title: 'Missing info', description: 'Add a title — or a brand and model — plus a description.', variant: 'destructive' });
       return;
     }
-    if (!location.trim()) {
+    if (!effectiveLocation) {
       toast({ title: 'Missing location', description: 'Location is required to publish your listing.', variant: 'destructive' });
       return;
     }
@@ -1120,13 +1146,24 @@ export default function CreateListing() {
       if (details['houseAreaNum']) estateSaved.houseArea = `${details['houseAreaNum']} ${details['houseAreaUnit'] ?? 'Sqft'}`;
       if (details['houseBhk']) estateSaved.houseBhk = details['houseBhk'];
 
+      // Transportation route places are kept with the listing details.
+      const routeSaved: Record<string, string> = {};
+      if (isTransportation && fromLocation.trim()) routeSaved.fromLocation = fromLocation.trim();
+      if (isTransportation && toLocation.trim()) routeSaved.toLocation = toLocation.trim();
+      const detailsBase = {
+        ...(category === 'sneakers' && !details['sneakerAudience'] ? { sneakerAudience: 'Adults' } : {}),
+        ...details,
+        ...estateSaved,
+        ...routeSaved,
+      };
+
       const listingInput = {
         mobileNumber: verifiedMobileValue,
         title: effectiveTitle,
         description: description.trim(),
         category,
         categories: selectedCats.length > 0 ? selectedCats : [category],
-        location,
+        location: effectiveLocation,
         latitude: mapLocation?.latitude ?? null,
         longitude: mapLocation?.longitude ?? null,
         mapAddress: mapLocation ?? null,
@@ -1139,9 +1176,7 @@ export default function CreateListing() {
         priceMax: rangeMax,
         tags: parsedTags,
         images,
-        details: Object.keys(estateSaved).length > 0
-          ? { ...(category === 'sneakers' && !details['sneakerAudience'] ? { sneakerAudience: 'Adults' } : {}), ...details, ...estateSaved }
-          : (Object.keys(details).length > 0 ? { ...(category === 'sneakers' && !details['sneakerAudience'] ? { sneakerAudience: 'Adults' } : {}), ...details } : null),
+        details: Object.keys(detailsBase).length > 0 ? detailsBase : null,
       };
 
       // Save the listing now (one retry on a transient failure). The success
@@ -1160,7 +1195,7 @@ export default function CreateListing() {
       toast({ title: 'Published', description: 'Your listing is live.' });
       // AI Match engine: how many buyers need this? Notify the seller (non-blocking)
       import('../services/matchEngine').then(({ matchesForListing, notifyMatch }) =>
-        matchesForListing({ id: newListingId, sellerId: user.uid, title: effectiveTitle, description: description.trim(), category, categories: selectedCats.length > 0 ? selectedCats : [category], location, condition, priceType: effectivePriceType, price: fixedPrice, priceMin: rangeMin, priceMax: rangeMax, tags: parsedTags, images, details: Object.keys(details).length > 0 ? details : null, status: 'live' })
+        matchesForListing({ id: newListingId, sellerId: user.uid, title: effectiveTitle, description: description.trim(), category, categories: selectedCats.length > 0 ? selectedCats : [category], location: effectiveLocation, condition, priceType: effectivePriceType, price: fixedPrice, priceMin: rangeMin, priceMax: rangeMax, tags: parsedTags, images, details: Object.keys(details).length > 0 ? details : null, status: 'live' })
           .then((matches) => {
             if (matches.length > 0) {
               notifyMatch({
@@ -2420,6 +2455,7 @@ export default function CreateListing() {
                                     </div>
                                   ) : f.type === 'text' || f.type === 'number' ? (
                                     <Input
+                                      id={category === 'car' && f.key === 'variant' ? 'listing-variant' : undefined}
                                       type="text"
                                       inputMode={f.type === 'number' ? 'numeric' : 'text'}
                                       maxLength={f.type === 'number' ? 4 : 40}
@@ -2620,19 +2656,32 @@ export default function CreateListing() {
                     className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(0,0,0,0)_0%,rgba(3,14,26,0.10)_50%,rgba(2,10,20,0.34)_82%,rgba(1,6,12,0.50)_100%)]"
                   />
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-                    <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
-                      {mapLocation
-                        ? ([mapLocation.city, mapLocation.state].filter(Boolean).join(', ') || mapLocation.formatted_address || `${mapLocation.latitude.toFixed(4)}, ${mapLocation.longitude.toFixed(4)}`)
-                        : 'click'}
-                    </p>
+                    {isTransportation ? (
+                      <div className="w-full px-1 flex flex-col items-center justify-center gap-2 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
+                        <span className="flex flex-col items-center gap-0.5"><span className="text-[9px] opacity-80">From</span><span className="flex items-center justify-center gap-1"><MapPin className="h-3 w-3" /> {fromLocation || 'click'}</span></span>
+                        <span className="flex flex-col items-center gap-0.5"><span className="text-[9px] opacity-80">To</span><span className="flex items-center justify-center gap-1"><MapPin className="h-3 w-3" /> {toLocation || 'click'}</span></span>
+                      </div>
+                    ) : (
+                      <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
+                        {mapLocation
+                          ? ([mapLocation.city, mapLocation.state].filter(Boolean).join(', ') || mapLocation.formatted_address || `${mapLocation.latitude.toFixed(4)}, ${mapLocation.longitude.toFixed(4)}`)
+                          : 'click'}
+                      </p>
+                    )}
                   </div>
                 </button>
 
                 <MapLocationPicker
                   open={mapPickerOpen}
                   onOpenChange={(o) => setMapPickerOpen(o)}
-                  title="Where is it?"
+                  title={isTransportation ? "" : "Where is it?"}
+                  travelMode={isTransportation}
+                  onSelectFrom={isTransportation ? (lat, lng, addr) => { setFromMapLocation(addr); setFromLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
+                  onSelectTo={isTransportation ? (lat, lng, addr) => { setToMapLocation(addr); setToLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
                   defaultLocation={mapLocation ? { lat: mapLocation.latitude, lng: mapLocation.longitude } : undefined}
+                  initialPlaceLabel={!isTransportation ? location : null}
+                  initialFrom={isTransportation ? { label: fromLocation, position: fromMapLocation ? [fromMapLocation.latitude, fromMapLocation.longitude] : null } : null}
+                  initialTo={isTransportation ? { label: toLocation, position: toMapLocation ? [toMapLocation.latitude, toMapLocation.longitude] : null } : null}
                   onSelect={(lat, lng, addr) => {
                     setMapLocation(addr);
                     // Prefill the search box with the pin's city/address so both stay in sync
@@ -3120,7 +3169,7 @@ export default function CreateListing() {
                           {!hideCondition && category !== 'jobs' && (
                             <SellPreviewChip icon={BadgeCheck} label="Condition">{condition}</SellPreviewChip>
                           )}
-                          {location && <SellPreviewChip icon={MapPin}>{location}</SellPreviewChip>}
+                          {effectiveLocation && <SellPreviewChip icon={MapPin}>{isTransportation ? routeLocationText : effectiveLocation}</SellPreviewChip>}
                           {[...titleFields, ...descFields, ...usedFields, ...priceFields].map((f) => {
                             const SpecIcon =
                               f.key === 'variant' ? Cog :
@@ -3168,7 +3217,8 @@ export default function CreateListing() {
                 type="button"
                 onClick={() => {
                   localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    title, description, category, categories: selectedCats, location, condition,
+                    title, description, category, categories: selectedCats, location, mapLocation,
+                    fromLocation, toLocation, fromMapLocation, toMapLocation, condition,
                     priceType, priceOption, price, priceMin, priceMax, tags, images, details, estateType,
                     deadline: isDeadlineCategory && deadline ? deadline.toISOString() : null
                   }));

@@ -722,11 +722,28 @@ const DEADLINE_STEP = 5;
   const isTravel =
     selectedCategories.includes('travel-tourism') ||
     (category || '').toLowerCase().includes('travel');
-  // Travel enquiries do not use the single `location` field: the From and To
-  // pins on the globe are the location. Fall back to them everywhere else
-  // (validation, progress, preview chip and saved enquiry data).
+  // Travel and Transportation enquiries do not use the single `location`
+  // field: the From and To pins on the globe are the location. Fall back to
+  // them everywhere else (validation, progress, preview chip, saved data).
+  const isRouteLocation = isTravel || isTransportation;
   const travelRouteText = [fromLocation.trim(), toLocation.trim()].filter(Boolean).join(' to ');
-  const effectiveLocation = location.trim() || (isTravel ? travelRouteText : '');
+  const effectiveLocation = location.trim() || (isRouteLocation ? travelRouteText : '');
+  // Travel swaps the last two content tabs: Location (From/To pins) comes
+  // before Description. Other categories keep Description, then Location.
+  const isLocationStep = step === (isTravel ? 2 : 3);
+  const isDescriptionStep = step === (isTravel ? 3 : 2);
+  const currentStepMeta: { label: string; description?: string } =
+    isTravel && step === 2
+      ? { label: STEPS[3].label, description: STEPS[3].description }
+      : isTravel && step === 3
+      ? { label: STEPS[2].label, description: STEPS[2].description }
+      : { label: STEPS[step].label, description: (STEPS[step] as { description?: string }).description };
+  // The Description box opens with an editable "Need " already typed at the top.
+  useEffect(() => {
+    if (isDescriptionStep) {
+      setDescription((prev) => (prev.trim() ? prev : 'Need '));
+    }
+  }, [isDescriptionStep]);
   const isTutoring =
     selectedCategories.includes('tutoring-lessons') ||
     (category || '').toLowerCase().includes('tutoring');
@@ -952,6 +969,10 @@ const DEADLINE_STEP = 5;
   const idVerificationCardRef = useRef<HTMLDivElement>(null);
   const inlineVerificationRef = useRef<HTMLDivElement>(null);
   const locationStepRef = useRef<HTMLDivElement>(null);
+  // Description tab: the container with the category dropdowns, and the
+  // "-value" point lines this form added to the description last time.
+  const descriptionStepRef = useRef<HTMLDivElement>(null);
+  const autoDescPointsRef = useRef<string[]>([]);
   const { toast } = useToast();
 
   const createEnquirySecurely = async (enquiryData: Record<string, unknown>): Promise<string> => {
@@ -994,7 +1015,7 @@ const DEADLINE_STEP = 5;
   // Empty box: nothing to correct, no-op (the AI never writes the description
   // for the buyer and never inserts enquiry details).
   const runDescriptionAI = () => {
-    if (!description.trim()) return;
+    if (!description.trim() || description.trim() === 'Need') return;
     setAiGenerating(true);
     // Brief delay so the tap feels responsive but the state change renders
     setTimeout(() => {
@@ -1430,6 +1451,80 @@ const DEADLINE_STEP = 5;
     }
   }, []);
 
+  // Description tab: every category dropdown pick becomes a "-value" point in
+  // the Description box. Changing a pick replaces its point, clearing removes
+  // it, and text the buyer typed is never touched. The blood group select has
+  // its own description wording, so it is left alone.
+  useEffect(() => {
+    if (!isDescriptionStep) return;
+    const root = descriptionStepRef.current;
+    if (!root) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sync = () => {
+      const points: string[] = [];
+      const seen = new Set<string>();
+      root.querySelectorAll<HTMLSelectElement>('select').forEach((sel) => {
+        if (sel.id === 'enquiry-blood-group') return;
+        // Only dropdowns the buyer actually picked from (not default values).
+        if (sel.dataset.descPoint !== '1') return;
+        const value = sel.value.trim();
+        if (!value || value === 'Other') return;
+        // Dropdown name: its placeholder option ("Brand", "Model", "Year" …),
+        // else its aria-label, so the point reads "• Brand- Tata". A dropdown
+        // whose placeholder is the generic "Select" (e.g. "Choose a type")
+        // has no name, so only the picked value is shown.
+        const placeholderName = (Array.from(sel.options).find((o) => o.value === '')?.text ?? '').trim();
+        const ariaName = (sel.getAttribute('aria-label') || '').trim();
+        // Generic pickers ("Select", and the car/vehicle "For sale or rent"
+        // pill) show only the picked value: "• To Buy" / "• To Rent".
+        const hasNoName = /^select(\s|$)/i.test(placeholderName) || (!placeholderName && ariaName === 'For sale or rent');
+        const name = hasNoName ? '' : (placeholderName || ariaName);
+        const label = (sel.options[sel.selectedIndex]?.text ?? '').trim();
+        if (!label) return;
+        // Solid round bullet before the dropdown name (replaces the old "-").
+        const point = name ? `• ${name}- ${label}` : `• ${label}`;
+        if (!seen.has(point)) {
+          seen.add(point);
+          points.push(point);
+        }
+      });
+      const prev = autoDescPointsRef.current;
+      if (prev.length === points.length && prev.every((p, i) => p === points[i])) return;
+      setDescription((old) => {
+        const lines = old.split('\n');
+        // Drop the points this helper added before (exact matches only).
+        for (const p of prev) {
+          const idx = lines.lastIndexOf(p);
+          if (idx !== -1) lines.splice(idx, 1);
+        }
+        while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+        const added: string[] = [];
+        for (const p of points) {
+          if (!lines.some((l) => l.trim() === p)) {
+            lines.push(p);
+            added.push(p);
+          }
+        }
+        autoDescPointsRef.current = added;
+        const next = lines.join('\n');
+        return withinDescLimit(next)
+          ? next
+          : next.split(/\s+/).slice(0, MAX_DESC_WORDS).join(' ').slice(0, MAX_DESC_CHARS);
+      });
+    };
+    const onChange = (e: Event) => {
+      if (e.target instanceof HTMLSelectElement) e.target.dataset.descPoint = '1';
+      // Wait for React to finish cascading updates (a new brand clears model, …).
+      clearTimeout(timer);
+      timer = setTimeout(sync, 0);
+    };
+    root.addEventListener('change', onChange);
+    return () => {
+      root.removeEventListener('change', onChange);
+      clearTimeout(timer);
+    };
+  }, [isDescriptionStep]);
+
   // Step validation
   const canAdvanceFromStep = (s: number): boolean => {
      switch (s) {
@@ -1446,13 +1541,16 @@ const DEADLINE_STEP = 5;
          }
          return true;
       case 2:
-        if (!description.trim()) {
-          toast({ title: 'Add a description', description: 'A few sentences help sellers decide.', variant: 'destructive' as any });
-          return false;
+      case 3: {
+        // Travel shows Location first (step 2), then Description (step 3).
+        if (s === (isTravel ? 3 : 2)) {
+          if (!description.trim()) {
+            toast({ title: 'Add a description', description: 'A few sentences help sellers decide.', variant: 'destructive' as any });
+            return false;
+          }
+          return true;
         }
-        return true;
-      case 3:
-        if (isTravel) {
+        if (isRouteLocation) {
           if (!fromLocation.trim() || !toLocation.trim()) {
             toast({ title: 'Add both locations', description: 'Tap the globe and pick both From and To.', variant: 'destructive' as any });
             return false;
@@ -1464,6 +1562,7 @@ const DEADLINE_STEP = 5;
           return false;
         }
         return true;
+      }
       case 4:
         if (!budget.trim() && !budgetOpenToDiscussion) {
           const jLabel = jobDirection === 'hiring' ? 'salary offered' : 'expected salary';
@@ -1868,10 +1967,10 @@ const DEADLINE_STEP = 5;
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
           ...(isTravel && travelPreference && { travelPreference }),
           ...(isTravel && travelPreference === 'Other' && travelPreferenceOther && { travelPreferenceOther }),
-          ...(isTravel && fromLocation && { fromLocation }),
-          ...(isTravel && toLocation && { toLocation }),
-          ...(isTravel && fromMapLocation && { fromMapAddress: fromMapLocation }),
-          ...(isTravel && toMapLocation && { toMapAddress: toMapLocation }),
+          ...(isRouteLocation && fromLocation && { fromLocation }),
+          ...(isRouteLocation && toLocation && { toLocation }),
+          ...(isRouteLocation && fromMapLocation && { fromMapAddress: fromMapLocation }),
+          ...(isRouteLocation && toMapLocation && { toMapAddress: toMapLocation }),
               ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
               ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
             ...(diecastType && { diecastType }),
@@ -2073,10 +2172,10 @@ const DEADLINE_STEP = 5;
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
           ...(isTravel && travelPreference && { travelPreference }),
           ...(isTravel && travelPreference === 'Other' && travelPreferenceOther && { travelPreferenceOther }),
-          ...(isTravel && fromLocation && { fromLocation }),
-          ...(isTravel && toLocation && { toLocation }),
-          ...(isTravel && fromMapLocation && { fromMapAddress: fromMapLocation }),
-          ...(isTravel && toMapLocation && { toMapAddress: toMapLocation }),
+          ...(isRouteLocation && fromLocation && { fromLocation }),
+          ...(isRouteLocation && toLocation && { toLocation }),
+          ...(isRouteLocation && fromMapLocation && { fromMapAddress: fromMapLocation }),
+          ...(isRouteLocation && toMapLocation && { toMapAddress: toMapLocation }),
               ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
               ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
           ...(diecastType && { diecastType }),
@@ -2301,10 +2400,10 @@ const DEADLINE_STEP = 5;
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
           ...(isTravel && travelPreference && { travelPreference }),
           ...(isTravel && travelPreference === 'Other' && travelPreferenceOther && { travelPreferenceOther }),
-          ...(isTravel && fromLocation && { fromLocation }),
-          ...(isTravel && toLocation && { toLocation }),
-          ...(isTravel && fromMapLocation && { fromMapAddress: fromMapLocation }),
-          ...(isTravel && toMapLocation && { toMapAddress: toMapLocation }),
+          ...(isRouteLocation && fromLocation && { fromLocation }),
+          ...(isRouteLocation && toLocation && { toLocation }),
+          ...(isRouteLocation && fromMapLocation && { fromMapAddress: fromMapLocation }),
+          ...(isRouteLocation && toMapLocation && { toMapAddress: toMapLocation }),
               ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
               ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
           ...(diecastType && { diecastType }),
@@ -2711,6 +2810,11 @@ const DEADLINE_STEP = 5;
     setBudgetOpenToDiscussion(false);
     setLocation('');
     setMapLocation(null);
+    setFromLocation('');
+    setToLocation('');
+    setFromMapLocation(null);
+    setToMapLocation(null);
+    autoDescPointsRef.current = [];
     setDeadline(null);
     setNotes('');
     setSubcategory('');
@@ -3113,10 +3217,10 @@ const DEADLINE_STEP = 5;
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
           ...(isTravel && travelPreference && { travelPreference }),
           ...(isTravel && travelPreference === 'Other' && travelPreferenceOther && { travelPreferenceOther }),
-          ...(isTravel && fromLocation && { fromLocation }),
-          ...(isTravel && toLocation && { toLocation }),
-          ...(isTravel && fromMapLocation && { fromMapAddress: fromMapLocation }),
-          ...(isTravel && toMapLocation && { toMapAddress: toMapLocation }),
+          ...(isRouteLocation && fromLocation && { fromLocation }),
+          ...(isRouteLocation && toLocation && { toLocation }),
+          ...(isRouteLocation && fromMapLocation && { fromMapAddress: fromMapLocation }),
+          ...(isRouteLocation && toMapLocation && { toMapAddress: toMapLocation }),
               ...(isCarAccessories && carAccessoryBrand && { brand: carAccessoryBrand }),
               ...(isMotorcycleAccessories && motorcycleAccessoryBrand && { brand: motorcycleAccessoryBrand }),
           ...(diecastType && { diecastType }),
@@ -3557,15 +3661,15 @@ const DEADLINE_STEP = 5;
                   <>Post Your <span className="text-[#2f7cf6]">Enquiry.</span></>
                 ) : (
                   <>
-                    {STEPS[step].label}
-                    {!/[?.!]$/.test(STEPS[step].label) && <span className="text-[#2f7cf6]">.</span>}
+                    {currentStepMeta.label}
+                    {!/[?.!]$/.test(currentStepMeta.label) && <span className="text-[#2f7cf6]">.</span>}
                   </>
                 )}
               </h1>
               <p className="mt-1.5 whitespace-nowrap text-[8.5px] sm:text-[11px] font-normal leading-4 tracking-[-0.01em] text-white/65">
                 {step === 0
                   ? "Tell us what you're looking for — and let verified sellers reach out to you."
-                  : (STEPS[step] as { description?: string }).description ?? ''}
+                  : currentStepMeta.description ?? ''}
               </p>
               {/* Step progress — the bar alone, under the reassurance line.
                   Absolutely placed so the heading and subtitle keep their exact
@@ -3885,8 +3989,8 @@ const DEADLINE_STEP = 5;
                   })()}
 
                   {/* Step 2: Description */}
-                  {step === 2 && (
-                    <div className="space-y-2 max-w-lg mx-auto w-full">
+                  {isDescriptionStep && (
+                    <div ref={descriptionStepRef} className="space-y-2 max-w-lg mx-auto w-full">
                       {/* Writing help above the field — the title tab's trust-row
                           rhythm (three solid icons, hairlines, label + note) plus
                           one worked example. Static markup, nothing to click. */}
@@ -4423,7 +4527,7 @@ const DEADLINE_STEP = 5;
                                 // anything the buyer typed there is left alone.
                                 const line = group ? `Needed ${group} blood type` : '';
                                 setDescription((prev) =>
-                                  !prev.trim() || /^Needed .+ blood type$/.test(prev.trim()) ? line : prev
+                                  !prev.trim() || prev.trim() === 'Need' || /^Needed .+ blood type$/.test(prev.trim()) ? line : prev
                                 );
                               }}
                               className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${bloodGroup
@@ -4736,6 +4840,7 @@ const DEADLINE_STEP = 5;
                                 </select>
                               ) : (
                                 <Input
+                                  id="enquiry-variant"
                                   type="text"
                                   maxLength={40}
                                   value={vehicleDetails.variant}
@@ -5476,7 +5581,7 @@ const DEADLINE_STEP = 5;
 
                   {/* Step 3: Location — map-pin only; the search bar above
                       "Where do you want it?" was removed per request */}
-                  {step === 3 && (
+                  {isLocationStep && (
                     <div ref={locationStepRef} className="max-w-xl mx-auto w-full space-y-2 pb-0">
                       {/* Quiet guidance card — same two-part rhythm as the
                           Description tab. Plain markup, nothing to click. */}
@@ -5519,11 +5624,25 @@ const DEADLINE_STEP = 5;
                           className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(0,0,0,0)_0%,rgba(3,14,26,0.10)_50%,rgba(2,10,20,0.34)_82%,rgba(1,6,12,0.50)_100%)]"
                         />
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-                          {isTravel ? (
-                            <div className="w-full px-1 flex flex-col items-center justify-center gap-2 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
-                              <span className="flex flex-col items-center gap-0.5"><span className="text-[9px] opacity-80">From</span><span className="flex items-center justify-center gap-1"><MapPin className="h-3 w-3" /> {fromLocation || 'click'}</span></span>
-                              <span className="flex flex-col items-center gap-0.5"><span className="text-[9px] opacity-80">To</span><span className="flex items-center justify-center gap-1"><MapPin className="h-3 w-3" /> {toLocation || 'click'}</span></span>
-                            </div>
+                          {isRouteLocation ? (
+                            fromLocation.trim() || toLocation.trim() ? (
+                              <div className="w-full px-5 flex flex-col items-center justify-center gap-3 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
+                                {fromLocation.trim() && (
+                                  <span className="flex w-full flex-col items-center gap-0.5">
+                                    <span className="text-[9px] uppercase tracking-[0.08em] opacity-80">From</span>
+                                    <span className="flex w-full items-center justify-center gap-1"><MapPin className="h-3 w-3 flex-shrink-0" /><span className="truncate">{fromLocation}</span></span>
+                                  </span>
+                                )}
+                                {toLocation.trim() && (
+                                  <span className="flex w-full flex-col items-center gap-0.5">
+                                    <span className="text-[9px] uppercase tracking-[0.08em] opacity-80">To</span>
+                                    <span className="flex w-full items-center justify-center gap-1"><MapPin className="h-3 w-3 flex-shrink-0" /><span className="truncate">{toLocation}</span></span>
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">click</p>
+                            )
                           ) : (
                             <p className="w-full px-1 font-chip text-[11px] sm:text-xs font-bold leading-tight text-white tracking-tight text-center">
                               {mapLocation
@@ -5537,14 +5656,14 @@ const DEADLINE_STEP = 5;
                       <MapLocationPicker
                         open={mapPickerOpen}
                         onOpenChange={(o) => setMapPickerOpen(o)}
-                        title={isTravel ? "" : "Where do you want it?"}
-                        travelMode={isTravel}
-                        onSelectFrom={isTravel ? (lat, lng, addr) => { setFromMapLocation(addr); setFromLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
-                        onSelectTo={isTravel ? (lat, lng, addr) => { setToMapLocation(addr); setToLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
+                        title={isRouteLocation ? "" : "Where do you want it?"}
+                        travelMode={isRouteLocation}
+                        onSelectFrom={isRouteLocation ? (lat, lng, addr) => { setFromMapLocation(addr); setFromLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
+                        onSelectTo={isRouteLocation ? (lat, lng, addr) => { setToMapLocation(addr); setToLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
                         defaultLocation={mapLocation ? { lat: mapLocation.latitude, lng: mapLocation.longitude } : undefined}
-                        initialPlaceLabel={!isTravel ? location : null}
-                        initialFrom={isTravel ? { label: fromLocation, position: fromMapLocation ? [fromMapLocation.latitude, fromMapLocation.longitude] : null } : null}
-                        initialTo={isTravel ? { label: toLocation, position: toMapLocation ? [toMapLocation.latitude, toMapLocation.longitude] : null } : null}
+                        initialPlaceLabel={!isRouteLocation ? location : null}
+                        initialFrom={isRouteLocation ? { label: fromLocation, position: fromMapLocation ? [fromMapLocation.latitude, fromMapLocation.longitude] : null } : null}
+                        initialTo={isRouteLocation ? { label: toLocation, position: toMapLocation ? [toMapLocation.latitude, toMapLocation.longitude] : null } : null}
                         onSelect={(lat, lng, addr) => {
                           setMapLocation(addr);
                           // Prefill the search box with the pin's city/address so both stay in sync
@@ -5925,7 +6044,7 @@ const DEADLINE_STEP = 5;
                             </span>
                           )}
                           {/* Tab 3 — Location */}
-                          <PreviewChip icon={MapPin}>{isTravel ? (travelRouteText || '—') : (location || '—')}</PreviewChip>
+                          <PreviewChip icon={MapPin}>{isRouteLocation ? (travelRouteText || '—') : (location || '—')}</PreviewChip>
                           {/* Tab 4 — Budget / Salary */}
                           {!isBloodEnquiry && (
                             <PreviewChip icon={IndianRupee} label={isJobEnquiry(selectedCategories, category) ? 'Salary' : 'Budget'} strokeWidth={3.2}>
@@ -6158,7 +6277,7 @@ const DEADLINE_STEP = 5;
           {/* Title and Description tabs — three reassurances and the three-step
               picture of what happens after posting, sitting under the card and
               above the phone doodle. Decorative: no state, no handlers. */}
-          {!isSubmitted && (step === 0 || step === 2) && (
+          {!isSubmitted && (step === 0 || isDescriptionStep) && (
             <div className="px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7">
               <div className="mx-auto max-w-3xl">
                 <div className="mx-auto grid max-w-xl grid-cols-3 items-center gap-x-1">
@@ -6321,6 +6440,7 @@ const DEADLINE_STEP = 5;
                       // Reset form
                       setTitle("");
                       setDescription("");
+                      autoDescPointsRef.current = [];
                       setCategory("");
                       setBudget("");
                       setLocation("");
@@ -6429,7 +6549,7 @@ const DEADLINE_STEP = 5;
         {/* Location tab: three reassurances and a small distance strip, sitting
             under the card and above the phone doodle. Decorative only — the pin
             and its map picker are untouched. */}
-        {!isSubmitted && step === 3 && (
+        {!isSubmitted && isLocationStep && (
           <div className="px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7">
             <div className="mx-auto max-w-3xl">
               <div className="mx-auto grid max-w-xl grid-cols-3 items-center gap-x-1">
@@ -6587,7 +6707,7 @@ const DEADLINE_STEP = 5;
             space that used to run empty down to the footer. The Budget and
             Deadline tabs carry their own strips instead, so it is skipped there. */}
         {step !== 4 && step !== 5 && (
-          <div className={`sm:hidden px-4 text-gray-900 ${step === 3 ? 'pt-6' : 'pt-4'}`}>
+          <div className={`sm:hidden px-4 text-gray-900 ${isLocationStep ? 'pt-6' : 'pt-4'}`}>
             <DealFlowSketch className="w-full h-auto" />
           </div>
         )}

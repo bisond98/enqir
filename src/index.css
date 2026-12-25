@@ -3541,3 +3541,10 @@ html.listing-sticky-scroll body {
   line-height: 44px !important;
   font-size: 22px !important;
 }
+
+/* Car category: the typed Variant box keeps a black bottom edge like its top
+   and sides (the shared open-bottom outline rule hides it otherwise). */
+.enq-form #enquiry-variant,
+.sell-form-card #listing-variant {
+  border-bottom: 2px solid #000 !important;
+}
