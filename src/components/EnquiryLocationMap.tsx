@@ -9,20 +9,24 @@ type EnquiryLocationMapProps = {
   interactive?: boolean;
   zoom?: number;
   className?: string;
+  /** Use a smaller pin for small map thumbnails. */
+  smallPin?: boolean;
 };
 
 // Red teardrop pin with a white core, drawn as a divIcon so the map preview
 // matches the enquiry page instead of Leaflet's default blue marker image.
-const pinIcon = L.divIcon({
+const makePinIcon = (width: number, height: number) => L.divIcon({
   className: "enqir-map-pin",
   html:
     '<svg width="34" height="44" viewBox="0 0 34 44" fill="none" xmlns="http://www.w3.org/2000/svg">' +
     '<path d="M17 42.5s14.5-14.1 14.5-24.6A14.5 14.5 0 1 0 2.5 17.9C2.5 28.4 17 42.5 17 42.5Z" fill="#E11D2E" stroke="#ffffff" stroke-width="3"/>' +
     '<circle cx="17" cy="17.6" r="5.3" fill="#ffffff"/>' +
     "</svg>",
-  iconSize: [34, 44],
-  iconAnchor: [17, 42],
+  iconSize: [width, height],
+  iconAnchor: [width / 2, height - 2],
 });
+const pinIcon = makePinIcon(34, 44);
+const smallPinIcon = makePinIcon(20, 26);
 
 /**
  * Read-only map pinned to the coordinates the poster picked for an enquiry.
@@ -35,6 +39,7 @@ export default function EnquiryLocationMap({
   interactive = false,
   zoom = 16,
   className,
+  smallPin = false,
 }: EnquiryLocationMapProps) {
   const position: [number, number] = [lat, lng];
 
@@ -66,7 +71,7 @@ export default function EnquiryLocationMap({
           url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
           maxZoom={20}
         />
-        <Marker position={position} icon={pinIcon} />
+        <Marker position={position} icon={smallPin ? smallPinIcon : pinIcon} />
       </MapContainer>
     </div>
   );

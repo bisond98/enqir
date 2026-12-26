@@ -122,7 +122,7 @@ interface Enquiry {
   idBackImage?: string;
   isProfileVerified?: boolean;
   userVerified?: boolean;
-  details?: { brand?: string; year?: string; variant?: string; transmission?: string; fuelType?: string; mobileBrand?: string; mobileModel?: string; ram?: string; memory?: string; jobDirection?: string; skills?: string; experience?: string; jobType?: string; workMode?: string; education?: string; stream?: string; listingType?: string; landArea?: string; builtUpArea?: string; houseArea?: string; houseBhk?: string; subcategory?: string; diecastType?: string; petBreed?: string; petTraining?: string; bloodGroup?: string; laptopBrand?: string; laptopModel?: string; laptopProcessor?: string; laptopStorage?: string; cameraBrand?: string; cameraModel?: string; audioBrand?: string; audioModel?: string; sneakerBrand?: string; sneakerAudience?: string; sneakerModel?: string; sneakerSize?: string; fromLocation?: string; toLocation?: string; fromMapAddress?: { state?: string | null; country?: string | null; formatted_address?: string | null } | null; toMapAddress?: { state?: string | null; country?: string | null; formatted_address?: string | null } | null } | null;
+  details?: { brand?: string; year?: string; variant?: string; transmission?: string; fuelType?: string; mobileBrand?: string; mobileModel?: string; ram?: string; memory?: string; jobDirection?: string; skills?: string; experience?: string; jobType?: string; workMode?: string; education?: string; stream?: string; listingType?: string; landArea?: string; builtUpArea?: string; houseArea?: string; houseBhk?: string; subcategory?: string; diecastType?: string; petBreed?: string; petTraining?: string; bloodGroup?: string; laptopBrand?: string; laptopModel?: string; laptopProcessor?: string; laptopStorage?: string; cameraBrand?: string; cameraModel?: string; audioBrand?: string; audioModel?: string; sneakerBrand?: string; sneakerAudience?: string; sneakerModel?: string; sneakerSize?: string; fromLocation?: string; toLocation?: string; fromMapAddress?: { latitude?: number | null; longitude?: number | null; city?: string | null; state?: string | null; country?: string | null; formatted_address?: string | null } | null; toMapAddress?: { latitude?: number | null; longitude?: number | null; city?: string | null; state?: string | null; country?: string | null; formatted_address?: string | null } | null } | null;
 }
 
 interface UserProfile {
@@ -784,7 +784,14 @@ const EnquiryDetail = () => {
   // Job-category enquiries label the amount "Salary" instead of "Budget" (detail page only)
   const isJobCatEnquiry = String(enquiry?.category || '').toLowerCase().includes('job')
     || (enquiry?.categories || []).some(c => String(c).toLowerCase().includes('job'));
-  const budgetLabel = isJobCatEnquiry ? 'Salary' : 'Budget';
+  // Travel / Transportation enquiries label the amount "User's budget".
+  const isTravelCatEnquiry = String(enquiry?.category || '').toLowerCase().includes('travel')
+    || String(enquiry?.category || '').toLowerCase().includes('transport')
+    || (enquiry?.categories || []).some(c => {
+      const id = String(c).toLowerCase();
+      return id.includes('travel') || id.includes('transport');
+    });
+  const budgetLabel = isJobCatEnquiry ? 'Salary' : isTravelCatEnquiry ? "User's budget" : 'Budget';
   // Goods categories where the person posting is really the buyer, so their CTA
   // reads "Connect Buyer". Jobs, services, property and everything else keep the
   // plain "Connect" label. Both the stored slug (tools-equipment) and the display
@@ -1076,6 +1083,16 @@ const EnquiryDetail = () => {
   const locationLine = enquiryAddressText || enquiry.location || '';
   // Travel / Transportation enquiries save the route as From and To locations.
   const routeEnds = travelRouteEnds(enquiry);
+  // Each route end keeps its own map point, so the From and To tiles can show their own map.
+  const routePoint = (addr?: { latitude?: number | null; longitude?: number | null } | null) => {
+    const lat = addr?.latitude;
+    const lng = addr?.longitude;
+    return typeof lat === 'number' && Number.isFinite(lat) && typeof lng === 'number' && Number.isFinite(lng)
+      ? { lat, lng }
+      : null;
+  };
+  const fromRoutePoint = routePoint(enquiry.details?.fromMapAddress);
+  const toRoutePoint = routePoint(enquiry.details?.toMapAddress);
   // Collapse runs of blank lines so long, pasted descriptions stay readable.
   const descriptionText = String(enquiry.description ?? '').replace(/\n{3,}/g, '\n\n').trim();
   const locationMapsUrl = routeEnds && routeEnds.from && routeEnds.to
@@ -1496,6 +1513,55 @@ const EnquiryDetail = () => {
                   </div>
 
                   {/* Location */}
+                  {routeEnds ? (
+                    <div className={plainLayout ? 'mx-3 mt-0 space-y-2' : 'mt-2.5 space-y-2'}>
+                      {[
+                        { key: 'from', label: 'From', value: routeEnds.from },
+                        { key: 'to', label: 'To', value: routeEnds.to },
+                      ].filter((end) => end.value).map((end) => {
+                        const endPoint = end.key === 'from' ? fromRoutePoint : toRoutePoint;
+                        return (
+                          <div
+                            key={end.key}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => setShowLocationPopup(true)}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
+                            title="Show full location"
+                            className={`${plainLayout ? 'flex cursor-pointer items-center gap-3 rounded-[16px] border border-black bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'flex cursor-pointer items-center gap-3 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                          >
+                            <span className={plainLayout ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_5px_12px_-5px_rgba(225,29,46,0.55)]' : discCls}>
+                              <MapPin className={`${plainLayout ? 'h-4 w-4 text-white' : `h-[18px] w-[18px] ${glyphCls}`}`} aria-hidden="true" strokeWidth={2.2} />
+                            </span>
+                            <div className="min-w-0 flex-1 text-left">
+                              <p className={plainLayout ? 'font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-black/50' : 'font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-white/55'}>{end.label}</p>
+                              <p className={plainLayout ? 'mt-1 min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased' : 'mt-1 min-w-0 break-words text-[13px] font-medium leading-[1.6] text-white'}>{end.value}</p>
+                            </div>
+                            {plainLayout && (
+                              <div className="relative isolate shrink-0 self-center">
+                                <div className="relative z-0 h-[64px] w-[68px] overflow-hidden rounded-[14px] bg-[#EDEFF3] ring-1 ring-black/[0.08]">
+                                  {endPoint ? (
+                                    <EnquiryLocationMap lat={endPoint.lat} lng={endPoint.lng} zoom={14} smallPin className="h-full w-full" />
+                                  ) : (
+                                    <div className="flex h-full w-full items-center justify-center">
+                                      <MapPin className="h-4 w-4 text-black/20" aria-hidden="true" />
+                                    </div>
+                                  )}
+                                </div>
+                                <span className="absolute bottom-1.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-full bg-white/95 px-1.5 py-[2px] text-[7px] font-semibold leading-none text-black shadow-[0_4px_10px_-2px_rgba(15,23,42,0.28)] ring-1 ring-black/[0.06] backdrop-blur-[2px]">
+                                  View Map
+                                  <ChevronRight className="h-[7px] w-[7px]" aria-hidden="true" strokeWidth={2.6} />
+                                </span>
+                              </div>
+                            )}
+                            {!plainLayout && (
+                              <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" aria-hidden="true" strokeWidth={2} />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
                   <div
                     role="button"
                     tabIndex={0}
@@ -1510,24 +1576,9 @@ const EnquiryDetail = () => {
                           <MapPin className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2.2} />
                         </span>
                         <div className="min-w-0 flex-1 text-left">
-                          {routeEnds ? (
-                            <div className="space-y-1">
-                              {routeEnds.from && (
-                                <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
-                                  <span className="font-bold">From</span> {routeEnds.from}
-                                </p>
-                              )}
-                              {routeEnds.to && (
-                                <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
-                                  <span className="font-bold">To</span> {routeEnds.to}
-                                </p>
-                              )}
-                            </div>
-                          ) : (
-                            <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
-                              <span className="font-bold">At</span> {locationLine}
-                            </p>
-                          )}
+                          <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
+                            <span className="font-bold">At</span> {locationLine}
+                          </p>
                         </div>
                         {locationLine && (
                           <div className="relative isolate shrink-0 self-center">
@@ -1557,24 +1608,14 @@ const EnquiryDetail = () => {
                             </span>
                           </div>
                           <div className="min-w-0 flex-1 pl-1 text-left">
-                            {routeEnds ? (
-                              <div className="mt-1 space-y-0.5">
-                                {routeEnds.from && (
-                                  <p className="break-words text-[13px] font-medium leading-[1.6] text-neutral-900"><span className="font-bold text-black">From</span> {routeEnds.from}</p>
-                                )}
-                                {routeEnds.to && (
-                                  <p className="break-words text-[13px] font-medium leading-[1.6] text-neutral-900"><span className="font-bold text-black">To</span> {routeEnds.to}</p>
-                                )}
-                              </div>
-                            ) : (
-                              <p className="mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900"><span className="font-bold text-black">At</span> {enquiry.location}</p>
-                            )}
+                            <p className="mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900"><span className="font-bold text-black">At</span> {enquiry.location}</p>
                           </div>
                           <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" aria-hidden="true" strokeWidth={2} />
                         </div>
                       </>
                     )}
                   </div>
+                  )}
 
                   {/* Posted + expiry — one bar, two halves split by a hairline */}
                   <div className={plainLayout ? "relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-[3px] border-white bg-[#B3121F] px-3 py-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
@@ -1911,13 +1952,21 @@ const EnquiryDetail = () => {
                 </div>
               )}
               {routeEnds ? (
-                <div className="mt-3 space-y-1.5">
-                  {routeEnds.from && (
-                    <p className="break-words font-read text-[14px] font-semibold leading-[1.55] text-black"><span className="text-black/50">From </span>{routeEnds.from}</p>
-                  )}
-                  {routeEnds.to && (
-                    <p className="break-words font-read text-[14px] font-semibold leading-[1.55] text-black"><span className="text-black/50">To </span>{routeEnds.to}</p>
-                  )}
+                <div className="mt-3 space-y-2">
+                  {[
+                    { key: 'from', label: 'From', value: routeEnds.from },
+                    { key: 'to', label: 'To', value: routeEnds.to },
+                  ].filter((end) => end.value).map((end) => (
+                    <div key={end.key} className="flex items-start gap-3 rounded-2xl border border-black/[0.07] bg-[#F7FAFC] px-3.5 py-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E]">
+                        <MapPin className="h-[16px] w-[16px] text-white" aria-hidden="true" strokeWidth={2.2} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-black/50">{end.label}</p>
+                        <p className="mt-1 break-words font-read text-[13.5px] font-semibold leading-[1.5] text-black">{end.value}</p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <p className="mt-3 break-words font-read text-[14px] font-semibold leading-[1.55] text-black">{locationLine}</p>

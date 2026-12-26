@@ -235,6 +235,8 @@ const SellerResponse = () => {
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
   // Job enquiries talk about salary, not budget/price
   const isJobEnquiry = !!enquiry && (enquiry.category === 'jobs' || enquiry.category === 'job' || enquiry.category.toLowerCase().includes('job'));
+  // Travel / Transportation enquiries label the budget as the user's budget
+  const isTravelEnquiry = !!enquiry && (enquiry.category?.toLowerCase().includes('travel') || enquiry.category?.toLowerCase().includes('transport'));
   // Hiring enquiries collect a resume from respondents; other jobs keep photo wording
   const isHiringEnquiry = isJobEnquiry && enquiry?.details?.jobDirection === 'hiring';
   const [loading, setLoading] = useState(true);
@@ -1861,7 +1863,7 @@ const SellerResponse = () => {
                     <Label className="text-xs sm:text-sm font-black text-black flex items-center">
                       <span className="mr-2 sm:mr-2.5 inline-flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-[#1557D6] font-jakarta text-[11px] sm:text-[12px] font-black leading-none text-white">₹</span>
                       <span className="text-black">
-                        {isJobEnquiry ? 'Salary Offered' : "Buyer's Budget"}
+                        {isJobEnquiry ? 'Salary Offered' : isTravelEnquiry ? "User's Budget" : "Buyer's Budget"}
                       </span>
                     </Label>
                     <div className="relative border-4 rounded-lg px-3 sm:px-4 py-3 sm:py-4 mb-3" style={{ backgroundColor: '#800020', borderColor: '#6b0019' }}>
@@ -1891,7 +1893,7 @@ const SellerResponse = () => {
                           }
                         }}
                         aria-pressed={budgetAccepted}
-                        aria-label="Accept buyer's budget"
+                        aria-label={isTravelEnquiry ? "Accept user's budget" : "Accept buyer's budget"}
                         className={`absolute right-2 top-1/2 -translate-y-1/2 flex items-center text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full transition-all duration-150 active:translate-y-[calc(-50%+1px)] ${
                           budgetAccepted
                             ? 'bg-emerald-500 shadow-[0_2px_0_0_rgba(0,0,0,0.25)]'

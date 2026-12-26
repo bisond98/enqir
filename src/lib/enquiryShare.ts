@@ -57,6 +57,13 @@ const isThriftEnquiry = (enquiry: ShareableEnquiry): boolean =>
     (c) => c === 'thrift' || (c || '').toLowerCase().includes('thrift')
   );
 
+/** Travel / Transportation enquiries label the budget as the user's budget. */
+const isTravelEnquiry = (enquiry: ShareableEnquiry): boolean =>
+  [enquiry.category, ...(enquiry.categories || [])].some((c) => {
+    const id = (c || '').toLowerCase();
+    return id.includes('travel') || id.includes('transport');
+  });
+
 /** Pet enquiries read more naturally with "price range" than "budget". */
 const isPetEnquiry = (enquiry: ShareableEnquiry): boolean =>
   [enquiry.category, ...(enquiry.categories || [])].some(
@@ -154,6 +161,7 @@ export const travelRouteShortLine = (enquiry: any): string | null => {
  *   Estate lease  → 💰 Lease terms: ₹X
  *   Estate buy    → 💰 Budget: ₹1,00,000
  *   Pets          → 💰 Price range: ₹X
+ *   Travel / Transport → 💰 User's budget: ₹X
  *   Everything else → 💰 Buyer's budget: ₹X
  */
 /**
@@ -165,6 +173,7 @@ export const travelRouteShortLine = (enquiry: any): string | null => {
  *   Estate buy    → Budget
  *   Pets          → Price range
  *   Accommodation → Rent
+ *   Travel / Transport → User's budget
  *   Everything else → Buyer's budget
  */
 const moneyLabel = (enquiry: ShareableEnquiry): string => {
@@ -179,6 +188,7 @@ const moneyLabel = (enquiry: ShareableEnquiry): string => {
   }
   if (isAccommodationEnquiry(enquiry)) return 'Rent budget';
   if (isPetEnquiry(enquiry)) return 'Price range';
+  if (isTravelEnquiry(enquiry)) return "User's budget";
   return "Buyer's budget";
 };
 
@@ -379,11 +389,12 @@ export const buildWantedCard = (enquiry: ShareableEnquiry): WantedData | null =>
     : formatBudget(enquiry.budget) || null;
   const needed = formatDeadline(enquiry.deadline);
   const year = d.year ? String(d.year) : null;
+  const budgetLabel = isTravelEnquiry(enquiry) ? "User's budget" : "Buyer's budget";
 
   // The right-hand column shows the budget, or the year when the budget takes
   // the blue tile instead.
   const figure = budget
-    ? { label: "Buyer's budget", value: budget }
+    ? { label: budgetLabel, value: budget }
     : year
       ? { label: 'Model year', value: year }
       : undefined;
@@ -391,7 +402,7 @@ export const buildWantedCard = (enquiry: ShareableEnquiry): WantedData | null =>
   const accent = needed
     ? { label: 'Needed', value: sentenceCase(needed), icon: 'clock' as const }
     : budget && year
-      ? { label: "Buyer's budget", value: budget }
+      ? { label: budgetLabel, value: budget }
       : undefined;
 
   const chips: NonNullable<WantedData['chips']> = [];
