@@ -1841,17 +1841,17 @@ function drawPoster(
 
   // ---- WANTED pill
   ctx.textAlign = 'center';
-  ctx.font = `800 20px ${FONT}`;
-  ctx.letterSpacing = '2.6px';
-  const pillW = ctx.measureText('WANTED').width + 92;
+  ctx.font = `800 40px ${FONT}`;
+  ctx.letterSpacing = '3px';
+  const pillW = ctx.measureText('WANTED').width + 72;
   ctx.letterSpacing = '0px';
-  roundRect(ctx, m, 176, pillW, 58, 29);
+  roundRect(ctx, m, 176, pillW, 96, 48);
   ctx.fillStyle = SC_RED;
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 20px ${FONT}`;
-  ctx.letterSpacing = '2.6px';
-  ctx.fillText('WANTED', m + pillW / 2, 214);
+  ctx.font = `800 40px ${FONT}`;
+  ctx.letterSpacing = '3px';
+  ctx.fillText('WANTED', m + pillW / 2, 238);
   ctx.letterSpacing = '0px';
 
   // ---- Headline
