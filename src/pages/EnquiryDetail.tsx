@@ -67,7 +67,7 @@ import EnquiryLocationMap from '@/components/EnquiryLocationMap';
 import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
-import { buildEnquiryShareText, buildWantedCard, buildRegionalEnquiryPoster, wantedPhoto } from '@/lib/enquiryShare';
+import { buildEnquiryShareText, buildWantedCard, buildRegionalEnquiryPoster, wantedPhoto, travelRouteEnds } from '@/lib/enquiryShare';
 import { searchPlaces } from '@/lib/reverseGeocode';
 
 interface Enquiry {
@@ -122,7 +122,7 @@ interface Enquiry {
   idBackImage?: string;
   isProfileVerified?: boolean;
   userVerified?: boolean;
-  details?: { brand?: string; year?: string; variant?: string; transmission?: string; fuelType?: string; mobileBrand?: string; mobileModel?: string; ram?: string; memory?: string; jobDirection?: string; skills?: string; experience?: string; jobType?: string; workMode?: string; education?: string; stream?: string; listingType?: string; landArea?: string; builtUpArea?: string; houseArea?: string; houseBhk?: string; subcategory?: string; diecastType?: string; petBreed?: string; petTraining?: string; bloodGroup?: string; laptopBrand?: string; laptopModel?: string; laptopProcessor?: string; laptopStorage?: string; cameraBrand?: string; cameraModel?: string; audioBrand?: string; audioModel?: string; sneakerBrand?: string; sneakerAudience?: string; sneakerModel?: string; sneakerSize?: string } | null;
+  details?: { brand?: string; year?: string; variant?: string; transmission?: string; fuelType?: string; mobileBrand?: string; mobileModel?: string; ram?: string; memory?: string; jobDirection?: string; skills?: string; experience?: string; jobType?: string; workMode?: string; education?: string; stream?: string; listingType?: string; landArea?: string; builtUpArea?: string; houseArea?: string; houseBhk?: string; subcategory?: string; diecastType?: string; petBreed?: string; petTraining?: string; bloodGroup?: string; laptopBrand?: string; laptopModel?: string; laptopProcessor?: string; laptopStorage?: string; cameraBrand?: string; cameraModel?: string; audioBrand?: string; audioModel?: string; sneakerBrand?: string; sneakerAudience?: string; sneakerModel?: string; sneakerSize?: string; fromLocation?: string; toLocation?: string; fromMapAddress?: { state?: string | null; country?: string | null; formatted_address?: string | null } | null; toMapAddress?: { state?: string | null; country?: string | null; formatted_address?: string | null } | null } | null;
 }
 
 interface UserProfile {
@@ -1074,11 +1074,15 @@ const EnquiryDetail = () => {
   const mapLat = hasMapPoint ? (mapLatValue as number) : 0;
   const mapLng = hasMapPoint ? (mapLngValue as number) : 0;
   const locationLine = enquiryAddressText || enquiry.location || '';
+  // Travel / Transportation enquiries save the route as From and To locations.
+  const routeEnds = travelRouteEnds(enquiry);
   // Collapse runs of blank lines so long, pasted descriptions stay readable.
   const descriptionText = String(enquiry.description ?? '').replace(/\n{3,}/g, '\n\n').trim();
-  const locationMapsUrl = hasMapPoint
-    ? `https://www.google.com/maps/search/?api=1&query=${mapLat},${mapLng}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enquiry.location || locationLine)}`;
+  const locationMapsUrl = routeEnds && routeEnds.from && routeEnds.to
+    ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(routeEnds.from)}&destination=${encodeURIComponent(routeEnds.to)}`
+    : hasMapPoint
+      ? `https://www.google.com/maps/search/?api=1&query=${mapLat},${mapLng}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enquiry.location || locationLine)}`;
 
   return (
     <Layout>
@@ -1506,14 +1510,22 @@ const EnquiryDetail = () => {
                           <MapPin className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2.2} />
                         </span>
                         <div className="min-w-0 flex-1 text-left">
-                          <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
-                            <span className="font-bold">At</span> {locationLine}
-                          </p>
-                          {(enquiry.fromLocation || enquiry.toLocation) && (
-                            <p className="mt-1 break-words text-[12px] font-medium leading-[1.5] text-neutral-700">
-                              {enquiry.fromLocation && <>From: {enquiry.fromLocation}</>}
-                              {enquiry.fromLocation && enquiry.toLocation && ' · '}
-                              {enquiry.toLocation && <>To: {enquiry.toLocation}</>}
+                          {routeEnds ? (
+                            <div className="space-y-1">
+                              {routeEnds.from && (
+                                <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
+                                  <span className="font-bold">From</span> {routeEnds.from}
+                                </p>
+                              )}
+                              {routeEnds.to && (
+                                <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
+                                  <span className="font-bold">To</span> {routeEnds.to}
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
+                              <span className="font-bold">At</span> {locationLine}
                             </p>
                           )}
                         </div>
@@ -1545,7 +1557,18 @@ const EnquiryDetail = () => {
                             </span>
                           </div>
                           <div className="min-w-0 flex-1 pl-1 text-left">
-                            <p className="mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900"><span className="font-bold text-black">At</span> {enquiry.location}</p>
+                            {routeEnds ? (
+                              <div className="mt-1 space-y-0.5">
+                                {routeEnds.from && (
+                                  <p className="break-words text-[13px] font-medium leading-[1.6] text-neutral-900"><span className="font-bold text-black">From</span> {routeEnds.from}</p>
+                                )}
+                                {routeEnds.to && (
+                                  <p className="break-words text-[13px] font-medium leading-[1.6] text-neutral-900"><span className="font-bold text-black">To</span> {routeEnds.to}</p>
+                                )}
+                              </div>
+                            ) : (
+                              <p className="mt-2 break-words text-[13px] font-medium leading-[1.6] text-neutral-900"><span className="font-bold text-black">At</span> {enquiry.location}</p>
+                            )}
                           </div>
                           <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" aria-hidden="true" strokeWidth={2} />
                         </div>
@@ -1887,7 +1910,18 @@ const EnquiryDetail = () => {
                   <EnquiryLocationMap lat={mapLat} lng={mapLng} zoom={16} interactive className="h-full w-full" />
                 </div>
               )}
-              <p className="mt-3 break-words font-read text-[14px] font-semibold leading-[1.55] text-black">{locationLine}</p>
+              {routeEnds ? (
+                <div className="mt-3 space-y-1.5">
+                  {routeEnds.from && (
+                    <p className="break-words font-read text-[14px] font-semibold leading-[1.55] text-black"><span className="text-black/50">From </span>{routeEnds.from}</p>
+                  )}
+                  {routeEnds.to && (
+                    <p className="break-words font-read text-[14px] font-semibold leading-[1.55] text-black"><span className="text-black/50">To </span>{routeEnds.to}</p>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-3 break-words font-read text-[14px] font-semibold leading-[1.55] text-black">{locationLine}</p>
+              )}
               <a
                 href={locationMapsUrl}
                 target="_blank"

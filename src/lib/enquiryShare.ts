@@ -89,6 +89,63 @@ const locationStateOnly = (location?: string): string | null => {
   return names.length ? names.slice(-2).join(', ') : null;
 };
 
+/** From and To text saved on a Travel / Transportation enquiry (else null). */
+export const travelRouteEnds = (enquiry: any): { from: string; to: string } | null => {
+  const d = enquiry?.details || {};
+  const from = String(d.fromLocation || enquiry?.fromLocation || '').trim();
+  const to = String(d.toLocation || enquiry?.toLocation || '').trim();
+  if (!from && !to) return null;
+  return { from, to };
+};
+
+/**
+ * Short name of one route end for status cards. In India → the state only.
+ * Outside India → the country name.
+ */
+const routeShortPlace = (
+  text: string,
+  mapAddress?: { state?: string | null; country?: string | null } | null
+): string | null => {
+  const state = String(mapAddress?.state || '').trim();
+  const country = String(mapAddress?.country || '').trim();
+  if (country) {
+    if (country.toLowerCase() !== 'india') return country;
+    if (state) return state;
+  }
+  const raw = (text || '').trim();
+  if (!raw) return null;
+  const stripPin = (s: string) => s.replace(/\s*\b\d{5,6}\b\s*$/, '').trim();
+  const parts = raw.split(',').map((s) => s.trim()).filter(Boolean);
+  const placeParts = parts.filter((p) => !/^\d{4,8}$/.test(p));
+  if (!placeParts.length) return null;
+  const last = placeParts[placeParts.length - 1];
+  if (last.toLowerCase() === 'india') {
+    // In India → the part before the country is the state.
+    for (let i = placeParts.length - 2; i >= 0; i -= 1) {
+      const name = stripPin(placeParts[i]);
+      if (name) return name;
+    }
+    return null;
+  }
+  // Outside India → the last part is the country.
+  return stripPin(last);
+};
+
+/**
+ * Short route line for status cards: states when both ends are in India,
+ * country name for any end outside India.
+ */
+export const travelRouteShortLine = (enquiry: any): string | null => {
+  const ends = travelRouteEnds(enquiry);
+  if (!ends) return null;
+  const d = enquiry?.details || {};
+  const from = routeShortPlace(ends.from, d.fromMapAddress);
+  const to = routeShortPlace(ends.to, d.toMapAddress);
+  if (!from && !to) return null;
+  if (from && to) return `From: ${from} → To: ${to}`;
+  return from ? `From: ${from}` : `To: ${to}`;
+};
+
 /**
  * Category-aware money line:
  *   Jobs hiring   → 💰 Salary: ₹50,000
@@ -268,7 +325,10 @@ export const buildEnquiryShareText = (enquiry: ShareableEnquiry, url: string): s
   const facts: string[] = [];
   const money = moneyLine(enquiry);
   if (money) facts.push(money);
-  if (enquiry.location) {
+  const routeLine = travelRouteShortLine(enquiry);
+  if (routeLine) {
+    facts.push(`📍 ${routeLine}`);
+  } else if (enquiry.location) {
     const state = locationStateOnly(enquiry.location);
     if (state) facts.push(`📍 ${state}`);
   }
@@ -313,7 +373,7 @@ export const buildWantedCard = (enquiry: ShareableEnquiry): WantedData | null =>
   const d: any = enquiry.details || {};
   if (!d.brand || !enquiry.title) return null;
 
-  const place = locationStateOnly(enquiry.location) || undefined;
+  const place = travelRouteShortLine(enquiry) || locationStateOnly(enquiry.location) || undefined;
   const budget = enquiry.budgetOpenToDiscussion
     ? 'Open to discussion'
     : formatBudget(enquiry.budget) || null;
@@ -476,7 +536,8 @@ const CTA_TRANSLATIONS: Record<string, Partial<Record<LangKey, string>>> = {
  * renders through the existing drawRegionalPoster.
  */
 export const buildRegionalEnquiryPoster = (enquiry: ShareableEnquiry): RegionalPosterData => {
-  const { lang, place } = resolveRegion(enquiry.location || '');
+  const { lang, place: regionPlace } = resolveRegion(enquiry.location || '');
+  const place = travelRouteShortLine(enquiry) || regionPlace;
   const details: any = enquiry.details || {};
 
   // Headline (Wanted / Hiring / Seeking work / Looking to thrift).

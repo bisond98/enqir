@@ -5907,7 +5907,7 @@ const DEADLINE_STEP = 5;
 
 
                       {/* Enquiry Preview */}
-                      <div className="-mx-2 -mt-1 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:-mx-6">
+                      <div className="-mx-2 -mt-1 overflow-hidden rounded-2xl border border-black bg-white sm:-mx-6">
                         <div className="flex items-center justify-between gap-3 bg-black px-4 py-2.5 sm:px-5">
                           <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-white">
                             Preview
