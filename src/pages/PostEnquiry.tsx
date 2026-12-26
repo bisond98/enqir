@@ -506,7 +506,7 @@ const DEADLINE_STEP = 5;
   // Real-estate capsule details (land/buildings/house/other) — number + unit per capsule
   const [estateDetails, setEstateDetails] = useState<{ landArea: string; landUnit: string; builtUpArea: string; builtUpUnit: string; houseArea: string; houseUnit: string; houseBhk: string }>({ landArea: '', landUnit: 'Cents', builtUpArea: '', builtUpUnit: 'Sqft', houseArea: '', houseUnit: 'Sqft', houseBhk: '' });
   // Which real-estate capsule is selected (only one big capsule shows at a time)
-  const [estateType, setEstateType] = useState<'land' | 'built' | 'house' | 'flat' | 'other' | ''>('');
+  const [estateType, setEstateType] = useState<'land' | 'built' | 'house' | 'flat' | 'villa' | 'other' | ''>('');
   // Real-estate deal type: Buy / Rent / Lease
   const [estateDealType, setEstateDealType] = useState<'' | 'Buy' | 'Rent' | 'Lease'>('Buy');
   // Accommodations: subtype + gender preference (shared-living subtypes only)
@@ -1535,10 +1535,7 @@ const DEADLINE_STEP = 5;
          }
          return true;
        case 1:
-         if (selectedCategories.length === 0) {
-           toast({ title: 'Select a category', description: 'Pick at least one category.', variant: 'destructive' as any });
-           return false;
-         }
+         // The category tab can be skipped — goNext picks "Other" automatically.
          return true;
       case 2:
       case 3: {
@@ -1586,7 +1583,12 @@ const DEADLINE_STEP = 5;
     // Moving forward out of the category tab with a different category drops
     // every answer from the other tabs; with the same category nothing changes.
     if (step === 1) {
-      const nextCategory = selectedCategories[0] ?? '';
+      let nextCategory = selectedCategories[0] ?? '';
+      if (!nextCategory) {
+        // Skipped the category tab: file the enquiry under "Other".
+        nextCategory = 'other';
+        setSelectedCategories(['other']);
+      }
       if (nextCategory !== committedCategoryRef.current) {
         // The first category a form is given never wipes anything —
         // there is nothing committed yet to compare against.
@@ -3690,7 +3692,7 @@ const DEADLINE_STEP = 5;
           </div>
           </div>
 
-                 <div className="relative z-10 max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 -mt-4 sm:-mt-6 pb-6 sm:pb-8 lg:pb-10">
+                 <div className={`relative z-10 max-w-7xl mx-auto ${step === 6 ? 'px-0 sm:px-6' : 'px-2 sm:px-6'} lg:px-8 -mt-4 sm:-mt-6 pb-6 sm:pb-8 lg:pb-10`}>
           {/* Success Message - Enhanced Professional Design */}
           {isSubmitted && (
             <Card className="border-2 border-green-200 shadow-lg mb-6 sm:mb-8 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-green-50 to-white overflow-hidden">
@@ -3756,7 +3758,7 @@ const DEADLINE_STEP = 5;
 
                               {/* pt keeps the inputs exactly where they were when the progress
                     bar sat above them; the bar itself now lives under the card. */}
-                <CardContent className={`relative pb-6 flex flex-col ${step === 0 ? 'pt-6 sm:pt-7' : 'pt-1 sm:pt-2'}`}>
+                <CardContent className={`relative ${isDescriptionStep && selectedCategories.includes('real-estate') ? 'pb-10' : 'pb-6'} flex flex-col ${step === 0 ? 'pt-6 sm:pt-7' : 'pt-1 sm:pt-2'}`}>
                 {/* The card is left clean: the old doodle watermark that sat
                     behind the form fields has been removed. */}
                 {/* Step icon retired by request. What is left is an invisible
@@ -5420,22 +5422,23 @@ const DEADLINE_STEP = 5;
                         const BUILT_UNITS = ['Sqft'];
                         const HOUSE_UNITS = ['Sqft'];
                         const BHK_OPTIONS = ['1 RK', '1 BHK', '2 BHK', '3 BHK', '4 BHK', '4+ BHK'];
-                        const TYPES: { key: 'land' | 'built' | 'house' | 'flat' | 'other'; label: string }[] = [
+                        const TYPES: { key: 'land' | 'built' | 'house' | 'flat' | 'villa' | 'other'; label: string }[] = [
                           { key: 'land', label: 'Land / Plot' },
                           { key: 'built', label: 'Buildings / Commercial' },
                           { key: 'house', label: 'House' },
                           { key: 'flat', label: 'Flat' },
+                          { key: 'villa', label: 'Villa' },
                           { key: 'other', label: 'Others' },
                         ];
                         const unit = estateDetails.landUnit;
                         const units = LAND_UNITS;
                         const areaVal = estateType === 'land' ? estateDetails.landArea : estateType === 'built' ? estateDetails.builtUpArea : estateDetails.houseArea;
-                        const setArea = (val: string) => setEstateDetails(v => ({ ...v, landArea: estateType === 'land' ? val : v.landArea, builtUpArea: estateType === 'built' ? val : v.builtUpArea, houseArea: estateType === 'house' || estateType === 'flat' ? val : v.houseArea }));
-                        const setUnit = (val: string) => setEstateDetails(v => ({ ...v, landUnit: estateType === 'land' ? val : v.landUnit, builtUpUnit: estateType === 'built' ? val : v.builtUpUnit, houseUnit: estateType === 'house' || estateType === 'flat' ? val : v.houseUnit }));
+                        const setArea = (val: string) => setEstateDetails(v => ({ ...v, landArea: estateType === 'land' ? val : v.landArea, builtUpArea: estateType === 'built' ? val : v.builtUpArea, houseArea: estateType === 'house' || estateType === 'flat' || estateType === 'villa' ? val : v.houseArea }));
+                        const setUnit = (val: string) => setEstateDetails(v => ({ ...v, landUnit: estateType === 'land' ? val : v.landUnit, builtUpUnit: estateType === 'built' ? val : v.builtUpUnit, houseUnit: estateType === 'house' || estateType === 'flat' || estateType === 'villa' ? val : v.houseUnit }));
                         return (
                           <div className="mb-6 space-y-2">
                             {/* Deal type dropdown — Buy / Rent / Lease; LOCKED once a property type is chosen (matches the sell form's dropdown). */}
-                            <div className="flex justify-center mb-6">
+                            <div className="flex justify-center mb-0">
                               <div className="relative w-full max-w-xs">
                                 <select
                                   value={estateDealType}
@@ -5468,7 +5471,7 @@ const DEADLINE_STEP = 5;
                                       // Clearing the dropdown resets the selected type's saved data (same as the old Clear button)
                                       if (estateType === 'land') setEstateDetails(v => ({ ...v, landArea: '' }));
                                       else if (estateType === 'built') setEstateDetails(v => ({ ...v, builtUpArea: '' }));
-                                      else if (estateType === 'house' || estateType === 'flat') setEstateDetails(v => ({ ...v, houseArea: '', houseBhk: '' }));
+                                      else if (estateType === 'house' || estateType === 'flat' || estateType === 'villa') setEstateDetails(v => ({ ...v, houseArea: '', houseBhk: '' }));
                                     }
                                     setEstateType(next);
                                   }}
@@ -5489,15 +5492,16 @@ const DEADLINE_STEP = 5;
                             </div>
                             {/* Two separate capsules — number input + unit dropdown (only for non-Other types) */}
                             {estateType && estateType !== 'other' && (
-                              <div className="flex items-stretch gap-2">
+                              <div className="flex items-center justify-center gap-2">
                                 <input
+                                  id="enquiry-area"
                                   type="text"
                                   inputMode="numeric"
                                   value={areaVal}
                                   onChange={(e) => setArea(e.target.value.replace(/[^0-9]/g, '').slice(0, 7))}
-                                  placeholder={(estateType === 'house' || estateType === 'flat') ? '1000 sqft' : estateType === 'built' ? '10000 sqft / 25 acres..' : '25 acres..'}
+                                  placeholder={(estateType === 'house' || estateType === 'flat' || estateType === 'villa') ? '1000 sqft' : estateType === 'built' ? '10000 sqft / 25 acres..' : '25 acres..'}
                                   style={{ outline: 'none' }}
-                                  className="flex-1 min-w-0 h-12 sm:h-14 rounded-full border-2 border-gray-400 bg-white text-center text-sm sm:text-base font-bold text-black outline-none focus:border-[3px] focus:border-gray-900 px-3 placeholder:text-[10px] placeholder:text-slate-400 placeholder:font-semibold shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)]"
+                                  className="w-28 sm:w-32 shrink-0 min-w-0 h-12 sm:h-14 rounded-full border-2 border-gray-400 bg-white text-center text-sm sm:text-base font-bold text-black outline-none focus:border-[3px] focus:border-gray-900 px-3 placeholder:text-[10px] placeholder:text-slate-400 placeholder:font-semibold"
                                 />
                                 {estateType === 'land' && (
                                   <div className="relative flex-shrink-0">
@@ -5512,7 +5516,7 @@ const DEADLINE_STEP = 5;
                                     <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-800 pointer-events-none" />
                                   </div>
                                 )}
-                                {(estateType === 'house' || estateType === 'flat') && (
+                                {(estateType === 'house' || estateType === 'flat' || estateType === 'villa') && (
                                   <div className="relative flex-shrink-0">
                                     <select
                                       value={estateDetails.houseBhk}
@@ -5534,7 +5538,7 @@ const DEADLINE_STEP = 5;
 
                       {selectedCategories.includes('real-estate') && estateType && (
                         <>
-                          <div className="relative">
+                          <div className="relative !mt-8">
                             <AiDescriptionBar onRun={runDescriptionAI} generating={aiGenerating} />
                             <Textarea
                               id="enquiry-desc"
@@ -6002,7 +6006,7 @@ const DEADLINE_STEP = 5;
                           )}
                           {selectedCategories.includes('real-estate') && estateType && (
                             <PreviewChip icon={Home} label="Property">
-                              {({ land: 'Land / Plot', built: 'Buildings / Commercial', house: 'House', flat: 'Flat', other: 'Others' } as Record<string, string>)[estateType] || estateType}
+                              {({ land: 'Land / Plot', built: 'Buildings / Commercial', house: 'House', flat: 'Flat', villa: 'Villa', other: 'Others' } as Record<string, string>)[estateType] || estateType}
                             </PreviewChip>
                           )}
                           {selectedCategories.includes('real-estate') && estateDetails.landArea.trim() && (
@@ -6012,7 +6016,7 @@ const DEADLINE_STEP = 5;
                             <PreviewChip icon={Home} label="Buildings / Commercial">{estateDetails.builtUpArea.trim() + ' ' + estateDetails.builtUpUnit}</PreviewChip>
                           )}
                           {selectedCategories.includes('real-estate') && estateDetails.houseArea.trim() && (
-                            <PreviewChip icon={Home} label="House / Flat">{estateDetails.houseArea.trim() + ' ' + estateDetails.houseUnit + (estateDetails.houseBhk ? ' · ' + estateDetails.houseBhk : '')}</PreviewChip>
+                            <PreviewChip icon={Home} label={estateType === 'villa' ? 'Villa' : 'House / Flat'}>{estateDetails.houseArea.trim() + ' ' + estateDetails.houseUnit + (estateDetails.houseBhk ? ' · ' + estateDetails.houseBhk : '')}</PreviewChip>
                           )}
                           {isAccom && accommodationType && (
                             <PreviewChip icon={Home}>

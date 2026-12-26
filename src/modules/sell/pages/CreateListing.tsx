@@ -950,11 +950,7 @@ export default function CreateListing() {
   const canAdvanceFromStep = (s: number): boolean => {
     switch (s) {
       case 0:
-        // Category is required — a listing can't be filed without one
-        if (selectedCats.length === 0) {
-          toast({ title: 'Choose a category', description: 'Pick the category that best matches what you are selling.', variant: 'destructive' });
-          return false;
-        }
+        // The category tab can be skipped — goNext picks "Other" automatically.
         return true;
       case 1:
         if (!effectiveTitle) {
@@ -1041,7 +1037,12 @@ export default function CreateListing() {
     // Moving forward out of the category step with a different category drops
     // every answer; with the same category nothing changes.
     if (step === 0) {
-      const nextCategory = selectedCats[0] ?? 'other';
+      let nextCategory = selectedCats[0] ?? '';
+      if (!nextCategory) {
+        // Skipped the category tab: file the listing under "Other".
+        nextCategory = 'other';
+        setSelectedCats(['other']);
+      }
       if (nextCategory !== committedCategoryRef.current) {
         // The first category a form is given never wipes anything —
         // there is nothing committed yet to compare against.
@@ -1277,6 +1278,7 @@ export default function CreateListing() {
       }
       headerSubtitle={(STEPS[step] as { description?: string }).description ?? ''}
       headerProgress={progressPct}
+      cardFullWidthMobile={step === totalSteps - 1}
       headerBadge={
         step > 0 && selectedCats.length > 0
           ? selectedCats.map((c) => SELL_CATEGORIES.find((cat) => cat.value === c)?.label ?? c).join(' · ')

@@ -2949,6 +2949,25 @@ body {
   box-shadow: none !important;
 }
 
+/* Real-estate area field (sqft): a closed capsule like the budget field, so
+   the shared rule's open bottom edge is replaced with all four sides. The
+   width overrides the mobile form rule that forces every input to 100%. */
+.enq-form #enquiry-area {
+  border: 2px solid #000 !important;
+  width: 7rem !important;
+}
+@media (min-width: 640px) {
+  .enq-form #enquiry-area {
+    width: 8rem !important;
+  }
+}
+.enq-form #enquiry-area:focus,
+.enq-form #enquiry-area:focus-visible {
+  outline: none !important;
+  border: 3px solid #000 !important;
+  box-shadow: none !important;
+}
+
 /* Sell form, Title tab: the title capsule keeps the same closed hairline as the
    enquiry "Need" field — the shared input rule drops the bottom edge, which left
    the pill looking open at the bottom. */

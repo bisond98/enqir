@@ -21,6 +21,7 @@ export default function SellShell({
   headerProgress,
   headerBadge,
   pageBackground,
+  cardFullWidthMobile,
 }: {
   title: string;
   children: React.ReactNode;
@@ -58,6 +59,9 @@ export default function SellShell({
   /** Page canvas override, so a wizard tab can use the grey canvas the Post
    *  Enquiry wizard uses. Omitted keeps the default soft gradient. */
   pageBackground?: string;
+  /** New listing wizard: let the form card reach the phone screen edges
+   *  (no side padding), matching the enquiry form's Photos & Verify tab. */
+  cardFullWidthMobile?: boolean;
 }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -216,7 +220,7 @@ export default function SellShell({
           )}
         </div>)}
         <div className={isCreate
-          ? "max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 -mt-4 sm:-mt-6 pb-6 sm:pb-8 lg:pb-10"
+          ? `max-w-7xl mx-auto ${cardFullWidthMobile ? 'px-0 sm:px-6' : 'px-2 sm:px-6'} lg:px-8 -mt-4 sm:-mt-6 pb-6 sm:pb-8 lg:pb-10`
           : hideHeader
             ? "max-w-5xl mx-auto px-0 pb-8"
             : enquirySizedHeader
