@@ -12,6 +12,9 @@ import { Menu, X, Home, Search, Plus, User, Settings, LogOut, BarChart3, FileTex
 import { useIsMobile } from "@/hooks/use-mobile";
 import enqirShield from "@/assets/enqir-shield.png";
 import { lazy, Suspense } from "react";
+// Static import: a lazy fallback around {children} replaced the page tree
+// while the chunk loaded, which reset open forms (Post Enquiry lost its title).
+import MobileAIController from "./MobileAIController";
 // Lazy load heavy non-critical components to reduce initial bundle size
 const Footer = lazy(() => import("./Footer"));
 const AIChatbot = lazy(() => import("./AIChatbot"));
@@ -26,8 +29,6 @@ import { withTimeout } from "@/lib/firestoreSafe";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
 import { usePerformanceOptimizations } from "@/hooks/use-performance";
 
-// Lazy load Mobile AI Controller to improve performance
-const MobileAIController = lazy(() => import("./MobileAIController"));
 
 /** Hand-drawn doodle ring for the white border of the + menu circles:
  *  a sketchy double ring, stitched dashes, little ticks and dots. */

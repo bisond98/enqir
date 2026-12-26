@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 export const ChristmasTheme = ({ children }: { children: React.ReactNode }) => {
-  const [isActive, setIsActive] = useState(false);
-
   useEffect(() => {
     // Auto-activate between Dec 1 - Jan 7
     const computeActive = () => {
@@ -14,14 +12,13 @@ export const ChristmasTheme = ({ children }: { children: React.ReactNode }) => {
 
     // Check localStorage for manual override
     const saved = localStorage.getItem('christmasTheme');
-    if (saved !== null) {
-      setIsActive(saved === 'true');
-    } else {
-      setIsActive(computeActive());
-    }
+    const active = saved !== null ? saved === 'true' : computeActive();
+
+    // Toggle the class on <html> instead of swapping the wrapper element, so
+    // React never unmounts and remounts the app tree (which wiped open forms).
+    document.documentElement.classList.toggle('christmas-theme', active);
+    return () => document.documentElement.classList.remove('christmas-theme');
   }, []);
 
-  if (!isActive) return <>{children}</>;
-
-  return <div className="christmas-theme">{children}</div>;
+  return <>{children}</>;
 };

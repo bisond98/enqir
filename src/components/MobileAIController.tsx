@@ -222,21 +222,21 @@ const MobileAIController: React.FC<MobileAIControllerProps> = ({
   // Get mobile AI configuration
   const mobileConfig = getMobileAIConfig(config);
 
-  // Performance mode: Skip mobile AI on desktop unless explicitly enabled
-  if (!isInitialized || (window.innerWidth > 1024 && !config.enableMobileOptimization)) {
-    return (
-      <div className={className}>
-        {children}
-      </div>
-    );
-  }
+  // Performance mode: Skip mobile AI on desktop unless explicitly enabled.
+  // One wrapper tree for both states: {children} always sits in the same
+  // position, so flipping isInitialized never remounts the page inside it
+  // (which used to clear an open Post Enquiry form).
+  const active = isInitialized && !(window.innerWidth > 1024 && !config.enableMobileOptimization);
 
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
+    <div ref={containerRef} className={active ? `relative ${className}` : className}>
+      {/* Main Content */}
+      {children}
+
       {/* Mobile AI Controls - Moved to Settings page */}
 
       {/* Gesture Feedback */}
-      {currentGesture && (
+      {active && currentGesture && (
         <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50">
           <div className="bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2">
             <Hand className="w-4 h-4" />
@@ -248,7 +248,7 @@ const MobileAIController: React.FC<MobileAIControllerProps> = ({
       )}
 
       {/* Voice Command Feedback */}
-      {lastVoiceCommand && (
+      {active && lastVoiceCommand && (
         <div className="fixed top-16 left-1/2 transform -translate-x-1/2 z-50">
           <div className="bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2">
             <Mic className="w-4 h-4" />
@@ -258,9 +258,6 @@ const MobileAIController: React.FC<MobileAIControllerProps> = ({
           </div>
         </div>
       )}
-
-      {/* Main Content */}
-      {children}
     </div>
   );
 };
