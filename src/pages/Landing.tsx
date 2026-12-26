@@ -52,6 +52,19 @@ import heroWatch8 from "@/assets/hero-watch-8.jpg";
    edge; while a capsule drifts under the magnifier glass it scales up (like a
    real magnifier). Tapping a capsule opens that enquiry's detail page. */
 const MOBILE_CAPSULE_TOPS = ['32%', '46%', '60%'];
+// Spiky seal shape for the home "All Enquiries" and "For Sale" buttons.
+const SEAL_CLIP_PATH = (() => {
+  const spikes = 22;
+  const outer = 50;
+  const inner = 39;
+  const pts: string[] = [];
+  for (let i = 0; i < spikes * 2; i += 1) {
+    const r = i % 2 === 0 ? outer : inner;
+    const a = (Math.PI * i) / spikes - Math.PI / 2;
+    pts.push(`${(50 + r * Math.cos(a)).toFixed(2)}% ${(50 + r * Math.sin(a)).toFixed(2)}%`);
+  }
+  return `polygon(${pts.join(', ')})`;
+})();
 // Decorative only: 40 thin micro-pills scattered at seeded-random positions
 // (deterministic so it renders identically every time — no state, no logic)
 // Hero poster grids — the three non-video slides. Their order across the three
@@ -2754,8 +2767,8 @@ const Landing = () => {
               <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
             </button>
           </Link>
-          <Link to="/enquiries" onPointerDown={() => warmRoute("/enquiries")} className="w-auto group">
-            <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
+          <Link to="/enquiries" onPointerDown={() => warmRoute("/enquiries")} className="w-auto group inline-block" style={{ transform: 'scale(1.08)' }}>
+            <button style={{ clipPath: SEAL_CLIP_PATH }} className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
               <span className="text-[10px] leading-[1] relative z-10 text-center">All Enquiries</span>
             </button>
             </Link>
@@ -2765,8 +2778,8 @@ const Landing = () => {
                 <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
               </button>
             </Link>
-            <Link to="/sell/marketplace" onPointerDown={() => warmRoute("/sell/marketplace")} className="w-auto group hidden md:block">
-              <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
+            <Link to="/sell/marketplace" onPointerDown={() => warmRoute("/sell/marketplace")} className="w-auto group hidden md:block" style={{ transform: 'scale(1.08)' }}>
+              <button style={{ clipPath: SEAL_CLIP_PATH }} className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10 text-center">For Sale</span>
               </button>
             </Link>
@@ -2780,8 +2793,8 @@ const Landing = () => {
               </button>
             </Link>
             {/* For Sale Button - Mobile Only */}
-            <Link to="/sell/marketplace" onPointerDown={() => warmRoute("/sell/marketplace")} className="w-auto group relative">
-              <button className="w-40 h-40 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
+            <Link to="/sell/marketplace" onPointerDown={() => warmRoute("/sell/marketplace")} className="w-auto group relative inline-block" style={{ transform: 'scale(1.08)' }}>
+              <button style={{ clipPath: SEAL_CLIP_PATH }} className="w-40 h-40 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
                 <span className="text-[10px] leading-[1] relative z-10">For Sale</span>
               </button>
             </Link>
