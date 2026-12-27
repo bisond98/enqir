@@ -8,22 +8,27 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Clock, Calendar as CalendarIcon, Zap } from 'lucide-react';
+import { Clock, Calendar as CalendarIcon, Zap, X } from 'lucide-react';
 import { format, addMinutes, addHours, addDays, addWeeks, addMonths, isAfter, isBefore } from 'date-fns';
 
 interface TimeLimitSelectorProps {
   value?: Date;
   onChange: (date: Date | null) => void;
   className?: string;
+  buttonLabel?: string;
+  defaultTimeType?: 'quick' | 'custom';
 }
 
 const TimeLimitSelector: React.FC<TimeLimitSelectorProps> = ({
   value,
   onChange,
-  className = ""
+  className = "",
+  buttonLabel = "Set deadline",
+  defaultTimeType = 'quick'
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [timeType, setTimeType] = useState<'quick' | 'custom'>('quick');
+  const [timeType, setTimeType] = useState<'quick' | 'custom'>(defaultTimeType);
+  useEffect(() => { setTimeType(defaultTimeType); }, [defaultTimeType]);
   const [quickTime, setQuickTime] = useState<string>('1hour');
   const [customDate, setCustomDate] = useState<Date | undefined>(new Date());
   const [calendarMonth, setCalendarMonth] = useState<Date>(new Date());
@@ -448,21 +453,13 @@ const TimeLimitSelector: React.FC<TimeLimitSelectorProps> = ({
 
   return (
     <div className={`space-y-3 sm:space-y-4 ${className}`}>
-      <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        {value && (
-          <Badge className="!bg-red-700 hover:!bg-red-700 !text-white !border-red-800 text-xs sm:text-sm font-bold px-2 sm:px-3 py-1 sm:py-0.5 tabular-nums">
-            <span className="mr-1">{urgency.icon}</span>
-            {formatDeadline(deadline)}
-          </Badge>
-        )}
-      </div>
 
       {isMobile ? (
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetTrigger asChild>
             <Button variant="outline" className={`w-full justify-start text-left font-normal h-12 sm:h-12 text-xs sm:text-sm border-2 focus:ring-4 focus:ring-red-500/20 rounded-2xl relative overflow-hidden transition-all !duration-150 !shadow-[0_5px_0_0_rgba(0,0,0,0.85)] hover:!shadow-[0_5px_0_0_rgba(0,0,0,0.85)] active:!shadow-[0_1px_0_0_rgba(0,0,0,0.85)] active:!translate-y-[4px] touch-manipulation select-none ${value ? '!border-red-800 !bg-red-700 hover:!bg-red-800 !text-white focus:!border-red-800' : '!border-red-700 !bg-red-600 hover:!bg-red-700 !text-white focus:!border-red-700'}`}>
               <Clock className="mr-2 h-4 w-4 sm:h-4 sm:w-4 relative z-10" />
-              <span className="relative z-10">{value ? formatDeadline(deadline) : 'Set deadline'}</span>
+              <span className="relative z-10 flex items-center gap-1">{value ? formatDeadline(deadline) : buttonLabel}{value && (<span onClick={(e) => { e.stopPropagation(); onChange(null); }} className="ml-1 cursor-pointer"><X className="h-3 w-3" /></span>)}</span>
               <span className="ml-auto relative z-10 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-white/80 mr-1">Click</span>
             </Button>
           </SheetTrigger>
@@ -481,7 +478,7 @@ const TimeLimitSelector: React.FC<TimeLimitSelectorProps> = ({
           <PopoverTrigger asChild>
             <Button variant="outline" className={`w-full justify-start text-left font-normal h-12 sm:h-12 text-xs sm:text-sm border-2 focus:ring-4 focus:ring-red-500/20 rounded-2xl relative overflow-hidden transition-all !duration-150 !shadow-[0_5px_0_0_rgba(0,0,0,0.85)] hover:!shadow-[0_5px_0_0_rgba(0,0,0,0.85)] active:!shadow-[0_1px_0_0_rgba(0,0,0,0.85)] active:!translate-y-[4px] touch-manipulation select-none ${value ? '!border-red-800 !bg-red-700 hover:!bg-red-800 !text-white focus:!border-red-800' : '!border-red-700 !bg-red-600 hover:!bg-red-700 !text-white focus:!border-red-700'}`}>
               <Clock className="mr-2 h-4 w-4 sm:h-4 sm:w-4 relative z-10" />
-              <span className="relative z-10">{value ? formatDeadline(deadline) : 'Set deadline'}</span>
+              <span className="relative z-10 flex items-center gap-1">{value ? formatDeadline(deadline) : buttonLabel}{value && (<span onClick={(e) => { e.stopPropagation(); onChange(null); }} className="ml-1 cursor-pointer"><X className="h-3 w-3" /></span>)}</span>
               <span className="ml-auto relative z-10 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-white/80 mr-1">Click</span>
             </Button>
           </PopoverTrigger>

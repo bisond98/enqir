@@ -1242,6 +1242,8 @@ export default function ListingDetail() {
                 thriftItem: 'Item',
                 thriftSize: 'Size',
                 diecastType: 'Die-cast type',
+                departureDate: 'Departure',
+                arrivalDate: 'Return',
               };
               // The leading specs (year, fuel, transmission…) join the same chip grid
               // as the rest, so every row has a chip on the left and on the right.
@@ -1282,7 +1284,9 @@ export default function ListingDetail() {
                   field: key,
                   // A brand speaks for itself — the logo replaces the label.
                   label: brandLogo ? '' : label,
-                  value: key === 'petFriendly' ? (val === true || val === 'true' ? 'Yes' : 'No') : String(val),
+                  value: key === 'departureDate' || key === 'arrivalDate'
+                    ? new Date(String(val)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : key === 'petFriendly' ? (val === true || val === 'true' ? 'Yes' : 'No') : String(val),
                   brandLogo,
                 };
               });

@@ -20,7 +20,7 @@ export const TravelDateField = ({ label, value, onChange, minDate, dark }: Trave
         className={`w-full flex items-center justify-between gap-2 rounded-full h-12 sm:h-14 pl-5 pr-3 text-left border-2 transition-all duration-200 focus:outline-none ${value
           ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-white'
           : dark
-            ? 'border-red-700 bg-red-600 text-white hover:bg-red-700'
+            ? 'border-black bg-black text-white hover:bg-gray-900'
             : 'border-black bg-gradient-to-b from-white to-slate-50 text-black hover:to-slate-100'}`}
       >
         <span className="flex min-w-0 flex-col leading-tight">

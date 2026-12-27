@@ -1180,7 +1180,7 @@ export default function CreateListing() {
         mapAddress: mapLocation ?? null,
         condition: hideCondition ? ('' as ListingCondition) : condition,
         // Deadline categories: optional auto-end deadline (saved as a Firestore timestamp).
-        ...(isDeadlineCategory && deadline ? { deadline } : {}),
+                 ...(((isDeadlineCategory || category === 'travel-tourism') && deadline) ? { deadline } : {}),
         priceType: effectivePriceType,
         price: fixedPrice,
         priceMin: rangeMin,
@@ -2587,19 +2587,26 @@ export default function CreateListing() {
                       </div>
                     )}
                     {category === 'travel-tourism' && (
-                      <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3">
-                        <TravelDateField
-                          label="Departure"
-                          value={details['departureDate'] ? new Date(details['departureDate']) : null}
-                          onChange={(d) => setDetail('departureDate', d ? d.toISOString() : '')}
-                        />
-                        <TravelDateField
-                          label="Return"
-                          value={details['arrivalDate'] ? new Date(details['arrivalDate']) : null}
-                          minDate={details['departureDate'] ? new Date(details['departureDate']) : null}
-                          onChange={(d) => setDetail('arrivalDate', d ? d.toISOString() : '')}
-                        />
-                      </div>
+                      <>
+                        <div className="mb-4 !mt-6 grid grid-cols-2 gap-2 sm:gap-3">
+                          <TravelDateField
+                            label="Departure"
+                            dark
+                            value={details['departureDate'] ? new Date(details['departureDate']) : null}
+                            onChange={(d) => setDetail('departureDate', d ? d.toISOString() : '')}
+                          />
+                          <TravelDateField
+                            label="Return"
+                            dark
+                            value={details['arrivalDate'] ? new Date(details['arrivalDate']) : null}
+                            minDate={details['departureDate'] ? new Date(details['departureDate']) : null}
+                            onChange={(d) => setDetail('arrivalDate', d ? d.toISOString() : '')}
+                          />
+                        </div>
+                        <div className="mb-4 !mt-6">
+                          <TimeLimitSelector buttonLabel="Deadline to apply" defaultTimeType="custom" value={deadline ?? undefined} onChange={setDeadline} className="w-full" />
+                        </div>
+                      </>
                     )}
                     {/* A little air between the last dropdown row and the description box.
                         The step stacks its blocks with space-y, so the margin has to win
