@@ -1459,7 +1459,7 @@ const EnquiryDetail = () => {
                   </div>
                   {/* White card starts here: budget + expiry on top, all details below inside one card */}
                   {plainLayout && (
-                    <div className="relative z-10 mx-3 mb-1 mt-3 -top-8 grid grid-cols-2 overflow-hidden rounded-[22px] border-[0.5px] border-black/10 bg-white shadow-[0_6px_16px_rgba(20,40,80,0.08)]">
+                    <div className="relative z-10 mx-0 mb-1 mt-3 -top-8 grid grid-cols-2 overflow-hidden rounded-[22px] border-[0.5px] border-black/10 bg-white shadow-[0_6px_16px_rgba(20,40,80,0.08)]">
                       <div className="flex min-w-0 flex-col gap-2 px-4 py-3.5">
                         <div className="flex items-center gap-2">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#1557D6]">
@@ -1571,7 +1571,7 @@ const EnquiryDetail = () => {
 
                   {/* Location */}
                   {routeEnds ? (
-                    <div className={plainLayout ? 'mx-3 mt-0 space-y-2' : 'mt-2.5 space-y-2'}>
+                    <div className={plainLayout ? 'mx-3 mt-3 space-y-2' : 'mt-2.5 space-y-2'}>
                       {[
                         { key: 'from', label: 'From', value: routeEnds.from },
                         { key: 'to', label: 'To', value: routeEnds.to },
@@ -1585,7 +1585,7 @@ const EnquiryDetail = () => {
                             onClick={() => setShowLocationPopup(true)}
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                             title="Show full location"
-                            className={`${plainLayout ? 'flex cursor-pointer items-center gap-3 rounded-[16px] bg-[#F7FAFC] p-3.5 ${plainTile3dCls} transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'flex cursor-pointer items-center gap-3 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                            className={`${plainLayout ? 'flex cursor-pointer items-center gap-3 rounded-[32px] border-[0.5px] border-red-900 bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'flex cursor-pointer items-center gap-3 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                           >
                             <span className={plainLayout ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_5px_12px_-5px_rgba(225,29,46,0.55)]' : discCls}>
                               <MapPin className={`${plainLayout ? 'h-4 w-4 text-white' : `h-[18px] w-[18px] ${glyphCls}`}`} aria-hidden="true" strokeWidth={2.2} />
@@ -1625,7 +1625,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-3 mt-0 cursor-pointer rounded-[16px] bg-[#F7FAFC] p-3.5 ${plainTile3dCls} transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                    className={`${plainLayout ? 'mx-3 mt-3 cursor-pointer rounded-[32px] border-[0.5px] border-red-900 bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-center gap-3">
