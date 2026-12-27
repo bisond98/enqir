@@ -1002,6 +1002,8 @@ export default function Layout({ children, showNavigation = true }: { children: 
             <header className={`sticky top-0 z-50 w-full border-b safe-area-top ${
               isMobile && location.pathname === '/'
                 ? "mobile-app-header border-[#1f1f1f] bg-black"
+                : location.pathname === '/signin'
+                ? "bg-gray-200 border-transparent"
                 : "bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
             }`}>
         <div className="max-w-4xl mx-auto pl-3 pr-1 sm:pr-3 md:pr-6 lg:pr-8 safe-area-left safe-area-right">

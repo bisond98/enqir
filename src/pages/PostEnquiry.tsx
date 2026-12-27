@@ -77,7 +77,7 @@ import { processPayment, savePaymentRecord, updateUserPaymentPlan } from "@/serv
 import { createEnquiryWithPrivateContact } from "@/services/enquiryCreation";
 import { verifyIdNumberMatch } from '@/services/ai/idVerification';
 import { improveDescription, isVehicleCategory } from '@/services/ai/descriptionAssistant';
-import { canAutoScroll, canAutoFocus, resetAutoScrollGuard, revealNewPageTop, revealNewStep, revealStepTop } from '@/utils/autoScrollGuard';
+import { canAutoScroll, canAutoFocus, resetAutoScrollGuard, revealNewElement, revealNewPageTop, revealNewStep, revealStepTop } from '@/utils/autoScrollGuard';
 import { prefetchCategoryTiles } from '@/utils/prefetchCategoryTiles';
 import { sortAlpha } from '@/lib/sortAlpha';
 import { useToast } from "@/components/ui/use-toast";
@@ -969,6 +969,7 @@ const DEADLINE_STEP = 5;
   const idVerificationCardRef = useRef<HTMLDivElement>(null);
   const inlineVerificationRef = useRef<HTMLDivElement>(null);
   const locationStepRef = useRef<HTMLDivElement>(null);
+  const locationGlobeRef = useRef<HTMLButtonElement>(null);
   // Description tab: the container with the category dropdowns, and the
   // "-value" point lines this form added to the description last time.
   const descriptionStepRef = useRef<HTMLDivElement>(null);
@@ -2785,9 +2786,9 @@ const DEADLINE_STEP = 5;
   // Category tiles that carry a wallpaper photo behind the icon and label
   const categoryTileImages = CATEGORY_TILE_IMAGES;
 
-  // Keep main categories at top, sort the rest alphabetically, then add 'Other' at the end
-  const mainCategories = categories.filter(cat => ['business', 'personal', 'service'].includes(cat.value));
-  const otherCategories = categories.filter(cat => !['business', 'personal', 'service', 'other'].includes(cat.value));
+  // Keep Business and Service at top, sort the rest alphabetically (Personal in its own place), then add 'Other' at the end
+  const mainCategories = categories.filter(cat => ['business', 'service'].includes(cat.value));
+  const otherCategories = categories.filter(cat => !['business', 'service', 'other'].includes(cat.value));
   const otherCategory = categories.find(cat => cat.value === 'other');
   categories = [
     ...mainCategories,
@@ -5610,6 +5611,7 @@ const DEADLINE_STEP = 5;
                       </div>
                       {/* Pin precise location on a map */}
                       <button
+                        ref={locationGlobeRef}
                         type="button"
                         onClick={() => setMapPickerOpen(true)}
                         className="relative top-3 mx-auto flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-[radial-gradient(circle_at_32%_26%,#2f78b4_0%,#1f5686_34%,#143c5f_68%,#0a2439_100%)] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-[inset_-8px_-10px_20px_rgba(4,20,36,0.50),inset_3px_3px_10px_rgba(0,0,0,0.15),0_10px_24px_-8px_rgba(6,20,35,0.45)] touch-manipulation select-none"
@@ -5665,8 +5667,8 @@ const DEADLINE_STEP = 5;
                         onOpenChange={(o) => setMapPickerOpen(o)}
                         title={isRouteLocation ? "" : "Where do you want it?"}
                         travelMode={isRouteLocation}
-                        onSelectFrom={isRouteLocation ? (lat, lng, addr) => { setFromMapLocation(addr); setFromLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
-                        onSelectTo={isRouteLocation ? (lat, lng, addr) => { setToMapLocation(addr); setToLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
+                        onSelectFrom={isRouteLocation ? (lat, lng, addr) => { setFromMapLocation(addr); setFromLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); revealNewElement(locationGlobeRef.current); } : undefined}
+                        onSelectTo={isRouteLocation ? (lat, lng, addr) => { setToMapLocation(addr); setToLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); revealNewElement(locationGlobeRef.current); } : undefined}
                         defaultLocation={mapLocation ? { lat: mapLocation.latitude, lng: mapLocation.longitude } : undefined}
                         initialPlaceLabel={!isRouteLocation ? location : null}
                         initialFrom={isRouteLocation ? { label: fromLocation, position: fromMapLocation ? [fromMapLocation.latitude, fromMapLocation.longitude] : null } : null}
@@ -5679,9 +5681,9 @@ const DEADLINE_STEP = 5;
                           setShowLocationSuggestions(false);
                           // The map sheet leaves the page scrolled mid-form. A
                           // chosen pin is a deliberate move, so re-arm the reveal
-                          // and take the Location tab back up to the top on every
-                          // screen size once the area has landed.
-                          window.setTimeout(() => revealNewPageTop(), 200);
+                          // and bring the globe back into view on every screen
+                          // size once the area has landed.
+                          revealNewElement(locationGlobeRef.current);
                         }}
                       />
                     </div>

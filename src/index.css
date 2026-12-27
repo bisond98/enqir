@@ -1445,7 +1445,7 @@
 }
 
 .connect-footer-in {
-  animation: connectFooterIn 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: connectFooterIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform;
 }
 

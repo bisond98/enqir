@@ -126,5 +126,24 @@ export function revealNewPageTop(): void {
   revealPageTop();
 }
 
+/**
+ * Brings one element into the middle of the viewport after a deliberate move
+ * (for example confirming a location on the map). The reveal is re-armed, and
+ * a few retries cover the modal closing and the layout settling.
+ */
+export function revealNewElement(el: HTMLElement | null): void {
+  if (typeof window === 'undefined' || !el) return;
+  resetAutoScrollGuard();
+  const smooth = window.innerWidth >= 640;
+  const apply = () => {
+    if (!canAutoScroll()) return;
+    el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' });
+  };
+  window.setTimeout(apply, 200);
+  for (const ms of [380, 650, 1000]) {
+    window.setTimeout(apply, ms);
+  }
+}
+
 /** Focus-driven jumps count as automatic scrolling on the same terms. */
 export const canAutoFocus = canAutoScroll;

@@ -205,7 +205,7 @@ const SignInOptions = () => {
 
   return (
     <Layout>
-      <div className="relative min-h-screen flex flex-col items-center justify-start sm:justify-center px-4 pt-20 pb-20 sm:pt-10 sm:pb-10 bg-gradient-to-b from-white via-gray-50 to-gray-100 overflow-x-hidden">
+      <div className="relative min-h-screen flex flex-col items-center justify-start sm:justify-center px-4 pt-20 pb-20 sm:pt-10 sm:pb-10 bg-gray-200 overflow-x-hidden">
 
         {/* Floating robot mascot — same one from the sign-in page, roaming the
             whole page behind the content (it ducks under cards/titles but picks
@@ -290,9 +290,9 @@ const SignInOptions = () => {
         {/* Provider buttons — pushed to the lower part of the screen on mobile, heading stays put.
             Card styled like the Enter-Phone-Number page's form card (border, shadow stack, padding). */}
         <div className="signup-buttons-card relative z-10 w-full max-w-sm mt-auto sm:mt-0 -translate-y-[3rem]">
-          <div className="border-[0.25px] border-black/30 bg-white/95 backdrop-blur-sm rounded-3xl px-7 py-9 sm:px-10 sm:py-12 shadow-[0_2px_0_0_rgba(0,0,0,0.09),0_0_14px_rgba(0,0,0,0.08),0_10px_26px_rgba(0,0,0,0.14)]">
+          <div className="relative overflow-hidden rounded-[28px] border-[0.75px] border-black/25 bg-white px-7 py-9 sm:px-10 sm:py-12 shadow-[0_2px_0_0_rgba(0,0,0,0.10),0_0_18px_rgba(0,0,0,0.07),0_16px_34px_-10px_rgba(0,0,0,0.22)]">
             {/* min-height keeps the card the same size as it was with 3 options */}
-            <div className="w-full flex flex-col justify-center gap-3 min-h-[192px] sm:min-h-[216px]">
+            <div className="relative z-10 w-full flex flex-col justify-center gap-3 min-h-[192px] sm:min-h-[216px]">
           {/* Mobile */}
           <button
             onClick={() => navigate('/signin/mobile', { state: (location.state as any) || undefined })}

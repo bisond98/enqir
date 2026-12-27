@@ -864,14 +864,15 @@ const EnquiryDetail = () => {
   const plainLayout = true;
   // Divider between rows is an inset hairline (via ::before) so it stops short
   // of the card's left and right edges instead of running edge to edge.
-  const plainShellCls = 'relative mx-3 mt-3 rounded-[16px] border-[0.5px] border-black bg-[#F7FAFC] px-3.5 py-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)] '
+  // Same tile look as the For Sale detail page: 3px white border, light tile and a soft shadow.
+  const plainTile3dCls = 'border-[3px] border-white shadow-[0_4px_12px_rgba(20,40,80,0.06)]';
+  const plainShellCls = `relative mx-3 mt-3 rounded-[16px] bg-[#F7FAFC] px-3.5 py-4 ${plainTile3dCls} `
   const plainRowCls = `flex items-center gap-3.5 ${plainShellCls}`;
   // Detail sections stack their label chip above the icon + value row, so the
   // heading never collides with the icon on short rows.
   const plainSectionCls = `flex flex-col ${plainShellCls}`;
   const isEnquiryOwner = Boolean(user && enquiry && enquiry.userId === user.uid);
   // Floating only between the first small scroll and the site footer.
-  const connectFloating = connectScrolled && !connectAtFooter;
 
   // Measure the fixed card once, so a spacer can hold its space in the page.
   // Runs at most once per animation frame, and moves the floating card with a
@@ -891,7 +892,10 @@ const EnquiryDetail = () => {
         const rect = slot.getBoundingClientRect();
         // The floating card's bottom edge sits 64 px above the viewport.
         const fixedBottom = window.innerHeight - 64;
-        fullyVisible = rect.bottom <= fixedBottom + 1;
+        // Measure the card's own place in the flow (slot top + 20px top margin
+        // + card height). Using the slot alone made short pages look visible
+        // from the start, so the button never lifted while scrolling.
+        fullyVisible = rect.top + h + 20 <= fixedBottom + 1;
         const outOfView = rect.top > window.innerHeight - 8;
         // Hysteresis: land once the place is fully seen, and float again only
         // after the place has left the screen. No flicker, so no second pop.
@@ -901,13 +905,6 @@ const EnquiryDetail = () => {
         } else if (connectAtFooterRef.current && outOfView) {
           connectAtFooterRef.current = false;
           setConnectAtFooter(false);
-        }
-        // While glued, the card tracks its own place exactly, so the swap
-        // back into the page matches the scroll and never jumps.
-        if (card) {
-          const desired = window.innerHeight - rect.bottom;
-          const next = desired > 80 ? `${Math.round(desired)}px` : 'calc(64px + env(safe-area-inset-bottom))';
-          if (card.style.bottom !== next) card.style.bottom = next;
         }
       }
       // Hysteresis on the scroll gate, so a small bounce at the top cannot
@@ -1095,6 +1092,8 @@ const EnquiryDetail = () => {
   const toRoutePoint = routePoint(enquiry.details?.toMapAddress);
   // Collapse runs of blank lines so long, pasted descriptions stay readable.
   const descriptionText = String(enquiry.description ?? '').replace(/\n{3,}/g, '\n\n').trim();
+  // Category badge (subcategory) shown as a white pill on the dark hero.
+  const categoryBadge = plainLayout && enquiry.details?.subcategory ? String(enquiry.details.subcategory) : null;
   const locationMapsUrl = routeEnds && routeEnds.from && routeEnds.to
     ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(routeEnds.from)}&destination=${encodeURIComponent(routeEnds.to)}`
     : hasMapPoint
@@ -1269,19 +1268,21 @@ const EnquiryDetail = () => {
                       )}
                     </div>
 
+                    {categoryBadge && (
+                      <div className="mt-5 flex justify-end">
+                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white px-4 py-2.5 shadow-[0_6px_18px_-8px_rgba(0,0,0,0.7)]">
+                          <Sparkles className="h-3.5 w-3.5 shrink-0 text-black" strokeWidth={2.2} aria-hidden="true" />
+                          <span className="min-w-0 break-words text-[12.5px] font-bold leading-[1.25] tracking-[-0.01em] text-black">{categoryBadge}</span>
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+                        </span>
+                      </div>
+                    )}
                   </div>
         </div>
         {/* Content - Inside Container */}
         {/* Lifted so the enquiry card overlaps the black band, exactly like the
             For Sale listing detail card sits on its header. */}
-        <div className={`relative z-10 mx-auto -mt-6 max-w-[95rem] rounded-t-[40px] pb-0 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 bg-white`}>
-          {enquiry.status === 'live' && (
-            <span
-              title="Live"
-              aria-label="Live"
-              className="absolute right-4 top-4 z-20 h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(255,255,255,0.95)]"
-            />
-          )}
+        <div className={`relative z-10 mx-auto -mt-6 max-w-[95rem] rounded-t-[40px] pb-0 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 bg-transparent`}>
           <div className="space-y-4 pb-2 sm:space-y-6">
               {/* Enquiry Details - Professional Design */}
               <Card className="relative rounded-none border-0 bg-transparent shadow-none hover:shadow-none">
@@ -1290,7 +1291,7 @@ const EnquiryDetail = () => {
                   {/* Details sheet — rides up over the dark hero */}
                   <div className="relative z-10 px-1.5 pb-2 pt-0">
                   {/* One card holds every detail, down to the posted-by/share row */}
-                  <div className="relative overflow-hidden rounded-[24px] border-0 bg-white px-1 pb-2 pt-0">
+                  <div className="relative rounded-[24px] border-0 bg-transparent px-1 pb-2 pt-0">
                   {/* Spec chips — moved above the description on the card */}
                   <div className="px-3 pb-1 pt-3.5">
                     {/* Spec chips */}
@@ -1361,7 +1362,7 @@ const EnquiryDetail = () => {
                         d.thriftSize && { label: 'Size', value: String(d.thriftSize) },
                         Array.isArray(d.cleaningTypes) && d.cleaningTypes.length > 0 && { label: 'Cleaning', value: d.cleaningTypes.join(', ') },
                         // User-picked subcategory: no title, description's type.
-                        d.subcategory && { label: null, value: String(d.subcategory), subcategory: true },
+                        d.subcategory && !plainLayout && { label: null, value: String(d.subcategory), subcategory: true },
                         // Die-cast / scale-model type picked under that subcategory.
                         d.diecastType && { label: 'Die-cast type', value: String(d.diecastType) },
                         // Pets: the breed (no label, like the pet type) and the training.
@@ -1438,7 +1439,7 @@ const EnquiryDetail = () => {
                             return (
                               <div
                                 key={c.label || c.value}
-                                className={`flex min-h-[50px] max-w-full items-center gap-2 rounded-[16px] border-[0.5px] border-black bg-[#F7FAFC] px-2.5 py-1.5 text-left shadow-[0_4px_12px_rgba(20,40,80,0.06)] ${isLoneLast ? 'min-[360px]:col-span-2 min-[360px]:w-[calc(50%-0.25rem)] min-[360px]:justify-self-center' : ''}`}
+                                className={`flex min-h-[50px] max-w-full items-center gap-2 rounded-[16px] bg-[#F7FAFC] px-2.5 py-1.5 text-left ${plainTile3dCls} ${isLoneLast ? 'min-[360px]:col-span-2 min-[360px]:w-[calc(50%-0.25rem)] min-[360px]:justify-self-center' : ''}`}
                               >
                                 <span className={`grid shrink-0 place-items-center rounded-full ${isLogo ? 'h-9 w-9 bg-white ring-1 ring-inset ring-[#E5EAF2]' : 'h-6 w-6 bg-[#DC2626] text-white'}`}>
                                   <ChipIcon icon={c.icon} logoUrl={c.logoUrl} text={String(c.label ? c.label + ' ' : '') + String(c.value)} />
@@ -1456,9 +1457,52 @@ const EnquiryDetail = () => {
                       );
                     })()}
                   </div>
+                  {/* White card starts here: budget + expiry on top, all details below inside one card */}
+                  {plainLayout && (
+                    <div className="relative z-10 mx-3 mb-1 mt-3 -top-8 grid grid-cols-2 overflow-hidden rounded-[22px] border-[0.5px] border-black/10 bg-white shadow-[0_6px_16px_rgba(20,40,80,0.08)]">
+                      <div className="flex min-w-0 flex-col gap-2 px-4 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#1557D6]">
+                            <IndianRupee className="h-[20px] w-[20px] text-white" aria-hidden="true" strokeWidth={2.4} />
+                          </span>
+                          <span className="min-w-0 text-[12px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#6B7280]">{budgetLabel}</span>
+                        </div>
+                        <p className={`break-words font-jakarta font-extrabold leading-[1.1] tracking-[-0.02em] text-black tabular-nums ${enquiry.budgetOpenToDiscussion ? 'text-[17px]' : 'text-[24px]'}`}>
+                          {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
+                        </p>
+                      </div>
+                      <div className="flex min-w-0 flex-col gap-2 border-l border-black/10 px-4 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#C81E1E]">
+                            <Clock className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2.4} />
+                          </span>
+                          <span className="min-w-0 text-[12px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#6B7280]">Expires In</span>
+                        </div>
+                        {enquiry.deadline ? (
+                          <>
+                            <div className="min-w-0">
+                              <CountdownTimer
+                                deadline={enquiry.deadline}
+                                showIcon={false}
+                                className="[&>div]:!rounded-none [&>div]:!border-0 [&>div]:!bg-transparent [&>div]:!p-0 [&>div]:!text-[16px] [&>div]:!font-extrabold [&>div]:!leading-[1.15] [&>div]:!tracking-[-0.01em] [&>div]:!text-[#C81E1E]"
+                              />
+                            </div>
+                            {formatDeadlineReadable(enquiry.deadline) && (
+                              <p className="text-[11.5px] font-medium leading-none text-[#374151]">{formatDeadlineReadable(enquiry.deadline)}</p>
+                            )}
+                          </>
+                        ) : (
+                          <p className="text-[13px] font-medium leading-none text-[#374151]">No deadline</p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Opaque white card holds all the detail rows below the floating budget card */}
+                  <div className="relative -mx-2.5 -mt-6 rounded-[24px] bg-white px-2.5 pb-2 pt-4">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className="relative mx-3 mt-2 rounded-[16px] border-[0.5px] border-black bg-[#F7FAFC] p-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                    <div className={`relative mx-3 mt-0 rounded-[16px] bg-[#F7FAFC] p-4 ${plainTile3dCls}`}>
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
@@ -1467,7 +1511,18 @@ const EnquiryDetail = () => {
                           About this enquiry
                         </h3>
                       </div>
-                      <p className={`mt-3 whitespace-pre-wrap break-words font-read text-[13px] font-semibold leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}>{descriptionText}</p>
+                      <p className={`mt-3 whitespace-pre-wrap break-words pl-12 font-read text-[13px] font-semibold leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}>{(() => {
+                        const lines = descriptionText.split('\n');
+                        return lines.map((line, i) => {
+                          const m = line.match(/^(\s*)[•\-*]\s+(.*)$/);
+                          return (
+                            <span key={i}>
+                              {m ? (<><span className="-ml-[1em] inline-block w-[1em] text-center">{m[1]}•</span>{m[2]}</>) : line}
+                              {i < lines.length - 1 ? '\n' : ''}
+                            </span>
+                          );
+                        });
+                      })()}</p>
                       {descriptionText.length > 160 && (
                         <div className="mt-2 flex justify-end">
                           <button
@@ -1492,8 +1547,9 @@ const EnquiryDetail = () => {
                     </div>
                   )}
 
-                  {/* Budget */}
-                  <div className={plainLayout ? 'relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-[0.5px] border-black bg-[#F7FAFC] px-3 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]' : 'mt-2.5 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5'}>
+                  {/* Budget — the plain layout shows budget and expiry in the combined card above */}
+                  {!plainLayout && (
+                  <div className={'mt-2.5 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5'}>
                     {!plainLayout && <p className={`${pillLabelCls} mb-2 w-full text-left`}>{budgetLabel}</p>}
                     <div className={plainLayout ? 'flex min-w-0 items-center gap-1.5' : 'flex items-center gap-3'}>
                       <div className="flex flex-col items-start">
@@ -1511,6 +1567,7 @@ const EnquiryDetail = () => {
                       </div>
                     </div>
                   </div>
+                  )}
 
                   {/* Location */}
                   {routeEnds ? (
@@ -1528,7 +1585,7 @@ const EnquiryDetail = () => {
                             onClick={() => setShowLocationPopup(true)}
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                             title="Show full location"
-                            className={`${plainLayout ? 'flex cursor-pointer items-center gap-3 rounded-[16px] border-[0.5px] border-black bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'flex cursor-pointer items-center gap-3 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                            className={`${plainLayout ? 'flex cursor-pointer items-center gap-3 rounded-[16px] bg-[#F7FAFC] p-3.5 ${plainTile3dCls} transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'flex cursor-pointer items-center gap-3 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                           >
                             <span className={plainLayout ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_5px_12px_-5px_rgba(225,29,46,0.55)]' : discCls}>
                               <MapPin className={`${plainLayout ? 'h-4 w-4 text-white' : `h-[18px] w-[18px] ${glyphCls}`}`} aria-hidden="true" strokeWidth={2.2} />
@@ -1568,7 +1625,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-3 mt-0 cursor-pointer rounded-[16px] border-[0.5px] border-black bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                    className={`${plainLayout ? 'mx-3 mt-0 cursor-pointer rounded-[16px] bg-[#F7FAFC] p-3.5 ${plainTile3dCls} transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-center gap-3">
@@ -1617,8 +1674,9 @@ const EnquiryDetail = () => {
                   </div>
                   )}
 
-                  {/* Posted + expiry — one bar, two halves split by a hairline */}
-                  <div className={plainLayout ? "relative z-10 -mb-px mx-3 mt-0 inline-flex w-auto max-w-[calc(100%-1.5rem)] items-center rounded-full border-[0.5px] border-black bg-[#B3121F] px-3 py-1.5 shadow-[0_6px_16px_-8px_rgba(139,10,24,0.6)]" : "mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
+                  {/* Posted + expiry — the plain layout shows expiry in the combined card above */}
+                  {!plainLayout && (
+                  <div className={"mt-2.5 rounded-[14px] border border-black/[0.07] bg-white px-3.5 py-2.5"}>
                     <div className="flex min-w-0 items-center">
                       {/* Expires In — deadline date above the live countdown */}
                       <div className="flex min-w-0 flex-nowrap items-center gap-1.5">
@@ -1643,11 +1701,12 @@ const EnquiryDetail = () => {
                       </div>
                     </div>
                   </div>
+                  )}
 
                   {/* Reference images — card row, between Posted and Additional notes */}
                   {enquiry.referenceImages && enquiry.referenceImages.length > 0 && (
                     plainLayout ? (
-                      <div className="relative mx-3 mt-0 rounded-[16px] border-[0.5px] border-black bg-[#F7FAFC] px-3.5 py-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                      <div className={`relative mx-3 mt-0 rounded-[16px] bg-[#F7FAFC] px-3.5 py-3.5 ${plainTile3dCls}`}>
                         <div className="flex items-center gap-3">
                         <div className="flex flex-col items-center justify-center self-center">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
@@ -1745,6 +1804,7 @@ const EnquiryDetail = () => {
                       </button>
                     </div>
                   </div>
+                  </div>
 
                   </div>
                   {/* Social share targets — WhatsApp, WhatsApp Status, Instagram DM & Story */}
@@ -1766,7 +1826,7 @@ const EnquiryDetail = () => {
                       stays fixed above the bottom nav and never returns into
                       the page. */}
                   {!isEnquiryOwner && <div ref={connectSlotRef} aria-hidden="true" className="h-0" />}
-                  {!isEnquiryOwner && isPhone && connectFloating && <div aria-hidden="true" style={{ height: connectCardHeight }} />}
+                  {!isEnquiryOwner && isPhone && <div aria-hidden="true" style={{ height: connectCardHeight }} />}
                   {(() => {
                     const connectCardEl = (
                   <div
@@ -1779,8 +1839,8 @@ const EnquiryDetail = () => {
                     }}
                     className={isEnquiryOwner
                       ? `${plainSectionCls} mb-3 overflow-hidden p-0 !ring-0`
-                      : `${connectFloating ? 'connect-footer-in' : 'mt-5'} mb-3 rounded-[24px] border border-black/10 bg-gray-100 p-3 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.28),0_2px_6px_rgba(15,23,42,0.08)] ${connectFloating ? 'max-lg:fixed max-lg:inset-x-3 max-lg:z-[60] max-lg:mx-auto max-lg:max-w-[520px]' : ''}`}
-                    style={!isEnquiryOwner && isPhone && connectFloating ? { bottom: 'calc(64px + env(safe-area-inset-bottom))' } : undefined}
+                      : `mb-3 rounded-[24px] border border-black/10 bg-gray-100 p-3 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.28),0_2px_6px_rgba(15,23,42,0.08)] ${isPhone ? `transition-[transform,opacity] duration-500 ease-out max-lg:fixed max-lg:inset-x-3 max-lg:z-[60] max-lg:mx-auto max-lg:max-w-[520px] ${connectScrolled ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[190%] opacity-0'}` : 'mt-5'}`}
+                    style={!isEnquiryOwner && isPhone ? { bottom: 'calc(64px + env(safe-area-inset-bottom))' } : undefined}
                   >
                   <div className="space-y-4">
                     {user && enquiry.userId === user.uid ? (
@@ -1864,7 +1924,7 @@ const EnquiryDetail = () => {
                     );
                     // A page ancestor can trap position:fixed, so on a phone the
                     // card is mounted straight on <body> and sticks like the footer.
-                    if (!(!isEnquiryOwner && isPhone && (connectFloating || connectCollapsed)) || typeof document === 'undefined') {
+                    if (!(!isEnquiryOwner && isPhone) || typeof document === 'undefined') {
                       return connectCardEl;
                     }
                     // Shrunk state: one round blue button, fixed in the same
@@ -1876,7 +1936,7 @@ const EnquiryDetail = () => {
                           onClick={() => setConnectCollapsed(false)}
                           aria-label="Open Connect"
                           title="Connect"
-                          className="fixed right-3 z-[60] flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-b from-[#2F7CF6] to-[#1557D6] text-white shadow-[0_10px_24px_rgba(47,124,246,0.55)] active:scale-95"
+                          className={`fixed right-3 z-[60] flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-b from-[#2F7CF6] to-[#1557D6] text-white shadow-[0_10px_24px_rgba(47,124,246,0.55)] transition-[transform,opacity] duration-300 active:scale-95 ${connectScrolled ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'}`}
                           style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
                         >
                           <MessageCircle className="h-6 w-6" />

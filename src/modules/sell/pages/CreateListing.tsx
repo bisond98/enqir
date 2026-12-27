@@ -39,7 +39,7 @@ import { PET_TYPES, PET_TRAINING_OPTIONS, petBreedsFor, OFFICE_SUPPLIES_SUBCATEG
 import { fieldsForCategoryStep, isFieldHiddenForDetails, PRODUCT_CONDITIONS, VISIBLE_DAMAGE_OPTIONS, DAMAGE_TYPES, DAMAGE_SEVERITIES, FUNCTIONAL_STATUSES, ANTIQUE_CONDITIONS, ANTIQUE_DAMAGE_TYPES, ANTIQUE_FUNCTIONAL_STATUSES } from '../categoryDetails';
 import { titleHintsFor } from '../titleHints';
 import { improveDescription, isVehicleCategory } from '@/services/ai/descriptionAssistant';
-import { canAutoScroll, canAutoFocus, resetAutoScrollGuard, revealNewPageTop } from '@/utils/autoScrollGuard';
+import { canAutoScroll, canAutoFocus, resetAutoScrollGuard, revealNewElement, revealNewPageTop } from '@/utils/autoScrollGuard';
 import { prefetchCategoryTiles } from '@/utils/prefetchCategoryTiles';
 import { categoriesRequireImage } from '@/lib/imageRequiredCategories';
 import { LoadingAnimation } from '@/components/LoadingAnimation';
@@ -350,6 +350,7 @@ export default function CreateListing() {
   const [title, setTitle] = useState('');
   // The newest cleaning chip is scrolled into view under the field.
   const cleaningChipsRef = useRef<HTMLDivElement>(null);
+  const locationGlobeRef = useRef<HTMLButtonElement>(null);
 
   // Keep the end of a long title visible inside the input, so a title written
   // by the pickers never hides the part that just changed.
@@ -1354,7 +1355,15 @@ export default function CreateListing() {
 
           <div key={step} className="space-y-4" style={{ animation: animDir === "up" ? "stepSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1)" : "stepSlideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1)" }}>
             {step === 0 && (() => {
-              const filteredCats = filterCategoriesBySearch(SELL_CATEGORIES, catSearch);
+              // Keep the original list order. Move Personal out of the top and into
+              // its alphabetical place (after Office Supplies, before Pets).
+              const personalCat = SELL_CATEGORIES.find((c) => c.value === 'personal');
+              const withoutPersonal = SELL_CATEGORIES.filter((c) => c.value !== 'personal');
+              const petsIndex = withoutPersonal.findIndex((c) => c.value === 'pets');
+              const orderedSellCats = personalCat && petsIndex >= 0
+                ? [...withoutPersonal.slice(0, petsIndex), personalCat, ...withoutPersonal.slice(petsIndex)]
+                : withoutPersonal;
+              const filteredCats = filterCategoriesBySearch(orderedSellCats, catSearch);
               // Every category keeps its place in the grid — picking one only lights
               // it up as selected, it never jumps to the top.
               const isSearching = catSearch.trim().length > 0;
@@ -2644,6 +2653,7 @@ export default function CreateListing() {
                 {/* Pin precise location on a map — the search bar above
                     "Where is it?" was removed per request */}
                 <button
+                  ref={locationGlobeRef}
                   type="button"
                   onClick={() => setMapPickerOpen(true)}
                   className="relative top-3 mx-auto flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-[radial-gradient(circle_at_32%_26%,#2f78b4_0%,#1f5686_34%,#143c5f_68%,#0a2439_100%)] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-[inset_-8px_-10px_20px_rgba(4,20,36,0.50),inset_3px_3px_10px_rgba(0,0,0,0.15),0_10px_24px_-8px_rgba(6,20,35,0.45)] touch-manipulation select-none"
@@ -2686,8 +2696,8 @@ export default function CreateListing() {
                   onOpenChange={(o) => setMapPickerOpen(o)}
                   title={isTransportation ? "" : "Where is it?"}
                   travelMode={isTransportation}
-                  onSelectFrom={isTransportation ? (lat, lng, addr) => { setFromMapLocation(addr); setFromLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
-                  onSelectTo={isTransportation ? (lat, lng, addr) => { setToMapLocation(addr); setToLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); } : undefined}
+                  onSelectFrom={isTransportation ? (lat, lng, addr) => { setFromMapLocation(addr); setFromLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); revealNewElement(locationGlobeRef.current); } : undefined}
+                  onSelectTo={isTransportation ? (lat, lng, addr) => { setToMapLocation(addr); setToLocation(addr.formatted_address || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`); revealNewElement(locationGlobeRef.current); } : undefined}
                   defaultLocation={mapLocation ? { lat: mapLocation.latitude, lng: mapLocation.longitude } : undefined}
                   initialPlaceLabel={!isTransportation ? location : null}
                   initialFrom={isTransportation ? { label: fromLocation, position: fromMapLocation ? [fromMapLocation.latitude, fromMapLocation.longitude] : null } : null}
@@ -2700,10 +2710,10 @@ export default function CreateListing() {
                     setLocationSearch(text);
                     setLocationDropdownOpen(false);
                     // The map sheet leaves the page scrolled mid-form. Picking a
-                    // pin is a deliberate move, so re-arm the reveal and take the
-                    // Location tab back up to the top on every screen size once
-                    // the chosen area has landed.
-                    window.setTimeout(() => revealNewPageTop(), 150);
+                    // pin is a deliberate move, so re-arm the reveal and bring
+                    // the globe back into view on every screen size once the
+                    // chosen area has landed.
+                    revealNewElement(locationGlobeRef.current);
                   }}
                 />
               </div>
