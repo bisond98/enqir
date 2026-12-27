@@ -1181,10 +1181,12 @@ export default function ListingDetail() {
                 );
               })()}
               {deadlineMs != null && !deadlinePassed && (
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#DC2626] px-3 py-1 text-[11px] font-bold text-white">
-                  <Clock className="h-3 w-3 text-white" />
-                  Expires in {formatRemaining(deadlineMs - nowMs)}
-                </span>
+                <div className="mt-2 flex w-full items-center gap-2 rounded-[16px] border-[3px] border-white bg-[#991B1B] px-2.5 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-[#991B1B]">
+                    <Clock className="h-[13px] w-[13px]" strokeWidth={2.2} aria-hidden="true" />
+                  </span>
+                  <p className="min-w-0 flex-1 break-words text-left text-[11.5px] font-semibold leading-[1.35] text-white">Expires in {formatRemaining(deadlineMs - nowMs)}</p>
+                </div>
               )}
             </div>
 

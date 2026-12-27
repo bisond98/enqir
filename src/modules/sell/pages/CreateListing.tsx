@@ -2603,6 +2603,28 @@ export default function CreateListing() {
                             onChange={(d) => setDetail('arrivalDate', d ? d.toISOString() : '')}
                           />
                         </div>
+                        <div className="mb-4 !mt-6 relative">
+                          <select
+                            aria-label="Via"
+                            value={details['travelPreference'] || ''}
+                            onChange={(e) => {
+                              if (e.target.value === 'Cancel' || e.target.value === '') {
+                                setDetail('travelPreference', '');
+                              } else {
+                                setDetail('travelPreference', e.target.value);
+                              }
+                            }}
+                            style={{ backgroundColor: 'black', color: 'white' }}
+                            className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-center border-2 border-black bg-black text-xs sm:text-sm font-bold text-white hover:bg-gray-900 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-white/20 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)]`}
+                          >
+                            <option value="" className="bg-black text-white">Via</option>
+                            <option value="Cancel" className="bg-black text-white">Cancel</option>
+                            {['Bus', 'Car', 'Airplane', 'Cruiser', 'Ship', 'Train', 'Taxi', 'Other'].map((p) => (
+                              <option key={p} value={p}>{p}</option>
+                            ))}
+                          </select>
+                          <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white pointer-events-none" />
+                        </div>
                         <div className="mb-4 !mt-6">
                           <TimeLimitSelector buttonLabel="Deadline to apply" defaultTimeType="custom" value={deadline ?? undefined} onChange={setDeadline} className="w-full" />
                         </div>

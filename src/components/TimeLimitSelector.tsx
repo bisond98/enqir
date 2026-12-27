@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Clock, Calendar as CalendarIcon, Zap, X } from 'lucide-react';
+import { Clock, Calendar as CalendarIcon, Zap, X, ChevronDown } from 'lucide-react';
 import { format, addMinutes, addHours, addDays, addWeeks, addMonths, isAfter, isBefore } from 'date-fns';
 
 interface TimeLimitSelectorProps {
@@ -312,8 +312,8 @@ const TimeLimitSelector: React.FC<TimeLimitSelectorProps> = ({
                   onClick={() => setTimeType('quick')}
                 className={`flex-1 h-11 sm:h-9 text-sm sm:text-base font-bold ${isDesktop ? 'h-10 text-base' : ''} transition-all duration-200 relative overflow-hidden ${
                     timeType === 'quick' 
-                      ? '!bg-red-600 !text-white !border-red-600 border-4 shadow-[0_6px_0_0_rgba(220,38,38,0.4),inset_0_2px_4px_rgba(255,255,255,0.2)] hover:!bg-red-700 hover:shadow-[0_4px_0_0_rgba(220,38,38,0.4),inset_0_2px_4px_rgba(255,255,255,0.2)] active:shadow-[0_2px_0_0_rgba(220,38,38,0.4),inset_0_1px_2px_rgba(0,0,0,0.2)] active:translate-y-[2px]' 
-                      : 'bg-white text-black border-4 border-black shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(0,0,0,0.05)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(0,0,0,0.05)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.1)] active:translate-y-[2px] hover:bg-red-50'
+                      ? '!bg-red-600 !text-white !border-red-600 border-4  hover:!bg-red-700 hover: active: active:translate-y-[2px]' 
+                      : 'bg-white text-black border-4 border-black    active:translate-y-[2px] hover:bg-red-50'
                   }`}
                 >
                 <Zap className={`mr-2 h-4 w-4 ${isDesktop ? 'h-4 w-4' : ''} relative z-10`} />
@@ -325,8 +325,8 @@ const TimeLimitSelector: React.FC<TimeLimitSelectorProps> = ({
                   onClick={() => setTimeType('custom')}
                 className={`flex-1 h-11 sm:h-9 text-sm sm:text-base font-bold ${isDesktop ? 'h-10 text-base' : ''} transition-all duration-200 relative overflow-hidden ${
                     timeType === 'custom' 
-                      ? '!bg-red-600 !text-white !border-red-600 border-4 shadow-[0_6px_0_0_rgba(220,38,38,0.4),inset_0_2px_4px_rgba(255,255,255,0.2)] hover:!bg-red-700 hover:shadow-[0_4px_0_0_rgba(220,38,38,0.4),inset_0_2px_4px_rgba(255,255,255,0.2)] active:shadow-[0_2px_0_0_rgba(220,38,38,0.4),inset_0_1px_2px_rgba(0,0,0,0.2)] active:translate-y-[2px]' 
-                      : 'bg-white text-black border-4 border-black shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(0,0,0,0.05)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(0,0,0,0.05)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.1)] active:translate-y-[2px] hover:bg-red-50'
+                      ? '!bg-red-600 !text-white !border-red-600 border-4  hover:!bg-red-700 hover: active: active:translate-y-[2px]' 
+                      : 'bg-white text-black border-4 border-black    active:translate-y-[2px] hover:bg-red-50'
                   }`}
                 >
                 <CalendarIcon className={`mr-2 h-4 w-4 ${isDesktop ? 'h-4 w-4' : ''} relative z-10`} />
@@ -457,10 +457,10 @@ const TimeLimitSelector: React.FC<TimeLimitSelectorProps> = ({
       {isMobile ? (
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" className={`w-full justify-start text-left font-normal h-12 sm:h-12 text-xs sm:text-sm border-2 focus:ring-4 focus:ring-red-500/20 rounded-2xl relative overflow-hidden transition-all !duration-150 !shadow-[0_5px_0_0_rgba(0,0,0,0.85)] hover:!shadow-[0_5px_0_0_rgba(0,0,0,0.85)] active:!shadow-[0_1px_0_0_rgba(0,0,0,0.85)] active:!translate-y-[4px] touch-manipulation select-none ${value ? '!border-red-800 !bg-red-700 hover:!bg-red-800 !text-white focus:!border-red-800' : '!border-red-700 !bg-red-600 hover:!bg-red-700 !text-white focus:!border-red-700'}`}>
+            <Button variant="outline" className={`w-full justify-start text-left font-normal h-12 sm:h-12 text-xs sm:text-sm border-2 focus:ring-4 focus:ring-red-500/20 rounded-2xl relative overflow-hidden transition-all !duration-150 ! active:!translate-y-[4px] touch-manipulation select-none ${value ? '!border-red-800 !bg-red-700 hover:!bg-red-800 !text-white focus:!border-red-800' : '!border-red-700 !bg-red-600 hover:!bg-red-700 !text-white focus:!border-red-700'}`}>
               <Clock className="mr-2 h-4 w-4 sm:h-4 sm:w-4 relative z-10" />
               <span className="relative z-10 flex items-center gap-1">{value ? formatDeadline(deadline) : buttonLabel}{value && (<span onClick={(e) => { e.stopPropagation(); onChange(null); }} className="ml-1 cursor-pointer"><X className="h-3 w-3" /></span>)}</span>
-              <span className="ml-auto relative z-10 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-white/80 mr-1">Click</span>
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#DC2626] text-white"><ChevronDown className="h-4 w-4" strokeWidth={2.5} /></span>
             </Button>
           </SheetTrigger>
           <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto border-2 border-black p-0 flex flex-col">
@@ -476,10 +476,10 @@ const TimeLimitSelector: React.FC<TimeLimitSelectorProps> = ({
       ) : (
         <Popover open={isOpen} onOpenChange={setIsOpen}>
           <PopoverTrigger asChild>
-            <Button variant="outline" className={`w-full justify-start text-left font-normal h-12 sm:h-12 text-xs sm:text-sm border-2 focus:ring-4 focus:ring-red-500/20 rounded-2xl relative overflow-hidden transition-all !duration-150 !shadow-[0_5px_0_0_rgba(0,0,0,0.85)] hover:!shadow-[0_5px_0_0_rgba(0,0,0,0.85)] active:!shadow-[0_1px_0_0_rgba(0,0,0,0.85)] active:!translate-y-[4px] touch-manipulation select-none ${value ? '!border-red-800 !bg-red-700 hover:!bg-red-800 !text-white focus:!border-red-800' : '!border-red-700 !bg-red-600 hover:!bg-red-700 !text-white focus:!border-red-700'}`}>
+            <Button variant="outline" className={`w-full justify-start text-left font-normal h-12 sm:h-12 text-xs sm:text-sm border-2 focus:ring-4 focus:ring-red-500/20 rounded-2xl relative overflow-hidden transition-all !duration-150 ! active:!translate-y-[4px] touch-manipulation select-none ${value ? '!border-red-800 !bg-red-700 hover:!bg-red-800 !text-white focus:!border-red-800' : '!border-red-700 !bg-red-600 hover:!bg-red-700 !text-white focus:!border-red-700'}`}>
               <Clock className="mr-2 h-4 w-4 sm:h-4 sm:w-4 relative z-10" />
               <span className="relative z-10 flex items-center gap-1">{value ? formatDeadline(deadline) : buttonLabel}{value && (<span onClick={(e) => { e.stopPropagation(); onChange(null); }} className="ml-1 cursor-pointer"><X className="h-3 w-3" /></span>)}</span>
-              <span className="ml-auto relative z-10 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-white/80 mr-1">Click</span>
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#DC2626] text-white"><ChevronDown className="h-4 w-4" strokeWidth={2.5} /></span>
             </Button>
           </PopoverTrigger>
           <PopoverContent 
