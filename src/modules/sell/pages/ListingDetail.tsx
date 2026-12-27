@@ -1181,8 +1181,8 @@ export default function ListingDetail() {
                 );
               })()}
               {deadlineMs != null && !deadlinePassed && (
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-700 ring-1 ring-inset ring-amber-200">
-                  <Clock className="h-3 w-3 text-amber-600" />
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#DC2626] px-3 py-1 text-[11px] font-bold text-white">
+                  <Clock className="h-3 w-3 text-white" />
                   Expires in {formatRemaining(deadlineMs - nowMs)}
                 </span>
               )}
