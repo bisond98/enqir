@@ -68,6 +68,7 @@ import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
 import { buildEnquiryShareText, buildWantedCard, buildRegionalEnquiryPoster, wantedPhoto, travelRouteEnds } from '@/lib/enquiryShare';
+import { format } from 'date-fns';
 import { searchPlaces } from '@/lib/reverseGeocode';
 
 interface Enquiry {
@@ -122,7 +123,7 @@ interface Enquiry {
   idBackImage?: string;
   isProfileVerified?: boolean;
   userVerified?: boolean;
-  details?: { brand?: string; year?: string; variant?: string; transmission?: string; fuelType?: string; mobileBrand?: string; mobileModel?: string; ram?: string; memory?: string; jobDirection?: string; skills?: string; experience?: string; jobType?: string; workMode?: string; education?: string; stream?: string; listingType?: string; landArea?: string; builtUpArea?: string; houseArea?: string; houseBhk?: string; subcategory?: string; diecastType?: string; petBreed?: string; petTraining?: string; bloodGroup?: string; laptopBrand?: string; laptopModel?: string; laptopProcessor?: string; laptopStorage?: string; cameraBrand?: string; cameraModel?: string; audioBrand?: string; audioModel?: string; sneakerBrand?: string; sneakerAudience?: string; sneakerModel?: string; sneakerSize?: string; fromLocation?: string; toLocation?: string; fromMapAddress?: { latitude?: number | null; longitude?: number | null; city?: string | null; state?: string | null; country?: string | null; formatted_address?: string | null } | null; toMapAddress?: { latitude?: number | null; longitude?: number | null; city?: string | null; state?: string | null; country?: string | null; formatted_address?: string | null } | null } | null;
+  details?: { brand?: string; year?: string; variant?: string; transmission?: string; fuelType?: string; mobileBrand?: string; mobileModel?: string; ram?: string; memory?: string; jobDirection?: string; skills?: string; experience?: string; jobType?: string; workMode?: string; education?: string; stream?: string; listingType?: string; landArea?: string; builtUpArea?: string; houseArea?: string; houseBhk?: string; subcategory?: string; diecastType?: string; petBreed?: string; petTraining?: string; bloodGroup?: string; laptopBrand?: string; laptopModel?: string; laptopProcessor?: string; laptopStorage?: string; cameraBrand?: string; cameraModel?: string; audioBrand?: string; audioModel?: string; sneakerBrand?: string; sneakerAudience?: string; sneakerModel?: string; sneakerSize?: string; fromLocation?: string; toLocation?: string; departureDate?: string; arrivalDate?: string; fromMapAddress?: { latitude?: number | null; longitude?: number | null; city?: string | null; state?: string | null; country?: string | null; formatted_address?: string | null } | null; toMapAddress?: { latitude?: number | null; longitude?: number | null; city?: string | null; state?: string | null; country?: string | null; formatted_address?: string | null } | null } | null;
 }
 
 interface UserProfile {
@@ -1436,16 +1437,16 @@ const EnquiryDetail = () => {
                             return (
                               <div
                                 key={c.label || c.value}
-                                className={`flex min-h-[50px] max-w-full items-center gap-2 rounded-[16px] bg-[#F7FAFC] px-2.5 py-1.5 text-left ${plainTile3dCls} ${isLoneLast ? 'min-[360px]:col-span-2 min-[360px]:w-[calc(50%-0.25rem)] min-[360px]:justify-self-center' : ''}`}
+                                className={`flex min-h-[50px] max-w-full items-center gap-2 rounded-[16px] px-2.5 py-1.5 text-left ${c.red ? 'bg-[#DC2626] -mt-1' : `bg-[#F7FAFC] ${plainTile3dCls}` } ${isLoneLast ? 'min-[360px]:col-span-2 min-[360px]:w-[calc(50%-0.25rem)] min-[360px]:justify-self-center' : ''}`}
                               >
-                                <span className={`grid shrink-0 place-items-center rounded-full ${isLogo ? 'h-9 w-9 bg-white ring-1 ring-inset ring-[#E5EAF2]' : 'h-6 w-6 bg-[#DC2626] text-white'}`}>
+                                <span className={`grid shrink-0 place-items-center rounded-full ${isLogo ? 'h-9 w-9 bg-white ring-1 ring-inset ring-[#E5EAF2]' : c.red ? 'h-6 w-6 bg-white text-[#DC2626]' : 'h-6 w-6 bg-[#DC2626] text-white'}`}>
                                   <ChipIcon icon={c.icon} logoUrl={c.logoUrl} text={String(c.label ? c.label + ' ' : '') + String(c.value)} />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                   {c.label && (
-                                    <p className="text-[9.5px] font-semibold leading-[1.2] text-[#0B1730]">{c.label}</p>
+                                    <p className={`text-[9.5px] font-semibold leading-[1.2] ${c.red ? 'text-white/90' : 'text-[#0B1730]'}`}>{c.label}</p>
                                   )}
-                                  <p className={`break-words text-[11.5px] font-medium leading-[1.25] text-[#080D19] ${c.big ? 'font-bold uppercase tracking-[0.02em]' : ''}`}>{c.value}</p>
+                                  <p className={`break-words text-[11.5px] font-medium leading-[1.25] ${c.red ? 'text-white' : 'text-[#080D19]'} ${c.big ? 'font-bold uppercase tracking-[0.02em]' : ''}`}>{c.value}</p>
                                 </div>
                               </div>
                             );
@@ -1454,26 +1455,49 @@ const EnquiryDetail = () => {
                       );
                     })()}
                   </div>
+                  {/* Red travel date tiles above the budget card */}
+                  {plainLayout && (enquiry.details?.departureDate || enquiry.details?.arrivalDate) && (
+                    <div className="relative z-10 top-0 mx-0 mb-2 grid grid-cols-2 gap-2">
+                      {enquiry.details?.departureDate && (
+                        <div className="flex min-h-[64px] items-start gap-2 rounded-[16px] bg-[#DC2626] px-2.5 py-1.5 text-white">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-black"><Calendar className="h-[14px] w-[14px]" /></span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[9.5px] font-semibold leading-[1.2] text-white/90">Departure</p>
+                            <p className="break-words text-[11.5px] font-medium leading-[1.25] text-white">{format(new Date(enquiry.details!.departureDate!), 'dd MMM yyyy')}</p>
+                          </div>
+                        </div>
+                      )}
+                      {enquiry.details?.arrivalDate && (
+                        <div className="flex min-h-[64px] items-start gap-2 rounded-[16px] bg-[#DC2626] px-2.5 py-1.5 text-white">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-black"><Calendar className="h-[14px] w-[14px]" /></span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[9.5px] font-semibold leading-[1.2] text-white/90">Return</p>
+                            <p className="break-words text-[11.5px] font-medium leading-[1.25] text-white">{format(new Date(enquiry.details!.arrivalDate!), 'dd MMM yyyy')}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {/* White card starts here: budget + expiry on top, all details below inside one card */}
                   {plainLayout && (
                     <div className="relative z-10 mx-0 mb-1 mt-3 -top-8 grid grid-cols-2 gap-0 overflow-hidden rounded-[22px] border-[0.5px] border-black bg-white shadow-[0_6px_16px_rgba(20,40,80,0.08)]">
-                      <div className="flex min-w-0 flex-col gap-2 px-4 py-3.5">
+                      <div className="flex min-w-0 flex-col gap-1 px-4 py-3.5">
                         <div className="flex items-center gap-2">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#1557D6]">
                             <IndianRupee className="h-[20px] w-[20px] text-white" aria-hidden="true" strokeWidth={2.4} />
                           </span>
-                          <span className="min-w-0 text-[12px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#6B7280]">{budgetLabel}</span>
+                          <span className="relative -top-1 min-w-0 text-[10.5px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#6B7280]">{budgetLabel}</span>
                         </div>
-                        <p className={`break-words pl-11 font-jakarta font-extrabold leading-[1.1] tracking-[-0.02em] text-black tabular-nums ${enquiry.budgetOpenToDiscussion ? 'whitespace-nowrap text-[15.5px]' : 'text-[24px]'}`}>
+                        <p className={`relative -top-1 break-words pl-10 font-jakarta font-extrabold leading-[1.1] tracking-[-0.02em] text-black tabular-nums ${enquiry.budgetOpenToDiscussion ? 'whitespace-nowrap text-[15.5px]' : 'text-[20px]'}`}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
                         </p>
                       </div>
-                      <div className="flex min-w-0 flex-col gap-2 border-l border-black/10 px-4 py-3.5">
+                      <div className="flex min-w-0 flex-col gap-1 border-l border-black/10 px-4 py-3.5">
                         <div className="flex items-center gap-2">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#C81E1E]">
                             <Clock className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2.4} />
                           </span>
-                          <span className="min-w-0 text-[12px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#6B7280]">Expires In</span>
+                          <span className="relative -top-1 min-w-0 text-[10.5px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#6B7280]">Expires In</span>
                         </div>
                         {enquiry.deadline ? (
                           <>

@@ -4,6 +4,7 @@ import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { TravelDateField } from "@/components/TravelDateField";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Calendar } from "@/components/ui/calendar";
@@ -162,53 +163,65 @@ const DartTargetIcon = ({ className = '' }: { className?: string }) => (
 const isJobEnquiry = (cats: string[], legacy?: string) =>
   [...cats, legacy ?? ''].some((c) => c && (c === 'jobs' || c === 'job' || c.toLowerCase().includes('job')));
 
+// Category-specific worked examples shown in the description help box.
+// Falls back to a generic example built from the category label.
+const DESCRIPTION_EXAMPLES: Record<string, string> = {
+  'audio-headphones': 'Sony WH-1000XM4 headphones, 1 year old, good condition, with case and cable.',
+  'mobiles': 'iPhone 13, 128GB, good battery health, with box and charger.',
+  'laptops': 'Dell Inspiron, i5, 8GB RAM, 512GB SSD, good condition.',
+  'car': 'Honda City 2019, 45,000 km, good condition, with RC and insurance.',
+  'bike': 'Royal Enfield Classic 350, 2021, 12,000 km, good condition, with documents.',
+  'bicycles': 'Hero Sprint mountain bike, 2 years old, good condition.',
+  'electronics': 'Samsung 43-inch smart TV, 2 years old, good working condition, with remote and box.',
+  'furniture': 'Wooden 3-seater sofa, 1 year old, good condition, with cushions.',
+  'home': 'Modular kitchen set, good condition, with fittings.',
+  'fashion': 'Zara jacket, size M, like new, with tags.',
+  'watches': 'Titan analogue watch, 1 year old, good condition, with box.',
+  'bags-luggage': 'American Tourister suitcase, 24 inch, good condition.',
+  'camera': 'Canon EOS 1500D with 18-55mm lens, good condition, with bag.',
+  'gaming': 'PlayStation 5, 1 year old, good condition, with 2 controllers.',
+  'musical-instruments': 'Yamaha acoustic guitar, good condition, with case.',
+  'sports-outdoor': 'Yonex badminton racket, good condition, with cover.',
+  'pet': 'Labrador puppy, 2 months, vaccinated, with papers.',
+  'pets': 'Labrador puppy, 2 months, vaccinated, with papers.',
+  'baby-kids': 'Baby stroller, 6 months old, good condition.',
+  'books-publications': 'NCERT Class 12 Physics textbook, good condition.',
+  'jewelry-accessories': 'Gold-plated necklace, good condition, with box.',
+  'tools-equipment': 'Bosch drill machine, good condition, with bits.',
+  'appliances': 'Samsung 1.5 ton AC, 2 years old, good condition, with remote.',
+  'real-estate': '2BHK flat near metro, 900 sqft, semi-furnished, ready to move.',
+  'accommodations': 'Private room in PG, AC, food included, near college.',
+  'travel-tourism': 'Need a taxi from Kochi to Bangalore on 25 Dec for 2 people.',
+  'transportation-logistics': 'Goods transport from Kochi to Chennai, 500 kg, by 20 Dec.',
+  'jobs': 'Frontend developer, 2-3 years experience, React and TypeScript.',
+  'human-resources': 'Frontend developer, 2-3 years experience, React and TypeScript.',
+  'service': 'Experienced plumber, 5 years experience, available weekends, with own tools.',
+  'cleaning-services': 'Deep cleaning for 2BHK flat, includes kitchen and bathrooms.',
+  'education-training': 'Maths tuition for Class 10, 3 days a week.',
+  'health-beauty': 'Dermatology consultation, acne treatment, 3 sessions.',
+  'fitness-gym-equipment': 'Treadmill, 1 year old, good condition.',
+  'photography': 'Wedding photography package, 8 hours, edited photos.',
+  'events-entertainment': 'DJ for birthday party, 4 hours, with sound system.',
+  'wedding-events': 'Wedding decorator, full hall, flowers and lights.',
+  'food-beverage': 'Catering for 100 people, veg and non-veg, by 15 Dec.',
+  'thrift': 'Levi\'s jeans, size 32, good condition.',
+  'antiques': 'Antique wooden clock, 50 years old, working.',
+  'art': 'Oil painting, 2x3 ft, framed.',
+  'collectibles': 'Die-cast Ferrari model, 1:18 scale, mint condition.',
+  'souvenir': 'Kerala souvenir magnet set, new.',
+  'vintage': 'Vintage radio, 1970s, working condition.',
+  'memorabilia': 'Signed cricket bat, good condition.',
+};
+const getDescriptionExample = (cats: string[]): string => {
+  const key = (cats || []).find((c) => c && DESCRIPTION_EXAMPLES[c]);
+  if (key) return DESCRIPTION_EXAMPLES[key];
+  const first = (cats || []).find(Boolean) || '';
+  const label = APP_CATEGORIES.find((c) => c.value === first)?.label || first || 'item';
+  return `${label} item, good condition, with accessories.`;
+};
+
 const ENQUIRY_STORAGE_KEY = 'post_enquiry_draft';
 
-// Travel-only date field: pill button that opens a calendar popover.
-const TravelDateField = ({ label, value, onChange, minDate }: { label: string; value: Date | null; onChange: (d: Date | null) => void; minDate?: Date | null }) => (
-  <Popover>
-    <PopoverTrigger asChild>
-      <button
-        type="button"
-        aria-label={`Select ${label.toLowerCase()} date`}
-        className={`w-full flex items-center justify-between gap-2 rounded-full h-12 sm:h-14 pl-5 pr-3 text-left border-2 transition-all duration-200 focus:outline-none ${value
-          ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-white'
-          : 'border-black bg-gradient-to-b from-white to-slate-50 text-black hover:to-slate-100'}`}
-      >
-        <span className="flex min-w-0 flex-col leading-tight">
-          <span className={`text-[9px] font-semibold uppercase tracking-wide ${value ? 'text-white/75' : 'text-slate-900'}`}>{label}</span>
-          <span className="truncate text-xs sm:text-sm font-bold">{value ? format(value, 'dd MMM yyyy') : ''}</span>
-        </span>
-        <span className={`flex h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center rounded-full ${value ? 'bg-white text-black' : 'bg-black text-white'}`}>
-          <CalendarIcon className="h-4 w-4" strokeWidth={2.5} />
-        </span>
-      </button>
-    </PopoverTrigger>
-    <PopoverContent className="w-auto p-0" align="start">
-      <Calendar
-        mode="single"
-        selected={value ?? undefined}
-        defaultMonth={value ?? undefined}
-        onSelect={(d) => onChange(d ?? null)}
-        disabled={(date) => {
-          const today = new Date();
-          today.setHours(0, 0, 0, 0);
-          const check = new Date(date);
-          check.setHours(0, 0, 0, 0);
-          if (check < today) return true;
-          if (minDate) {
-            const min = new Date(minDate);
-            min.setHours(0, 0, 0, 0);
-            if (check < min) return true;
-          }
-          return false;
-        }}
-        showOutsideDays={false}
-        className="rounded-md border"
-      />
-    </PopoverContent>
-  </Popover>
-);
 
 // ✨ AI description assistant — golden sparkle icon (no background) inside the
 // textarea's bottom-right corner. Same style as the respond form's AI button.
@@ -4021,7 +4034,7 @@ const DEADLINE_STEP = 5;
                         </div>
                         <p className="mt-2.5 border-t border-slate-100 pt-2 text-[9.5px] leading-snug text-slate-500">
                           <span className="font-semibold text-slate-700">Example: </span>
-                          <span className="italic">“Samsung 43-inch smart TV, 2 years old, good working condition, with remote and box.”</span>
+                          <span className="italic">“{getDescriptionExample(selectedCategories)}”</span>
                         </p>
                       </div>
 
@@ -4632,7 +4645,7 @@ const DEADLINE_STEP = 5;
                                 : 'border-black bg-black text-xs sm:text-sm font-bold text-white hover:bg-gray-900 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-white/20'}`}
                             >
                               <option value="">Travel preference</option>
-                              {['Air', 'Bus', 'Taxi', 'Rented car', 'Railway', 'Other'].map((p) => (
+                              {['Air', 'Bus', 'Cruiser', 'Railway', 'Rented car', 'Ship', 'Taxi', 'Other'].map((p) => (
                                 <option key={p} value={p} className="bg-white text-black">{p}</option>
                               ))}
                             </select>

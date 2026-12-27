@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { TravelDateField } from '@/components/TravelDateField';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { uploadToCloudinaryUnsigned } from '@/integrations/cloudinary';
@@ -2582,6 +2583,21 @@ export default function CreateListing() {
                           ariaLabel="Year of manufacture"
                           chevronClassName="right-2 h-3 w-3"
                           className={(picked) => `w-full appearance-none rounded-full text-[11px] font-medium bg-white pl-1 pr-5 py-0 text-center [text-align-last:center] transition-all duration-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] ${picked ? '!h-10 !min-h-0 !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!h-10 !min-h-0 border-[1.5px] border-slate-200 font-semibold text-black focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
+                        />
+                      </div>
+                    )}
+                    {category === 'travel-tourism' && (
+                      <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3">
+                        <TravelDateField
+                          label="Departure"
+                          value={details['departureDate'] ? new Date(details['departureDate']) : null}
+                          onChange={(d) => setDetail('departureDate', d ? d.toISOString() : '')}
+                        />
+                        <TravelDateField
+                          label="Return"
+                          value={details['arrivalDate'] ? new Date(details['arrivalDate']) : null}
+                          minDate={details['departureDate'] ? new Date(details['departureDate']) : null}
+                          onChange={(d) => setDetail('arrivalDate', d ? d.toISOString() : '')}
                         />
                       </div>
                     )}
