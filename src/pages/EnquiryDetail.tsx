@@ -1200,9 +1200,6 @@ const EnquiryDetail = () => {
               )}
               {enquiry.deadline && (
                 <span className="ml-auto flex items-center gap-2">
-                  {formatDeadlineReadable(enquiry.deadline) && (
-                    <span className="text-[10px] font-medium text-white">before {formatDeadlineReadable(enquiry.deadline)}</span>
-                  )}
                   <CountdownTimer
                     deadline={enquiry.deadline}
                     showIcon={false}
@@ -1269,11 +1266,11 @@ const EnquiryDetail = () => {
                     </div>
 
                     {categoryBadge && (
-                      <div className="mt-5 flex justify-end">
-                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white px-4 py-2.5 shadow-[0_6px_18px_-8px_rgba(0,0,0,0.7)]">
-                          <Sparkles className="h-3.5 w-3.5 shrink-0 text-black" strokeWidth={2.2} aria-hidden="true" />
-                          <span className="min-w-0 break-words text-[12.5px] font-bold leading-[1.25] tracking-[-0.01em] text-black">{categoryBadge}</span>
-                          <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+                      <div className="mt-12 flex justify-end">
+                        <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-white px-3 py-1.5 shadow-[0_6px_18px_-8px_rgba(0,0,0,0.7)]">
+                          <Sparkles className="h-3 w-3 shrink-0 text-black" strokeWidth={2.2} aria-hidden="true" />
+                          <span className="min-w-0 break-words text-[10.5px] font-bold leading-[1.25] tracking-[-0.01em] text-black">{categoryBadge}</span>
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
                         </span>
                       </div>
                     )}
@@ -1459,7 +1456,7 @@ const EnquiryDetail = () => {
                   </div>
                   {/* White card starts here: budget + expiry on top, all details below inside one card */}
                   {plainLayout && (
-                    <div className="relative z-10 mx-0 mb-1 mt-3 -top-8 grid grid-cols-2 overflow-hidden rounded-[22px] border-[0.5px] border-black/10 bg-white shadow-[0_6px_16px_rgba(20,40,80,0.08)]">
+                    <div className="relative z-10 mx-0 mb-1 mt-3 -top-8 grid grid-cols-2 gap-0 overflow-hidden rounded-[22px] border-[0.5px] border-black bg-white shadow-[0_6px_16px_rgba(20,40,80,0.08)]">
                       <div className="flex min-w-0 flex-col gap-2 px-4 py-3.5">
                         <div className="flex items-center gap-2">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#1557D6]">
@@ -1467,7 +1464,7 @@ const EnquiryDetail = () => {
                           </span>
                           <span className="min-w-0 text-[12px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#6B7280]">{budgetLabel}</span>
                         </div>
-                        <p className={`break-words font-jakarta font-extrabold leading-[1.1] tracking-[-0.02em] text-black tabular-nums ${enquiry.budgetOpenToDiscussion ? 'text-[17px]' : 'text-[24px]'}`}>
+                        <p className={`break-words pl-11 font-jakarta font-extrabold leading-[1.1] tracking-[-0.02em] text-black tabular-nums ${enquiry.budgetOpenToDiscussion ? 'whitespace-nowrap text-[15.5px]' : 'text-[24px]'}`}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
                         </p>
                       </div>
@@ -1480,7 +1477,7 @@ const EnquiryDetail = () => {
                         </div>
                         {enquiry.deadline ? (
                           <>
-                            <div className="min-w-0">
+                            <div className="min-w-0 pl-11">
                               <CountdownTimer
                                 deadline={enquiry.deadline}
                                 showIcon={false}
@@ -1488,11 +1485,11 @@ const EnquiryDetail = () => {
                               />
                             </div>
                             {formatDeadlineReadable(enquiry.deadline) && (
-                              <p className="text-[11.5px] font-medium leading-none text-[#374151]">{formatDeadlineReadable(enquiry.deadline)}</p>
+                              <p className="pl-11 text-[11.5px] font-semibold leading-none text-black">{formatDeadlineReadable(enquiry.deadline)}</p>
                             )}
                           </>
                         ) : (
-                          <p className="text-[13px] font-medium leading-none text-[#374151]">No deadline</p>
+                          <p className="text-[13px] font-semibold leading-none text-black">No deadline</p>
                         )}
                       </div>
                     </div>
@@ -1502,22 +1499,24 @@ const EnquiryDetail = () => {
                   <div className="relative -mx-2.5 -mt-6 rounded-[24px] bg-white px-2.5 pb-2 pt-4">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className={`relative mx-3 mt-0 rounded-[16px] bg-[#F7FAFC] p-4 ${plainTile3dCls}`}>
+                    <div className="relative mx-0 mt-0 rounded-[16px] border-[0.5px] border-black bg-[#F7FAFC] p-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
                         </span>
-                        <h3 className="min-w-0 truncate font-jakarta text-[15px] font-extrabold leading-tight tracking-[-0.01em] text-[#080D19]">
+                        <h3 className="min-w-0 truncate font-jakarta text-[15.5px] font-extrabold leading-snug tracking-[-0.015em] text-[#080D19]">
                           About this enquiry
                         </h3>
                       </div>
-                      <p className={`mt-3 whitespace-pre-wrap break-words pl-12 font-read text-[13px] font-semibold leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}>{(() => {
+                      <p className={`mt-2.5 whitespace-pre-wrap break-words pl-12 pr-1 font-read text-[13px] font-medium leading-[1.7] tracking-[-0.003em] text-[#111827] [text-wrap:pretty] ${descOpen ? '' : 'line-clamp-4'}`}>{(() => {
                         const lines = descriptionText.split('\n');
                         return lines.map((line, i) => {
                           const m = line.match(/^(\s*)[•\-*]\s+(.*)$/);
+                          // A short "Need" label line reads as a mini heading — give it extra weight.
+                          const isNeedLabel = /^need\s*:?$/i.test(line.trim());
                           return (
                             <span key={i}>
-                              {m ? (<><span className="-ml-[1em] inline-block w-[1em] text-center">{m[1]}•</span>{m[2]}</>) : line}
+                              {m ? (<><span className="-ml-[1em] inline-block w-[1em] text-center">{m[1]}•</span>{m[2]}</>) : isNeedLabel ? (<span className="font-extrabold text-[#080D19]">{line}</span>) : line}
                               {i < lines.length - 1 ? '\n' : ''}
                             </span>
                           );
@@ -1571,7 +1570,7 @@ const EnquiryDetail = () => {
 
                   {/* Location */}
                   {routeEnds ? (
-                    <div className={plainLayout ? 'mx-3 mt-3 space-y-2' : 'mt-2.5 space-y-2'}>
+                    <div className={plainLayout ? 'mx-0 mt-3 space-y-2' : 'mt-2.5 space-y-2'}>
                       {[
                         { key: 'from', label: 'From', value: routeEnds.from },
                         { key: 'to', label: 'To', value: routeEnds.to },
@@ -1625,7 +1624,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-3 mt-3 cursor-pointer rounded-[32px] border-[0.5px] border-red-900 bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                    className={`${plainLayout ? 'mx-0 mt-3 cursor-pointer rounded-[32px] border-[0.5px] border-red-900 bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-center gap-3">
@@ -1778,7 +1777,12 @@ const EnquiryDetail = () => {
                     <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-[0.5px] border-black bg-[#F7FAFC] px-2 py-2 text-[9px] font-medium tracking-[0.01em] text-neutral-600 shadow-[0_4px_12px_rgba(20,40,80,0.06)]" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
                       Posted On <span className="ml-1 font-semibold text-neutral-900">{enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}</span>
                     </span>
-                    <div className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border-[0.5px] border-black bg-[#F7FAFC] px-2 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/user/${enquiry.userId}`)}
+                      aria-label="View poster's profile"
+                      className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-full border-[0.5px] border-black bg-[#F7FAFC] px-2 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] active:scale-[0.98]"
+                    >
                       <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                         {posterProfile?.profilePicture ? (
                           <img loading="lazy" decoding="async" src={posterProfile.profilePicture} alt="" className="h-full w-full object-cover" />
@@ -1786,10 +1790,10 @@ const EnquiryDetail = () => {
                           <User className="h-[8px] w-[8px] text-white fill-white" />
                         )}
                       </span>
-                      <p className="min-w-0 truncate text-[9px] font-normal tracking-[0.01em] text-neutral-600">
+                      <span className="min-w-0 truncate text-[9px] font-normal tracking-[0.01em] text-neutral-600">
                         Posted by <span className="font-semibold text-neutral-800">{posterProfile?.username?.trim() || shortUserId(enquiry.userId)}</span>
-                      </p>
-                    </div>
+                      </span>
+                    </button>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {enquiry.status && enquiry.status !== 'live' && <span className="scale-90">{getStatusBadge(enquiry.status)}</span>}

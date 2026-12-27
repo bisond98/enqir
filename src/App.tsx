@@ -95,6 +95,7 @@ const EnquiryResponsesPage = lazy(() => import("./pages/EnquiryResponsesPage"));
 const EnquiryDetail = lazy(() => import("./pages/EnquiryDetail"));
 const DataClear = lazy(() => import("./pages/DataClear"));
 const Profile = lazy(() => import("./pages/Profile"));
+const PublicProfile = lazy(() => import("./pages/PublicProfile"));
   const SignInOptions = lazy(() => import("./pages/SignInOptions"));
   const SignInMobile = lazy(() => import("./pages/SignInMobile"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
@@ -347,6 +348,7 @@ const App = () => {
                   <Route path="/enquiry/:id" element={<ErrorBoundary><EnquiryDetail /></ErrorBoundary>} />
                   <Route path="/data-clear" element={<DataClear />} />
                   <Route path="/profile" element={<ErrorBoundary><AuthGuard><Profile /></AuthGuard></ErrorBoundary>} />
+                  <Route path="/user/:userId" element={<ErrorBoundary><PublicProfile /></ErrorBoundary>} />
                   <Route path="/settings" element={<ErrorBoundary><AuthGuard><Settings /></AuthGuard></ErrorBoundary>} />
                   <Route path="/likes" element={<ErrorBoundary><AuthGuard><MyLikes /></AuthGuard></ErrorBoundary>} />
                   <Route path="/notifications" element={<ErrorBoundary><AuthGuard><Notifications /></AuthGuard></ErrorBoundary>} />

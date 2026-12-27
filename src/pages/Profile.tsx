@@ -16,7 +16,7 @@ import { Upload, Shield, User, Camera, CheckCircle, XCircle, Edit, Save, Trash2,
 import { useAuth } from "@/contexts/AuthContext";
 import { NotificationContext } from "@/contexts/NotificationContext";
 import { db } from "@/firebase";
-import { doc, setDoc, getDoc, serverTimestamp, collection, query, where, getDocs, orderBy, onSnapshot, updateDoc, deleteField, writeBatch } from "firebase/firestore";
+import { doc, setDoc, getDoc, serverTimestamp, collection, query, where, getDocs, orderBy, onSnapshot, updateDoc, deleteField, writeBatch, runTransaction } from "firebase/firestore";
 import { toast } from "@/components/ui/use-toast";
 import { uploadToCloudinaryPrivate, uploadToCloudinaryUnsigned } from "@/integrations/cloudinary";
 import { realtimeAI } from "@/services/ai/realtimeAI";
@@ -271,29 +271,78 @@ const Profile = () => {
 
   // ---------------- Username & Mobile number (section above the ID card) ----------------
 
-  // Save just the username (writes the same fullName field — it is the
-  // app-wide display name everywhere via userDisplayName helpers).
+  // Save just the username. A username belongs to one user only: once taken,
+  // no other user can select it. The usernames/{key} doc is the unique claim
+  // (key is the lower-cased name) and a transaction keeps check + write atomic.
   const handleUsernameSave = async () => {
     if (!authUser) return;
+    const raw = username.trim();
     setSavingUsername(true);
     try {
-      await setDoc(doc(db, 'userProfiles', authUser.uid), {
-        userId: authUser.uid,
-        username: username.trim() || "",
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      setIsEditingUsername(false);
-      toast({
-        title: "Username saved",
-        description: "Your username now shows everywhere — chats, responses and listings.",
-      });
+      if (raw) {
+        // Profiles made before this rule may not have a claim doc yet. Block a
+        // name that another profile already holds (same spelling).
+        const legacySnap = await getDocs(query(collection(db, 'userProfiles'), where('username', '==', raw)));
+        const legacyOwner = legacySnap.docs.find((d) => d.id !== authUser.uid);
+        if (legacyOwner) {
+          toast({
+            title: "Username already taken",
+            description: "Choose another username. Each username belongs to one user only.",
+            variant: "destructive",
+          });
+          return;
+        }
+        const key = encodeURIComponent(raw.toLowerCase());
+        const nameRef = doc(db, 'usernames', key);
+        const profileRef = doc(db, 'userProfiles', authUser.uid);
+        await runTransaction(db, async (tx) => {
+          const nameSnap = await tx.get(nameRef);
+          if (nameSnap.exists() && nameSnap.data()?.uid !== authUser.uid) {
+            throw new Error('USERNAME_TAKEN');
+          }
+          tx.set(nameRef, {
+            uid: authUser.uid,
+            username: raw,
+            updatedAt: serverTimestamp(),
+          });
+          tx.set(profileRef, {
+            userId: authUser.uid,
+            username: raw,
+            updatedAt: serverTimestamp(),
+          }, { merge: true });
+        });
+        setIsEditingUsername(false);
+        toast({
+          title: "Username saved",
+          description: "Your username now shows everywhere — chats, responses and listings.",
+        });
+      } else {
+        await setDoc(doc(db, 'userProfiles', authUser.uid), {
+          userId: authUser.uid,
+          username: "",
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        setIsEditingUsername(false);
+        toast({
+          title: "Username saved",
+          description: "Your username now shows everywhere — chats, responses and listings.",
+        });
+      }
     } catch (error) {
-      console.error('Error saving username:', error);
-      toast({
-        title: "Save failed",
-        description: "Could not save the username. Please try again.",
-        variant: "destructive",
-      });
+      if (error instanceof Error && error.message === 'USERNAME_TAKEN') {
+        toast({
+          title: "Username already taken",
+          description: "Choose another username. Each username belongs to one user only.",
+          variant: "destructive",
+        });
+      } else {
+        console.error('Error saving username:', error);
+        toast({
+          title: "Save failed",
+          description: "Could not save the username. Please try again.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setSavingUsername(false);
     }

@@ -1380,16 +1380,23 @@ export default function ListingDetail() {
 
               {/* Posted by — seller's profile pic (or person icon) beside username / #userXXXX — matches the enquiry detail page */}
               <div className="mt-10 sm:mt-12 mb-4 flex items-center justify-end gap-1.5 pr-1">
-                <span className="w-9 h-9 rounded-full border-[1.5px] border-black overflow-hidden bg-white flex items-center justify-center flex-shrink-0">
-                  {sellerProfile?.profilePicture ? (
-                    <img loading="lazy" decoding="async" src={sellerProfile.profilePicture} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    <User className="w-5 h-5 text-black" />
-                  )}
-                </span>
-                <p className="text-[9px] sm:text-[10px] font-semibold text-gray-900">
-                  Posted by {sellerProfile?.username?.trim() || shortUserId(listing.sellerId)}
-                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/user/${listing.sellerId}`)}
+                  aria-label="View seller's profile"
+                  className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full transition-opacity hover:opacity-80 active:scale-[0.98]"
+                >
+                  <span className="w-9 h-9 rounded-full border-[1.5px] border-black overflow-hidden bg-white flex items-center justify-center flex-shrink-0">
+                    {sellerProfile?.profilePicture ? (
+                      <img loading="lazy" decoding="async" src={sellerProfile.profilePicture} alt="" className="w-full h-full object-cover" />
+                    ) : (
+                      <User className="w-5 h-5 text-black" />
+                    )}
+                  </span>
+                  <span className="min-w-0 truncate text-[9px] sm:text-[10px] font-semibold text-gray-900">
+                    Posted by {sellerProfile?.username?.trim() || shortUserId(listing.sellerId)}
+                  </span>
+                </button>
               </div>
 
               <div className="w-full flex items-center justify-between mt-8 mb-6 gap-4">

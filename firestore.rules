@@ -110,6 +110,19 @@ service cloud.firestore {
         'governmentIdFrontPublicId', 'governmentIdBackPublicId', 'govIdUrl', 'govIdPublicId'];
     }
 
+    // ─── Unique usernames ───────────────────────────────
+    // One doc per username (lower-cased key). A user can claim a free name and
+    // can keep or reuse their own claim, but never another user's claim.
+    match /usernames/{usernameKey} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
     match /userProfiles/{profileId} {
       allow read: if true;
       allow create: if request.auth != null && request.auth.uid == profileId
