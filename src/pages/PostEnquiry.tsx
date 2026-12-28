@@ -32,7 +32,7 @@ import { displayNameForUser } from "@/lib/userDisplayName";
 import { db } from "@/firebase";
 import { collection, serverTimestamp, query, limit, getDocs, updateDoc, doc, onSnapshot, getDoc, setDoc } from "firebase/firestore";
 import { firestoreWrite } from "@/lib/firestoreSafe";
-import { uploadToCloudinaryPrivate } from "@/integrations/cloudinary";
+import { uploadToCloudinaryPrivate, uploadToCloudinaryUnsigned } from "@/integrations/cloudinary";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "@/hooks/use-toast";
