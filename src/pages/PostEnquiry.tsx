@@ -2,6 +2,7 @@ import { Fragment, useState, useEffect, useRef, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { getCountryFlag } from "@/lib/countryFlag";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { TravelDateField } from "@/components/TravelDateField";
@@ -40,7 +41,7 @@ import VerificationStatus from "@/components/VerificationStatus";
 import TimeLimitSelector from "@/components/TimeLimitSelector";
 import { PAYMENT_PLANS, PaymentPlan, getPostingFee } from "@/config/paymentPlans";
 import { PET_TYPES, PET_TRAINING_OPTIONS, petBreedsFor, OFFICE_SUPPLIES_SUBCATEGORIES } from "@/constants/petsCatalog";
-import { APP_CATEGORIES, filterCategoriesBySearch, BLOOD_GROUPS, ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, ACCOMMODATION_GENDER_OPTIONS, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, ARTIST_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, CAR_ACCESSORIES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, CONSULTATION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, HUMAN_RESOURCES_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, DIECAST_MODEL_TYPES, DIECAST_MODELS_SUBCATEGORY, MOTORCYCLE_ACCESSORIES_SUBCATEGORIES, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES, PHOTOGRAPHY_SUBCATEGORIES, REAL_ESTATE_SERVICES_SUBCATEGORIES, RENEWABLE_ENERGY_SUBCATEGORIES, SECURITY_SUBCATEGORIES, SOUVENIRS_SUBCATEGORIES, SPORTS_SUBCATEGORIES, TECHNOLOGY_SUBCATEGORIES, TOOLS_EQUIPMENT_SUBCATEGORIES, TRANSPORTATION_SUBCATEGORIES, TRAVEL_SUBCATEGORIES, TUTORING_SUBCATEGORIES, VINTAGE_SUBCATEGORIES, WASTE_MANAGEMENT_SUBCATEGORIES, WEDDING_SUBCATEGORIES, DIGITAL_IT_SUBCATEGORIES } from "@/constants/categories";
+import { APP_CATEGORIES, filterCategoriesBySearch, BLOOD_GROUPS, ACCOMMODATION_SUBTYPES, GENDER_RELEVANT_ACCOMMODATION_TYPES, ACCOMMODATION_GENDER_OPTIONS, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, ELECTRONICS_SUBCATEGORIES, AGRICULTURE_SUBCATEGORIES, ANTIQUES_SUBCATEGORIES, APPLIANCE_SUBCATEGORIES, ART_SUBCATEGORIES, ARTIST_SUBCATEGORIES, BABY_KIDS_SUBCATEGORIES, BAGS_LUGGAGE_SUBCATEGORIES, BEAUTY_SUBCATEGORIES, BICYCLES_SUBCATEGORIES, CAR_ACCESSORIES_SUBCATEGORIES, BOOKS_SUBCATEGORIES, CHILDCARE_SUBCATEGORIES, COLLECTIBLES_SUBCATEGORIES, CONSTRUCTION_SUBCATEGORIES, CONSULTATION_SUBCATEGORIES, EDUCATION_SUBCATEGORIES, STUDY_ABROAD_COUNTRIES, ENTERTAINMENT_SUBCATEGORIES, EVENTS_SUBCATEGORIES, FASHION_SUBCATEGORIES, FITNESS_SUBCATEGORIES, FOOD_SUBCATEGORIES, FURNITURE_SUBCATEGORIES, GAMING_SUBCATEGORIES, GARDEN_SUBCATEGORIES, GOVERNMENT_SUBCATEGORIES, HEALTH_SUBCATEGORIES, HOME_SUBCATEGORIES, HUMAN_RESOURCES_SUBCATEGORIES, INDUSTRIAL_SUBCATEGORIES, INSURANCE_SUBCATEGORIES, JEWELLERY_SUBCATEGORIES, KITCHEN_DINING_SUBCATEGORIES, LEGAL_SUBCATEGORIES, MARKETING_SUBCATEGORIES, MEDICAL_EQUIPMENT_SUBCATEGORIES, MEMORABILIA_SUBCATEGORIES, DIECAST_MODEL_TYPES, DIECAST_MODELS_SUBCATEGORY, MOTORCYCLE_ACCESSORIES_SUBCATEGORIES, MUSICAL_ACCESSORIES_SUBCATEGORIES, MUSICAL_INSTRUMENTS_SUBCATEGORIES, MUSICAL_SERVICES_SUBCATEGORIES, NON_PROFIT_SUBCATEGORIES, PHOTOGRAPHY_SUBCATEGORIES, REAL_ESTATE_SERVICES_SUBCATEGORIES, RENEWABLE_ENERGY_SUBCATEGORIES, SECURITY_SUBCATEGORIES, SOUVENIRS_SUBCATEGORIES, SPORTS_SUBCATEGORIES, TECHNOLOGY_SUBCATEGORIES, TOOLS_EQUIPMENT_SUBCATEGORIES, TRANSPORTATION_SUBCATEGORIES, TRAVEL_SUBCATEGORIES, TUTORING_SUBCATEGORIES, VINTAGE_SUBCATEGORIES, WASTE_MANAGEMENT_SUBCATEGORIES, WEDDING_SUBCATEGORIES, DIGITAL_IT_SUBCATEGORIES } from "@/constants/categories";
 import { THRIFT_GENDERS, THRIFT_TYPES, thriftItemsFor, thriftSizesFor } from "@/constants/thriftClothing";
 import { categoriesRequireImage } from "@/lib/imageRequiredCategories";
 import { MOBILE_OTHER, getMobileModels } from "@/constants/mobileCatalog";
@@ -539,6 +540,7 @@ const DEADLINE_STEP = 5;
   // Subcategory for the main categories that have their own list (Electronics,
   // Agriculture). The list follows the chosen category and a switch clears it.
   const [subcategory, setSubcategory] = useState('');
+  const [studyAbroadCountry, setStudyAbroadCountry] = useState('');
   const [carAccessoryBrand, setCarAccessoryBrand] = useState('');
   const [motorcycleAccessoryBrand, setMotorcycleAccessoryBrand] = useState('');
   // Die-cast / scale-model type — only for the Collectibles subcategory
@@ -753,10 +755,13 @@ const DEADLINE_STEP = 5;
       : { label: STEPS[step].label, description: (STEPS[step] as { description?: string }).description };
   // The Description box opens with an editable "Need " already typed at the top.
   useEffect(() => {
-    if (isDescriptionStep) {
-      setDescription((prev) => (prev.trim() ? prev : 'Need '));
+    if (!isDescriptionStep) return;
+    if (isJobEnquiry(selectedCategories, category)) {
+      setDescription((prev) => (prev === 'Need ' || prev === 'Need' ? '' : prev));
+      return;
     }
-  }, [isDescriptionStep]);
+    setDescription((prev) => (prev.trim() ? prev : 'Need '));
+  }, [isDescriptionStep, selectedCategories, category]);
   const isTutoring =
     selectedCategories.includes('tutoring-lessons') ||
     (category || '').toLowerCase().includes('tutoring');
@@ -903,6 +908,7 @@ const DEADLINE_STEP = 5;
   const [petTraining, setPetTraining] = useState('');
   useEffect(() => {
     setSubcategory('');
+    setStudyAbroadCountry('');
     setDiecastType('');
     setPetBreed('');
     setPetTraining('');
@@ -1440,6 +1446,7 @@ const DEADLINE_STEP = 5;
         if (d.thriftSize) setThriftSize(d.thriftSize);
         if (d.repairType) setRepairType(d.repairType);
         if (d.subcategory) setSubcategory(d.subcategory);
+        if (d.studyAbroadCountry) setStudyAbroadCountry(d.studyAbroadCountry);
         if (d.petBreed) setPetBreed(d.petBreed);
         if (d.petTraining) setPetTraining(d.petTraining);
         if (Array.isArray(d.cleaningTypes)) setCleaningTypes(d.cleaningTypes);
@@ -1479,6 +1486,9 @@ const DEADLINE_STEP = 5;
       const seen = new Set<string>();
       root.querySelectorAll<HTMLSelectElement>('select').forEach((sel) => {
         if (sel.id === 'enquiry-blood-group') return;
+        // Job direction is shown as a chip on the enquiry detail page, not as
+        // a description point.
+        if ((sel.getAttribute('aria-label') || '').trim() === 'Job direction') return;
         // Only dropdowns the buyer actually picked from (not default values).
         if (sel.dataset.descPoint !== '1') return;
         const value = sel.value.trim();
@@ -1492,11 +1502,16 @@ const DEADLINE_STEP = 5;
         // Generic pickers ("Select", and the car/vehicle "For sale or rent"
         // pill) show only the picked value: "• To Buy" / "• To Rent".
         const hasNoName = /^select(\s|$)/i.test(placeholderName) || (!placeholderName && ariaName === 'For sale or rent');
-        const name = hasNoName ? '' : (placeholderName || ariaName);
+        const rawName = hasNoName ? '' : (placeholderName || ariaName);
+        // Drop the leading "Your" from auto-loaded job labels (e.g. "Your experience").
+        const normalizedName = /^your\s+/i.test(rawName)
+          ? rawName.replace(/^your\s+/i, '').replace(/^./, (ch) => ch.toUpperCase())
+          : rawName;
+        const name = sel.id === 'enquiry-study-abroad-country' ? 'Country preference' : normalizedName;
         const label = (sel.options[sel.selectedIndex]?.text ?? '').trim();
         if (!label) return;
         // Solid round bullet before the dropdown name (replaces the old "-").
-        const point = name ? `• ${name}- ${label}` : `• ${label}`;
+        const point = name ? `● ${name}- ${label}` : `● ${label}`;
         if (!seen.has(point)) {
           seen.add(point);
           points.push(point);
@@ -1981,6 +1996,7 @@ const DEADLINE_STEP = 5;
             ...(isThriftEnquiry && thriftSize && { thriftSize }),
             ...(repairType && { repairType }),
             ...(subcategory && subcategoryOptions && { subcategory }),
+            ...(isEducation && subcategory === 'Study Abroad & International Education' && studyAbroadCountry && { studyAbroadCountry }),
           ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
           ...(isTravel && travelPreference && { travelPreference }),
@@ -2187,6 +2203,7 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+          ...(isEducation && subcategory === 'Study Abroad & International Education' && studyAbroadCountry && { studyAbroadCountry }),
           ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
           ...(isTravel && travelPreference && { travelPreference }),
@@ -2415,6 +2432,7 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+          ...(isEducation && subcategory === 'Study Abroad & International Education' && studyAbroadCountry && { studyAbroadCountry }),
           ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
           ...(isTravel && travelPreference && { travelPreference }),
@@ -3232,6 +3250,7 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+          ...(isEducation && subcategory === 'Study Abroad & International Education' && studyAbroadCountry && { studyAbroadCountry }),
           ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
           ...(isTravel && travelPreference && { travelPreference }),
@@ -3805,7 +3824,7 @@ const DEADLINE_STEP = 5;
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder=""
-                        className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
+                        className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b-2 !border-b-slate-400 hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
                         maxLength={1000}
                         autoFocus={canAutoFocus()}
                       />
@@ -3867,7 +3886,7 @@ const DEADLINE_STEP = 5;
                               value={catSearch}
                               onChange={(e) => { setCatSearch(e.target.value); setCatPage(0); }}
                               placeholder="Search categories..."
-                              className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-black focus-visible:border-2 focus:outline-none transition-all duration-200 min-touch pl-12 pr-10 placeholder:text-gray-400 placeholder:font-semibold placeholder:text-[11px] text-black"
+                              className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b-2 !border-b-slate-400 hover:border-slate-300 focus-visible:border-black focus-visible:border-2 focus:outline-none transition-all duration-200 min-touch pl-12 pr-10 placeholder:text-gray-400 placeholder:font-semibold placeholder:text-[11px] text-black"
                               style={{ paddingLeft: '2.75rem' }}
                             />
                             {catSearch && (
@@ -4077,12 +4096,12 @@ const DEADLINE_STEP = 5;
                           form's Jobs category uses, worded for the direction. */}
                       {isJobEnquiry(selectedCategories, category) && jobDirection && (() => {
                         const isHiring = jobDirection === 'hiring';
-                        const box = "w-full appearance-none !rounded-2xl !h-12 sm:!h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200";
+                        const box = "w-full appearance-none !rounded-2xl !h-12 sm:!h-14 font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 transition-all duration-200";
                         const filledBox = "!text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none";
                         const selCls = (val: string) => `${box} ${val ? `text-[11px] sm:text-xs ${filledBox}` : 'text-[11px] font-semibold text-gray-900'}`;
                         const schoolLevel = ['10th pass', '12th pass'].includes(jobDetails.education);
                         return (
-                          <div className="mb-4 space-y-3">
+                          <div className="mb-8 space-y-3">
                             <div className="relative">
                               <select
                                 value={jobDetails.education}
@@ -4157,7 +4176,7 @@ const DEADLINE_STEP = 5;
                               // Reset gender when switching to a subtype where it doesn't apply
                               if (!GENDER_RELEVANT_ACCOMMODATION_TYPES.has(e.target.value)) setAccommodationGender('any');
                             }}
-                            className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-4 ${!accommodationType ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none'}`}
+                            className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-4 ${!accommodationType ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none'}`}
                           >
                             <option value="">Stay type</option>
                             {ACCOMMODATION_SUBTYPES.map((s) => (
@@ -4177,7 +4196,7 @@ const DEADLINE_STEP = 5;
                                   aria-label="Gender preference"
                                   value={accommodationGender}
                                   onChange={(e) => setAccommodationGender(e.target.value as 'any' | 'male' | 'female' | 'mixed')}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-10 ${accommodationGender ? 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none' : 'text-[11px] font-semibold text-gray-900'}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-10 ${accommodationGender ? 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none' : 'text-[11px] font-semibold text-gray-900'}`}
                                 >
                                   <option value="" className="bg-white text-black">Gender</option>
                                   {ACCOMMODATION_GENDER_OPTIONS.map(({ value, label }) => (
@@ -4199,7 +4218,7 @@ const DEADLINE_STEP = 5;
                                 aria-label="Pet friendly"
                                 value={accommodationPetFriendly}
                                 onChange={(e) => setAccommodationPetFriendly(e.target.value as '' | 'yes' | 'no')}
-                                className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-10 ${!accommodationPetFriendly ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none'}`}
+                                className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-10 ${!accommodationPetFriendly ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none'}`}
                               >
                                 <option value="">Pet friendly</option>
                                 <option value="yes" className="bg-white text-black">Yes</option>
@@ -4224,7 +4243,7 @@ const DEADLINE_STEP = 5;
                                 if (!v) return;
                                 setCleaningTypes((prev) => (prev.includes(v) ? prev : [...prev, v]));
                               }}
-                              className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 text-[11px] font-semibold text-gray-900 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] ${cleaningTypes.length > 0 ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none !text-white' : ''}`}
+                              className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 text-[11px] font-semibold text-gray-900 ${cleaningTypes.length > 0 ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none !text-white' : ''}`}
                               >
                                 <option value="">Add cleaning type</option>
                                 {[...CLEANING_SERVICE_TYPES, 'All cleaning', 'Other'].map((t) => (
@@ -4259,7 +4278,7 @@ const DEADLINE_STEP = 5;
                             <select
                               value={repairType}
                               onChange={(e) => setRepairType(e.target.value)}
-                              className={`w-full appearance-none rounded-full h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!repairType ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none'}`}
+                              className={`w-full appearance-none rounded-full h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!repairType ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none'}`}
                             >
                               <option value="">Select</option>
                               {sortAlpha(REPAIR_TYPES).map((t) => (
@@ -4295,7 +4314,7 @@ const DEADLINE_STEP = 5;
                                     else setLaptopDetails((prev) => ({ ...prev, storage: v }));
                                   }}
                                   disabled={field.disabled}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${field.value ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${field.value ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Cancel</option>
                                   {sortAlpha(field.options).map((o) => (
@@ -4320,7 +4339,7 @@ const DEADLINE_STEP = 5;
                               onChange={(e) => setLaptopCustom((c) => ({ ...c, model: e.target.value }))}
                               placeholder="Exact model name"
                               maxLength={60}
-                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
                             />
                           )}
                           {laptopDetails.processor === LAPTOP_OTHER && (
@@ -4329,7 +4348,7 @@ const DEADLINE_STEP = 5;
                               onChange={(e) => setLaptopCustom((c) => ({ ...c, processor: e.target.value }))}
                               placeholder="Exact processor (e.g., Intel Core i5-13500H)"
                               maxLength={60}
-                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
                             />
                           )}
                           {laptopDetails.storage === LAPTOP_OTHER && (
@@ -4338,7 +4357,7 @@ const DEADLINE_STEP = 5;
                               onChange={(e) => setLaptopCustom((c) => ({ ...c, storage: e.target.value }))}
                               placeholder="Exact storage (e.g., 3 TB)"
                               maxLength={20}
-                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
                             />
                           )}
                         </div>
@@ -4363,7 +4382,7 @@ const DEADLINE_STEP = 5;
                                     } else setWatchDetails((prev) => ({ ...prev, model: v }));
                                   }}
                                   disabled={field.disabled}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${(field.value) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${(field.value) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Cancel</option>
                                   {sortAlpha(field.options).map((o) => (
@@ -4385,7 +4404,7 @@ const DEADLINE_STEP = 5;
                               onChange={(e) => setWatchCustom((c) => ({ ...c, brand: e.target.value }))}
                               placeholder="Exact brand name"
                               maxLength={60}
-                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
                             />
                           )}
                           {watchDetails.model === WATCH_OTHER && (
@@ -4394,7 +4413,7 @@ const DEADLINE_STEP = 5;
                               onChange={(e) => setWatchCustom({ model: e.target.value })}
                               placeholder="Exact model name"
                               maxLength={60}
-                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
                             />
                           )}
                         </div>
@@ -4418,7 +4437,7 @@ const DEADLINE_STEP = 5;
                                     } else setCameraDetails((prev) => ({ ...prev, model: v }));
                                   }}
                                   disabled={field.disabled}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${(field.value) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${(field.value) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Cancel</option>
                                   {sortAlpha(field.options).map((o) => (
@@ -4440,7 +4459,7 @@ const DEADLINE_STEP = 5;
                               onChange={(e) => setCameraCustom({ model: e.target.value })}
                               placeholder="Exact model name"
                               maxLength={60}
-                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
                             />
                           )}
                         </div>
@@ -4464,7 +4483,7 @@ const DEADLINE_STEP = 5;
                                     } else setAudioDetails((prev) => ({ ...prev, model: v }));
                                   }}
                                   disabled={field.disabled}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${(field.value) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border border-black focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 disabled:shadow-none ${!field.value ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'} ${field.disabled ? 'bg-slate-100' : 'bg-white'}${(field.value) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value=""></option>
                                   {sortAlpha(field.options).map((o) => (
@@ -4486,7 +4505,7 @@ const DEADLINE_STEP = 5;
                               onChange={(e) => setAudioCustom((c) => ({ ...c, brand: e.target.value }))}
                               placeholder="Exact brand name"
                               maxLength={60}
-                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
                             />
                           )}
                           {audioDetails.model === AUDIO_OTHER && (
@@ -4495,7 +4514,7 @@ const DEADLINE_STEP = 5;
                               onChange={(e) => setAudioCustom((c) => ({ ...c, model: e.target.value }))}
                               placeholder="Exact model name"
                               maxLength={60}
-                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                              className="w-full rounded-[12px] h-12 sm:h-14 mt-3 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
                             />
                           )}
                         </div>
@@ -4510,7 +4529,7 @@ const DEADLINE_STEP = 5;
                               aria-label="Choose training"
                               value={petTraining}
                               onChange={(e) => setPetTraining(e.target.value)}
-                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${petTraining
+                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none ${petTraining
                                 ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
                                 : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
                             >
@@ -4549,7 +4568,7 @@ const DEADLINE_STEP = 5;
                                   !prev.trim() || prev.trim() === 'Need' || /^Needed .+ blood type$/.test(prev.trim()) ? line : prev
                                 );
                               }}
-                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${bloodGroup
+                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none ${bloodGroup
                                 ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
                                 : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
                             >
@@ -4579,13 +4598,14 @@ const DEADLINE_STEP = 5;
                               value={subcategory}
                               onChange={(e) => {
                                 setSubcategory(e.target.value);
+                                setStudyAbroadCountry('');
                                 // A new pet type owns a different breed list. Training
                                 // stands on its own, so it is left alone.
                                 setPetBreed('');
                                 // Only the die-cast subcategory has a type list.
                                 setDiecastType('');
                               }}
-                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${subcategory
+                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none ${subcategory
                                 ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
                                 : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
                             >
@@ -4603,12 +4623,37 @@ const DEADLINE_STEP = 5;
                             </span>
                           </div>
 
+                          {isEducation && subcategory === 'Study Abroad & International Education' && (
+                            <div className="relative flex-1">
+                              <select
+                                id="enquiry-study-abroad-country"
+                                aria-label="Country"
+                                value={studyAbroadCountry}
+                                onChange={(e) => setStudyAbroadCountry(e.target.value)}
+                                className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none ${studyAbroadCountry
+                                  ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
+                                  : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
+                              >
+                                <option value="">Country</option>
+                                {STUDY_ABROAD_COUNTRIES.map((c) => (
+                                  <option key={c} value={c} className="bg-white text-black">{getCountryFlag(c) ? `${getCountryFlag(c)} ${c}` : c}</option>
+                                ))}
+                              </select>
+                              <span
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${studyAbroadCountry ? 'bg-white text-black' : 'bg-black text-white'}`}
+                              >
+                                <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
+                              </span>
+                            </div>
+                          )}
+
                           {(isCarAccessories || isMotorcycleAccessories) && (
                             <div className="relative flex-1">
                               <select
                                 value={isCarAccessories ? carAccessoryBrand : motorcycleAccessoryBrand}
                                 onChange={(e) => isCarAccessories ? setCarAccessoryBrand(e.target.value) : setMotorcycleAccessoryBrand(e.target.value)}
-                                className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${(isCarAccessories ? carAccessoryBrand : motorcycleAccessoryBrand)
+                                className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none ${(isCarAccessories ? carAccessoryBrand : motorcycleAccessoryBrand)
                                   ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
                                   : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
                               >
@@ -4640,7 +4685,7 @@ const DEADLINE_STEP = 5;
                                 setTravelPreference(e.target.value);
                                 if (e.target.value !== 'Other') setTravelPreferenceOther('');
                               }}
-                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${travelPreference
+                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none ${travelPreference
                                 ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
                                 : 'border-black bg-black text-xs sm:text-sm font-bold text-white hover:bg-gray-900 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-white/20'}`}
                             >
@@ -4662,7 +4707,7 @@ const DEADLINE_STEP = 5;
                               onChange={(e) => setTravelPreferenceOther(e.target.value)}
                               placeholder="Specify other preference"
                               maxLength={60}
-                              className="w-full rounded-[12px] h-12 sm:h-14 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                              className="w-full rounded-[12px] h-12 sm:h-14 text-sm sm:text-base font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
                             />
                           )}
                           <div className="grid grid-cols-2 gap-2 sm:gap-3">
@@ -4694,7 +4739,7 @@ const DEADLINE_STEP = 5;
                               aria-label={subcategory === 'Pet Food & Supplies' ? 'Choose a supply type' : 'Choose a breed'}
                               value={petBreed}
                               onChange={(e) => setPetBreed(e.target.value)}
-                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${petBreed
+                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none ${petBreed
                                 ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
                                 : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
                             >
@@ -4724,7 +4769,7 @@ const DEADLINE_STEP = 5;
                               aria-label="Choose a die-cast or scale-model type"
                               value={diecastType}
                               onChange={(e) => setDiecastType(e.target.value)}
-                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${diecastType
+                              className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none ${diecastType
                                 ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
                                 : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
                             >
@@ -4777,7 +4822,7 @@ const DEADLINE_STEP = 5;
                               <select
                                 value={vehicleDetails.brand}
                                 onChange={(e) => setVehicleDetails(v => ({ ...v, brand: e.target.value, model: '', variant: '', transmission: '', fuelType: '', color: '' }))}
-                                className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.brand ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.brand) ? ` !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 ${pickedBrandLogo ? '!text-transparent' : '!text-white'} !border-blue-700 !shadow-none` : ''}`}
+                                className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.brand ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.brand) ? ` !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 ${pickedBrandLogo ? '!text-transparent' : '!text-white'} !border-blue-700 !shadow-none` : ''}`}
                               >
                                 <option value="">Brand</option>
                                 {(isBikeOnly
@@ -4824,7 +4869,7 @@ const DEADLINE_STEP = 5;
                                   onChange={(year) => setVehicleDetails(v => ({ ...v, year }))}
                                   ariaLabel="Year"
                                   chevronClassName={isBike && !isCarLike ? 'right-2 h-3 w-3' : 'right-3 h-4 w-4'}
-                                  className={(picked) => `w-full appearance-none font-medium border-[1.5px] border-gray-800 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus:outline-none transition-all duration-200 ${isBike && !isCarLike ? 'rounded-full !h-10 !min-h-0 pl-1 pr-5 text-center [text-align-last:center]' : 'rounded-[10px] h-12 sm:h-14 pl-4 pr-9'} ${picked ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none text-[11px] font-bold' : 'text-[10px] font-semibold text-black'}`}
+                                  className={(picked) => `w-full appearance-none font-medium border-[1.5px] border-gray-800 bg-white focus-visible:border-black focus:outline-none transition-all duration-200 ${isBike && !isCarLike ? 'rounded-full !h-10 !min-h-0 pl-1 pr-5 text-center [text-align-last:center]' : 'rounded-[10px] h-12 sm:h-14 pl-4 pr-9'} ${picked ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none text-[11px] font-bold' : 'text-[10px] font-semibold text-black'}`}
                                 />
                               ) : (
                                 /* Commercial vehicles: the same picker, so every year
@@ -4834,7 +4879,7 @@ const DEADLINE_STEP = 5;
                                   onChange={(year) => setVehicleDetails(v => ({ ...v, year }))}
                                   ariaLabel="Year"
                                   chevronClassName="right-3 h-4 w-4"
-                                  className={(picked) => `w-full appearance-none rounded-[10px] h-12 sm:h-14 pl-4 pr-9 font-medium border-[1.5px] border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus:outline-none transition-all duration-200 placeholder:font-semibold placeholder:text-[11px] ${picked ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : 'bg-white text-black text-[10px] font-semibold'}`}
+                                  className={(picked) => `w-full appearance-none rounded-[10px] h-12 sm:h-14 pl-4 pr-9 font-medium border-[1.5px] border-gray-800 focus-visible:border-black focus:outline-none transition-all duration-200 placeholder:font-semibold placeholder:text-[11px] ${picked ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : 'bg-white text-black text-[10px] font-semibold'}`}
                                 />
                               )}
                             </div>
@@ -4849,7 +4894,7 @@ const DEADLINE_STEP = 5;
                                 <select
                                   value={vehicleDetails.variant}
                                   onChange={(e) => setVehicleDetails(v => ({ ...v, variant: e.target.value }))}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-3 pr-9 ${!vehicleDetails.variant ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.variant) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-3 pr-9 ${!vehicleDetails.variant ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.variant) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Variant</option>
                                   {sortAlpha(carVariantOptions).map((v) => (
@@ -4865,7 +4910,7 @@ const DEADLINE_STEP = 5;
                                   value={vehicleDetails.variant}
                                   onChange={(e) => setVehicleDetails(v => ({ ...v, variant: e.target.value }))}
                                   placeholder="Variant"
-                                  className="w-full rounded-[16px] h-12 sm:h-14 min-h-[48px] text-sm sm:text-base font-medium border-2 border-gray-800 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black pl-3 pr-3 text-black placeholder:text-black placeholder:font-semibold placeholder:text-[11px]"
+                                  className="w-full rounded-[16px] h-12 sm:h-14 min-h-[48px] text-sm sm:text-base font-medium border-2 border-gray-800 bg-white focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black pl-3 pr-3 text-black placeholder:text-black placeholder:font-semibold placeholder:text-[11px]"
                                 />
                               )}
                               {carVariantOptions.length > 0 && (
@@ -4885,7 +4930,7 @@ const DEADLINE_STEP = 5;
                                   value={vehicleDetails.listingType}
                                   onChange={(e) => setVehicleDetails(v => ({ ...v, listingType: e.target.value }))}
                                   aria-label="For sale or rent"
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 border-2 px-4 pr-10 font-bold transition-all duration-200 focus:outline-none focus-visible:ring-3 focus-visible:ring-black/15 text-[11px] sm:text-xs ${vehicleDetails.listingType ? 'border-blue-700 bg-gradient-to-b from-blue-500 to-blue-700 text-white shadow-none' : 'border-black bg-black text-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)]'}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 border-2 px-4 pr-10 font-bold transition-all duration-200 focus:outline-none focus-visible:ring-3 focus-visible:ring-black/15 text-[11px] sm:text-xs ${vehicleDetails.listingType ? 'border-blue-700 bg-gradient-to-b from-blue-500 to-blue-700 text-white shadow-none' : 'border-black bg-black text-white'}`}
                                 >
                                   <option value="For Sale">To Buy</option>
                                   <option value="For Rent">To Rent</option>
@@ -4901,7 +4946,7 @@ const DEADLINE_STEP = 5;
                                     <select
                                       value={vehicleDetails.type}
                                       onChange={(e) => setVehicleDetails(v => ({ ...v, type: e.target.value, brand: '', variant: '' }))}
-                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.type ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs !font-bold text-black'}${(vehicleDetails.type) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.type ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs !font-bold text-black'}${(vehicleDetails.type) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                     >
                                       <option value="">Type</option>
                                       {sortAlpha(VEHICLE_TYPES).map((t) => (
@@ -4924,7 +4969,7 @@ const DEADLINE_STEP = 5;
                                     <select
                                       value={vehicleDetails.model}
                                       onChange={(e) => setVehicleDetails(v => ({ ...v, model: e.target.value, variant: '', transmission: '', fuelType: '', color: '' }))}
-                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.model ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.model) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.model ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.model) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                     >
                                       <option value="">Model</option>
                                       {carModelOptions.map((m) => (
@@ -4947,7 +4992,7 @@ const DEADLINE_STEP = 5;
                                       value={vehicleDetails.model}
                                       onChange={(e) => setVehicleDetails(v => ({ ...v, model: e.target.value, variant: '' }))}
                                       disabled={!bikeModelOptions.length && vehicleDetails.brand === 'Other'}
-                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.model ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.model) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.model ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.model) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                     >
                                       <option value="">Model</option>
                                       {bikeModelOptions.map((m) => (
@@ -4978,7 +5023,7 @@ const DEADLINE_STEP = 5;
                                       value={vehicleDetails.variant}
                                       onChange={(e) => setVehicleDetails(v => ({ ...v, variant: e.target.value }))}
                                       placeholder={vehicleDetails.brand ? 'Variant (enter model)' : 'Variant (select brand first)'}
-                                      className="w-full rounded-[12px] h-12 sm:h-14 min-h-[48px] text-sm sm:text-base font-medium border-[1.5px] border-slate-200 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
+                                      className="w-full rounded-[12px] h-12 sm:h-14 min-h-[48px] text-sm sm:text-base font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 pl-4 pr-4 text-black placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px]"
                                     />
                                   </div>
                                 );
@@ -4988,7 +5033,7 @@ const DEADLINE_STEP = 5;
                                   <select
                                     value={vehicleDetails.variant}
                                     onChange={(e) => setVehicleDetails(v => ({ ...v, variant: e.target.value }))}
-                                    className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.variant ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.variant) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                    className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.variant ? 'text-[10px] text-black font-semibold' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.variant) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                   >
                                     <option value="">Variant</option>
                                     {models.map((m) => (
@@ -5017,7 +5062,7 @@ const DEADLINE_STEP = 5;
                                       value={vehicleDetails.transmission}
                                       onChange={(e) => setVehicleDetails(v => ({ ...v, transmission: e.target.value }))}
                                       aria-label="Transmission"
-                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${vehicleDetails.transmission ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'} ${!vehicleDetails.transmission ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs !font-bold !text-white'}`}
+                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 transition-all duration-200 ${vehicleDetails.transmission ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'} ${!vehicleDetails.transmission ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs !font-bold !text-white'}`}
                                     >
                                       <option value="">Transmission</option>
                                       {['Manual', 'Automatic'].map((t) => (
@@ -5041,7 +5086,7 @@ const DEADLINE_STEP = 5;
                                       value={vehicleDetails.fuelType}
                                       onChange={(e) => setVehicleDetails(v => ({ ...v, fuelType: e.target.value }))}
                                       aria-label="Fuel type"
-                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${vehicleDetails.fuelType ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'} ${!vehicleDetails.fuelType ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs !font-bold !text-white'}`}
+                                      className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-9 transition-all duration-200 ${vehicleDetails.fuelType ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'} ${!vehicleDetails.fuelType ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs !font-bold !text-white'}`}
                                     >
                                       <option value="">Fuel</option>
                                       {['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid', 'LPG'].map((f) => (
@@ -5067,7 +5112,7 @@ const DEADLINE_STEP = 5;
                                     value={vehicleDetails.color}
                                     onChange={(e) => setVehicleDetails(v => ({ ...v, color: e.target.value }))}
                                     aria-label="Colour"
-                                    className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.color ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.color) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'}`}
+                                    className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!vehicleDetails.color ? 'text-[10px] text-transparent' : 'text-[11px] sm:text-xs text-black'}${(vehicleDetails.color) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'}`}
                                   >
                                     <option value="">Colour</option>
                                     {CAR_COLORS.map((c) => (
@@ -5102,7 +5147,7 @@ const DEADLINE_STEP = 5;
                                 <select
                                   value={mobileDetails.brand}
                                   onChange={(e) => setMobileDetails(v => ({ ...v, brand: e.target.value, model: '' }))}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!mobileDetails.brand ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs text-black'}${(mobileDetails.brand) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!mobileDetails.brand ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs text-black'}${(mobileDetails.brand) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Brand</option>
                                   {MOBILE_BRANDS.map((b) => (
@@ -5117,7 +5162,7 @@ const DEADLINE_STEP = 5;
                                   value={mobileDetails.model}
                                   onChange={(e) => setMobileDetails(v => ({ ...v, model: e.target.value }))}
                                   disabled={!mobileDetails.brand}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 ${!mobileDetails.model ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs text-black'} ${mobileDetails.brand ? 'bg-white' : 'bg-slate-100'}${(mobileDetails.model) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 pl-4 pr-9 ${!mobileDetails.model ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs text-black'} ${mobileDetails.brand ? 'bg-white' : 'bg-slate-100'}${(mobileDetails.model) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Model</option>
                                   {(mobileDetails.brand === MOBILE_OTHER
@@ -5135,7 +5180,7 @@ const DEADLINE_STEP = 5;
                                 <select
                                   value={mobileDetails.ram}
                                   onChange={(e) => setMobileDetails(v => ({ ...v, ram: e.target.value }))}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!mobileDetails.ram ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs text-black'}${(mobileDetails.ram) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!mobileDetails.ram ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs text-black'}${(mobileDetails.ram) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">RAM</option>
                                   {sortAlpha(RAM_OPTIONS).map((r) => (
@@ -5149,7 +5194,7 @@ const DEADLINE_STEP = 5;
                                 <select
                                   value={mobileDetails.memory}
                                   onChange={(e) => setMobileDetails(v => ({ ...v, memory: e.target.value }))}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!mobileDetails.memory ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs text-black'}${(mobileDetails.memory) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-2 border-gray-800 focus-visible:border-black focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-0 bg-white pl-4 pr-9 ${!mobileDetails.memory ? 'text-[11px] font-semibold text-gray-900' : 'text-[11px] sm:text-xs text-black'}${(mobileDetails.memory) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="">Memory</option>
                                   {sortAlpha(MEMORY_OPTIONS).map((m) => (
@@ -5377,7 +5422,7 @@ const DEADLINE_STEP = 5;
                               <select
                                 value={thriftGender}
                                 onChange={(e) => { setThriftGender(e.target.value); setThriftType(''); setThriftItem(''); setThriftSize(''); }}
-                                className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${!thriftGender ? 'text-[11px] font-semibold text-gray-900 font-semibold' : 'text-[11px] sm:text-xs text-black'}${(thriftGender) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 transition-all duration-200 ${!thriftGender ? 'text-[11px] font-semibold text-gray-900 font-semibold' : 'text-[11px] sm:text-xs text-black'}${(thriftGender) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                               >
                                 <option value="" disabled>Select gender</option>
                                 {THRIFT_GENDERS.map((g) => <option key={g.value} value={g.label}>{g.label}</option>)}
@@ -5390,7 +5435,7 @@ const DEADLINE_STEP = 5;
                                 <select
                                   value={thriftType}
                                   onChange={(e) => { setThriftType(e.target.value); setThriftItem(''); setThriftSize(''); }}
-                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${!thriftType ? 'text-[11px] font-semibold text-gray-900 font-semibold' : 'text-[11px] sm:text-xs text-black'}${(thriftType) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                  className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 transition-all duration-200 ${!thriftType ? 'text-[11px] font-semibold text-gray-900 font-semibold' : 'text-[11px] sm:text-xs text-black'}${(thriftType) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                                 >
                                   <option value="" disabled>Select type</option>
                                   {sortAlpha(THRIFT_TYPES).map((t) => <option key={t} value={t}>{t}</option>)}
@@ -5405,7 +5450,7 @@ const DEADLINE_STEP = 5;
                               <select
                                 value={thriftItem}
                                 onChange={(e) => setThriftItem(e.target.value)}
-                                className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${!thriftItem ? 'text-[11px] font-semibold text-gray-900 font-semibold' : 'text-[11px] sm:text-xs text-black'}${(thriftItem) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 transition-all duration-200 ${!thriftItem ? 'text-[11px] font-semibold text-gray-900 font-semibold' : 'text-[11px] sm:text-xs text-black'}${(thriftItem) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                               >
                                 <option value="" disabled>Select item</option>
                                 {thriftItemsFor(thriftGender, thriftType).map((item) => <option key={item} value={item}>{item}</option>)}
@@ -5419,7 +5464,7 @@ const DEADLINE_STEP = 5;
                               <select
                                 value={thriftSize}
                                 onChange={(e) => setThriftSize(e.target.value)}
-                                className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${!thriftSize ? 'text-[11px] font-semibold text-gray-900 font-semibold' : 'text-[11px] sm:text-xs text-black'}${(thriftSize) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
+                                className={`w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 transition-all duration-200 ${!thriftSize ? 'text-[11px] font-semibold text-gray-900 font-semibold' : 'text-[11px] sm:text-xs text-black'}${(thriftSize) ? ' !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none' : ''}`}
                               >
                                 <option value="" disabled>Select size</option>
                                 {thriftSizesFor(thriftType).map((sz) => <option key={sz} value={sz}>{sz}</option>)}
@@ -5459,7 +5504,7 @@ const DEADLINE_STEP = 5;
                                   disabled={!!estateType}
                                   onChange={(e) => { if (!estateType) setEstateDealType(e.target.value as typeof estateDealType); }}
                                   className={cn(
-                                    'w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200',
+                                    'w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 transition-all duration-200',
                                     !estateDealType ? 'text-[10px] text-gray-700 font-semibold' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none',
                                     estateDealType && '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none',
                                     !!estateType && 'opacity-60 cursor-not-allowed'
@@ -5490,7 +5535,7 @@ const DEADLINE_STEP = 5;
                                     setEstateType(next);
                                   }}
                                   className={cn(
-                                    'w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200',
+                                    'w-full appearance-none rounded-2xl h-12 sm:h-14 font-medium border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white pl-4 pr-10 transition-all duration-200',
                                     !estateType ? 'text-[10px] text-gray-700 font-semibold' : 'text-[11px] sm:text-xs !text-white !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !border-blue-700 !shadow-none',
                                     estateType && '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none'
                                   )}
@@ -5535,7 +5580,7 @@ const DEADLINE_STEP = 5;
                                     <select
                                       value={estateDetails.houseBhk}
                                       onChange={(e) => setEstateDetails(v => ({ ...v, houseBhk: e.target.value }))}
-                                      className={cn('h-12 sm:h-14 rounded-full border-2 border-gray-400 bg-white text-center text-xs sm:text-sm font-bold outline-none focus:border-[3px] focus:border-gray-900 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] appearance-none pl-4 pr-8 cursor-pointer', !estateDetails.houseBhk ? 'text-gray-900 font-semibold' : 'text-black', estateDetails.houseBhk && '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none')}
+                                      className={cn('h-12 sm:h-14 rounded-full border-2 border-gray-400 bg-white text-center text-xs sm:text-sm font-bold outline-none focus:border-[3px] focus:border-gray-900 appearance-none pl-4 pr-8 cursor-pointer', !estateDetails.houseBhk ? 'text-gray-900 font-semibold' : 'text-black', estateDetails.houseBhk && '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !border-blue-700 !shadow-none')}
                                       style={{ textAlignLast: 'center', outline: 'none' } as React.CSSProperties}
                                     >
                                       <option value="">BHK</option>
@@ -5553,7 +5598,6 @@ const DEADLINE_STEP = 5;
                       {selectedCategories.includes('real-estate') && estateType && (
                         <>
                           <div className="relative !mt-8">
-                            <AiDescriptionBar onRun={runDescriptionAI} generating={aiGenerating} />
                             <Textarea
                               id="enquiry-desc"
                               value={description}
@@ -5562,7 +5606,7 @@ const DEADLINE_STEP = 5;
                               }}
                               placeholder="Specifications, requirements, timeline..."
                               maxLength={MAX_DESC_CHARS}
-                              className="wizard-desc-box rounded-[12px] min-h-[128px] sm:min-h-[148px] text-base bg-white border-[1.5px] border-slate-200 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 min-touch pl-4 pr-14 py-3 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] resize-y"
+                              className="wizard-desc-box rounded-[12px] min-h-[128px] sm:min-h-[148px] !text-[11px] font-semibold text-gray-900 bg-white border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 min-touch pl-4 pr-14 py-3 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] resize-y"
                               autoFocus={canAutoFocus()}
                             />
                           </div>
@@ -5574,8 +5618,7 @@ const DEADLINE_STEP = 5;
                               description box below. */}
                           {/* !mt-10 beats the step container's space-y-4, which
                               otherwise pins every sibling to a 1rem gap. */}
-                          <div className={isPets ? 'relative !mt-10' : 'relative'}>
-                            <AiDescriptionBar onRun={runDescriptionAI} generating={aiGenerating} />
+                          <div className={isPets || isJobEnquiry(selectedCategories, category) ? 'relative !mt-10' : 'relative'}>
                             <Textarea
                               id="enquiry-desc"
                               value={description}
@@ -5583,14 +5626,16 @@ const DEADLINE_STEP = 5;
                                 if (withinDescLimit(e.target.value)) setDescription(e.target.value);
                               }}
                               placeholder={
-                                isJobEnquiry(selectedCategories, category) && jobDirection === 'hiring'
+                                isEducation && subcategory === 'Study Abroad & International Education'
+                                  ? 'Course you need, preferred university, intake, budget, and country preference...'
+                                  : isJobEnquiry(selectedCategories, category) && jobDirection === 'hiring'
                                   ? 'Explain the role, responsibilities, and nature of the work. Specify the required skills, qualifications, experience, and expectations.'
                                   : isJobEnquiry(selectedCategories, category) && jobDirection === 'seeking'
                                   ? 'Describe your skills, strengths, technical abilities, and areas of expertise in detail. Detail your previous roles, responsibilities, achievements, and relevant work experience.'
                                   : 'Specifications, requirements, timeline...'
                               }
                               maxLength={MAX_DESC_CHARS}
-                              className={`wizard-desc-box rounded-[12px] min-h-[128px] sm:min-h-[148px] text-base bg-white border-[1.5px] border-slate-200 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 min-touch pl-4 pr-14 py-3 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] resize-y ${bloodGroup ? '!font-bold' : ''}`}
+                              className={`wizard-desc-box rounded-[12px] min-h-[128px] sm:min-h-[148px] !text-[11px] font-semibold text-gray-900 bg-white border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 min-touch pl-4 pr-14 py-3 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] resize-y`}
                               autoFocus={canAutoFocus()}
                             />
                           </div>
@@ -5749,7 +5794,7 @@ const DEADLINE_STEP = 5;
                             }}
                             placeholder="Budget (INR)"
                             inputMode="decimal"
-                            className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
+                            className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b-2 !border-b-slate-400 hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
                             autoFocus={canAutoFocus()}
                           />
                         </div>
@@ -5772,7 +5817,7 @@ const DEADLINE_STEP = 5;
                                 setBudgetOpenToDiscussion(false);
                               }
                             }}
-                            className={`w-full appearance-none rounded-full h-12 sm:h-14 text-center [text-align-last:center] font-semibold text-[10px] pl-5 pr-14 focus:outline-none transition-all duration-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] ${budgetOpenToDiscussion ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !shadow-none text-[11px] sm:text-xs font-bold' : 'bg-black text-white'}`}
+                            className={`w-full appearance-none rounded-full h-12 sm:h-14 text-center [text-align-last:center] font-semibold text-[10px] pl-5 pr-14 focus:outline-none transition-all duration-200 ${budgetOpenToDiscussion ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !shadow-none text-[11px] sm:text-xs font-bold' : 'bg-black text-white'}`}
                           >
                             {/* Cancel is the un-picked state and sits above the pick,
                                 so the dropdown has exactly two rows and no blank one.
@@ -6165,7 +6210,7 @@ const DEADLINE_STEP = 5;
                       }}
                       maxLength={countryCode === '+91' ? 11 : 14}
                       placeholder={'Enter your phone number'}
-                      className={`!h-[60px] ${showMobileVerify ? '!w-[190px]' : 'flex-1'} min-w-0 px-5 !rounded-full !border !border-slate-200 !border-b bg-white text-black !text-[15px] !font-bold placeholder:!text-gray-900 placeholder:!font-semibold placeholder:!text-[11px] focus:outline-none transition-all !duration-200 !shadow-[0_1px_2px_rgba(15,23,42,0.04)] touch-manipulation`}
+                      className={`!h-[60px] ${showMobileVerify ? '!w-[190px]' : 'flex-1'} min-w-0 px-5 !rounded-full !border !border-slate-200 !border-b-2 !border-b-slate-400 bg-white text-black !text-[15px] !font-bold placeholder:!text-gray-900 placeholder:!font-semibold placeholder:!text-[11px] focus:outline-none transition-all !duration-200 touch-manipulation`}
                     />
                     {/* Verify only for a complete number that isn't the verified one */}
                     {showMobileVerify && (
@@ -6173,7 +6218,7 @@ const DEADLINE_STEP = 5;
                         type="button"
                         onClick={handleEnquiryOtpSend}
                         disabled={sendingOtp || confirmingOtp}
-                        className="!h-[60px] shrink-0 !px-4 !text-[11px] !font-black !bg-black hover:!bg-gray-900 !text-white !rounded-full !border-0 disabled:!opacity-60 inline-flex items-center gap-1 !shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                        className="!h-[60px] shrink-0 !px-4 !text-[11px] !font-black !bg-black hover:!bg-gray-900 !text-white !rounded-full !border-0 disabled:!opacity-60 inline-flex items-center gap-1"
                       >
                         {sendingOtp ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Shield className="h-3.5 w-3.5" />}
                         Verify
@@ -6201,7 +6246,7 @@ const DEADLINE_STEP = 5;
                             onKeyDown={(e) => {
                               if (e.key === "Backspace" && !d && i > 0) otpBoxRefs.current[i - 1]?.focus();
                             }}
-                            className="w-9 h-11 text-center text-sm font-bold border-[1.5px] border-slate-200 rounded-xl bg-white focus:outline-none focus-visible:border-black"
+                            className="w-9 h-11 text-center text-sm font-bold border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 rounded-xl bg-white focus:outline-none focus-visible:border-black"
                           />
                         ))}
                       </div>
@@ -6772,7 +6817,7 @@ const DEADLINE_STEP = 5;
                   placeholder="Card Number: 1234 5678 9012 3456"
                   value={paymentDetails.cardNumber}
                   onChange={(e) => setPaymentDetails(prev => ({ ...prev, cardNumber: e.target.value }))}
-                  className="w-full p-2 border border-gray-300 rounded text-xs sm:text-base shadow-[0_2px_0_0_rgba(0,0,0,0.10),0_0_8px_rgba(0,0,0,0.06),0_4px_10px_rgba(0,0,0,0.08)]"
+                  className="w-full p-2 border border-gray-300 rounded text-xs sm:text-base"
                 />
                 <div className="flex gap-2">
                   <input 
@@ -6787,14 +6832,14 @@ const DEADLINE_STEP = 5;
                       setPaymentDetails(prev => ({ ...prev, expiryDate: value }));
                     }}
                     maxLength={5}
-                    className="flex-1 p-2 border border-gray-300 rounded text-xs sm:text-base shadow-[0_2px_0_0_rgba(0,0,0,0.10),0_0_8px_rgba(0,0,0,0.06),0_4px_10px_rgba(0,0,0,0.08)]"
+                    className="flex-1 p-2 border border-gray-300 rounded text-xs sm:text-base"
                   />
                   <input 
                     type="text" 
                     placeholder="CVV"
                     value={paymentDetails.cvv}
                     onChange={(e) => setPaymentDetails(prev => ({ ...prev, cvv: e.target.value }))}
-                    className="flex-1 p-2 border border-gray-300 rounded text-xs sm:text-base shadow-[0_2px_0_0_rgba(0,0,0,0.10),0_0_8px_rgba(0,0,0,0.06),0_4px_10px_rgba(0,0,0,0.08)]"
+                    className="flex-1 p-2 border border-gray-300 rounded text-xs sm:text-base"
                   />
                 </div>
                 <input 
@@ -6802,7 +6847,7 @@ const DEADLINE_STEP = 5;
                   placeholder="Cardholder Name"
                   value={paymentDetails.name}
                   onChange={(e) => setPaymentDetails(prev => ({ ...prev, name: e.target.value }))}
-                  className="w-full p-2 border border-gray-300 rounded text-xs sm:text-base shadow-[0_2px_0_0_rgba(0,0,0,0.10),0_0_8px_rgba(0,0,0,0.06),0_4px_10px_rgba(0,0,0,0.08)]"
+                  className="w-full p-2 border border-gray-300 rounded text-xs sm:text-base"
                 />
               </div>
 

@@ -13,7 +13,8 @@ import { toast } from '@/hooks/use-toast';
 import { createListing } from '../services/sellDb';
 import { SELL_CATEGORIES, SELL_LOCATIONS } from '../constants';
 import { CATEGORY_TILE_IMAGES, CATEGORY_TILE_SCRIM } from '@/constants/categoryTileImages';
-import { filterCategoriesBySearch, NO_CONDITION_CATEGORIES, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES } from '@/constants/categories';
+import { filterCategoriesBySearch, NO_CONDITION_CATEGORIES, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, STUDY_ABROAD_COUNTRIES } from '@/constants/categories';
+import { getCountryFlag } from '@/lib/countryFlag';
 import { SNEAKER_SIZES_ADULTS, SNEAKER_SIZES_KIDS } from '../categoryDetails';
 import { LAPTOP_OTHER, getLaptopModels, getLaptopProcessors, getLaptopStorageOptions } from '@/constants/laptopCatalog';
 import { MOBILE_OTHER, getMobileModels, getMobileStorageOptions } from '@/constants/mobileCatalog';
@@ -352,13 +353,30 @@ export default function CreateListing() {
   // The newest cleaning chip is scrolled into view under the field.
   const cleaningChipsRef = useRef<HTMLDivElement>(null);
   const locationGlobeRef = useRef<HTMLButtonElement>(null);
+  const autoStudyPointRef = useRef('');
 
-  // Keep the end of a long title visible inside the input, so a title written
-  // by the pickers never hides the part that just changed.
+  // Keep the end of a long title visible inside the input when a picker
+  // writes it, but leave the scroll position alone while the seller is
+  // typing or scrolling through the title.
   useEffect(() => {
     const el = document.getElementById('listing-title') as HTMLInputElement | null;
-    if (el) el.scrollLeft = el.scrollWidth;
+    if (el && document.activeElement !== el) el.scrollLeft = el.scrollWidth;
   }, [title]);
+  // Let a vertical mouse wheel or trackpad swipe move a long title left and
+  // right inside the input.
+  useEffect(() => {
+    const el = document.getElementById('listing-title') as HTMLInputElement | null;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta) return;
+      el.scrollLeft += delta;
+      e.preventDefault();
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [step]);
   // Rotating title placeholder — cycles product examples every 3s while the input is empty
   const [titleHintIdx, setTitleHintIdx] = useState(0);
   useEffect(() => {
@@ -442,6 +460,29 @@ export default function CreateListing() {
     const row = cleaningChipsRef.current;
     if (row) row.scrollLeft = row.scrollWidth;
   }, [details]);
+
+  // Study Abroad: mirror the picked country in the Description as a bullet
+  // point, the same way the Post Enquiry form does.
+  useEffect(() => {
+    const country = category === 'education-training' && details['subcategory'] === 'Study Abroad & International Education'
+      ? (details['studyAbroadCountry'] ?? '')
+      : '';
+    const flag = country ? getCountryFlag(country) : '';
+    const point = country ? `● Country preference- ${flag ? `${flag} ` : ''}${country}` : '';
+    const prev = autoStudyPointRef.current;
+    if (prev === point) return;
+    autoStudyPointRef.current = point;
+    setDescription((oldText) => {
+      const lines = oldText.split('\n');
+      if (prev) {
+        const idx = lines.lastIndexOf(prev);
+        if (idx !== -1) lines.splice(idx, 1);
+      }
+      if (point && !lines.some((line) => line.trim() === point)) lines.push(point);
+      const next = lines.join('\n').replace(/^\n+/, '').trimEnd();
+      return withinDescLimit(next) ? next : next.slice(0, MAX_DESC_CHARS);
+    });
+  }, [category, details]);
   // Which real-estate capsule is selected (only one big capsule shows at a time)
   const [estateType, setEstateType] = useState<'' | 'land' | 'built' | 'house' | 'flat' | 'other'>('');
   const [images, setImages] = useState<string[]>([]);
@@ -1620,6 +1661,7 @@ export default function CreateListing() {
                       (!details['subcategory'].startsWith('Other ') && typed.toLowerCase() !== details['subcategory'].toLowerCase())
                     )) {
                       setDetail('subcategory', '');
+                      setDetail('studyAbroadCountry', '');
                     }
                     // If the user types a title that exactly equals another
                     // service name, switch the Service-type dropdown to it.
@@ -1821,6 +1863,7 @@ export default function CreateListing() {
                               disabled={(f.key === 'model' && category === 'car' && !details['brand']) || (f.key === 'model' && category === 'audio-headphones' && !details['brand']) || (f.key === 'model' && category === 'laptops' && !details['brand']) || (f.key === 'model' && category === 'camera' && !details['brand']) || (f.key === 'model' && category === 'watches' && !details['brand']) || (f.key === 'model' && category === 'mobiles' && !details['brand']) || (f.key === 'storage' && category === 'mobiles' && !details['model']) || (f.key === 'brand' && category === 'bicycles' && !details['subcategory']) || (f.key === 'model' && category === 'bicycles' && !details['brand'])}
                               onChange={(e) => {
                                 setDetail(f.key, e.target.value);
+                                if (f.key === 'subcategory') setDetail('studyAbroadCountry', '');
                                 // Switching a jobs post to "To apply" drops everything
                                 // typed for the hiring side, so the role fields start
                                 // clean.
@@ -2630,6 +2673,31 @@ export default function CreateListing() {
                         </div>
                       </>
                     )}
+                    {/* Study Abroad: country picker sits above the description box. */}
+                    {category === 'education-training' && details['subcategory'] === 'Study Abroad & International Education' && (
+                      <div className="relative !mt-6">
+                        <select
+                          id="listing-study-abroad-country"
+                          aria-label="Country"
+                          value={details['studyAbroadCountry'] ?? ''}
+                          onChange={(e) => setDetail('studyAbroadCountry', e.target.value)}
+                          className={`w-full appearance-none rounded-2xl h-12 sm:h-14 pl-4 pr-9 font-medium border-[1.5px] border-slate-200 focus-visible:border-black focus:outline-none focus:ring-3 focus:ring-black/15 bg-white shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] transition-all duration-200 ${details['studyAbroadCountry'] ? '!bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white text-[11px] sm:text-xs !font-bold !border-blue-700 !shadow-none' : '!bg-black !bg-none !border-black'}`}
+                        >
+                          <option value="">Country</option>
+                          {STUDY_ABROAD_COUNTRIES.map((c) => (
+                            <option key={c} value={c} className="bg-white text-black">{getCountryFlag(c) ? `${getCountryFlag(c)} ${c}` : c}</option>
+                          ))}
+                        </select>
+                        {!details['studyAbroadCountry'] && (
+                          <span className="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 truncate px-4 pr-12 text-center text-[10px] font-semibold text-white">
+                            Country
+                          </span>
+                        )}
+                        <span className="pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black">
+                          <ChevronDown className="h-4 w-4" strokeWidth={2.5} />
+                        </span>
+                      </div>
+                    )}
                     {/* A little air between the last dropdown row and the description box.
                         The step stacks its blocks with space-y, so the margin has to win
                         against that rule — hence the important. */}
@@ -2665,6 +2733,8 @@ export default function CreateListing() {
                           ? 'Explain the role, responsibilities, and nature of the work. Specify the required skills, qualifications, experience, and expectations.'
                           : category === 'jobs' && details.jobListingFor === 'To apply'
                           ? 'Describe your skills, strengths, technical abilities, and areas of expertise in detail. Detail your previous roles, responsibilities, achievements, and relevant work experience.'
+                          : category === 'education-training' && details['subcategory'] === 'Study Abroad & International Education'
+                          ? 'Course you need, preferred university, intake, budget, and country preference...'
                           : 'Condition, accessories, warranty, reason for selling…'}
                         maxLength={MAX_DESC_CHARS}
                         className={`wizard-desc-box rounded-2xl min-h-[160px] sm:min-h-[180px] text-base border-[1.5px] border-slate-200 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 min-touch pl-4 pr-14 py-3 placeholder:font-medium placeholder:text-[11px] resize-y text-slate-900 transition-all duration-200 ${category === 'jobs' && (details.jobListingFor === 'To hire' || details.jobListingFor === 'To apply') ? 'placeholder:text-gray-900 placeholder:font-semibold' : 'placeholder:text-gray-400'}`}

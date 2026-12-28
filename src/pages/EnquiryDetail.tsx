@@ -64,6 +64,7 @@ import { getAudioBrandLogoUrl } from '@/lib/audioBrandLogos';
 import PaymentPlanSelector from '@/components/PaymentPlanSelector';
 import ImageLightbox from '@/components/ImageLightbox';
 import EnquiryLocationMap from '@/components/EnquiryLocationMap';
+import { getCountryFlag } from '@/lib/countryFlag';
 import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
@@ -123,7 +124,7 @@ interface Enquiry {
   idBackImage?: string;
   isProfileVerified?: boolean;
   userVerified?: boolean;
-  details?: { brand?: string; year?: string; variant?: string; transmission?: string; fuelType?: string; mobileBrand?: string; mobileModel?: string; ram?: string; memory?: string; jobDirection?: string; skills?: string; experience?: string; jobType?: string; workMode?: string; education?: string; stream?: string; listingType?: string; landArea?: string; builtUpArea?: string; houseArea?: string; houseBhk?: string; subcategory?: string; diecastType?: string; petBreed?: string; petTraining?: string; bloodGroup?: string; laptopBrand?: string; laptopModel?: string; laptopProcessor?: string; laptopStorage?: string; cameraBrand?: string; cameraModel?: string; audioBrand?: string; audioModel?: string; sneakerBrand?: string; sneakerAudience?: string; sneakerModel?: string; sneakerSize?: string; fromLocation?: string; toLocation?: string; departureDate?: string; arrivalDate?: string; fromMapAddress?: { latitude?: number | null; longitude?: number | null; city?: string | null; state?: string | null; country?: string | null; formatted_address?: string | null } | null; toMapAddress?: { latitude?: number | null; longitude?: number | null; city?: string | null; state?: string | null; country?: string | null; formatted_address?: string | null } | null } | null;
+  details?: { brand?: string; year?: string; variant?: string; transmission?: string; fuelType?: string; mobileBrand?: string; mobileModel?: string; ram?: string; memory?: string; jobDirection?: string; skills?: string; experience?: string; jobType?: string; workMode?: string; education?: string; stream?: string; listingType?: string; landArea?: string; builtUpArea?: string; houseArea?: string; houseBhk?: string; subcategory?: string; studyAbroadCountry?: string; diecastType?: string; petBreed?: string; petTraining?: string; bloodGroup?: string; laptopBrand?: string; laptopModel?: string; laptopProcessor?: string; laptopStorage?: string; cameraBrand?: string; cameraModel?: string; audioBrand?: string; audioModel?: string; sneakerBrand?: string; sneakerAudience?: string; sneakerModel?: string; sneakerSize?: string; fromLocation?: string; toLocation?: string; departureDate?: string; arrivalDate?: string; fromMapAddress?: { latitude?: number | null; longitude?: number | null; city?: string | null; state?: string | null; country?: string | null; formatted_address?: string | null } | null; toMapAddress?: { latitude?: number | null; longitude?: number | null; city?: string | null; state?: string | null; country?: string | null; formatted_address?: string | null } | null } | null;
 }
 
 interface UserProfile {
@@ -1297,8 +1298,8 @@ const EnquiryDetail = () => {
                       const d = enquiry.details;
                       if (!d) return null;
                       const isSeeking = d.jobDirection === 'seeking';
-                      const jobDir = d.jobDirection === 'hiring' ? 'Hiring' : d.jobDirection === 'seeking' ? 'Open To Work' : null;
-                      const isHiring = !isSeeking && jobDir === 'Hiring' && String(enquiry.category || '').toLowerCase().includes('job');
+                      const jobDir = d.jobDirection === 'hiring' ? 'Vacancy' : d.jobDirection === 'seeking' ? 'Open to work' : null;
+                      const isHiring = !isSeeking && jobDir === 'Vacancy' && String(enquiry.category || '').toLowerCase().includes('job');
                       const jobChips: any[] = isSeeking ? [
                         jobDir && { label: 'Status', value: jobDir },
                         d.education && { label: 'Education', value: d.education },
@@ -1361,6 +1362,7 @@ const EnquiryDetail = () => {
                         Array.isArray(d.cleaningTypes) && d.cleaningTypes.length > 0 && { label: 'Cleaning', value: d.cleaningTypes.join(', ') },
                         // User-picked subcategory: no title, description's type.
                         d.subcategory && !plainLayout && { label: null, value: String(d.subcategory), subcategory: true },
+                        d.studyAbroadCountry && { label: 'Country preference', value: `${getCountryFlag(String(d.studyAbroadCountry))} ${String(d.studyAbroadCountry)}`.trim(), highlight: true },
                         // Die-cast / scale-model type picked under that subcategory.
                         d.diecastType && { label: 'Die-cast type', value: String(d.diecastType) },
                         // Pets: the breed (no label, like the pet type) and the training.
@@ -1535,12 +1537,12 @@ const EnquiryDetail = () => {
                       <p className={`mt-2.5 whitespace-pre-wrap break-words pl-12 pr-1 font-read text-[13px] font-medium leading-[1.7] tracking-[-0.003em] text-[#111827] [text-wrap:pretty] ${descOpen ? '' : 'line-clamp-4'}`}>{(() => {
                         const lines = descriptionText.split('\n');
                         return lines.map((line, i) => {
-                          const m = line.match(/^(\s*)[•\-*]\s+(.*)$/);
+                          const m = line.match(/^(\s*)[•●\-*]\s+(.*)$/);
                           // A short "Need" label line reads as a mini heading — give it extra weight.
                           const isNeedLabel = /^need\s*:?$/i.test(line.trim());
                           return (
                             <span key={i}>
-                              {m ? (<><span className="-ml-[1em] inline-block w-[1em] text-center">{m[1]}•</span>{m[2]}</>) : isNeedLabel ? (<span className="font-extrabold text-[#080D19]">{line}</span>) : line}
+                              {m ? (<><span className="-ml-[1em] inline-flex w-[1em] items-center justify-center align-middle"><span className="inline-block h-2 w-2 rounded-full bg-current" /></span>{m[2]}</>) : isNeedLabel ? (<span className="font-extrabold text-[#080D19]">{line}</span>) : line}
                               {i < lines.length - 1 ? '\n' : ''}
                             </span>
                           );

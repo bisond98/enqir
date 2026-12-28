@@ -29,6 +29,7 @@ import { getAudioBrandLogoUrl } from '@/lib/audioBrandLogos';
 import { getSneakerBrandLogoUrl } from '@/lib/sneakerBrandLogos';
 import { friendlyError } from '@/utils/friendlyError';
 import { NO_CONDITION_CATEGORIES } from '@/constants/categories';
+import { getCountryFlag } from '@/lib/countryFlag';
 import { useContext } from 'react';
 import { displayNameForUser, shortUserId } from '@/lib/userDisplayName';
 import { NotificationContext } from '@/contexts/NotificationContext';
@@ -1246,6 +1247,7 @@ export default function ListingDetail() {
                 diecastType: 'Die-cast type',
                 departureDate: 'Departure',
                 arrivalDate: 'Return',
+                studyAbroadCountry: 'Country preference',
               };
               // The leading specs (year, fuel, transmission…) join the same chip grid
               // as the rest, so every row has a chip on the left and on the right.
@@ -1288,6 +1290,8 @@ export default function ListingDetail() {
                   label: brandLogo ? '' : label,
                   value: key === 'departureDate' || key === 'arrivalDate'
                     ? new Date(String(val)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : key === 'studyAbroadCountry'
+                    ? `${getCountryFlag(String(val))} ${String(val)}`.trim()
                     : key === 'petFriendly' ? (val === true || val === 'true' ? 'Yes' : 'No') : String(val),
                   brandLogo,
                 };
@@ -1366,7 +1370,18 @@ export default function ListingDetail() {
                 <p
                   className={`mt-3.5 whitespace-pre-wrap break-words font-read text-[12px] font-semibold leading-[1.6] text-[#080D19] ${descOpen ? '' : 'line-clamp-4'}`}
                 >
-                  {listing.description}
+                  {(() => {
+                    const lines = listing.description.split('\n');
+                    return lines.map((line, i) => {
+                      const m = line.match(/^(\s*)[•●\-*]\s+(.*)$/);
+                      return (
+                        <span key={i}>
+                          {m ? (<><span className="-ml-[1em] inline-flex w-[1em] items-center justify-center align-middle"><span className="inline-block h-2 w-2 rounded-full bg-current" /></span>{m[2]}</>) : line}
+                          {i < lines.length - 1 ? '\n' : ''}
+                        </span>
+                      );
+                    });
+                  })()}
                 </p>
                 {listing.description.length > 160 && (
                   <div className="mt-2 flex justify-end">

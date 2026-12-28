@@ -2880,14 +2880,11 @@ body {
 }
 
 /* Post-enquiry: every typed field on the wizard tabs carries the same thin black
-   outline on its top, left and right edges; the bottom edge stays open. Each
-   field keeps its own size, corner shape and depth. */
+   outline on all four edges. Each field keeps its own size, corner shape and
+   depth. */
 .enq-form input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
 .enq-form textarea {
-  border-top: 2px solid #000 !important;
-  border-left: 2px solid #000 !important;
-  border-right: 2px solid #000 !important;
-  border-bottom-width: 0 !important;
+  border: 2px solid #000 !important;
 }
 
 /* Exception: the category search bar is a closed capsule too, so all four
@@ -3071,10 +3068,7 @@ body {
 .enq-form textarea:focus,
 .enq-form textarea:focus-visible {
   outline: none !important;
-  border-top-width: 3px !important;
-  border-left-width: 3px !important;
-  border-right-width: 3px !important;
-  border-bottom-width: 0 !important;
+  border-width: 3px !important;
   border-color: #000 !important;
   box-shadow: none !important;
 }
@@ -3155,14 +3149,11 @@ body {
 }
 
 /* Sell listing wizard: every typed field on the tabs carries the same thin black
-   outline on its top, left and right edges; the bottom edge stays open. Each
-   field keeps its own size, corner shape and depth. */
+   outline on all four edges. Each field keeps its own size, corner shape and
+   depth. */
 .sell-form-card input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
 .sell-form-card textarea {
-  border-top: 2px solid #000 !important;
-  border-left: 2px solid #000 !important;
-  border-right: 2px solid #000 !important;
-  border-bottom-width: 0 !important;
+  border: 2px solid #000 !important;
 }
 
 /* Sell listing wizard: every dropdown carries the same thick black edge as the
