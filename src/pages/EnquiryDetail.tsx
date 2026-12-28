@@ -30,8 +30,8 @@ import {
   Fuel,
   Search,
   MessageCircle,
+  Mail,
   ChevronRight,
-  ChevronDown,
   MoreHorizontal,
   Check,
   Dog,
@@ -52,6 +52,7 @@ import {
 import Layout from '@/components/Layout';
 import { shortUserId } from '@/lib/userDisplayName';
 import ShareMenu from '@/components/ShareMenu';
+import { WhatsAppIcon, InstagramIcon, FacebookIcon } from '@/components/BrandIcons';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/firebase';
 import { doc, getDoc, updateDoc, increment, arrayUnion, arrayRemove, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
@@ -227,8 +228,6 @@ const EnquiryDetail = () => {
   }, []);
   // Full-location popup — opened from the Location card below the description
   const [showLocationPopup, setShowLocationPopup] = useState(false);
-  // "Show More / Show Less" for the description card (display only).
-  const [descOpen, setDescOpen] = useState(false);
   // Fallback point for enquiries posted before map coordinates were stored —
   // resolved from the address text so every enquiry can show a real map.
   const [geocodedMapPoint, setGeocodedMapPoint] = useState<{ lat: number; lng: number } | null>(null);
@@ -1276,23 +1275,8 @@ const EnquiryDetail = () => {
                         </span>
                       </div>
                     )}
-                  </div>
-        </div>
-        {/* Content - Inside Container */}
-        {/* Lifted so the enquiry card overlaps the black band, exactly like the
-            For Sale listing detail card sits on its header. */}
-        <div className={`relative z-10 mx-auto -mt-6 max-w-[95rem] rounded-t-[40px] pb-0 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 bg-transparent`}>
-          <div className="space-y-4 pb-2 sm:space-y-6">
-              {/* Enquiry Details - Professional Design */}
-              <Card className="relative rounded-none border-0 bg-transparent shadow-none hover:shadow-none">
-                {/* Card Content - Enhanced White Background */}
-                <CardContent className="relative z-10 p-0">
-                  {/* Details sheet — rides up over the dark hero */}
-                  <div className="relative z-10 px-1.5 pb-2 pt-0">
-                  {/* One card holds every detail, down to the posted-by/share row */}
-                  <div className="relative rounded-[24px] border-0 bg-transparent px-1 pb-2 pt-0">
                   {/* Spec chips — moved above the description on the card */}
-                  <div className="px-3 pb-1 pt-3.5">
+                  <div className="relative z-10 mt-3 pb-10">
                     {/* Spec chips */}
                     {(() => {
                       const d = enquiry.details;
@@ -1413,50 +1397,65 @@ const EnquiryDetail = () => {
                         const isLogo = (icon === 'brand' || icon === 'mobileBrand' || icon === 'sneakerBrand') && !!logoUrl;
                         // Logos keep their own aspect ratio so wide marks (Bentley,
                         // Land Rover) stay legible instead of shrinking into a square.
-                        if (isLogo) return <img decoding="async" src={logoUrl as string} alt="" className="h-5 w-auto max-w-[64px] shrink-0 object-contain brightness-0" loading="lazy" />;
-                        if (icon === 'dog') return <Dog className="h-[14px] w-[14px] shrink-0 text-white" strokeWidth={2.4} />;
-                        if (icon === 'nopets') return <NoPetsIcon className="h-[15px] w-[15px] shrink-0" />;
-                        const glyph = icon === 'gear' ? <GearShifterIcon className="h-[14px] w-[14px]" />
-                          : icon === 'fuel' ? <Fuel className="h-[14px] w-[14px]" />
-                          : icon === 'calendar' ? <Calendar className="h-[14px] w-[14px]" />
-                          : icon === 'variant' ? <Tag className="h-[14px] w-[14px]" />
+                        if (isLogo) return <img decoding="async" src={logoUrl as string} alt="" className="h-3 w-auto max-w-[18px] shrink-0 object-contain brightness-0" loading="lazy" />;
+                        if (icon === 'dog') return <Dog className="h-3 w-3 shrink-0 text-white" strokeWidth={2.4} />;
+                        if (icon === 'nopets') return <NoPetsIcon className="h-3 w-3 shrink-0" />;
+                        const glyph = icon === 'gear' ? <GearShifterIcon className="h-3 w-3" />
+                          : icon === 'fuel' ? <Fuel className="h-3 w-3" />
+                          : icon === 'calendar' ? <Calendar className="h-3 w-3" />
+                          : icon === 'variant' ? <Tag className="h-3 w-3" />
                           : null;
                         if (!glyph) {
                           // Every chip carries a glyph: match the label/value keywords
                           // so things like stay type, gender, area and condition get an icon.
                           const Icon = pickChipGlyph(text);
-                          return <Icon className="h-[14px] w-[14px] shrink-0 text-white" strokeWidth={1.9} aria-hidden="true" />;
+                          return <Icon className="h-3 w-3 shrink-0 text-white" strokeWidth={1.9} aria-hidden="true" />;
                         }
                         return <span className="flex shrink-0 items-center justify-center text-white">{glyph}</span>;
                       };
                       return (
-                        <div className={`relative z-10 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 ${plainLayout ? 'mb-1 mt-0' : 'mb-1 mt-5'}`}>
-                          {chips.map((c: any, chipIndex: number) => {
+                        <>
+                        <p className="mb-1.5 pl-2 font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-white/65">Requirements</p>
+                        <div className={`relative z-10 flex flex-wrap gap-1.5 ${plainLayout ? 'mt-2' : 'mt-5'}`}>
+                          {chips.map((c: any) => {
                             const isLogo = (c.icon === 'brand' || c.icon === 'mobileBrand' || c.icon === 'sneakerBrand') && !!c.logoUrl;
-                            // An odd number of chips leaves one alone on the last row:
-                            // centre it under the two columns instead of a half-empty row.
-                            const isLoneLast = chips.length % 2 === 1 && chipIndex === chips.length - 1;
                             return (
                               <div
                                 key={c.label || c.value}
-                                className={`flex min-h-[50px] max-w-full items-center gap-2 rounded-[16px] px-2.5 py-1.5 text-left ${c.red ? 'bg-[#DC2626] -mt-1' : `bg-[#F7FAFC] ${plainTile3dCls}` } ${isLoneLast ? 'min-[360px]:col-span-2 min-[360px]:w-[calc(50%-0.25rem)] min-[360px]:justify-self-center' : ''}`}
+                                className={`flex min-h-[30px] max-w-full items-center gap-1.5 rounded-full px-2 py-1 text-left ${c.red ? 'bg-[#DC2626]' : 'border border-white/15 bg-black'}`}
                               >
-                                <span className={`grid shrink-0 place-items-center rounded-full ${isLogo ? 'h-9 w-9 bg-white ring-1 ring-inset ring-[#E5EAF2]' : c.red ? 'h-6 w-6 bg-white text-[#DC2626]' : 'h-6 w-6 bg-[#DC2626] text-white'}`}>
+                                <span className={`grid shrink-0 place-items-center rounded-full ${isLogo ? 'h-5 w-5 bg-white ring-1 ring-inset ring-white/20' : c.red ? 'h-5 w-5 bg-white text-[#DC2626]' : 'h-5 w-5 bg-[#DC2626] text-white'}`}>
                                   <ChipIcon icon={c.icon} logoUrl={c.logoUrl} text={String(c.label ? c.label + ' ' : '') + String(c.value)} />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                   {c.label && (
-                                    <p className={`text-[9.5px] font-semibold leading-[1.2] ${c.red ? 'text-white/90' : 'text-[#0B1730]'}`}>{c.label}</p>
+                                    <p className={`text-[8px] font-semibold leading-[1.15] ${c.red ? 'text-white/85' : 'text-white/60'}`}>{c.label}</p>
                                   )}
-                                  <p className={`break-words text-[11.5px] font-medium leading-[1.25] ${c.red ? 'text-white' : 'text-[#080D19]'} ${c.big ? 'font-bold uppercase tracking-[0.02em]' : ''}`}>{c.value}</p>
+                                  <p className={`break-words text-[10px] font-medium leading-[1.2] text-white ${c.big ? 'font-bold uppercase tracking-[0.02em]' : ''}`}>{c.value}</p>
                                 </div>
                               </div>
                             );
                           })}
                         </div>
+                        </>
                       );
                     })()}
                   </div>
+                  </div>
+        </div>
+        {/* Content - Inside Container */}
+        {/* Lifted so the enquiry card overlaps the black band, exactly like the
+            For Sale listing detail card sits on its header. */}
+        <div className={`relative z-10 mx-auto -mt-6 max-w-[95rem] rounded-t-[40px] pb-0 pt-2 sm:-mt-12 sm:px-6 sm:pb-6 lg:px-8 bg-transparent`}>
+          <div className="space-y-4 pb-2 sm:space-y-6">
+              {/* Enquiry Details - Professional Design */}
+              <Card className="relative rounded-none border-0 bg-transparent shadow-none hover:shadow-none">
+                {/* Card Content - Enhanced White Background */}
+                <CardContent className="relative z-10 p-0">
+                  {/* Details sheet — rides up over the dark hero */}
+                  <div className="relative z-10 px-1.5 pb-2 pt-0">
+                  {/* One card holds every detail, down to the posted-by/share row */}
+                  <div className="relative rounded-[24px] border-0 bg-transparent px-1 pb-2 pt-0">
                   {/* Red travel date tiles above the budget card */}
                   {plainLayout && (enquiry.details?.departureDate || enquiry.details?.arrivalDate) && (
                     <div className="relative z-10 top-0 mx-0 mb-2 grid grid-cols-2 gap-2">
@@ -1525,7 +1524,7 @@ const EnquiryDetail = () => {
                   <div className="relative -mx-2.5 -mt-6 rounded-[24px] bg-white px-2.5 pb-2 pt-4">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className="relative mx-0 mt-0 rounded-[16px] border-[0.5px] border-black bg-[#F7FAFC] p-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                    <div className="relative mx-0 mt-0 rounded-t-[16px] rounded-b-none border-0 border-b-[0.5px] border-b-black bg-[#F7FAFC] px-4 pb-7 pt-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
@@ -1534,7 +1533,7 @@ const EnquiryDetail = () => {
                           About this enquiry
                         </h3>
                       </div>
-                      <p className={`mt-2.5 whitespace-pre-wrap break-words pl-12 pr-1 font-read text-[13px] font-medium leading-[1.7] tracking-[-0.003em] text-[#111827] [text-wrap:pretty] ${descOpen ? '' : 'line-clamp-4'}`}>{(() => {
+                      <p className="mt-2.5 whitespace-pre-wrap break-words pl-12 pr-1 font-read text-[13px] font-medium leading-[1.7] tracking-[-0.003em] text-[#111827] [text-wrap:pretty]">{(() => {
                         const lines = descriptionText.split('\n');
                         return lines.map((line, i) => {
                           const m = line.match(/^(\s*)[•●\-*]\s+(.*)$/);
@@ -1548,19 +1547,6 @@ const EnquiryDetail = () => {
                           );
                         });
                       })()}</p>
-                      {descriptionText.length > 160 && (
-                        <div className="mt-2 flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => setDescOpen((v) => !v)}
-                            aria-expanded={descOpen}
-                            className="read-more-toggle inline-flex items-center gap-0.5 text-[11.5px] font-semibold text-[#0866F5]"
-                          >
-                            {descOpen ? 'Show Less' : 'Show More'}
-                            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${descOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
-                          </button>
-                        </div>
-                      )}
                     </div>
                   ) : (
                     <div className="mt-3.5 rounded-[14px] border border-black/[0.08] bg-white p-4">
@@ -1596,7 +1582,7 @@ const EnquiryDetail = () => {
 
                   {/* Location */}
                   {routeEnds ? (
-                    <div className={plainLayout ? 'mx-0 mt-3 space-y-2' : 'mt-2.5 space-y-2'}>
+                    <div className={plainLayout ? 'mx-0 mt-6 space-y-2' : 'mt-2.5 space-y-2'}>
                       {[
                         { key: 'from', label: 'From', value: routeEnds.from },
                         { key: 'to', label: 'To', value: routeEnds.to },
@@ -1650,7 +1636,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-0 mt-3 cursor-pointer rounded-[32px] border-[0.5px] border-red-900 bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                    className={`${plainLayout ? 'mx-0 mt-6 cursor-pointer rounded-[32px] border-[0.5px] border-red-900 bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-center gap-3">
@@ -1731,7 +1717,7 @@ const EnquiryDetail = () => {
                   {/* Reference images — card row, between Posted and Additional notes */}
                   {enquiry.referenceImages && enquiry.referenceImages.length > 0 && (
                     plainLayout ? (
-                      <div className={`relative mx-3 mt-0 rounded-[16px] bg-[#F7FAFC] px-3.5 py-3.5 ${plainTile3dCls}`}>
+                      <div className={`relative mx-0 mt-3 rounded-[16px] bg-[#F7FAFC] py-3.5 pl-[11.5px] pr-3.5 ${plainTile3dCls}`}>
                         <div className="flex items-center gap-3">
                         <div className="flex flex-col items-center justify-center self-center">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
@@ -1798,41 +1784,58 @@ const EnquiryDetail = () => {
                   )}
 
                   {/* Posted by + share — row of the card, above the Connect block */}
-                  <div className="relative mx-3 mt-3 flex items-center justify-end gap-2">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-[0.5px] border-black bg-[#F7FAFC] px-2 py-2 text-[9px] font-medium tracking-[0.01em] text-neutral-600 shadow-[0_4px_12px_rgba(20,40,80,0.06)]" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
-                      Posted On <span className="ml-1 font-semibold text-neutral-900">{enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/user/${enquiry.userId}`)}
-                      aria-label="View poster's profile"
-                      className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-full border-[0.5px] border-black bg-[#F7FAFC] px-2 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] active:scale-[0.98]"
-                    >
-                      <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
-                        {posterProfile?.profilePicture ? (
-                          <img loading="lazy" decoding="async" src={posterProfile.profilePicture} alt="" className="h-full w-full object-cover" />
-                        ) : (
-                          <User className="h-[8px] w-[8px] text-white fill-white" />
-                        )}
-                      </span>
-                      <span className="min-w-0 truncate text-[9px] font-normal tracking-[0.01em] text-neutral-600">
-                        Posted by <span className="font-semibold text-neutral-800">{posterProfile?.username?.trim() || shortUserId(enquiry.userId)}</span>
-                      </span>
-                    </button>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      {enquiry.status && enquiry.status !== 'live' && <span className="scale-90">{getStatusBadge(enquiry.status)}</span>}
+                  <div className="relative mx-3 mt-3 flex items-center justify-between gap-2">
+                    <div className="inline-grid shrink-0 grid-cols-1 gap-1.5">
                       <button
                         type="button"
-                        onClick={(e) => openShareMenu(e.currentTarget)}
-                        aria-label="Share enquiry"
-                        title="Share"
-                        className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#14532D] text-white transition-colors hover:bg-[#1A6B3A] active:scale-95 touch-manipulation"
+                        onClick={() => navigate(`/user/${enquiry.userId}`)}
+                        aria-label="View poster's profile"
+                        className="relative -left-1 top-2 inline-flex box-border h-[24px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-[0.5px] border-black bg-[#F7FAFC] px-2.5 py-1 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] active:scale-[0.98]"
                       >
-                        <Share2 className="h-[19px] w-[19px] text-white" strokeWidth={2} />
+                        <span className={`flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
+                          {posterProfile?.profilePicture ? (
+                            <img loading="lazy" decoding="async" src={posterProfile.profilePicture} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            <User className="h-[7px] w-[7px] text-white fill-white" />
+                          )}
+                        </span>
+                        <span className="min-w-0 truncate text-[9px] font-normal leading-none tracking-[0.01em] text-neutral-600">
+                          Posted by <span className="font-semibold text-neutral-800">{posterProfile?.username?.trim() || shortUserId(enquiry.userId)}</span>
+                        </span>
                       </button>
+                      <span className="inline-flex box-border h-[34px] w-full items-center justify-center whitespace-nowrap rounded-full border-0 bg-[#F7FAFC] px-2.5 py-2 text-[9px] font-medium tracking-[0.01em] text-neutral-600 shadow-[0_4px_12px_rgba(20,40,80,0.06)]" title={enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}>
+                        Posted On <span className="ml-1 font-semibold text-neutral-900">{enquiry.createdAt ? formatDate(enquiry.createdAt) : "Recently"}</span>
+                      </span>
                     </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                        {enquiry.status && enquiry.status !== 'live' && <span className="scale-90">{getStatusBadge(enquiry.status)}</span>}
+                        <div className="group/share-cluster relative flex h-[58px] w-[58px] shrink-0 items-center justify-center">
+                          <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_center,rgba(15,23,42,0.08),rgba(15,23,42,0.02)_55%,transparent_72%)]" />
+                          <span aria-hidden="true" className="pointer-events-none absolute inset-[3px] rounded-full border border-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]" />
+                          <span aria-hidden="true" className="pointer-events-none absolute -left-0.5 -top-0.5 z-20 flex h-[16px] w-[16px] items-center justify-center rounded-full bg-gradient-to-br from-[#34E27A] to-[#128C7E] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)] transition-transform duration-200 group-hover/share-cluster:-translate-y-0.5">
+                            <WhatsAppIcon className="h-[8px] w-[8px] text-white" />
+                          </span>
+                          <span aria-hidden="true" className="pointer-events-none absolute -bottom-0.5 -right-0.5 z-20 flex h-[16px] w-[16px] items-center justify-center rounded-full bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)] transition-transform duration-200 group-hover/share-cluster:translate-y-0.5">
+                            <InstagramIcon className="h-[8px] w-[8px] text-white" />
+                          </span>
+                          <span aria-hidden="true" className="pointer-events-none absolute -right-0.5 -top-0.5 z-20 flex h-[16px] w-[16px] items-center justify-center rounded-full bg-gradient-to-br from-[#3B8BFF] to-[#0B5ED7] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)] transition-transform duration-200 group-hover/share-cluster:-translate-y-0.5">
+                            <FacebookIcon className="h-[8px] w-[8px] text-white" />
+                          </span>
+                          <span aria-hidden="true" className="pointer-events-none absolute -bottom-0.5 -left-0.5 z-20 flex h-[16px] w-[16px] items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B6B] to-[#C62828] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)] transition-transform duration-200 group-hover/share-cluster:translate-y-0.5">
+                            <Mail className="h-[8px] w-[8px] text-white" strokeWidth={2.4} />
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => openShareMenu(e.currentTarget)}
+                            aria-label="Share enquiry"
+                            title="Share"
+                            className="group/share relative flex h-[48px] w-[48px] items-center justify-center rounded-full bg-white text-black shadow-[0_10px_22px_-10px_rgba(15,23,42,0.38),0_2px_0_0_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black/10 transition-all duration-200 hover:scale-[1.05] hover:bg-white hover:shadow-[0_12px_26px_-10px_rgba(15,23,42,0.46),0_2px_0_0_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] active:scale-95 touch-manipulation"
+                          >
+                            <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-1 h-[38%] rounded-full bg-black/[0.03] blur-[1px]" />
+                            <Share2 className="relative h-[22px] w-[22px] text-black transition-transform duration-200 group-hover/share:scale-110" strokeWidth={2} />
+                          </button>
+                        </div>
+                      </div>
                   </div>
                   </div>
 

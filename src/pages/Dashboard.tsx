@@ -353,6 +353,18 @@ const Dashboard = () => {
     return () => clearInterval(timer);
   }, [scrollToEnquiryId]);
 
+  // A just-published listing opens the dashboard on My Listings and scrolls
+  // to its tile (same hand-off as the calls-tile helper above).
+  const [scrollToListingId, setScrollToListingId] = useState<string | null>(null);
+  useEffect(() => {
+    const navState = location.state as any;
+    if (typeof navState?.scrollToListingId === 'string') {
+      setScrollToListingId(navState.scrollToListingId);
+      setViewMode('seller');
+      setSellerView('listings');
+    }
+  }, [location.state]);
+
   useEffect(() => {
     if (!highlightResponseEnquiryId || !responsesReady) return;
     const el = document.getElementById(`dash-response-${highlightResponseEnquiryId}`);
@@ -3026,7 +3038,7 @@ const Dashboard = () => {
                 {sellerView === 'listings' ? (
                   <SellerDashboard
                     minimal
-                    focusListingId={callTileTarget?.view === 'listings' ? callTileTarget.listingId : undefined}
+                    focusListingId={callTileTarget?.view === 'listings' ? callTileTarget.listingId : scrollToListingId || undefined}
                   />
                 ) : (
                 <>

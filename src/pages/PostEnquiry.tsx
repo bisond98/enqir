@@ -1005,6 +1005,7 @@ const DEADLINE_STEP = 5;
   // Session-drop handling: no toast — the sign-in prompt below speaks for itself.
   const sessionToastShown = useRef(false);
   const enquiryImageInputRef = useRef<HTMLInputElement>(null);
+  const postButtonRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (authLoading) return;                 // wait for session restore to settle
     if (sessionToastShown.current) return;   // once per page open
@@ -2664,7 +2665,7 @@ const DEADLINE_STEP = 5;
             
             // Navigate immediately without delay
             console.log('🚀🚀🚀 NAVIGATING TO DASHBOARD WITH BUYER MODE NOW...');
-            navigate("/dashboard?mode=buyer");
+            navigate("/dashboard?mode=buyer", { state: { scrollToEnquiryId: submittedEnquiryId } });
             
           } else if (currentStatus === 'rejected') {
             hasNavigatedFlag = true;
@@ -3466,9 +3467,9 @@ const DEADLINE_STEP = 5;
         // 🤖 AI Processing - Skip for verified users, they're already auto-approved
         if (isUserVerified) {
           console.log('✅ Trust Badge User: Enquiry automatically approved and made live!');
-          // Auto-navigate verified users to dashboard with buyer mode
+          // Auto-navigate verified users to dashboard with buyer mode and focus the new tile.
           setTimeout(() => {
-            navigate("/dashboard?mode=buyer");
+            navigate("/dashboard?mode=buyer", { state: { scrollToEnquiryId: enquiryId } });
           }, 3000);
         } else {
           // Process the enquiry with AI in real-time (non-blocking)
@@ -3520,6 +3521,19 @@ const DEADLINE_STEP = 5;
       window.scrollTo(0, 0);
     }
   }, [isSubmitted]);
+
+  // When posting starts, bring the Posting… spinner into view with only the
+  // scroll needed to show it.
+  useEffect(() => {
+    if (!(loading || paymentCaptured || paymentLoading || idUploadLoading)) return;
+    const el = postButtonRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    if (rect.top < 0 || rect.bottom > vh) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [loading, paymentCaptured, paymentLoading, idUploadLoading]);
 
   // Auth guard — placed after ALL hooks so every render runs the same number
   // of them (see note above).
@@ -6309,7 +6323,7 @@ const DEADLINE_STEP = 5;
                       <ChevronRight className="!h-7 !w-7 sm:!h-9 sm:!w-9 relative z-10" />
                     </Button>
                   ) : (
-                    <div className="flex-1 min-w-0">
+                    <div ref={postButtonRef} className="flex-1 min-w-0">
                       <Button
                         type="button"
                         onClick={() => handleSubmit(new Event('submit') as any)}

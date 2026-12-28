@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, Upload, Shield, ShieldCheck, CheckCircle, Clock, AlertTriangle, Star, FileText, X, ChevronRight, Verified, Eye, Check, File, Lock, ImageIcon, Phone, Sparkles, Loader2 } from "lucide-react";
+import { ArrowLeft, Upload, Shield, ShieldCheck, CheckCircle, Clock, AlertTriangle, Star, FileText, X, ChevronRight, Verified, Eye, Check, Lock, ImageIcon, Phone, Sparkles, Loader2 } from "lucide-react";
 import { buildResponseDescription } from "@/services/ai/descriptionAssistant";
 import Layout from "@/components/Layout";
 import { useAuth } from "@/contexts/AuthContext";
@@ -19,7 +19,9 @@ import LoadingAnimation from "@/components/LoadingAnimation";
 
 import { NotificationContext } from "@/contexts/NotificationContext";
 import { db } from "@/firebase";
-import { addDoc, collection, serverTimestamp, doc, getDoc, updateDoc, query, where, getDocs, onSnapshot, increment, writeBatch } from "firebase/firestore";
+import { addDoc, collection, serverTimestamp, doc, getDoc, setDoc, updateDoc, query, where, getDocs, onSnapshot, increment, writeBatch } from "firebase/firestore";
+import { firestoreWrite } from "@/lib/firestoreSafe";
+import { trackResponseSubmitted } from "@/utils/analytics";
 import { uploadToCloudinaryUnsigned, uploadToCloudinaryAuto, uploadToCloudinaryPrivate } from "@/integrations/cloudinary";
 import { processPayment } from "@/services/paymentService";
 import { PAYMENT_PLANS, getPostingFee } from "@/config/paymentPlans";
@@ -122,6 +124,7 @@ const SellerResponse = () => {
   const [govIdUrl, setGovIdUrl] = useState("");
   const [govIdPublicId, setGovIdPublicId] = useState("");
   const [govIdFile, setGovIdFile] = useState<File | null>(null);
+  const [govIdProgress, setGovIdProgress] = useState(0);
   const [verifyingId, setVerifyingId] = useState(false);
   const [verificationCountdown, setVerificationCountdown] = useState(60);
   const [totalElapsedSeconds, setTotalElapsedSeconds] = useState(0);
