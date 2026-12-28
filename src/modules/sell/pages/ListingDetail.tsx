@@ -192,7 +192,7 @@ export default function ListingDetail() {
   // Once the card has scrolled up over the photo it gets a visible edge.
   const [cardScrolled, setCardScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setCardScrolled(window.scrollY > 40);
+    const onScroll = () => setCardScrolled(window.scrollY > 0);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
@@ -1091,7 +1091,7 @@ export default function ListingDetail() {
         <div className="relative">
           <div className="px-0 pt-5 pb-8 sm:pt-7">
             {/* Card holding the title and every detail under it, down to the share row */}
-            <div className={`relative z-10 -mx-4 rounded-[24px] border bg-white px-4 pb-3 pt-2 transition-colors duration-200 sm:mx-0 sm:px-5 ${cardScrolled ? 'border-[#E2E8F2]' : 'border-white'}`}>
+            <div className={`relative z-10 -mx-4 rounded-[24px] !border-x-[2px] !border-b-[2px] !border-t-[4px] bg-white px-4 pb-3 pt-2 transition-colors duration-200 sm:mx-0 sm:px-5 ${cardScrolled ? '!border-black' : '!border-white'}`}>
             {/* Title + price */}
             <div className="relative w-full">
 
