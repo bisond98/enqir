@@ -1,4 +1,4 @@
-import { db, functionsBaseUrl } from '@/firebase';
+import { auth, db, functionsBaseUrl } from '@/firebase';
 import { doc, updateDoc, setDoc, getDoc, serverTimestamp, arrayUnion, deleteField } from 'firebase/firestore';
 import { PaymentPlan } from '@/config/paymentPlans';
 
@@ -268,6 +268,44 @@ const verifyRazorpayPayment = async (
   }
 };
 
+// Resolve the signed-in user's real phone number for Razorpay prefill, so the
+// hidden contact field still carries a valid number when the account has one.
+// Order: caller-provided contact, Firebase phone-auth number, saved profile
+// phone (private first, then legacy public). Never returns a placeholder.
+const resolveRazorpayContact = async (uid: string, providedContact?: string): Promise<string> => {
+  const provided = (providedContact || '').trim();
+  if (provided) return provided;
+
+  try {
+    const authPhone = auth.currentUser?.phoneNumber?.trim();
+    if (authPhone) return authPhone;
+  } catch {
+    // fall through to the saved profile phone
+  }
+
+  const formatProfilePhone = (data: any): string => {
+    const raw = String(data?.phone || '').trim();
+    if (!raw) return '';
+    if (raw.startsWith('+')) return raw;
+    const digits = raw.replace(/\D/g, '');
+    return digits ? `${data?.countryCode || '+91'}${digits}` : '';
+  };
+
+  try {
+    const privateProfile = await getDoc(doc(db, 'userProfiles', uid, 'private', 'profile'));
+    if (privateProfile.exists()) {
+      const phone = formatProfilePhone(privateProfile.data());
+      if (phone) return phone;
+    }
+    const publicProfile = await getDoc(doc(db, 'userProfiles', uid));
+    if (publicProfile.exists()) return formatProfilePhone(publicProfile.data());
+  } catch {
+    // Profile phone is optional; checkout still works with the email.
+  }
+
+  return '';
+};
+
 // Process payment with Razorpay integration
 export const processPayment = async (
   enquiryId: string,
@@ -288,6 +326,11 @@ export const processPayment = async (
     // Load Razorpay script
     await loadRazorpayScript();
     console.log('✅ Razorpay script loaded');
+
+    // The Razorpay contact field is hidden in checkout. Send the real phone
+    // number and email when the signed-in account has them.
+    const razorpayContact = await resolveRazorpayContact(userId, paymentDetails.contact);
+    const razorpayEmail = (paymentDetails.email || auth.currentUser?.email || '').trim();
 
     // Create order via backend
     const order = await createRazorpayOrder(plan.price, enquiryId, userId, plan.id);
@@ -510,8 +553,11 @@ export const processPayment = async (
         },
         prefill: {
           name: paymentDetails.name || '',
-          email: paymentDetails.email || '',
-          contact: paymentDetails.contact || '',
+          email: razorpayEmail,
+          contact: razorpayContact,
+        },
+        hidden: {
+          contact: true,
         },
         theme: {
           color: '#2563eb', // Blue color matching your app
