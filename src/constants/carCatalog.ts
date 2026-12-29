@@ -423,7 +423,9 @@ const CAR_MODELS: Record<string, string[]> = {
   Wolseley: ['4/44', '1500', '6/90', '6/110', '15/50', 'Oxford', '18/85'],
   Standard: [
     'Eight', 'Ten', 'Pennant', 'Herald', 'Gazel', 'Vanguard',
-    'Vanguard Phase II', 'Triumph Roadster', 'Triumph Mayflower',
+    'Vanguard Phase I', 'Vanguard Phase II', 'Vanguard Phase III',
+    'Herald Mark I', 'Herald Mark II', 'Herald Mark III', 'Herald Companion',
+    'Triumph Roadster', 'Triumph Mayflower',
     // The Rover SD1-based luxury sedan Standard built in Madras, 1985-88.
     'Standard 2000',
   ],

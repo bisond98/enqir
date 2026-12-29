@@ -53,7 +53,11 @@ function MapFlyController({
   const map = useMap();
   useEffect(() => {
     if (!flyTarget) return;
-    map.flyTo([flyTarget.lat, flyTarget.lng], 15, { duration: 0.8 });
+    try {
+      map.flyTo([flyTarget.lat, flyTarget.lng], 15, { duration: 0.8 });
+    } catch {
+      // map not ready / torn down — never let a view animation crash the sheet
+    }
     onFlyDone();
   }, [flyTarget, map, onFlyDone]);
   return null;
@@ -70,8 +74,12 @@ function MapBoundsController({
   const map = useMap();
   useEffect(() => {
     if (!bounds) return;
-    const b = L.latLngBounds(bounds);
-    map.fitBounds(b, { padding: [40, 40], maxZoom: 14 });
+    try {
+      const b = L.latLngBounds(bounds);
+      map.fitBounds(b, { padding: [40, 40], maxZoom: 14 });
+    } catch {
+      // map not ready / torn down
+    }
     onDone();
   }, [bounds, map, onDone]);
   return null;
@@ -90,7 +98,11 @@ function MapCenterController({
   const map = useMap();
   useEffect(() => {
     if (!centerTarget) return;
-    map.flyTo([centerTarget.lat, centerTarget.lng], 15, { duration: 0.9 });
+    try {
+      map.flyTo([centerTarget.lat, centerTarget.lng], 15, { duration: 0.9 });
+    } catch {
+      // map not ready / torn down
+    }
     onDone();
   }, [centerTarget, map, onDone]);
   return null;
@@ -118,6 +130,10 @@ export type MapLocationPickerProps = {
 };
 
 const DEFAULT_CENTER = { lat: 20.5937, lng: 78.9629 };
+
+/** Guard against NaN / out-of-range fixes so a bad value can never be saved. */
+const isValidCoords = (lat: number, lng: number): boolean =>
+  Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
 
 function geolocationErrorMessage(code: number, fallback: string): string {
   switch (code) {
@@ -483,6 +499,11 @@ export function MapLocationPicker({
   }, [onSelectFrom]);
 
   const handleUseMyLocationTravel = useCallback(() => {
+    // Cancel any previous attempt (normal or travel) still in flight.
+    geoCleanupRef.current?.();
+    geoCleanupRef.current = null;
+    setGeoError(null);
+
     if (!navigator.geolocation) {
       setGeoError('Your browser does not support GPS location. Pick a point on the map instead.');
       return;
@@ -491,44 +512,154 @@ export function MapLocationPicker({
       setGeoError('Location is blocked because this page is not on a secure connection. Open the app via https:// (or localhost during development), or pick a point on the map.');
       return;
     }
+
     setGeoLoading(true);
-    setGeoError(null);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        setFromPosition([lat, lng]);
-        setFlyTarget({ lat, lng, nonce: Date.now() });
-        const fallbackText = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-        // Show a label immediately so the pin is visible even if reverse geocoding is slow or fails.
-        fromPickedLabelRef.current = fallbackText;
-        setFromQuery(fallbackText);
-        try {
-          const address = await reverseGeocodeToMapLocation(lat, lng);
-          onSelectFrom?.(lat, lng, address);
-          const text = address.formatted_address || address.city || fallbackText;
-          fromPickedLabelRef.current = text;
-          setFromQuery(text);
-        } catch {
-          // Reverse geocoding failed; keep the coordinate label and emit a minimal address.
-          const address: MapLocationAddress = {
-            latitude: lat,
-            longitude: lng,
-            city: null,
-            state: null,
-            country: null,
-            formatted_address: fallbackText,
-          };
-          onSelectFrom?.(lat, lng, address);
+
+    const PRECISE_ACCURACY = 100;
+    let finished = false;
+    let best: { lat: number; lng: number; accuracy: number } | null = null;
+    let watchId: number | null = null;
+    let firstTimer: ReturnType<typeof setTimeout> | undefined;
+    let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
+    let permissionState: PermissionState | "unknown" = "unknown";
+    let permissionStatus: PermissionStatus | null = null;
+    const onPermissionChange = () => {
+      if (permissionStatus) permissionState = permissionStatus.state;
+    };
+    if (navigator.permissions?.query) {
+      try {
+        navigator.permissions
+          .query({ name: "geolocation" as PermissionName })
+          .then((status) => {
+            if (finished) return;
+            permissionStatus = status;
+            permissionState = status.state;
+            try {
+              status.addEventListener("change", onPermissionChange);
+            } catch {}
+          })
+          .catch(() => {});
+      } catch {
+        // permissions.query can throw synchronously in old WebViews
+      }
+    }
+
+    const stopWatch = () => {
+      if (watchId !== null) {
+        try { navigator.geolocation.clearWatch(watchId); } catch {}
+        watchId = null;
+      }
+    };
+    const cleanup = () => {
+      finished = true;
+      clearTimeout(firstTimer);
+      clearTimeout(deadlineTimer);
+      stopWatch();
+      if (permissionStatus) {
+        try { permissionStatus.removeEventListener("change", onPermissionChange); } catch {}
+      }
+      if (geoCleanupRef.current === cleanup) geoCleanupRef.current = null;
+    };
+    geoCleanupRef.current = cleanup;
+
+    const fail = (code: number, fallback: string) => {
+      if (finished) return;
+      cleanup();
+      setGeoLoading(false);
+      setGeoError(geolocationErrorMessage(code, fallback));
+    };
+
+    const applyFix = async (lat: number, lng: number) => {
+      if (finished || !openRef.current) { cleanup(); return; }
+      cleanup();
+      setFromPosition([lat, lng]);
+      setFlyTarget({ lat, lng, nonce: Date.now() });
+      const fallbackText = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      // Show a label immediately so the pin is visible even if reverse geocoding is slow or fails.
+      fromPickedLabelRef.current = fallbackText;
+      setFromQuery(fallbackText);
+      setGeoLoading(false);
+      setGeoError(null);
+      try {
+        const address = await reverseGeocodeToMapLocation(lat, lng);
+        if (!openRef.current) return;
+        onSelectFrom?.(lat, lng, address);
+        const text = address.formatted_address || address.city || fallbackText;
+        fromPickedLabelRef.current = text;
+        setFromQuery(text);
+      } catch {
+        if (!openRef.current) return;
+        // Reverse geocoding failed; keep the coordinate label and emit a minimal address.
+        const address: MapLocationAddress = {
+          latitude: lat,
+          longitude: lng,
+          city: null,
+          state: null,
+          country: null,
+          formatted_address: fallbackText,
+        };
+        onSelectFrom?.(lat, lng, address);
+      }
+    };
+
+    const record = (lat: number, lng: number, acc: number) => {
+      if (finished || !isValidCoords(lat, lng)) return;
+      const accuracy = Number.isFinite(acc) ? acc : Number.MAX_SAFE_INTEGER;
+      if (!best || accuracy < best.accuracy) best = { lat, lng, accuracy };
+      // Only a precise real fix is used. A loose answer is kept but never
+      // written into From — it can be hundreds of metres off.
+      if (accuracy <= PRECISE_ACCURACY) void applyFix(lat, lng);
+    };
+
+    const startWatch = () => {
+      if (finished || watchId !== null) return;
+      try {
+        watchId = navigator.geolocation.watchPosition(
+          (pos) => record(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
+          () => {},
+          { enableHighAccuracy: true, timeout: 30_000, maximumAge: 0 }
+        );
+      } catch {
+        // watch unavailable — the deadline below still closes the attempt cleanly
+      }
+    };
+
+    const startFallback = () => {
+      if (finished) return;
+      clearTimeout(firstTimer);
+      if (permissionState === "denied" && !best) { fail(1, ""); return; }
+      startWatch();
+      if (deadlineTimer !== undefined) return;
+      deadlineTimer = setTimeout(() => {
+        if (finished) return;
+        if (permissionState === "denied" && !best) { fail(1, ""); return; }
+        if (best) {
+          fail(3, "Couldn't get a precise location. Turn on location services and try again, or search for the place.");
+        } else {
+          fail(3, "Location request timed out. Try again or pick a point on the map.");
         }
-        setGeoLoading(false);
-      },
-      (err) => {
-        setGeoError(geolocationErrorMessage(err.code, err.message));
-        setGeoLoading(false);
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-    );
+      }, 16_000);
+    };
+
+    // One request first so the permission prompt shows once.
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          record(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+          startFallback();
+        },
+        (err) => {
+          if (err.code === 1) { fail(1, ""); return; }
+          if (permissionState === "denied") { fail(1, ""); return; }
+          startFallback();
+        },
+        { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 }
+      );
+    } catch {
+      fail(2, "Position unavailable. Check GPS / network, or pick on the map.");
+      return;
+    }
+    firstTimer = setTimeout(startFallback, 4_000);
   }, [onSelectFrom]);
 
   const handlePickTo = useCallback(async (r: PlaceSearchResult) => {
@@ -692,34 +823,6 @@ export function MapLocationPicker({
     doConfirmRef.current = doConfirm;
   }, [doConfirm]);
 
-  // Stage 3 fallback: approximate location from the user's public IP address.
-  // Used when the browser's GPS/network geolocation fails entirely (common on
-  // desktops without GPS and on networks that block Wi-Fi triangulation).
-  const ipLocate = useCallback(async (): Promise<{ lat: number; lng: number } | null> => {
-    const endpoints = [
-      { url: "https://ipapi.co/json/", parse: (d: any) => ({ lat: Number(d.latitude), lng: Number(d.longitude) }) },
-      { url: "https://ipwho.is/", parse: (d: any) => (d.success === false ? null : { lat: Number(d.latitude), lng: Number(d.longitude) }) },
-      { url: "https://get.geojs.io/v1/ip/geo.json", parse: (d: any) => ({ lat: Number(d.latitude), lng: Number(d.longitude) }) },
-    ];
-    for (const ep of endpoints) {
-      try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 6_000);
-        const res = await fetch(ep.url, { signal: ctrl.signal });
-        clearTimeout(t);
-        if (!res.ok) continue;
-        const data = await res.json();
-        const { lat, lng } = ep.parse(data);
-        if (Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)) {
-          return { lat, lng };
-        }
-      } catch {
-        // Try the next provider
-      }
-    }
-    return null;
-  }, []);
-
   const handleUseMyLocation = useCallback(() => {
     // Cancel any attempt still in flight from a previous click.
     geoCleanupRef.current?.();
@@ -743,18 +846,32 @@ export function MapLocationPicker({
 
     // Note (do not shortcut on this): some browsers report "denied" for a site
     // that has never been asked, and several in-app browsers and WebViews get
-    // it wrong outright. This flag only makes the failure message show without
-    // a pointless second try — the request itself is always attempted, because
-    // skipping it is exactly what left new users staring at "enable location in
-    // settings" with no permission dialog.
-    let permissionPreviouslyDenied = false;
+    // it wrong outright. So the request itself is always attempted first. The
+    // live permission state is then used to tell a real block apart from a
+    // plain timeout. Only real device/network fixes are ever used.
+    let permissionState: PermissionState | "unknown" = "unknown";
+    let permissionStatus: PermissionStatus | null = null;
+    const onPermissionChange = () => {
+      if (permissionStatus) permissionState = permissionStatus.state;
+    };
     if (navigator.permissions?.query) {
-      navigator.permissions
-        .query({ name: "geolocation" as PermissionName })
-        .then((status) => {
-          permissionPreviouslyDenied = status.state === "denied";
-        })
-        .catch(() => {}); // Safari may not support this query — ignore
+      try {
+        navigator.permissions
+          .query({ name: "geolocation" as PermissionName })
+          .then((status) => {
+            if (finished) return;
+            permissionStatus = status;
+            permissionState = status.state;
+            try {
+              status.addEventListener("change", onPermissionChange);
+            } catch {
+              // Older browsers: status has no change event — one-time state is enough.
+            }
+          })
+          .catch(() => {}); // Safari may not support this query — ignore
+      } catch {
+        // permissions.query can throw synchronously in old WebViews
+      }
     }
 
     // ---- Attempt state -----------------------------------------------------
@@ -770,8 +887,10 @@ export function MapLocationPicker({
     let best: { lat: number; lng: number; accuracy: number } | null = null;
     let approximatePlaced = false;
 
-    // Only fixes at or below this accuracy (metres) are auto-confirmed.
-    const PRECISION_MAX_ACCURACY = 50;
+    // Only fixes at or below this accuracy (metres) are auto-confirmed. 100 m
+    // covers normal phone GPS and laptop Wi-Fi fixes; anything looser is held
+    // as an approximate (still real, never IP) pin so it can still sharpen.
+    const PRECISION_MAX_ACCURACY = 100;
 
     // Declared up-front so cleanup can always clear them.
     let tEarly: ReturnType<typeof setTimeout> | undefined;
@@ -782,7 +901,7 @@ export function MapLocationPicker({
 
     const stopWatch = () => {
       if (watchId !== null && navigator.geolocation) {
-        navigator.geolocation.clearWatch(watchId);
+        try { navigator.geolocation.clearWatch(watchId); } catch {}
         watchId = null;
       }
     };
@@ -800,12 +919,17 @@ export function MapLocationPicker({
       finished = true;
       clearTimers();
       stopWatch();
+      if (permissionStatus) {
+        try {
+          permissionStatus.removeEventListener("change", onPermissionChange);
+        } catch {}
+      }
       if (geoCleanupRef.current === cleanup) geoCleanupRef.current = null;
     };
 
     // Final commit - reached ONLY by street-level (precise) fixes.
     const commit = (lat: number, lng: number) => {
-      if (finished) return;
+      if (finished || !isValidCoords(lat, lng)) return;
       if (!openRef.current) { cleanup(); return; } // user already closed us
       finished = true;
       cleanup();
@@ -821,28 +945,26 @@ export function MapLocationPicker({
     // auto-confirms once the fix is street-level.
     const startPrecisionWatch = () => {
       if (watchId !== null || finished || !navigator.geolocation) return;
-      watchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          const c = pos.coords;
-          if (finished || !Number.isFinite(c.latitude) || !Number.isFinite(c.longitude)) return;
-          const acc = Number.isFinite(c.accuracy) ? c.accuracy : Number.MAX_SAFE_INTEGER;
-          if (acc <= PRECISION_MAX_ACCURACY) {
-            commit(c.latitude, c.longitude);
-            return;
-          }
-          // Better, but still coarse: hold as provisional; if the approximate
-          // pin is showing, glide it toward the better fix.
-          if (!best || acc < best.accuracy) {
-            best = { lat: c.latitude, lng: c.longitude, accuracy: acc };
-            if (approximatePlaced) {
-              setPosition([best.lat, best.lng]);
-              setCenterTarget({ lat: best.lat, lng: best.lng, nonce: Date.now() });
+      try {
+        watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            const c = pos.coords;
+            if (finished || !isValidCoords(c.latitude, c.longitude)) return;
+            const acc = Number.isFinite(c.accuracy) ? c.accuracy : Number.MAX_SAFE_INTEGER;
+            if (acc <= PRECISION_MAX_ACCURACY) {
+              commit(c.latitude, c.longitude);
+              return;
             }
-          }
-        },
-        () => {},
-        { enableHighAccuracy: true, timeout: 30_000, maximumAge: 0 }
-      );
+            // Coarse real fix: kept as provisional, and any approximate pin
+            // already on screen glides to a tighter fix (see recordCoarse).
+            recordCoarse(c.latitude, c.longitude, acc);
+          },
+          () => {},
+          { enableHighAccuracy: true, timeout: 30_000, maximumAge: 0 }
+        );
+      } catch {
+        // watch unavailable — timers still finish the attempt
+      }
       if (tWatchEnd === undefined) {
         tWatchEnd = setTimeout(() => {
           stopWatch();
@@ -854,16 +976,27 @@ export function MapLocationPicker({
     };
 
     // Coarse results are only HELD as provisional, never confirmed on arrival:
-    // a network fix can claim 30 m yet be streets off; an IP fix is city-level.
+    // a network fix can claim 30 m yet be streets off, so a watch keeps
+    // listening for a tighter fix.
     const recordCoarse = (lat: number, lng: number, accuracy: number) => {
-      if (finished) return;
-      if (!best || accuracy < best.accuracy) best = { lat, lng, accuracy };
+      if (finished || !isValidCoords(lat, lng)) return;
+      const previous = best;
+      if (!best || accuracy < best.accuracy) {
+        best = { lat, lng, accuracy };
+      }
+      // Only a better real fix may move an approximate pin already on screen.
+      if (best !== previous && approximatePlaced && best) {
+        setPosition([best.lat, best.lng]);
+        setCenterTarget({ lat: best.lat, lng: best.lng, nonce: Date.now() });
+      }
     };
 
     // Last resort: an approximate pin - kept OPEN and upgradeable, never
     // silently committed as "your location".
     const placeApproximate = () => {
       if (finished || approximatePlaced || !best) return;
+      // A blocked site must show the permission message, not a pin.
+      if (permissionState === "denied") { showPermissionDenied(); return; }
       approximatePlaced = true;
       clearTimeout(tEarly);
       clearTimeout(tFail);
@@ -886,12 +1019,13 @@ export function MapLocationPicker({
 
     let startedSources = false;
 
-    // A fix at or under PRECISION_MAX_ACCURACY is committed; anything coarser
-    // is held as a provisional pin so a better fix can still take over.
+    // A precise real fix is committed right away. A looser real fix is kept as
+    // the provisional pin (never an IP guess) and the watcher keeps trying to
+    // sharpen it, so the saved location stays precise in both forms.
     const onFix = (pos: GeolocationPosition) => {
       if (finished) return;
       const c = pos.coords;
-      if (!Number.isFinite(c.latitude) || !Number.isFinite(c.longitude)) return;
+      if (!isValidCoords(c.latitude, c.longitude)) return;
       const acc = Number.isFinite(c.accuracy) ? c.accuracy : Number.MAX_SAFE_INTEGER;
       if (acc <= PRECISION_MAX_ACCURACY) {
         commit(c.latitude, c.longitude);
@@ -900,13 +1034,21 @@ export function MapLocationPicker({
       recordCoarse(c.latitude, c.longitude, acc);
     };
 
-    // Every other source (precise watcher, coarse network fix, IP guess) and
-    // the fallback timers start only once the FIRST request has settled, so no
+    // Every other source (precise watcher, coarse network fix) and the
+    // fallback timers start only once the FIRST request has settled, so no
     // second request competes with the permission dialog.
     const startBackgroundSources = () => {
       if (finished || startedSources) return;
       startedSources = true;
       clearTimeout(tFirst);
+
+      // No fix yet and the site is known blocked: report that instead of
+      // letting watch/network attempts run on a permission that will never
+      // be granted (this is the common desktop/WebView timeout case).
+      if (permissionState === "denied" && !best) {
+        showPermissionDenied();
+        return;
+      }
 
       // Fallback schedule:
       //   8s - drop an approximate pin if we only have a coarse answer so far
@@ -916,6 +1058,7 @@ export function MapLocationPicker({
       tEarly = setTimeout(placeApproximate, 8_000);
       t2 = setTimeout(() => {
         if (finished) return;
+        if (permissionState === "denied") { showPermissionDenied(); return; }
         if (best) { placeApproximate(); return; }
         finished = true;
         cleanup();
@@ -930,25 +1073,21 @@ export function MapLocationPicker({
       startPrecisionWatch();
 
       // Source 2: network location - fast, coarse; held as a provisional result.
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const c = pos.coords;
-          if (Number.isFinite(c.latitude) && Number.isFinite(c.longitude)) {
-            recordCoarse(c.latitude, c.longitude, Number.isFinite(c.accuracy) ? c.accuracy : 800);
-          }
-        },
-        () => {},
-        { enableHighAccuracy: false, timeout: 8_000, maximumAge: 60_000 }
-      );
+      try {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const c = pos.coords;
+            if (isValidCoords(c.latitude, c.longitude)) {
+              recordCoarse(c.latitude, c.longitude, Number.isFinite(c.accuracy) ? c.accuracy : 800);
+            }
+          },
+          () => {},
+          { enableHighAccuracy: false, timeout: 8_000, maximumAge: 60_000 }
+        );
+      } catch {
+        // network geolocation unavailable — IP/watch already running
+      }
 
-      // Source 3: IP-based location - always available, city/village-level
-      // accuracy. Lowest-priority provisional result: only ever used to place
-      // an approximate pin if nothing better answers; never confirmed on its own.
-      (async () => {
-        const loc = await ipLocate();
-        if (finished) return;
-        if (loc) recordCoarse(loc.lat, loc.lng, 20_000);
-      })();
     };
 
     // Source 1: ONE GPS request first — a single request is what makes the
@@ -958,28 +1097,47 @@ export function MapLocationPicker({
     // user never saw a prompt and landed straight on "enable location in
     // settings".
     const requestFix = (onDenied: () => void) => {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          onFix(pos);
-          startBackgroundSources();
-        },
-        (err) => {
-          gpsErrorCode = err.code;
-          if (err.code === 1) {
-            onDenied();
-            return;
-          }
-          // GPS unavailable/timeout: if a coarse answer lands, show it quickly.
-          tFail = setTimeout(() => { if (!finished && best) placeApproximate(); }, 3_000);
-          startBackgroundSources();
-        },
-        { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 }
-      );
+      try {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            onFix(pos);
+            startBackgroundSources();
+          },
+          (err) => {
+            gpsErrorCode = err.code;
+            if (err.code === 1) {
+              onDenied();
+              return;
+            }
+            // Some desktop browsers and WebViews report a blocked or disabled
+            // location service as timeout/unavailable instead of PERMISSION_DENIED.
+            // Respect a known-denied permission here: never drift into an IP
+            // guess when the site is not allowed to use location.
+            if (permissionState === "denied") {
+              showPermissionDenied();
+              return;
+            }
+            // GPS unavailable/timeout: if a real coarse fix lands, show it quickly.
+            tFail = setTimeout(() => { if (!finished && best) placeApproximate(); }, 3_000);
+            startBackgroundSources();
+          },
+          { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 }
+        );
+      } catch {
+        // A synchronous throw from geolocation (locked-down WebView, bad
+        // options) must end as a message, never as a crash.
+        if (permissionState === "denied") {
+          showPermissionDenied();
+          return;
+        }
+        gpsErrorCode = 2;
+        startBackgroundSources();
+      }
     };
 
     requestFix(() => {
       // Already remembered as blocked: no dialog will appear, so explain it.
-      if (permissionPreviouslyDenied) {
+      if (permissionState === "denied") {
         showPermissionDenied();
         return;
       }
@@ -994,7 +1152,7 @@ export function MapLocationPicker({
     // If that first request never calls back at all, carry on with the rest.
     tFirst = setTimeout(startBackgroundSources, 4_000);
 
-  }, [ipLocate]);
+  }, []);
   const autoLocateFiredRef = useRef(false);
   // Only auto-detect when nothing is chosen yet. With an existing pin, opening
   // would re-run GPS, and a fast street-level fix auto-confirms and closes the

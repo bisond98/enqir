@@ -35,6 +35,7 @@ import { formatIndianCurrency } from "@/lib/utils";
 import { LoadingAnimation } from "@/components/LoadingAnimation";
 import { debounce } from "@/utils/performance";
 import { MapLocationPickerLazy as MapLocationPicker } from "@/components/MapLocationPickerLazy";
+import { RotatingHint } from "@/components/RotatingHint";
 import { getEnquiryCoordinates } from "@/lib/enquiryCoordinates";
 import { sortByDistanceWithUnknownsAtBottom } from "@/lib/sortEnquiriesByDistance";
 import { haversineKm } from "@/lib/haversine";
@@ -122,13 +123,6 @@ export default function EnquiryWall() {
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const [budgetMin, setBudgetMin] = useState('');
   const [budgetMax, setBudgetMax] = useState('');
-  // Rotating placeholder — cycles category keywords every 2s while the input is empty
-  const [searchPlaceholderIdx, setSearchPlaceholderIdx] = useState(0);
-  useEffect(() => {
-    if (searchTerm) return;
-    const t = setInterval(() => setSearchPlaceholderIdx((i) => i + 1), 2000);
-    return () => clearInterval(t);
-  }, [searchTerm]);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
   const [pendingDistanceSort, setPendingDistanceSort] = useState<'nearest' | 'farthest' | null>(null);
   const [locationFilterQuery, setLocationFilterQuery] = useState('');
@@ -5846,19 +5840,20 @@ export default function EnquiryWall() {
                   {/* Soft glass sheen — keeps depth without the hard edge */}
                   <div className="absolute inset-0 bg-gradient-to-b from-white/40 to-transparent rounded-[13px] pointer-events-none z-0" />
                 </div>
-                {/* Rotating placeholder — category keyword rolls down from the top every 2s */}
-                {!searchTerm && (
-                  <div className="absolute inset-0 z-40 overflow-hidden pointer-events-none rounded-[12px]" aria-hidden="true">
-                    {searchPlaceholderIdx > 0 && (
-                      <span key={`kw-out-${searchPlaceholderIdx}`} className="kw-roll-out absolute inset-0 flex items-center justify-start pl-11 text-[11px] font-semibold text-gray-400">
-                        {`Search ${SEARCH_KEYWORDS[(searchPlaceholderIdx - 1 + SEARCH_KEYWORDS.length) % SEARCH_KEYWORDS.length]}…`}
-                      </span>
-                    )}
-                    <span key={`kw-in-${searchPlaceholderIdx}`} className="kw-roll-down absolute inset-0 flex items-center justify-start pl-11 text-[11px] font-semibold text-gray-400">
-                      {`Search ${SEARCH_KEYWORDS[searchPlaceholderIdx % SEARCH_KEYWORDS.length]}…`}
-                    </span>
-                  </div>
-                )}
+                {/* Rotating placeholder — category keyword rolls down from the top every 2s.
+                    Own component so its timer does not re-render the page. */}
+                <div className="absolute inset-0 z-40 overflow-hidden pointer-events-none rounded-[12px]" aria-hidden="true">
+                  <RotatingHint
+                    visible={!searchTerm}
+                    hints={SEARCH_KEYWORDS}
+                    intervalMs={2000}
+                    prefix="Search "
+                    suffix="…"
+                    keyPrefix="kw"
+                    outClassName="kw-roll-out absolute inset-0 flex items-center justify-start pl-11 text-[11px] font-semibold text-gray-400"
+                    inClassName="kw-roll-down absolute inset-0 flex items-center justify-start pl-11 text-[11px] font-semibold text-gray-400"
+                  />
+                </div>
                 {isAISearching ? (
                   <div className="absolute right-3 sm:right-3.5 top-1/2 z-10" style={{ transform: 'translateY(-50%)' }}>
                     <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-black border-t-transparent rounded-full animate-spin"></div>

@@ -192,10 +192,26 @@ export default function ListingDetail() {
   // Once the card has scrolled up over the photo it gets a visible edge.
   const [cardScrolled, setCardScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setCardScrolled(window.scrollY > 0);
+    // Coalesce scroll events to one check per frame and update only on change.
+    let raf = 0;
+    let last = false; // matches the useState(false) initial value
+    const update = () => {
+      raf = 0;
+      const next = window.scrollY > 0;
+      if (next !== last) {
+        last = next;
+        setCardScrolled(next);
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    update();
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
 

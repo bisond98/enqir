@@ -40,6 +40,7 @@ import { LogIn, UserPlus } from 'lucide-react';
 import { PET_TYPES, PET_TRAINING_OPTIONS, petBreedsFor, OFFICE_SUPPLIES_SUBCATEGORIES } from '@/constants/petsCatalog';
 import { fieldsForCategoryStep, isFieldHiddenForDetails, PRODUCT_CONDITIONS, VISIBLE_DAMAGE_OPTIONS, DAMAGE_TYPES, DAMAGE_SEVERITIES, FUNCTIONAL_STATUSES, ANTIQUE_CONDITIONS, ANTIQUE_DAMAGE_TYPES, ANTIQUE_FUNCTIONAL_STATUSES } from '../categoryDetails';
 import { titleHintsFor } from '../titleHints';
+import { RotatingHint } from '@/components/RotatingHint';
 import { improveDescription, isVehicleCategory } from '@/services/ai/descriptionAssistant';
 import { canAutoScroll, canAutoFocus, resetAutoScrollGuard, revealNewElement, revealNewPageTop } from '@/utils/autoScrollGuard';
 import { prefetchCategoryTiles } from '@/utils/prefetchCategoryTiles';
@@ -47,7 +48,7 @@ import { categoriesRequireImage } from '@/lib/imageRequiredCategories';
 import { LoadingAnimation } from '@/components/LoadingAnimation';
 import { processPayment } from '@/services/paymentService';
 import { displayNameForUser } from '@/lib/userDisplayName';
-import { isDefaultPinAddress } from '@/lib/reverseGeocode';
+import { isDefaultPinAddress, isValidSavedMapLocation } from '@/lib/reverseGeocode';
 import { PAYMENT_PLANS, getPostingFee } from '@/config/paymentPlans';
 import TimeLimitSelector from '@/components/TimeLimitSelector';
 import {
@@ -377,13 +378,6 @@ export default function CreateListing() {
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
   }, [step]);
-  // Rotating title placeholder — cycles product examples every 3s while the input is empty
-  const [titleHintIdx, setTitleHintIdx] = useState(0);
-  useEffect(() => {
-    if (title) return;
-    const t = setInterval(() => setTitleHintIdx((i) => i + 1), 3000);
-    return () => clearInterval(t);
-  }, [title]);
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<string>('other');
   const [selectedCats, setSelectedCats] = useState<string[]>([]);
@@ -722,11 +716,11 @@ export default function CreateListing() {
           committedCategoryRef.current = d.categories[0] ?? 'other';
         }
         if (d.location && !isDefaultPinAddress(d.location)) setLocation(d.location);
-        if (d.mapLocation) setMapLocation(d.mapLocation);
+        if (isValidSavedMapLocation(d.mapLocation)) setMapLocation(d.mapLocation);
         if (d.fromLocation) setFromLocation(d.fromLocation);
         if (d.toLocation) setToLocation(d.toLocation);
-        if (d.fromMapLocation) setFromMapLocation(d.fromMapLocation);
-        if (d.toMapLocation) setToMapLocation(d.toMapLocation);
+        if (isValidSavedMapLocation(d.fromMapLocation)) setFromMapLocation(d.fromMapLocation);
+        if (isValidSavedMapLocation(d.toMapLocation)) setToMapLocation(d.toMapLocation);
         if (d.condition) setCondition(d.condition);
         if (d.priceType) setPriceType(d.priceType);
       if (d.price) setPrice(d.price);
@@ -1679,21 +1673,17 @@ export default function CreateListing() {
                 />
                 {/* Rotating placeholder — dull examples roll down inside the input box every 3s;
                     Vehicles rolls truck / earthmover / tractor models instead of product examples */}
-                {!title && (() => {
-                  const hints = titleHintsFor(category);
-                  return (
-                    <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none rounded-full" aria-hidden="true">
-                      {titleHintIdx > 0 && (
-                        <span key={`title-hint-out-${titleHintIdx}`} className="kw-roll-out absolute inset-0 flex items-center justify-start pl-11 pr-5 leading-tight text-[11px] font-semibold text-gray-800">
-                          Title — {hints[(titleHintIdx - 1 + hints.length) % hints.length]}
-                        </span>
-                      )}
-                      <span key={`title-hint-in-${titleHintIdx}`} className="kw-roll-down absolute inset-0 flex items-center justify-start pl-11 pr-5 leading-tight text-[11px] font-semibold text-gray-800">
-                        Title — {hints[titleHintIdx % hints.length]}
-                      </span>
-                    </div>
-                  );
-                })()}
+                <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none rounded-full" aria-hidden="true">
+                  <RotatingHint
+                    visible={!title}
+                    hints={titleHintsFor(category)}
+                    intervalMs={3000}
+                    prefix="Title — "
+                    keyPrefix="title-hint"
+                    outClassName="kw-roll-out absolute inset-0 flex items-center justify-start pl-11 pr-5 leading-tight text-[11px] font-semibold text-gray-800"
+                    inClassName="kw-roll-down absolute inset-0 flex items-center justify-start pl-11 pr-5 leading-tight text-[11px] font-semibold text-gray-800"
+                  />
+                </div>
                 </div>
                 {/* Tabs holding a single dropdown lose the gap under the row so the
                     dropdown can sit lower without moving the title field. */}

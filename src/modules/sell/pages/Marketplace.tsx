@@ -14,6 +14,7 @@ import type { SellListing } from '../types';
 import { MapPin, Tag, IndianRupee, ImageOff, Search, SlidersHorizontal, X, Map, Navigation, LayoutGrid, List, CheckCircle, Smartphone, Laptop, Headphones, Sofa, Home, Shirt, Car, Wrench, Sprout, Palette, Gem, Baby, Briefcase, BookOpen, Music, Gamepad2, Utensils, Dumbbell, PawPrint, Camera, Building2, Scale,  Megaphone, Recycle, Stethoscope, Shield, Gift, Zap, Package, Truck, Plane, ShoppingBag, Hammer, Sparkles, Heart, User, Bookmark, Footprints, ChevronRight } from 'lucide-react';
 import ShareButton from '../components/ShareButton';
 import { MapLocationPickerLazy as MapLocationPicker } from '@/components/MapLocationPickerLazy';
+import { RotatingHint } from '@/components/RotatingHint';
 import type { MapLocationAddress, SortReferenceLocation } from '@/types/mapLocation';
 import { haversineKm } from '@/lib/haversine';
 import { loadNearestRadiusKm, saveNearestRadiusKm } from '@/lib/nearestRadiusStorage';
@@ -146,13 +147,6 @@ const SEARCH_HINTS: string[] = [
 export default function Marketplace() {
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get('search') || '');
-  // Rotating placeholder — cycles category hints every 2s while the input is empty
-  const [searchHintIdx, setSearchHintIdx] = useState(0);
-  useEffect(() => {
-    if (search) return;
-    const t = setInterval(() => setSearchHintIdx((i) => i + 1), 2000);
-    return () => clearInterval(t);
-  }, [search]);
   const [category, setCategory] = useState<string>('all');
   const [location, setLocation] = useState<string>('all');
   const [priceMin, setPriceMin] = useState('');
@@ -958,19 +952,18 @@ export default function Marketplace() {
             aria-label="Search listings"
             className="relative pl-10 pr-10 min-h-[48px] h-[50px] sm:h-[54px] text-sm sm:text-base font-medium font-medium bg-white border-[1.5px] border-black rounded-[12px] focus:outline-none focus:border-black focus:ring-3 focus:ring-black/15 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:ring-offset-0 transition-all duration-200 placeholder:text-[11px] placeholder:text-gray-400 placeholder:font-semibold text-slate-900 text-left overflow-hidden"
           />
-          {/* Rotating placeholder — category hints roll down from the top every 2s */}
-          {!search && (
-            <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none rounded-[12px]" aria-hidden="true">
-              {searchHintIdx > 0 && (
-                <span key={`hint-out-${searchHintIdx}`} className="kw-roll-out absolute inset-0 flex items-center justify-start pl-10 pr-12 sm:pr-14 leading-tight text-[11px] font-semibold text-gray-400">
-                  {SEARCH_HINTS[(searchHintIdx - 1 + SEARCH_HINTS.length) % SEARCH_HINTS.length]}
-                </span>
-              )}
-              <span key={`hint-in-${searchHintIdx}`} className="kw-roll-down absolute inset-0 flex items-center justify-start pl-10 pr-12 sm:pr-14 leading-tight text-[11px] font-semibold text-gray-400">
-                {SEARCH_HINTS[searchHintIdx % SEARCH_HINTS.length]}
-              </span>
-            </div>
-          )}
+          {/* Rotating placeholder — category hints roll down from the top every 2s.
+              Own component so its timer does not re-render the page. */}
+          <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none rounded-[12px]" aria-hidden="true">
+            <RotatingHint
+              visible={!search}
+              hints={SEARCH_HINTS}
+              intervalMs={2000}
+              keyPrefix="hint"
+              outClassName="kw-roll-out absolute inset-0 flex items-center justify-start pl-10 pr-12 sm:pr-14 leading-tight text-[11px] font-semibold text-gray-400"
+              inClassName="kw-roll-down absolute inset-0 flex items-center justify-start pl-10 pr-12 sm:pr-14 leading-tight text-[11px] font-semibold text-gray-400"
+            />
+          </div>
           {search && (
             <button onClick={() => { setSearch(''); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black z-20" aria-label="Clear search">
               <X className="h-4 w-4" />

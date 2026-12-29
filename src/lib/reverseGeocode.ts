@@ -113,3 +113,34 @@ export function isDefaultPinAddress(text: string | null | undefined): boolean {
   if (t === DEFAULT_PIN_ADDRESS) return true;
   return DEFAULT_PIN_TOKENS.every((tok) => t.includes(tok));
 }
+
+const DEFAULT_PIN_LAT = 20.5937;
+const DEFAULT_PIN_LNG = 78.9629;
+
+/** True only for a real, in-range, non-default map point (e.g. from a saved draft).
+ *  Rejects NaN/out-of-range values, the (0,0) null island, and the centre-of-India
+ *  factory pin so a stale draft can never re-show a made-up location. */
+export function isValidSavedMapLocation(
+  ml: Partial<MapLocationAddress> | null | undefined
+): ml is MapLocationAddress {
+  if (!ml) return false;
+  const { latitude, longitude } = ml;
+  if (
+    typeof latitude !== "number" ||
+    typeof longitude !== "number" ||
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    longitude < -180 ||
+    longitude > 180 ||
+    (latitude === 0 && longitude === 0)
+  ) {
+    return false;
+  }
+  if (Math.abs(latitude - DEFAULT_PIN_LAT) < 0.005 && Math.abs(longitude - DEFAULT_PIN_LNG) < 0.005) {
+    return false;
+  }
+  if (isDefaultPinAddress(ml.formatted_address)) return false;
+  return true;
+}

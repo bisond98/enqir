@@ -12,7 +12,8 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import worldMapSvg from "@/assets/World_map_-_low_resolution.svg";
-import { MapLocationPickerLazy as MapLocationPicker } from "@/components/MapLocationPickerLazy";
+import { MapLocationPickerLazy as MapLocationPicker, preloadMapLocationPicker } from "@/components/MapLocationPickerLazy";
+import { RotatingHint } from "@/components/RotatingHint";
 import type { MapLocationAddress } from "@/types/mapLocation";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CalendarIcon, Shield, CheckCircle, ArrowLeft, Crown, Send, Upload, ChevronDown, X, Bot, Loader2, Pen, Rocket, Check, Briefcase, User, Wrench, Tractor, Landmark, Palette, Car, Baby, BookOpen, Flower2, Bike, Users, Smartphone, Trophy, HardHat, GraduationCap, Monitor, Headphones, Film, PartyPopper, Shirt, UtensilsCrossed, Gamepad2, Building2, HeartPulse, Droplet, Sofa, ShieldCheck, Gem, Scale, Megaphone, Stamp, HandHeart, PawPrint, Factory, Home, Truck, Zap, Lock, MapPin, Mic, Camera, Dumbbell, TreePine, FileText, Sparkles, MoreHorizontal, Music, ChevronRight, ChevronLeft, IndianRupee, Search, Type, AlignLeft, LayoutGrid, Package, Tag, CheckCircle2, LogIn, UserPlus, UserSearch, Phone, Fuel, Footprints, Globe, Watch, Laptop, Plane } from "lucide-react";
@@ -25,7 +26,7 @@ import { useNotifications } from "@/contexts/NotificationContext";
 import { matchesForEnquiry, notifyMatch, type MatchItem } from "@/modules/sell/services/matchEngine";
 import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { friendlyError } from "@/utils/friendlyError";
-import { isDefaultPinAddress } from "@/lib/reverseGeocode";
+import { isDefaultPinAddress, isValidSavedMapLocation } from "@/lib/reverseGeocode";
 import { useAuth } from "@/contexts/AuthContext";
 import { splitE164Phone, formatNationalForInput } from "@/lib/phonePrefill";
 import { displayNameForUser } from "@/lib/userDisplayName";
@@ -329,6 +330,44 @@ const ProcessGlyph = ({ kind, className = "" }: { kind: 'post' | 'verify' | 'con
   );
 };
 
+// Mobile scroll pill — subscribes to scroll on its own so the huge wizard
+// does not re-render on every scroll event. rAF-coalesced, visual only.
+function MobileScrollPill() {
+  const fillRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (fillRef.current) fillRef.current.style.transform = `translateY(${ratio * 64}px)`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+  return (
+    <div
+      aria-hidden="true"
+      className="sm:hidden pointer-events-none fixed right-1 top-1/2 -translate-y-1/2 z-40 h-24 w-1 rounded-full bg-black/10 overflow-hidden"
+    >
+      <div
+        ref={fillRef}
+        className="w-full h-8 rounded-full bg-black/45 transition-transform duration-150 ease-out"
+        style={{ transform: 'translateY(0px)' }}
+      />
+    </div>
+  );
+}
+
 export default function PostEnquiry() {
   // Version: 3.0 - Multi-step wizard (matching sell listing flow)
   const { user, isProfileVerified, profileVerificationStatus, loading: authLoading, savedPhone, savedFullName, savedUsername, sendPhoneOTP, verifyPhoneOTP } = useAuth();
@@ -345,21 +384,6 @@ export default function PostEnquiry() {
   // Firestore reject the write before it happens.
   const safeUserName = displayNameForUser(user, savedFullName, savedUsername);
   
-  // Force component remount on version change
-  useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollRatio(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, []);
-
   useEffect(() => {
     if (typeof window !== 'undefined') {
       console.log('PostEnquiry v2.1 loaded - Categories: Business, Personal, Service at top');
@@ -444,13 +468,6 @@ const DEADLINE_STEP = 5;
   const committedCategoryRef = useRef('');
   const CATS_PER_PAGE = 10;
   const [title, setTitle] = useState("");
-  // Rotating title placeholder — cycles question lines every 3s while the input is empty
-  const [titleHintIdx, setTitleHintIdx] = useState(0);
-  useEffect(() => {
-    if (title) return;
-    const t = setInterval(() => setTitleHintIdx((i) => i + 1), 3000);
-    return () => clearInterval(t);
-  }, [title]);
   const [description, setDescription] = useState("");
   // Blood: the group picked on the Description step (blood category only).
   const [bloodGroup, setBloodGroup] = useState("");
@@ -479,8 +496,6 @@ const DEADLINE_STEP = 5;
   const [travelPreferenceOther, setTravelPreferenceOther] = useState('');
   const [selectedPlan, setSelectedPlan] = useState<PaymentPlan | null>(() => PAYMENT_PLANS.find(p => p.id === 'premium') || null);
   const [notes, setNotes] = useState("");
-  // Scroll progress (0–1) for the short mobile scroll pill on the right edge.
-  const [scrollRatio, setScrollRatio] = useState(0);
   // Vehicle details (brand/year/variant + transmission/fuel for cars) — filled when a vehicle category is selected
   // `type` is the body type (truck, lorry, pickup …) for the Vehicles category, so
   // `variant` is free to hold the real model — the same split as the sell form.
@@ -746,6 +761,22 @@ const DEADLINE_STEP = 5;
   // Travel swaps the last two content tabs: Location (From/To pins) comes
   // before Description. Other categories keep Description, then Location.
   const isLocationStep = step === (isTravel ? 2 : 3);
+  // Warm the Leaflet map chunk as soon as the Location tab is on screen,
+  // while the browser is idle, so tapping the globe opens the map at once.
+  useEffect(() => {
+    if (!isLocationStep) return;
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    if ('requestIdleCallback' in window) {
+      idleId = (window as any).requestIdleCallback(() => preloadMapLocationPicker(), { timeout: 900 });
+    } else {
+      timerId = setTimeout(() => preloadMapLocationPicker(), 150);
+    }
+    return () => {
+      if (idleId !== undefined && 'cancelIdleCallback' in window) (window as any).cancelIdleCallback(idleId);
+      if (timerId !== undefined) clearTimeout(timerId);
+    };
+  }, [isLocationStep]);
   const isDescriptionStep = step === (isTravel ? 3 : 2);
   const currentStepMeta: { label: string; description?: string } =
     isTravel && step === 2
@@ -1414,7 +1445,7 @@ const DEADLINE_STEP = 5;
         if (d.budget) setBudget(d.budget);
         if (d.budgetOpenToDiscussion) setBudgetOpenToDiscussion(true);
         if (d.location && !isDefaultPinAddress(d.location)) setLocation(d.location);
-        if (d.mapLocation) setMapLocation(d.mapLocation);
+        if (isValidSavedMapLocation(d.mapLocation)) setMapLocation(d.mapLocation);
         if (d.deadline) setDeadline(new Date(d.deadline));
         if (d.travelDeparture) setTravelDeparture(new Date(d.travelDeparture));
         if (d.travelArrival) setTravelArrival(new Date(d.travelArrival));
@@ -1422,8 +1453,8 @@ const DEADLINE_STEP = 5;
         if (d.travelPreferenceOther) setTravelPreferenceOther(d.travelPreferenceOther);
         if (d.fromLocation) setFromLocation(d.fromLocation);
         if (d.toLocation) setToLocation(d.toLocation);
-        if (d.fromMapLocation) setFromMapLocation(d.fromMapLocation);
-        if (d.toMapLocation) setToMapLocation(d.toMapLocation);
+        if (isValidSavedMapLocation(d.fromMapLocation)) setFromMapLocation(d.fromMapLocation);
+        if (isValidSavedMapLocation(d.toMapLocation)) setToMapLocation(d.toMapLocation);
         if (d.notes) setNotes(d.notes);
         if (d.vehicleDetails) setVehicleDetails((prev) => ({ ...prev, ...d.vehicleDetails }));
         if (d.mobileDetails) setMobileDetails({ brand: '', model: '', ram: '', memory: '', ...d.mobileDetails });
@@ -1746,6 +1777,7 @@ const DEADLINE_STEP = 5;
             categories: selectedCategories.length > 0 ? selectedCategories : ['other'],
             budget: budget ? parseFloat(budget.replace(/[^\d]/g, '')) : null,
             budgetOpenToDiscussion: !budget && budgetOpenToDiscussion,
+            latitude: mapLocation?.latitude ?? null,
             longitude: mapLocation?.longitude ?? null,
             mapAddress: mapLocation ?? null,
             deadline: deadline,
@@ -2932,12 +2964,16 @@ const DEADLINE_STEP = 5;
   const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setLocation(value);
+    // A typed place replaces any earlier map pin so the saved point can never
+    // disagree with the location text.
+    setMapLocation(null);
     generateLocationSuggestions(value);
     setShowLocationSuggestions(true);
   };
 
   const selectLocation = (selectedLocation: string) => {
     setLocation(selectedLocation);
+    setMapLocation(null);
     setShowLocationSuggestions(false);
     setLocationSuggestions([]);
   };
@@ -3662,15 +3698,7 @@ const DEADLINE_STEP = 5;
       }`}>
         {/* Mobile scroll pill — a short, thin handle on the right edge instead of
             the full-height system scrollbar. */}
-        <div
-          aria-hidden="true"
-          className="sm:hidden pointer-events-none fixed right-1 top-1/2 -translate-y-1/2 z-40 h-24 w-1 rounded-full bg-black/10 overflow-hidden"
-        >
-          <div
-            className="w-full h-8 rounded-full bg-black/45 transition-transform duration-150 ease-out"
-            style={{ transform: `translateY(${scrollRatio * 64}px)` }}
-          />
-        </div>
+        <MobileScrollPill />
         {/* Header - Matching Live Enquiries - Full Width */}
         <div className="bg-[#05070d] text-white py-6 sm:py-12 lg:py-16 relative overflow-visible flex items-center">
           {/* Restrained blue bloom in the top-right corner, like the reference hero. */}
@@ -3842,19 +3870,18 @@ const DEADLINE_STEP = 5;
                         maxLength={1000}
                         autoFocus={canAutoFocus()}
                       />
-                      {/* Rotating placeholder — dull question lines roll down inside the input box every 3s */}
-                      {!title && (
-                        <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none rounded-full" aria-hidden="true">
-                          {titleHintIdx > 0 && (
-                            <span key={`need-hint-out-${titleHintIdx}`} className="kw-roll-out absolute inset-0 flex items-center justify-start pl-11 pr-5 leading-tight text-[11px] font-semibold text-gray-400">
-                              {NEED_HINTS[(titleHintIdx - 1 + NEED_HINTS.length) % NEED_HINTS.length]}
-                            </span>
-                          )}
-                          <span key={`need-hint-in-${titleHintIdx}`} className="kw-roll-down absolute inset-0 flex items-center justify-start pl-11 pr-5 leading-tight text-[11px] font-semibold text-gray-400">
-                            {NEED_HINTS[titleHintIdx % NEED_HINTS.length]}
-                          </span>
-                        </div>
-                                            )}
+                      {/* Rotating placeholder — dull question lines roll down inside the input box every 3s.
+                          Kept in its own small component so its timer does not re-render the form. */}
+                      <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none rounded-full" aria-hidden="true">
+                        <RotatingHint
+                          visible={!title}
+                          hints={NEED_HINTS}
+                          intervalMs={3000}
+                          keyPrefix="need-hint"
+                          outClassName="kw-roll-out absolute inset-0 flex items-center justify-start pl-11 pr-5 leading-tight text-[11px] font-semibold text-gray-400"
+                          inClassName="kw-roll-down absolute inset-0 flex items-center justify-start pl-11 pr-5 leading-tight text-[11px] font-semibold text-gray-400"
+                        />
+                      </div>
                       </div>
 
                       {/* Example needs — quiet, non-interactive chips under the
@@ -5686,6 +5713,9 @@ const DEADLINE_STEP = 5;
                         ref={locationGlobeRef}
                         type="button"
                         onClick={() => setMapPickerOpen(true)}
+                        onPointerEnter={preloadMapLocationPicker}
+                        onTouchStart={preloadMapLocationPicker}
+                        onFocus={preloadMapLocationPicker}
                         className="relative top-3 mx-auto flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center overflow-hidden !rounded-full !border-[1.5px] !border-black bg-[radial-gradient(circle_at_32%_26%,#2f78b4_0%,#1f5686_34%,#143c5f_68%,#0a2439_100%)] px-5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-[inset_-8px_-10px_20px_rgba(4,20,36,0.50),inset_3px_3px_10px_rgba(0,0,0,0.15),0_10px_24px_-8px_rgba(6,20,35,0.45)] touch-manipulation select-none"
                       >
                         {/* Globe surface: the same sliding world map the home For Sale

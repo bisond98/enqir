@@ -71,7 +71,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
 import { buildEnquiryShareText, buildWantedCard, buildRegionalEnquiryPoster, wantedPhoto, travelRouteEnds } from '@/lib/enquiryShare';
 import { format } from 'date-fns';
-import { searchPlaces } from '@/lib/reverseGeocode';
+import { isDefaultPinAddress, searchPlaces } from '@/lib/reverseGeocode';
 
 interface Enquiry {
   id: string;
@@ -966,7 +966,7 @@ const EnquiryDetail = () => {
   ).trim();
 
   useEffect(() => {
-    if (hasSavedPoint || enquiryAddressText.length < 3) return;
+    if (hasSavedPoint || enquiryAddressText.length < 3 || isDefaultPinAddress(enquiryAddressText)) return;
     let cancelled = false;
     searchPlaces(enquiryAddressText)
       .then((rows) => {
@@ -1141,7 +1141,7 @@ const EnquiryDetail = () => {
               title="Share"
               className="group flex h-[38px] w-[38px] items-center justify-center rounded-full active:scale-95 touch-manipulation"
             >
-              <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#7192CD]/[0.17] bg-[#0D182D]/[0.78] text-white transition-colors group-hover:bg-[#132241]">
+              <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full border border-black bg-black text-white transition-colors group-hover:bg-black">
                 <Share2 className="h-[16px] w-[16px]" strokeWidth={2} />
               </span>
             </button>
@@ -1717,7 +1717,7 @@ const EnquiryDetail = () => {
                   {/* Reference images — card row, between Posted and Additional notes */}
                   {enquiry.referenceImages && enquiry.referenceImages.length > 0 && (
                     plainLayout ? (
-                      <div className={`relative mx-0 mt-3 rounded-[16px] bg-[#F7FAFC] py-3.5 pl-[11.5px] pr-3.5 ${plainTile3dCls}`}>
+                      <div className="relative mx-0 mt-3 rounded-[16px] border-[0.5px] border-black bg-[#F7FAFC] py-3.5 pl-[11.5px] pr-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                         <div className="flex items-center gap-3">
                         <div className="flex flex-col items-center justify-center self-center">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
@@ -1742,7 +1742,7 @@ const EnquiryDetail = () => {
                         </div>
                       </div>
                     ) : (
-                      <div className="mt-3.5 rounded-[14px] border border-black/[0.08] bg-white p-4">
+                      <div className="mt-3.5 rounded-[14px] border-[0.5px] border-black bg-white p-4">
                         <div className="mb-3 flex items-center gap-2">
                           <ImageIcon className="h-5 w-5 text-neutral-900" aria-hidden="true" />
                           <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
@@ -1829,10 +1829,10 @@ const EnquiryDetail = () => {
                             onClick={(e) => openShareMenu(e.currentTarget)}
                             aria-label="Share enquiry"
                             title="Share"
-                            className="group/share relative flex h-[48px] w-[48px] items-center justify-center rounded-full bg-white text-black shadow-[0_10px_22px_-10px_rgba(15,23,42,0.38),0_2px_0_0_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black/10 transition-all duration-200 hover:scale-[1.05] hover:bg-white hover:shadow-[0_12px_26px_-10px_rgba(15,23,42,0.46),0_2px_0_0_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] active:scale-95 touch-manipulation"
+                            className="group/share relative flex h-[48px] w-[48px] items-center justify-center rounded-full bg-black text-white shadow-[0_10px_22px_-10px_rgba(15,23,42,0.38),0_2px_0_0_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black transition-all duration-200 hover:scale-[1.05] hover:bg-black hover:shadow-[0_12px_26px_-10px_rgba(15,23,42,0.46),0_2px_0_0_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] active:scale-95 touch-manipulation"
                           >
-                            <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-1 h-[38%] rounded-full bg-black/[0.03] blur-[1px]" />
-                            <Share2 className="relative h-[22px] w-[22px] text-black transition-transform duration-200 group-hover/share:scale-110" strokeWidth={2} />
+                            <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-1 h-[38%] rounded-full bg-white/[0.08] blur-[1px]" />
+                            <Share2 className="relative h-[22px] w-[22px] text-white transition-transform duration-200 group-hover/share:scale-110" strokeWidth={2} />
                           </button>
                         </div>
                       </div>

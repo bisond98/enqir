@@ -13,7 +13,7 @@
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    text-rendering: auto;
   }
   
   /* Ensure proper mobile viewport handling */
@@ -290,9 +290,12 @@
   }
   
   /* Interactive elements get the eased timing. A rule on every element made
-     every colour and layout change animate, which cost frames. */
-  /* Smoother transitions for interactive elements */
+     every colour and layout change animate, which cost frames. The property
+     list stays bounded to paint/composite props: the CSS default of `all`
+     animated width, height, top and left on every state change, which is
+     what made buttons and inputs feel sluggish. */
   button, a, input, select, textarea {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter, backdrop-filter;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     transition-duration: 0.25s;
   }
@@ -489,9 +492,12 @@
       margin-right: auto;
     }
     
-    /* Better hover states for desktop */
+    /* Better hover states for desktop — paint/composite props only, never
+       layout (the old `transition: all` animated size/position on hover). */
     button:hover, a:hover {
-      transition: all 0.2s ease;
+      transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter, backdrop-filter;
+      transition-duration: 0.2s;
+      transition-timing-function: ease;
     }
     
     /* Better spacing for desktop cards */
@@ -515,7 +521,7 @@
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    text-rendering: auto;
   }
   
   /* Better focus states for accessibility */
@@ -969,7 +975,7 @@
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    text-rendering: auto;
   }
 
   /* Mobile-specific improvements */
@@ -1009,7 +1015,7 @@
     filter: brightness(1.1);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    text-rendering: auto;
     text-shadow: 0 0.5px 0.5px rgba(0, 0, 0, 0.1);
   }
   
