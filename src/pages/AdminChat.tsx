@@ -396,7 +396,7 @@ export default function AdminChat() {
             </CardHeader>
 
             {/* Chat Messages Container - Matching EnquiryResponses */}
-            <div ref={chatContainerRef} id="chat-messages" className="flex-1 overflow-y-auto bg-white min-h-0 max-h-full" style={{ maxHeight: '100%' }}>
+            <div ref={chatContainerRef} id="chat-messages" className="flex-1 overflow-y-auto overflow-x-hidden bg-white min-h-0 max-h-full" style={{ maxHeight: '100%' }}>
               {messages.length === 0 ? (
                 <div className="flex items-center justify-center h-full min-h-[200px]">
                   <div className="text-center">
@@ -434,7 +434,7 @@ export default function AdminChat() {
                         >
                           {/* Message Content */}
                           {message.message && (
-                            <p className={`text-sm sm:text-base lg:text-lg leading-relaxed break-words font-medium ${
+                            <p className={`text-sm sm:text-base lg:text-lg leading-relaxed break-words [overflow-wrap:anywhere] font-medium ${
                               isAdminMsg ? 'text-white' : 'text-black'
                             }`}>
                               {cleanMessageText(message.message).split(/(₹?\d+(?:,\d+)*(?:\.\d+)?)/g).map((part, i) => {

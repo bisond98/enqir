@@ -1615,7 +1615,7 @@ const AIChatbot: React.FC = () => {
             </div>
 
             {/* Clean Chat Messages - Optimized for better visibility */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0 bg-gray-50/50" style={{ maxHeight: 'calc(100% - 200px)' }}>
+            <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-4 min-h-0 bg-gray-50/50" style={{ maxHeight: 'calc(100% - 200px)' }}>
               {messages.map((message, index) => (
                 <div
                   key={message.id}
@@ -1677,14 +1677,14 @@ const AIChatbot: React.FC = () => {
                             <span className="text-sm font-semibold text-gray-700">Assistant</span>
                           </div>
                         )}
-                        <div className={`text-sm sm:text-base leading-relaxed break-words whitespace-pre-wrap ${message.sender === 'user' ? 'text-white' : 'text-gray-800'}`}>
+                        <div className={`text-sm sm:text-base leading-relaxed break-words [overflow-wrap:anywhere] whitespace-pre-wrap ${message.sender === 'user' ? 'text-white' : 'text-gray-800'}`}>
                           {message.text.split('\n').map((line, lineIndex) => {
                             // Handle bullet points
                             if (line.trim().startsWith('•')) {
                               return (
                                 <div key={lineIndex} className="flex items-start gap-2 mb-1.5">
                                   <span className={`${message.sender === 'user' ? 'text-white' : 'text-gray-800'} mt-1.5 flex-shrink-0`}>•</span>
-                                  <span className="flex-1">{line.trim().substring(1).trim()}</span>
+                                  <span className="flex-1 min-w-0 break-words [overflow-wrap:anywhere]">{line.trim().substring(1).trim()}</span>
                                 </div>
                               );
                             }

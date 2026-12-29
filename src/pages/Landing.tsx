@@ -4181,7 +4181,7 @@ const Landing = () => {
                   placeholder="Search enquiries & for sale..."
                   value={globalSearchTerm}
                   onChange={(e) => setGlobalSearchTerm(e.target.value)}
-                  className="w-full h-12 pl-10 pr-3 text-sm rounded-l-2xl rounded-r-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-0 bg-white placeholder-gray-400 placeholder:text-xs transition-all !duration-150"
+                  className="w-full h-12 !pl-10 !pr-3 text-sm rounded-l-2xl rounded-r-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-0 bg-white placeholder-gray-400 placeholder:text-xs transition-all !duration-150"
                 />
               </div>
               <button

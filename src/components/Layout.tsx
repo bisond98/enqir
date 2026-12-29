@@ -17,6 +17,7 @@ import { lazy, Suspense } from "react";
 import MobileAIController from "./MobileAIController";
 // Lazy load heavy non-critical components to reduce initial bundle size
 const Footer = lazy(() => import("./Footer"));
+const GlobalSearchPopup = lazy(() => import("./GlobalSearchPopup"));
 const AIChatbot = lazy(() => import("./AIChatbot"));
 const SmartNotifications = lazy(() => import("./SmartNotifications"));
 const NotificationManagerLazy = lazy(() => import("./NotificationManager").then(m => ({ default: m.NotificationManager })));
@@ -107,6 +108,10 @@ export default function Layout({ children, showNavigation = true }: { children: 
   const [unreadResponseCount, setUnreadResponseCount] = useState(0);
   // Badge for the Likes (heart) icon — new listings/enquiries in liked categories
   const [likesBadgeCount, setLikesBadgeCount] = useState(0);
+  // True when the user has any category or keyword selected in Likes / Notify
+  const [hasLikesSelection, setHasLikesSelection] = useState(false);
+  // Global search popup opened from the footer on pages other than home
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   
   // Apply performance optimizations
   usePerformanceOptimizations();
@@ -539,6 +544,7 @@ export default function Layout({ children, showNavigation = true }: { children: 
   useEffect(() => {
     if (!user?.uid) {
       setLikesBadgeCount(0);
+      setHasLikesSelection(false);
       return;
     }
 
@@ -555,11 +561,16 @@ export default function Layout({ children, showNavigation = true }: { children: 
       if (Date.now() - lastComputeAt < 1500) return;
       lastComputeAt = Date.now();
       try {
-        // Fetch the user's liked categories
+        // Fetch the user's liked categories and keywords
         const userSnap = await getDoc(doc(db, 'users', user.uid));
-        const likedCats: string[] = Array.isArray(userSnap.data()?.likedCategories)
-          ? userSnap.data()!.likedCategories
+        const userData = userSnap.data();
+        const likedCats: string[] = Array.isArray(userData?.likedCategories)
+          ? userData!.likedCategories
           : [];
+        const likedKws: string[] = Array.isArray(userData?.likedKeywords)
+          ? userData!.likedKeywords
+          : [];
+        if (isMounted) setHasLikesSelection(likedCats.length > 0 || likedKws.length > 0);
         if (!likedCats.length) {
           if (isMounted) setLikesBadgeCount(0);
           return;
@@ -616,11 +627,19 @@ export default function Layout({ children, showNavigation = true }: { children: 
     };
     window.addEventListener('likesFeedViewed', handleLikesViewed);
 
+    // Live selection state from Likes / Notify (including unsaved picks)
+    const handleLikesSelection = (e: Event) => {
+      const detail = (e as CustomEvent<{ hasSelection?: boolean }>).detail;
+      if (typeof detail?.hasSelection === 'boolean') setHasLikesSelection(detail.hasSelection);
+    };
+    window.addEventListener('likesSelectionChanged', handleLikesSelection);
+
     return () => {
       isMounted = false;
       unsubListings();
       unsubEnquiries();
       window.removeEventListener('likesFeedViewed', handleLikesViewed);
+      window.removeEventListener('likesSelectionChanged', handleLikesSelection);
     };
   }, [user?.uid]);
 
@@ -1183,24 +1202,10 @@ export default function Layout({ children, showNavigation = true }: { children: 
                     </Button>
                   </Link>
 
-                    {/* Likes, Settings Icons */}
+                    {/* Settings Icon */}
                     {showNavigation && (
                       <div className="lg:hidden flex items-center gap-2">
-                        <Link to="/likes" onClick={() => window.dispatchEvent(new Event('likesFeedViewed'))}>
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-8 w-8 p-0 hover:bg-muted/50 relative"
-                          >
-                            <div className="relative">
-                              <Heart className={`h-4 w-4 transition-colors ${likesBadgeCount > 0 ? 'fill-red-500 text-red-500' : ''}`} />
-                              {likesBadgeCount > 0 && (
-                                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-semibold rounded-full w-4 h-4 flex items-center justify-center">
-                                  {likesBadgeCount > 9 ? '9+' : likesBadgeCount}
-                                </span>
-                              )}
-                            </div>
-                    </Button>                                  </Link>                        <Link to="/settings" className="hidden sm:inline-flex">
+                        <Link to="/settings" className="hidden sm:inline-flex">
                           <Button 
                             variant="ghost" 
                             size="sm" 
@@ -1274,15 +1279,44 @@ export default function Layout({ children, showNavigation = true }: { children: 
           <div className="flex items-center justify-around py-2 px-1 safe-area-left safe-area-right">
             {navigationItems.filter(item => item.path !== "/").map((item) => {
               const Icon = item.icon;
-              // Check if this is a protected route (Dashboard or Profile)
+              // Footer shows Likes (heart) in place of Dashboard.
+              if (item.path === "/dashboard") {
+                return (
+                  <Link
+                    key="likes"
+                    to="/likes"
+                    onClick={() => window.dispatchEvent(new Event('likesFeedViewed'))}
+                    className={`flex flex-col items-center justify-center p-2 rounded-lg transition-colors min-w-0 flex-1 ${
+                      isActive("/likes")
+                        ? "text-pal-blue bg-pal-blue/10"
+                        : "text-gray-900 hover:text-black hover:bg-gray-100"
+                    }`}
+                  >
+                    <div className="relative">
+                      <Heart className={`h-4 w-4 ${likesBadgeCount > 0 || hasLikesSelection ? 'fill-red-500 text-red-500' : ''}`} />
+                      {likesBadgeCount > 0 && (
+                        <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-semibold rounded-full w-4 h-4 flex items-center justify-center">
+                          {likesBadgeCount > 9 ? '9+' : likesBadgeCount}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[9px] font-medium truncate leading-tight">Likes</span>
+                  </Link>
+                );
+              }
+              // Check if this is a protected route (Profile)
               const isProtectedRoute = item.path === "/dashboard" || item.path === "/profile";
               const isGlobalSearch = (item as any).isGlobalSearch;
 
               const handleSearchClick = () => {
-                // Open the global mixed-search popup on the home page
-                sessionStorage.setItem('openGlobalSearch', '1');
-                window.dispatchEvent(new Event('open-global-search'));
-                if (location.pathname !== '/') navigate('/');
+                if (location.pathname === '/') {
+                  // Home already has its own global search popup.
+                  sessionStorage.setItem('openGlobalSearch', '1');
+                  window.dispatchEvent(new Event('open-global-search'));
+                } else {
+                  // Stay on the current page and open the popup over it.
+                  setGlobalSearchOpen(true);
+                }
               };
 
               const handleClick = (e: React.MouseEvent) => {
@@ -1395,6 +1429,13 @@ export default function Layout({ children, showNavigation = true }: { children: 
             </div>
           </div>
         </div>
+      )}
+
+      {/* Global search popup for pages other than home */}
+      {globalSearchOpen && (
+        <Suspense fallback={null}>
+          <GlobalSearchPopup open={globalSearchOpen} onClose={() => setGlobalSearchOpen(false)} />
+        </Suspense>
       )}
 
       {/* Action Menu Popup */}

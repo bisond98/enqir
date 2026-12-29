@@ -104,6 +104,24 @@ const MyLikes = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Footer Likes heart turns red while any category or keyword is selected.
+  const savedSelectionRef = useRef(false);
+  savedSelectionRef.current = liked.length > 0 || keywords.length > 0;
+  useEffect(() => {
+    if (loading) return;
+    window.dispatchEvent(new CustomEvent('likesSelectionChanged', {
+      detail: {
+        hasSelection:
+          (pending ?? liked).length > 0 || (pendingKeywords ?? keywords).length > 0,
+      },
+    }));
+  }, [loading, liked, pending, keywords, pendingKeywords]);
+  useEffect(() => () => {
+    window.dispatchEvent(new CustomEvent('likesSelectionChanged', {
+      detail: { hasSelection: savedSelectionRef.current },
+    }));
+  }, []);
+
   // Close dropdown on outside click (but NOT when selecting categories inside it)
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -415,13 +433,13 @@ const MyLikes = () => {
                 <div className="absolute z-50 top-full mt-1 left-0 right-0 bg-white border-2 border-black !rounded-2xl shadow-[0_8px_0_0_rgba(0,0,0,0.2)] max-h-80 overflow-hidden flex flex-col">
                   {/* Category search — inside the dropdown panel */}
                   <div className="relative p-2 border-b border-slate-100 flex-shrink-0">
-                    <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                    <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-black pointer-events-none" />
                     <input
                       type="text"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="Search categories…"
-                      className="w-full h-9 pl-10 pr-8 rounded-lg border border-slate-200 bg-white text-xs font-medium text-black placeholder:text-gray-400 focus:outline-none focus:border-black"
+                      className="w-full h-9 !pl-10 !pr-8 rounded-lg border border-slate-200 bg-white text-xs font-medium text-black placeholder:text-gray-400 focus:outline-none focus:border-black"
                     />
                     {query && (
                       <button
@@ -491,7 +509,7 @@ const MyLikes = () => {
                   placeholder="Type a keyword (e.g., innova, 2012)…"
                   maxLength={MAX_KEYWORD_LENGTH}
                   disabled={effectiveKeywords.length >= MAX_KEYWORDS}
-                  className="rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full text-base font-medium bg-white border-[1.5px] border-slate-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 min-touch pl-4 pr-24 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900 focus:outline-none disabled:bg-gray-50 disabled:text-gray-400"
+                  className="rounded-[12px] h-12 sm:h-14 min-h-[48px] w-full text-base font-medium bg-white border-[1.5px] border-slate-200 shadow-[0_3px_0_0_rgba(0,0,0,0.14),0_0_11px_rgba(0,0,0,0.09),0_6px_14px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_14px_rgba(0,0,0,0.11),0_8px_18px_rgba(0,0,0,0.14)] focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 focus-visible:shadow-[0_4px_0_0_rgba(0,0,0,0.16),0_0_16px_rgba(0,0,0,0.13),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-200 min-touch !pl-4 !pr-24 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900 focus:outline-none disabled:bg-gray-50 disabled:text-gray-400"
                 />
                 <button
                   type="button"

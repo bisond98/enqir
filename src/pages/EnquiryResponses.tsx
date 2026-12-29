@@ -3178,7 +3178,7 @@ const EnquiryResponses = () => {
 
 
 
-                  <div ref={chatContainerRef} id="chat-messages" className="flex-1 overflow-y-auto bg-white min-h-0">
+                  <div ref={chatContainerRef} id="chat-messages" className="flex-1 overflow-y-auto overflow-x-hidden bg-white min-h-0">
                     {chatMessages.length === 0 ? (
                       <div className="flex items-center justify-center h-full min-h-[200px]">
                         <div className="text-center">
@@ -3204,7 +3204,7 @@ const EnquiryResponses = () => {
                                 className="flex justify-center my-1.5 sm:my-2 lg:my-3"
                               >
                                 <div className="bg-red-500 border-2 border-red-600 text-white px-2.5 py-1.5 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 rounded-lg shadow-md">
-                                  <p className="text-[10px] sm:text-xs lg:text-sm font-bold text-center">{message.message || 'blocked'}</p>
+                                  <p className="text-[10px] sm:text-xs lg:text-sm font-bold text-center break-words [overflow-wrap:anywhere]">{message.message || 'blocked'}</p>
                                 </div>
                               </div>
                             );
@@ -3224,7 +3224,7 @@ const EnquiryResponses = () => {
                               >
                                 {/* Message Content */}
                                 {message.message && !message.message.includes('🎤 Voice message') && (
-                                  <p className="text-sm sm:text-base lg:text-lg leading-relaxed break-words text-black font-medium">
+                                  <p className="text-sm sm:text-base lg:text-lg leading-relaxed break-words [overflow-wrap:anywhere] text-black font-medium">
                                     {message.message.split(/(₹?\d+(?:,\d+)*(?:\.\d+)?)/g).map((part, i) => {
                                       // Check if part is a number (with or without ₹)
                                       if (/^₹?\d+(?:,\d+)*(?:\.\d+)?$/.test(part)) {
@@ -3626,7 +3626,7 @@ const EnquiryResponses = () => {
                         </DialogContent>
                       </Dialog>
                       {/* Smart Suggestions - Mobile Responsive */}
-                      <div className="flex items-center gap-2 sm:gap-2 lg:gap-2 mb-2 sm:mb-2.5 lg:mb-3 overflow-x-auto pb-2 sm:pb-2.5 lg:pb-3 px-2 sm:px-0 -mx-1.5 sm:mx-0 scrollbar-hide">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-2 lg:gap-2 mb-2 sm:mb-2.5 lg:mb-3 pb-2 sm:pb-2.5 lg:pb-3 px-2 sm:px-0 -mx-1.5 sm:mx-0">
                         {user?.uid === selectedResponse?.sellerId ? (
                           // SELLER Suggestions - Mobile Responsive
                           <>
