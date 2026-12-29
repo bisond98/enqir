@@ -3892,9 +3892,9 @@ const DEADLINE_STEP = 5;
                           <span
                             key={`${label}-${i}`}
                             aria-hidden={i >= EXAMPLE_CHIPS.length ? true : undefined}
-                            className="inline-flex h-[26px] select-none items-center gap-1 whitespace-nowrap rounded-full bg-[#7a1c1c] px-1.5 text-[9.5px] font-semibold text-white"
+                            className="inline-flex h-[26px] select-none items-center gap-1 whitespace-nowrap rounded-full bg-[#eaedf2] px-1.5 text-[9.5px] font-semibold text-slate-900"
                           >
-                            <Icon aria-hidden="true" className="h-2.5 w-2.5 flex-shrink-0 text-white" fill="currentColor" strokeWidth={1.4} />
+                            <Icon aria-hidden="true" className="h-2.5 w-2.5 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.4} />
                             {label}
                           </span>
                         ))}
