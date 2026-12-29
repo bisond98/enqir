@@ -872,7 +872,7 @@ export default function ListingChat() {
                 <div className="border-t border-gray-800 bg-white">
                   <div className="p-2.5 sm:p-2 lg:p-2.5">
                     {/* Suggestions */}
-                    <div className="flex flex-wrap items-center gap-2 sm:gap-2 lg:gap-2 mb-2 sm:mb-2.5 lg:mb-3 pb-2 sm:pb-2.5 lg:pb-3 px-2 sm:px-0 -mx-1.5 sm:mx-0">
+                    <div className="flex items-center gap-2 sm:gap-2 lg:gap-2 mb-2 sm:mb-2.5 lg:mb-3 pb-2 sm:pb-2.5 lg:pb-3 px-2 sm:px-0 -mx-1.5 sm:mx-0 overflow-x-auto">
                       {suggestions.map((s) => (
                         <button
                           key={s.label}

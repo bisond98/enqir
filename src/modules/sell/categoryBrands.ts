@@ -5,15 +5,18 @@
 export const CAR_BRANDS = [
   'Alfa Romeo', 'Aston Martin', 'Audi', 'Audi RS', 'Austin', 'Bentley', 'BMW',
   'BMW M', 'Bugatti', 'BYD', 'Cadillac', 'Chevrolet', 'Chrysler', 'Citroën',
-  'Chinkara', 'Daewoo', 'Datsun', 'DC Design', 'Dodge', 'Ferrari', 'Fiat', 'Force', 'Ford', 'GMC',
-  'Hillman', 'Hindustan Motors', 'Honda', 'Hummer', 'Hyundai', 'Ineos', 'Isuzu',
-  'Jaecoo', 'Jaguar', 'Jeep', 'Kia', 'Koenigsegg', 'Lamborghini', 'Land Rover',
-  'Lexus', 'Lotus', 'Mahindra', 'Maruti Suzuki', 'Maserati', 'Maybach',
-  'McLaren', 'Mercedes-AMG', 'Mercedes-Benz', 'MG', 'Mini', 'Mitsubishi',
-  'Morris', 'Nissan', 'Omoda', 'Opel', 'Pagani', 'Peugeot', 'Porsche', 'Premier',
-  'Renault', 'Rolls-Royce', 'Range Rover', 'Saab', 'San Motors', 'Shelby', 'Simca',
-  'Sipani', 'Skoda', 'Standard', 'Tata', 'Tesla', 'Toyota', 'Triumph', 'Vauxhall',
-  'VinFast', 'Volkswagen', 'Volvo', 'Wiesmann', 'Willys', 'Wolseley', 'Other',
+  'Bajaj', 'Chinkara', 'Daewoo', 'De Soto', 'Denza', 'Datsun', 'DC Design', 'Dodge',
+  'Eicher Polaris', 'Ferrari', 'Fiat', 'Force', 'Ford', 'Genesis', 'GMC',
+  'Hillman', 'Hindustan Motors', 'Honda', 'Hudson', 'Hummer', 'Hyundai', 'ICML',
+  'Ineos', 'Isuzu', 'Jaecoo', 'Jaguar', 'Jeep', 'JSW Motors', 'Kia', 'Koenigsegg',
+  'Lamborghini', 'Land Rover', 'Leapmotor', 'Lexus', 'Lotus', 'Mahindra',
+  'Maruti Suzuki', 'Maserati', 'Maybach', 'McLaren', 'Mercedes-AMG',
+  'Mercedes-Benz', 'MG', 'Mini', 'Mitsubishi', 'Morris', 'Nissan', 'Omoda',
+  'Opel', 'Pagani', 'Peugeot', 'Plymouth', 'Porsche', 'Premier', 'Renault',
+  'Reva', 'Rolls-Royce', 'Range Rover', 'Saab', 'San Motors', 'Shelby', 'Simca',
+  'Singer', 'Sipani', 'Skoda', 'Smart', 'Standard', 'Studebaker', 'Tata', 'Tesla',
+  'Toyota', 'Triumph', 'Vauxhall', 'VinFast', 'Volkswagen', 'Volvo', 'Wiesmann',
+  'Willys', 'Wolseley', 'Other',
 ];
 
 export const BIKE_BRANDS = [

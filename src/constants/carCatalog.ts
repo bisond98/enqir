@@ -18,6 +18,7 @@ const CAR_MODELS: Record<string, string[]> = {
     'Zen Estilo', 'Zen', 'Zen Classic', 'Esteem', 'Baleno Altura',
     'Swift Dzire', 'Swift RS', 'Wagon R Stingray', 'SX4', 'S-Cross',
     'Vitara Brezza', 'Kizashi', 'Tour M', 'Tour H1', 'Tour H2', 'Alto Tour',
+    'Baleno (1999)', 'Baleno Sedan (1999)',
   ],
   Hyundai: [
     'Santro', 'Santro Xing', 'Atos', 'Grand i10', 'Grand i10 Nios', 'i10',
@@ -35,8 +36,10 @@ const CAR_MODELS: Record<string, string[]> = {
     'Bolt', 'Indica', 'Indica Vista', 'Indigo', 'Indigo CS', 'Indigo XL',
     'Indigo Manza', 'Indigo Marina', 'Sumo', 'Sumo Victa', 'Sumo Spacio',
     'Sumo Grande', 'Estate', 'Venture', 'Aeris',
+    'Xenon', 'Telcoline', '207 DI', 'Magic', 'Magic Iris', 'Winger', 'Yodha',
   ],
   Mahindra: [
+    'Reva', 'e2o', 'e2o Plus', 'e-Verito', 'e-KUV100', 'Jeeto',
     'Bolero', 'Bolero Neo', 'Bolero Neo Plus', 'Bolero Power+', 'Bolero City',
     'Scorpio', 'Scorpio Classic', 'Scorpio N', 'Scorpio Getaway', 'XUV300',
     'XUV 3XO', 'XUV 3XO EV', 'XUV400', 'XUV 7XO', 'XUV500', 'XUV700',
@@ -64,12 +67,13 @@ const CAR_MODELS: Record<string, string[]> = {
     'Land Cruiser 300', 'Land Cruiser Prado', 'Prado (J120)', 'Prado (J150)',
   ],
   Kia: [
-    'Sonet', 'Sonet X-Line', 'Seltos', 'Seltos X-Line', 'Carens', 'Carens Clavis',
-    'Carnival', 'Carnival Limousine', 'EV6', 'EV9', 'Syros', 'Syros EV',
+    'Sonet', 'Sonet X-Line', 'Seltos', 'Seltos X-Line', 'Sorento', 'Carens',
+    'Carens Clavis', 'Carnival', 'Carnival Limousine', 'EV6', 'EV9', 'Syros',
+    'Syros EV',
   ],
   Renault: [
     'Kwid', 'Triber', 'Kiger', 'Duster', 'Duster (2012)', 'Captur', 'Lodgy',
-    'Scala', 'Pulse', 'Logan', 'Fluence', 'Koleos',
+    'Kangoo', 'Scala', 'Pulse', 'Logan', 'Fluence', 'Koleos',
   ],
   Nissan: [
     'Magnite', 'Micra', 'Sunny', 'Evalia', 'Terrano', 'Kicks', 'X-Trail',
@@ -100,16 +104,16 @@ const CAR_MODELS: Record<string, string[]> = {
   Ford: [
     'Figo', 'Figo (2010)', 'Aspire', 'EcoSport', 'EcoSport (2013)', 'Fiesta',
     'Fiesta Classic', 'Ikon', 'Endeavour', 'Endeavour (2016)', 'Mustang',
-    'Mustang GT 5.0', 'Freestyle', 'Escort', 'Sierra', 'Classic', 'Fusion',
-    'Mondeo', 'Focus',
+    'Mustang GT 5.0', 'Freestyle', 'Escort', 'Cortina', 'Sierra', 'Classic',
+    'Fusion', 'Mondeo', 'Focus',
   ],
   Chevrolet: [
     'Beat', 'Spark', 'Sail', 'Aveo', 'Aveo U-VA', 'Cruze', 'Enjoy', 'Tavera',
-    'Tavera Neo 3', 'Captiva', 'Trailblazer', 'Optra', 'Optra Magnum',
+    'Tavera Neo 3', 'Captiva', 'Trailblazer', 'Forester', 'Optra', 'Optra Magnum',
     'Optra SRV', 'Camaro',
   ],
   Fiat: [
-    'Punto', 'Punto Evo', 'Linea', 'Linea Classic', 'Palio', 'Palio Stile',
+    '500', 'Punto', 'Punto Evo', 'Linea', 'Linea Classic', 'Palio', 'Palio Stile',
     'Avventura', 'Urban Cross', 'Abarth Punto', 'Abarth Avventura', 'Uno',
     'Siena', 'Petra',
     // The Indian 1100 line, still the most traded vintage car here.
@@ -123,8 +127,8 @@ const CAR_MODELS: Record<string, string[]> = {
   ],
   Isuzu: ['D-Max', 'D-Max V-Cross', 'V-Cross', 'MU-X', 'MU-7', 'S-Cab'],
   Force: [
-    'Gurkha', 'Gurkha Xplorer', 'Gurkha Xpedition', 'Trax', 'Trax Judo',
-    'Traveller', 'Matador', 'Matador F307',
+    'Gurkha', 'Gurkha Xplorer', 'Gurkha Xpedition', 'Force One', 'Trax',
+    'Trax Judo', 'Traveller', 'Matador', 'Matador F307',
   ],
   'Hindustan Motors': [
     'Ambassador', 'Ambassador Mark I', 'Ambassador Mark II',
@@ -403,6 +407,8 @@ const CAR_MODELS: Record<string, string[]> = {
     'Challenger', 'Challenger SRT Hellcat 6.2 V8', 'Challenger SRT Demon 170',
     'Charger', 'Charger SRT Hellcat', 'Viper', 'Viper ACR 8.4 V10',
     'Durango SRT',
+    // Old Dodge cars assembled in India by Premier.
+    'Kingsway', 'Custom',
   ],
   Shelby: [
     'GT500 5.2 Supercharged', 'GT350 5.2 V8', 'GT350R', 'Cobra 289',
@@ -475,6 +481,26 @@ const CAR_MODELS: Record<string, string[]> = {
     'Herald', 'Spitfire', 'GT6', 'Dolomite', 'Dolomite Sprint', 'TR3', 'TR4',
     'TR5', 'TR6', 'TR7', 'TR8', '2000', '2500', 'Stag',
   ],
+  // ---- More old marques that ran on Indian roads ----
+  Studebaker: [
+    'Champion', 'Commander', 'President', 'Lark', 'Hawk', 'Avanti',
+  ],
+  Smart: [
+    'Fortwo', 'Forfour', 'Roadster', '#1', '#3', '#5',
+  ],
+  Singer: ['Gazelle', 'Hunter', 'Chamois'],
+  'De Soto': ['Diplomat', 'Fireflite', 'Firesweep'],
+  Plymouth: ['Savoy', 'Belvedere', 'Valiant'],
+  Hudson: ['Super Six', 'Commodore', 'Hornet'],
+  Reva: ['Reva', 'Reva i', 'Reva L-ion'],
+  ICML: ['Extreme'],
+  'Eicher Polaris': ['Multix'],
+  Bajaj: ['Qute'],
+  // ---- New brands in India (2026) and upcoming ones ----
+  'JSW Motors': ['Combat JX5', 'Combat JX7'],
+  Denza: ['D9', 'Z9 GT'],
+  Genesis: ['G70', 'G80', 'GV70', 'GV80', 'GV60'],
+  Leapmotor: ['B10', 'C10'],
 };
 
 export const CAR_MODEL_BRANDS: string[] = Object.keys(CAR_MODELS);
