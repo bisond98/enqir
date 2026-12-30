@@ -1536,20 +1536,61 @@ const EnquiryDetail = () => {
                           About this enquiry
                         </h3>
                       </div>
-                      <p className="mt-2.5 whitespace-pre-wrap break-words pl-12 pr-1 font-read text-[13px] font-medium leading-[1.7] tracking-[-0.003em] text-[#111827] [text-wrap:pretty]">{(() => {
+                      {(() => {
+                        const descCls = 'break-words pr-1 font-read text-[13px] font-medium leading-[1.7] tracking-[-0.003em] text-[#111827] [text-wrap:pretty]';
                         const lines = descriptionText.split('\n');
-                        return lines.map((line, i) => {
-                          const m = line.match(/^(\s*)[•●\-*]\s+(.*)$/);
-                          // A short "Need" label line reads as a mini heading — give it extra weight.
-                          const isNeedLabel = /^need\s*:?$/i.test(line.trim());
-                          return (
-                            <span key={i}>
-                              {m ? (<><span className="-ml-[1em] inline-flex w-[1em] items-center justify-center align-middle"><span className="inline-block h-2 w-2 rounded-full bg-current" /></span>{m[2]}</>) : isNeedLabel ? (<span className="font-extrabold text-[#080D19]">{line}</span>) : line}
-                              {i < lines.length - 1 ? '\n' : ''}
-                            </span>
-                          );
-                        });
-                      })()}</p>
+                        const bulletRe = /^(\s*)[•●\-*]\s+(.*)$/;
+                        const isNeedLabel = (line: string) => /^need\s*:?$/i.test(line.trim());
+                        // Every line the user typed becomes one point automatically.
+                        const pointText = (line: string) => line.match(bulletRe)?.[2] ?? line.trim();
+                        const nodes = [];
+                        let i = 0;
+                        while (i < lines.length) {
+                          const line = lines[i];
+                          if (!line.trim()) {
+                            nodes.push(<div key={`gap-${i}`} className="h-2" />);
+                            i += 1;
+                            continue;
+                          }
+                          // Take this line and the next non-empty lines as one group.
+                          const group: string[] = [];
+                          let j = i;
+                          while (j < lines.length && lines[j].trim() && !(j > i && isNeedLabel(lines[j]))) {
+                            group.push(lines[j]);
+                            j += 1;
+                          }
+                          i = j;
+                          if (isNeedLabel(group[0]) && group.length > 1) {
+                            nodes.push(
+                              <div key={`need-${j}`} className={`relative my-1 ${descCls}`}>
+                                <span className="absolute left-0 top-1/2 -translate-y-1/2 font-extrabold text-[#080D19]">{group[0]}</span>
+                                <div className="mx-auto w-fit max-w-[calc(100%-3.5rem)] space-y-0.5">
+                                  {group.slice(1).map((item, k) => (
+                                    <div key={k} className="flex items-start gap-2.5">
+                                      <span className="mt-[0.55em] inline-block h-2 w-2 shrink-0 rounded-full bg-current" />
+                                      <span className="min-w-0 flex-1">{pointText(item)}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>,
+                            );
+                          } else if (isNeedLabel(group[0])) {
+                            nodes.push(<p key={`need-${j}`} className={`mt-1 font-extrabold text-[#080D19] ${descCls}`}>{group[0]}</p>);
+                          } else {
+                            nodes.push(
+                              <div key={`pts-${j}`} className={`mx-auto w-fit max-w-full space-y-0.5 ${descCls}`}>
+                                {group.map((item, k) => (
+                                  <div key={k} className="flex items-start gap-2.5">
+                                    <span className="mt-[0.55em] inline-block h-2 w-2 shrink-0 rounded-full bg-current" />
+                                    <span className="min-w-0 flex-1">{pointText(item)}</span>
+                                  </div>
+                                ))}
+                              </div>,
+                            );
+                          }
+                        }
+                        return <div className={`mt-2.5 ${descCls}`}>{nodes}</div>;
+                      })()}
                     </div>
                   ) : (
                     <div className="mt-3.5 rounded-[14px] border border-black/[0.08] bg-white p-4">
@@ -1599,18 +1640,18 @@ const EnquiryDetail = () => {
                             onClick={() => setShowLocationPopup(true)}
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                             title="Show full location"
-                            className={`${plainLayout ? 'flex cursor-pointer items-center gap-3 rounded-[32px] border-[0.5px] border-red-900 bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'flex cursor-pointer items-center gap-3 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                            className={`${plainLayout ? 'flex cursor-pointer items-center gap-3 rounded-[32px] border-[0.5px] border-[#15803D] bg-[#15803D] px-3.5 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#166534] focus:outline-none focus-visible:bg-[#166534]' : 'flex cursor-pointer items-center gap-3 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                           >
                             <span className={plainLayout ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_5px_12px_-5px_rgba(225,29,46,0.55)]' : discCls}>
                               <MapPin className={`${plainLayout ? 'h-4 w-4 text-white' : `h-[18px] w-[18px] ${glyphCls}`}`} aria-hidden="true" strokeWidth={2.2} />
                             </span>
                             <div className="min-w-0 flex-1 text-left">
-                              <p className={plainLayout ? 'font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-black/50' : 'font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-white/55'}>{end.label}</p>
-                              <p className={plainLayout ? 'mt-1 min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased' : 'mt-1 min-w-0 break-words text-[13px] font-medium leading-[1.6] text-white'}>{end.value}</p>
+                              <p className={plainLayout ? 'font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-white/80' : 'font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-white/55'}>{end.label}</p>
+                              <p className={plainLayout ? 'mt-1 min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-white antialiased' : 'mt-1 min-w-0 break-words text-[13px] font-medium leading-[1.6] text-white'}>{end.value}</p>
                             </div>
                             {plainLayout && (
                               <div className="relative isolate shrink-0 self-center">
-                                <div className="relative z-0 h-[64px] w-[68px] overflow-hidden rounded-[14px] bg-[#EDEFF3] ring-1 ring-black/[0.08]">
+                                <div className="relative z-0 h-[56px] w-[60px] overflow-hidden rounded-[14px] bg-[#EDEFF3] ring-1 ring-black/[0.08]">
                                   {endPoint ? (
                                     <EnquiryLocationMap lat={endPoint.lat} lng={endPoint.lng} zoom={14} smallPin className="h-full w-full" />
                                   ) : (
@@ -1639,7 +1680,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-0 mt-6 cursor-pointer rounded-[32px] border-[0.5px] border-red-900 bg-[#F7FAFC] p-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#EEF3F9] focus:outline-none focus-visible:bg-[#EEF3F9]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                    className={`${plainLayout ? 'mx-0 mt-6 cursor-pointer rounded-[32px] border-[0.5px] border-[#15803D] bg-[#15803D] px-3.5 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#166534] focus:outline-none focus-visible:bg-[#166534]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-center gap-3">
@@ -1647,13 +1688,13 @@ const EnquiryDetail = () => {
                           <MapPin className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2.2} />
                         </span>
                         <div className="min-w-0 flex-1 text-left">
-                          <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
+                          <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-white antialiased">
                             <span className="font-bold">At</span> {locationLine}
                           </p>
                         </div>
                         {locationLine && (
                           <div className="relative isolate shrink-0 self-center">
-                            <div className="relative z-0 h-[88px] w-[92px] overflow-hidden rounded-[16px] bg-[#EDEFF3] ring-1 ring-black/[0.08]">
+                            <div className="relative z-0 h-[72px] w-[80px] overflow-hidden rounded-[16px] bg-[#EDEFF3] ring-1 ring-black/[0.08]">
                               {hasMapPoint ? (
                                 <EnquiryLocationMap lat={mapLat} lng={mapLng} zoom={16} className="h-full w-full" />
                               ) : (
