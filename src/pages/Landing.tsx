@@ -53,19 +53,6 @@ import heroWatch8 from "@/assets/hero-watch-8.jpg";
    edge; while a capsule drifts under the magnifier glass it scales up (like a
    real magnifier). Tapping a capsule opens that enquiry's detail page. */
 const MOBILE_CAPSULE_TOPS = ['32%', '46%', '60%'];
-// Finely-toothed seal shape for the home "All Enquiries" and "For Sale" buttons.
-const SEAL_CLIP_PATH = (() => {
-  const spikes = 52;
-  const outer = 50;
-  const inner = 47;
-  const pts: string[] = [];
-  for (let i = 0; i < spikes * 2; i += 1) {
-    const r = i % 2 === 0 ? outer : inner;
-    const a = (Math.PI * i) / spikes - Math.PI / 2;
-    pts.push(`${(50 + r * Math.cos(a)).toFixed(2)}% ${(50 + r * Math.sin(a)).toFixed(2)}%`);
-  }
-  return `polygon(${pts.join(', ')})`;
-})();
 // Decorative only: 40 thin micro-pills scattered at seeded-random positions
 // (deterministic so it renders identically every time — no state, no logic)
 // Hero poster grids — the three non-video slides. Their order across the three
@@ -600,8 +587,17 @@ const Landing = () => {
     // 39–51s of the 55s cycle). The other clips stay paused, so a phone runs
     // one video decoder instead of four — this keeps scroll and the CSS
     // animations smooth. All clips also pause while the hero is scrolled away.
+    //
+    // The slide animation is the single clock: the clip to play is read from
+    // the CSS animation's own time, so the playing clip always matches the
+    // clip that is actually on screen, even if the animation restarts.
+    const CYCLE = 55;
+    const slotStarts = [0, 16, 29, 39];
     const offsetSeconds = Math.abs(parseFloat(posterStartOffset)) || 0;
     const startedAt = performance.now();
+    const slotAt = (t: number) => (t < 12 ? 0 : t >= 16 && t < 25 ? 1 : t >= 29 && t < 35 ? 2 : t >= 39 && t < 51 ? 3 : -1);
+    let lastActive = -2;
+    let isFirstSync = true;
     const sync = () => {
       const videos = clips();
       if (videos.length === 0) return;
@@ -610,8 +606,28 @@ const Landing = () => {
       const frame = videos[0].parentElement;
       const r = frame?.getBoundingClientRect();
       const inView = !!r && r.width > 0 && r.height > 0 && r.bottom > -100 && r.top < window.innerHeight + 100;
-      const t = (offsetSeconds + (performance.now() - startedAt) / 1000) % 55;
-      const active = t < 12 ? 0 : t >= 16 && t < 25 ? 1 : t >= 29 && t < 35 ? 2 : t >= 39 && t < 51 ? 3 : -1;
+      const anim = typeof videos[0].getAnimations === "function" ? videos[0].getAnimations()[0] : undefined;
+      const animTime = anim && typeof anim.currentTime === "number" ? anim.currentTime / 1000 : null;
+      const t = animTime !== null
+        ? ((animTime % CYCLE) + CYCLE) % CYCLE
+        : (offsetSeconds + (performance.now() - startedAt) / 1000) % CYCLE;
+      const active = slotAt(t);
+      if (active !== lastActive) {
+        // First sync: start mid-clip so a reload opens where the cycle is.
+        // Later entries: a clip always restarts from the top when its slot begins.
+        if (active >= 0) {
+          const v = videos[active];
+          if (v) {
+            try {
+              v.currentTime = isFirstSync ? Math.max(0, t - slotStarts[active]) : 0;
+            } catch {
+              /* seeking can throw before the clip has metadata; the next tick retries */
+            }
+          }
+        }
+        lastActive = active;
+        isFirstSync = false;
+      }
       videos.forEach((v, i) => {
         if (inView && !document.hidden && i === active) {
           v.muted = true;
@@ -635,55 +651,6 @@ const Landing = () => {
       window.removeEventListener("touchstart", sync);
       window.removeEventListener("click", sync);
       attached.forEach((v) => v.removeEventListener("playing", onPlaying));
-    };
-  }, [posterStartOffset]);
-
-  // Three clips are longer than the 6s standard: clip 1 is 12s, clip 2 is 9s
-  // and clip 4 is 12s. Their slots match those lengths, and each clip restarts
-  // at the start of its own slot on the same 55s clock the CSS uses, so a slide
-  // never cuts a clip.
-  useEffect(() => {
-    const cycle = 55;
-    const offsetSeconds = Math.abs(parseFloat(posterStartOffset)) || 0;
-    const at = offsetSeconds % cycle;
-    const clips = () => Array.from(document.querySelectorAll<HTMLVideoElement>("video.poster-cycle"));
-    const slots = [
-      { index: 0, start: 0, length: 12 },
-      { index: 1, start: 16, length: 9 },
-      { index: 3, start: 39, length: 12 },
-    ];
-    const seek = (v: HTMLVideoElement, t: number) => {
-      try {
-        v.currentTime = t;
-      } catch {
-        /* seeking can throw before the clip has metadata; the next tick retries */
-      }
-    };
-    const timers: number[] = [];
-    slots.forEach((slot) => {
-      const v = clips()[slot.index];
-      if (!v) return;
-      const into = at - slot.start;
-      if (into >= 0 && into < slot.length) seek(v, Math.min(into, slot.length - 0.1));
-      const firstIn = (((slot.start - at) % cycle) + cycle) % cycle;
-      const restart = () => {
-        const el = clips()[slot.index];
-        if (!el) return;
-        seek(el, 0);
-        if (el.paused) void el.play().catch(() => {});
-      };
-      timers.push(
-        window.setTimeout(() => {
-          restart();
-          timers.push(window.setInterval(restart, cycle * 1000));
-        }, firstIn * 1000),
-      );
-    });
-    return () => {
-      timers.forEach((id) => {
-        window.clearTimeout(id);
-        window.clearInterval(id);
-      });
     };
   }, [posterStartOffset]);
 
@@ -2768,8 +2735,8 @@ const Landing = () => {
               <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
             </button>
           </Link>
-          <Link to="/enquiries" onPointerDown={() => warmRoute("/enquiries")} className="w-auto group inline-block" style={{ transform: 'scale(1.03)' }}>
-            <button style={{ clipPath: SEAL_CLIP_PATH }} className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
+          <Link to="/enquiries" onPointerDown={() => warmRoute("/enquiries")} className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
+            <button className="w-40 h-40 sm:w-24 sm:h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)]" style={{ overflow: 'visible' }}>
               <span className="text-[10px] leading-[1] relative z-10 text-center">All Enquiries</span>
             </button>
             </Link>
@@ -2779,8 +2746,8 @@ const Landing = () => {
                 <Plus className="h-6 w-6 -mb-2 translate-y-2 group-hover:scale-110 transition-transform duration-200 relative z-10" />
               </button>
             </Link>
-            <Link to="/sell/marketplace" onPointerDown={() => warmRoute("/sell/marketplace")} className="w-auto group hidden md:block" style={{ transform: 'scale(1.03)' }}>
-              <button style={{ clipPath: SEAL_CLIP_PATH }} className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
+            <Link to="/sell/marketplace" onPointerDown={() => warmRoute("/sell/marketplace")} className="w-auto group hidden md:block">
+              <button className="w-24 h-24 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)]">
                 <span className="text-[10px] leading-[1] relative z-10 text-center">For Sale</span>
               </button>
             </Link>
@@ -2794,8 +2761,8 @@ const Landing = () => {
               </button>
             </Link>
             {/* For Sale Button - Mobile Only */}
-            <Link to="/sell/marketplace" onPointerDown={() => warmRoute("/sell/marketplace")} className="w-auto group relative inline-block" style={{ transform: 'scale(1.03)' }}>
-              <button style={{ clipPath: SEAL_CLIP_PATH }} className="w-40 h-40 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)] overflow-hidden">
+            <Link to="/sell/marketplace" onPointerDown={() => warmRoute("/sell/marketplace")} className="w-auto group relative" style={{ overflow: 'visible', zIndex: 10 }}>
+              <button className="w-40 h-40 border border-black bg-black hover:bg-gray-900 text-white font-black p-5 sm:p-3 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 active:translate-y-0.5 relative bg-black shadow-[inset_0_-18px_24px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.07),0_20px_30px_-12px_rgba(30,40,70,0.7)]">
                 <span className="text-[10px] leading-[1] relative z-10">For Sale</span>
               </button>
             </Link>
