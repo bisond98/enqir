@@ -438,6 +438,8 @@ export default function CreateListing() {
   // Blood listings carry no price and no condition: the price controls are
   // hidden (the photos on that tab stay) and the Condition tab is skipped.
   const isBloodListing = category === 'blood' || selectedCats.includes('blood');
+  // Real-estate deal type and the vehicle sale/rent pick both default to For Sale.
+  const [details, setDetails] = useState<Record<string, string>>({ listingFor: 'Sale', listingType: 'For Sale' });
   // Food makers / specialists (Appam & Puttu Makers, ...) ask for a salary.
   const salaryWording = usesSalaryWording(category, selectedCats, details['subcategory']);
   const skipDetailsStep = (CONDITION_SKIP_CATEGORIES.includes(category) || isBloodListing) && !isDeadlineCategory;
@@ -448,8 +450,6 @@ export default function CreateListing() {
   const [priceMin, setPriceMin] = useState<string>('');
   const [priceMax, setPriceMax] = useState<string>('');
   const [tags, setTags] = useState<string>('');
-  // Real-estate deal type and the vehicle sale/rent pick both default to For Sale.
-  const [details, setDetails] = useState<Record<string, string>>({ listingFor: 'Sale', listingType: 'For Sale' });
 
   // Newest cleaning chip scrolls into view; declared after `details` so the
   // dependency exists when this component first renders.
