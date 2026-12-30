@@ -5660,7 +5660,7 @@ const DEADLINE_STEP = 5;
                               }}
                               placeholder="Specifications, requirements, timeline..."
                               maxLength={MAX_DESC_CHARS}
-                              className="wizard-desc-box rounded-[12px] min-h-[128px] sm:min-h-[148px] !text-[11px] font-semibold text-gray-900 bg-white border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 min-touch pl-4 pr-14 py-3 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] resize-y"
+                              className="wizard-desc-box rounded-2xl min-h-[140px] sm:min-h-[168px] font-read !text-[14px] font-normal leading-relaxed tracking-[-0.004em] text-gray-900 bg-white border border-slate-200 !border-b-2 !border-b-slate-300 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10 transition-all duration-200 min-touch pl-4 pr-14 py-3.5 placeholder:text-gray-400 placeholder:font-normal placeholder:text-[14px] resize-y"
                               autoFocus={canAutoFocus()}
                             />
                           </div>
@@ -5689,7 +5689,7 @@ const DEADLINE_STEP = 5;
                                   : 'Specifications, requirements, timeline...'
                               }
                               maxLength={MAX_DESC_CHARS}
-                              className={`wizard-desc-box rounded-[12px] min-h-[128px] sm:min-h-[148px] !text-[11px] font-semibold text-gray-900 bg-white border-[1.5px] border-slate-200 !border-b-2 !border-b-slate-400 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-all duration-200 min-touch pl-4 pr-14 py-3 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] resize-y`}
+                              className={`wizard-desc-box rounded-2xl min-h-[140px] sm:min-h-[168px] font-read !text-[14px] font-normal leading-relaxed tracking-[-0.004em] text-gray-900 bg-white border border-slate-200 !border-b-2 !border-b-slate-300 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10 transition-all duration-200 min-touch pl-4 pr-14 py-3.5 placeholder:text-gray-400 placeholder:font-normal placeholder:text-[14px] resize-y`}
                               autoFocus={canAutoFocus()}
                             />
                           </div>
