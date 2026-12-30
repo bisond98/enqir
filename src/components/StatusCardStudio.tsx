@@ -2821,6 +2821,34 @@ function splitText(text: string, url: string) {
 const cardFileName = (title: string) =>
   `enqir-status-${(title || 'post').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}.png`;
 
+/** Exact output size for each design — matches the target platform spec. */
+function cardOutputSize(style: CardStyle) {
+  return style === 'igpost' ? { w: CARD_W, h: POST_H } : { w: CARD_W, h: CARD_H };
+}
+
+/**
+ * The card is drawn at 2× for crisp edges, then scaled down with high-quality
+ * smoothing to the exact platform size (1080 × 1920 story, 1080 × 1440 post)
+ * and encoded as a lossless PNG. This keeps text, lines and photos sharp and
+ * avoids the extra recompression a double-size upload would get.
+ */
+function exportCanvasPng(source: HTMLCanvasElement, style: CardStyle): Promise<Blob | null> {
+  const { w, h } = cardOutputSize(style);
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = h;
+  const octx = out.getContext('2d');
+  if (!octx) return Promise.resolve(null);
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = 'high';
+  octx.drawImage(source, 0, 0, w, h);
+  return new Promise((resolve) => {
+    out.toBlob((blob) => resolve(blob), 'image/png');
+    // Never leave the button spinning if the encoder stalls on a slow phone.
+    setTimeout(() => resolve(null), 12000);
+  });
+}
+
 function loadCardImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -2879,10 +2907,7 @@ export async function shareStatusCard({
     ctx.imageSmoothingQuality = 'high';
     drawCard(ctx, style, title, kicker, details, url, photo, null, wanted, regional);
 
-    const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob((b) => resolve(b), 'image/png');
-      setTimeout(() => resolve(null), 4000);
-    });
+    const blob = await exportCanvasPng(canvas, style);
     if (!blob) return 'failed';
 
     const file = new File([blob], cardFileName(title), { type: 'image/png' });
@@ -2976,11 +3001,11 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
     drawCard(ctx, style, title, kicker, details, url, photo, showcase ?? null, wanted ?? null, regional ?? null);
     setFile(null);
     const timer = setTimeout(() => {
-      canvas.toBlob((blob) => {
+      exportCanvasPng(canvas, style).then((blob) => {
         if (!blob) return;
         const name = `enqir-status-${(title || 'post').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}.png`;
         setFile(new File([blob], name, { type: 'image/png' }));
-      }, 'image/png');
+      });
     }, 60);
     return () => clearTimeout(timer);
   }, [open, style, title, kicker, details, url, photo, showcase, wanted, regional]);
@@ -2992,14 +3017,11 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
     onClose();
   };
 
-  const toBlob = () =>
-    new Promise<Blob | null>((resolve) => {
-      const canvas = canvasRef.current;
-      if (!canvas || !canvas.toBlob) return resolve(null);
-      canvas.toBlob((blob) => resolve(blob), 'image/png');
-      // Never leave the button spinning if the encoder stalls.
-      setTimeout(() => resolve(null), 4000);
-    });
+  const toBlob = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return Promise.resolve(null);
+    return exportCanvasPng(canvas, style);
+  };
 
   const fileName = () => cardFileName(title);
 
