@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, Upload, Shield, ShieldCheck, CheckCircle, Clock, AlertTriangle, Star, FileText, X, ChevronRight, Verified, Eye, Check, Lock, ImageIcon, Phone, Sparkles, Loader2 } from "lucide-react";
 import { buildResponseDescription } from "@/services/ai/descriptionAssistant";
+import { usesSalaryWording } from "@/lib/salaryWording";
 import Layout from "@/components/Layout";
 import { useAuth } from "@/contexts/AuthContext";
 import { splitE164Phone, formatNationalForInput } from "@/lib/phonePrefill";
@@ -42,7 +43,7 @@ interface Enquiry {
   lastResponseAt?: any;
   idFrontImage?: string | null;
   idBackImage?: string | null;
-  details?: { jobDirection?: string } | null;
+  details?: { jobDirection?: string; subcategory?: string } | null;
 }
 
 interface SellerSubmission {
@@ -238,6 +239,8 @@ const SellerResponse = () => {
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
   // Job enquiries talk about salary, not budget/price
   const isJobEnquiry = !!enquiry && (enquiry.category === 'jobs' || enquiry.category === 'job' || enquiry.category.toLowerCase().includes('job'));
+  // Food maker / specialist subcategories ask for a salary too
+  const salaryWording = isJobEnquiry || usesSalaryWording(enquiry?.category, null, enquiry?.details?.subcategory);
   // Travel / Transportation enquiries label the budget as the user's budget
   const isTravelEnquiry = !!enquiry && (enquiry.category?.toLowerCase().includes('travel') || enquiry.category?.toLowerCase().includes('transport'));
   // Hiring enquiries collect a resume from respondents; other jobs keep photo wording
@@ -1866,7 +1869,7 @@ const SellerResponse = () => {
                     <Label className="text-xs sm:text-sm font-black text-black flex items-center">
                       <span className="mr-2 sm:mr-2.5 inline-flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-[#1557D6] font-jakarta text-[11px] sm:text-[12px] font-black leading-none text-white">₹</span>
                       <span className="text-black">
-                        {isJobEnquiry ? 'Salary Offered' : isTravelEnquiry ? "User's Budget" : "Buyer's Budget"}
+                        {salaryWording ? 'Salary Offered' : isTravelEnquiry ? "User's Budget" : "Buyer's Budget"}
                       </span>
                     </Label>
                     <div className="relative border-4 rounded-lg px-3 sm:px-4 py-3 sm:py-4 mb-3" style={{ backgroundColor: '#800020', borderColor: '#6b0019' }}>
@@ -1914,7 +1917,7 @@ const SellerResponse = () => {
                 <Label htmlFor="price" className="text-xs sm:text-sm font-black text-black flex items-center">
                   <span className="mr-2 sm:mr-2.5 inline-flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-[#1557D6] font-jakarta text-[11px] sm:text-[12px] font-black leading-none text-white">₹</span>
                   <span className="text-black">
-                    {isJobEnquiry ? 'Salary Counteroffer *' : 'Your Price *'}
+                    {salaryWording ? 'Salary Counteroffer *' : 'Your Price *'}
                   </span>
                 </Label>
 

@@ -2,8 +2,9 @@ import { ACCOMMODATION_SUBTYPES, APP_CATEGORIES } from '@/constants/categories';
 import type { WantedData } from '@/components/StatusCardStudio';
 import type { RegionalPosterData } from '@/lib/regionalListingPoster';
 import { modelImageUrl } from '@/constants/modelImages';
-import { resolveRegion, translateCategory, LABELS } from '@/lib/regionalListingPoster';
+import { resolveRegion, LABELS } from '@/lib/regionalListingPoster';
 import { localizePosterText } from '@/lib/indicTransliteration';
+import { usesSalaryWording } from '@/lib/salaryWording';
 import type { PosterLang as LangKey } from '@/lib/indicTransliteration';
 
 interface ShareableEnquiry {
@@ -179,6 +180,10 @@ export const travelRouteShortLine = (enquiry: any): string | null => {
 const moneyLabel = (enquiry: ShareableEnquiry): string => {
   if (isJobEnquiry(enquiry)) {
     return enquiry.details?.jobDirection === 'seeking' ? 'Expected salary' : 'Salary';
+  }
+  // Food makers / specialists (Appam & Puttu Makers, ...) also pay a salary.
+  if (usesSalaryWording(enquiry.category, enquiry.categories, enquiry.details?.subcategory)) {
+    return 'Salary';
   }
   if (isEstateEnquiry(enquiry)) {
     const t = enquiry.details?.listingType;
@@ -547,7 +552,7 @@ const CTA_TRANSLATIONS: Record<string, Partial<Record<LangKey, string>>> = {
  * renders through the existing drawRegionalPoster.
  */
 export const buildRegionalEnquiryPoster = (enquiry: ShareableEnquiry): RegionalPosterData => {
-  const { lang, place: regionPlace } = resolveRegion(enquiry.location || '');
+  const { lang, place: regionPlace, salary, deadline: deadlineLabel, day: dayWord, month: monthWord } = resolveRegion(enquiry.location || '');
   const place = travelRouteShortLine(enquiry) || regionPlace;
   const details: any = enquiry.details || {};
 
@@ -563,15 +568,12 @@ export const buildRegionalEnquiryPoster = (enquiry: ShareableEnquiry): RegionalP
     ? localizePosterText(headlineEn, lang)
     : (ENQUIRY_HEADLINE[lang] || ENQUIRY_HEADLINE.en);
 
-  // Brand / category line.
+  // Brand line only — the category appears in English in the facts row.
+  const brand = details.brand?.trim() ? details.brand.trim() : '';
   const catValue = enquiry.category || (enquiry.categories && enquiry.categories[0]) || '';
   const categoryLabel =
     APP_CATEGORIES.find((c) => c.value === catValue)?.label
     || (catValue ? catValue.charAt(0).toUpperCase() + catValue.slice(1).toLowerCase() : '');
-  const translatedCategory = catValue ? translateCategory(catValue, categoryLabel, lang) : '';
-  const brand = details.brand?.trim()
-    ? details.brand.trim()
-    : (translatedCategory || localizePosterText(categoryLabel, lang));
 
   // Money line. The budget label and "Open to discussion" stay in English
   // even on the regional poster.
@@ -581,27 +583,25 @@ export const buildRegionalEnquiryPoster = (enquiry: ShareableEnquiry): RegionalP
     money = 'Open to discussion';
   } else if (enquiry.budget && enquiry.budget > 0) {
     money = '₹' + Number(enquiry.budget).toLocaleString('en-IN');
-    if (moneyLabelIsMonthly(enquiry)) money = money + '/month';
+    if (moneyLabelIsMonthly(enquiry)) money = money + '/' + monthWord;
   }
 
   // Facts.
   const facts: { label: string; value: string }[] = [];
   const deadline = formatDeadline(enquiry.deadline);
-  const deadlineLabelEn = seeking ? 'Available by' : 'Needed by';
   if (deadline) {
+    const localizedDeadline = sentenceCase(deadline)
+      .replace(/\bmonths?\b/gi, monthWord)
+      .replace(/\bdays?\b/gi, dayWord);
     facts.push({
-      label: localizePosterText(deadlineLabelEn, lang),
-      value: sentenceCase(deadline),
+      label: deadlineLabel,
+      value: localizedDeadline,
+      red: true,
     });
   }
   const labels = LABELS[lang] || LABELS.en;
   if (details.year) {
     facts.push({ label: labels.year, value: String(details.year) });
-  } else if (translatedCategory) {
-    facts.push({ label: labels.category, value: translatedCategory });
-  }
-  if (facts.length < 2 && translatedCategory && !facts.some((f) => f.value === translatedCategory)) {
-    facts.push({ label: labels.category, value: translatedCategory });
   }
 
   // CTA.
@@ -614,10 +614,12 @@ export const buildRegionalEnquiryPoster = (enquiry: ShareableEnquiry): RegionalP
   return {
     forSale: headline,
     headlineColor: '#D92D20',
+    headlineTopRight: true,
     place,
     brand,
+    category: categoryLabel || undefined,
     title: enquiry.title || '',
-    priceLabel: moneyLabelEn,
+    priceLabel: /salary/i.test(moneyLabelEn) ? salary : moneyLabelEn,
     price: money,
     facts: facts.slice(0, 2),
     cta,

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { getCountryFlag } from "@/lib/countryFlag";
+import { usesSalaryWording } from "@/lib/salaryWording";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { TravelDateField } from "@/components/TravelDateField";
@@ -668,6 +669,9 @@ const DEADLINE_STEP = 5;
     (category || '').toLowerCase().includes('fitness');
   const isFood =
     selectedCategories.includes('food-beverage') || (category || '').toLowerCase() === 'food-beverage';
+  // Food makers and specialists (e.g. Appam & Puttu Makers) are people, so
+  // their money tab asks for a salary instead of a budget.
+  const salaryWording = usesSalaryWording(category, selectedCategories, subcategory);
   const isFurniture = selectedCategories.includes('furniture') || (category || '').toLowerCase() === 'furniture';
   const isGaming =
     selectedCategories.includes('gaming-recreation') || (category || '').toLowerCase().startsWith('gaming');
@@ -783,7 +787,7 @@ const DEADLINE_STEP = 5;
       ? { label: STEPS[3].label, description: STEPS[3].description }
       : isTravel && step === 3
       ? { label: STEPS[2].label, description: STEPS[2].description }
-      : { label: STEPS[step].label, description: (STEPS[step] as { description?: string }).description };
+      : { label: step === 4 && salaryWording ? 'Salary' : STEPS[step].label, description: (STEPS[step] as { description?: string }).description };
   // The Description box opens with an editable "Need " already typed at the top.
   useEffect(() => {
     if (!isDescriptionStep) return;
@@ -1624,7 +1628,16 @@ const DEADLINE_STEP = 5;
       case 4:
         if (!budget.trim() && !budgetOpenToDiscussion) {
           const jLabel = jobDirection === 'hiring' ? 'salary offered' : 'expected salary';
-          toast({ title: isJobEnquiry(selectedCategories, category) ? `Add ${jLabel}` : 'Add a budget', description: isJobEnquiry(selectedCategories, category) ? `Set your ${jLabel} in INR.` : 'Set your budget in INR, or pick "Open to discussion".', variant: 'destructive' as any });
+          const jobWording = isJobEnquiry(selectedCategories, category);
+          toast({
+            title: jobWording ? `Add ${jLabel}` : salaryWording ? 'Add salary' : 'Add a budget',
+            description: jobWording
+              ? `Set your ${jLabel} in INR.`
+              : salaryWording
+              ? 'Set your salary in INR, or pick "Open to discussion".'
+              : 'Set your budget in INR, or pick "Open to discussion".',
+            variant: 'destructive' as any,
+          });
           return false;
         }
         return true;
@@ -5820,7 +5833,7 @@ const DEADLINE_STEP = 5;
                             field and the picker under it stay exactly put. */}
                         <Label htmlFor="enquiry-budget" aria-hidden="true" className="invisible text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
                           <IndianRupee className="h-3.5 w-3.5" />
-                          {isJobEnquiry(selectedCategories, category) ? (jobDirection === 'hiring' ? 'Salary Offered (INR)' : 'Salary Expected (INR)') : 'Budget (INR)'}
+                          {isJobEnquiry(selectedCategories, category) ? (jobDirection === 'hiring' ? 'Salary Offered (INR)' : 'Salary Expected (INR)') : salaryWording ? 'Salary (INR)' : 'Budget (INR)'}
                         </Label>
                         <div className="relative">
                           <IndianRupee aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-20 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -5836,7 +5849,7 @@ const DEADLINE_STEP = 5;
                                 if (formattedValue) setBudgetOpenToDiscussion(false);
                               }
                             }}
-                            placeholder="Budget (INR)"
+                            placeholder={salaryWording ? "Salary (INR)" : "Budget (INR)"}
                             inputMode="decimal"
                             className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b-2 !border-b-slate-400 hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
                             autoFocus={canAutoFocus()}
@@ -6158,7 +6171,7 @@ const DEADLINE_STEP = 5;
                           <PreviewChip icon={MapPin}>{isRouteLocation ? (travelRouteText || '—') : (location || '—')}</PreviewChip>
                           {/* Tab 4 — Budget / Salary */}
                           {!isBloodEnquiry && (
-                            <PreviewChip icon={IndianRupee} label={isJobEnquiry(selectedCategories, category) ? 'Salary' : 'Budget'} strokeWidth={3.2}>
+                            <PreviewChip icon={IndianRupee} label={salaryWording ? 'Salary' : 'Budget'} strokeWidth={3.2}>
                               {budget ? '₹' + budget : budgetOpenToDiscussion ? 'Open to discussion' : '—'}
                             </PreviewChip>
                           )}

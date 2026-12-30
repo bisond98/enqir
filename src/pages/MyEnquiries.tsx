@@ -17,6 +17,7 @@ import { PaymentPlan, PAYMENT_PLANS, getUpgradeOptions } from "@/config/paymentP
 import { getUserPaymentPlan, updateEnquiryPremiumStatus } from "@/services/paymentService";
 import { LoadingAnimation } from "@/components/LoadingAnimation";
 import { withTimeout } from "@/lib/firestoreSafe";
+import { usesSalaryWording } from "@/lib/salaryWording";
 
 interface Enquiry {
   id: string;
@@ -849,7 +850,7 @@ const MyEnquiries = () => {
                               <span className="text-white font-black text-xs sm:text-base lg:text-sm xl:text-lg">₹</span>
                             </div>
                             <div>
-                              <div className="text-[9px] sm:text-[10px] lg:text-[9px] xl:text-[10px] text-gray-600 font-bold uppercase tracking-wide">Budget</div>
+                              <div className="text-[9px] sm:text-[10px] lg:text-[9px] xl:text-[10px] text-gray-600 font-bold uppercase tracking-wide">{usesSalaryWording(enquiry.category, (enquiry as any).categories, (enquiry as any).details?.subcategory) ? 'Salary' : 'Budget'}</div>
                               <div className="text-base sm:text-xl lg:text-lg xl:text-2xl font-black text-gray-900 tracking-tight">{formatBudget(enquiry.budget)}</div>
                             </div>
                           </div>

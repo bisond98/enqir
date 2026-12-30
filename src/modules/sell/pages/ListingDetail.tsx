@@ -30,6 +30,7 @@ import { getSneakerBrandLogoUrl } from '@/lib/sneakerBrandLogos';
 import { friendlyError } from '@/utils/friendlyError';
 import { NO_CONDITION_CATEGORIES } from '@/constants/categories';
 import { getCountryFlag } from '@/lib/countryFlag';
+import { usesSalaryWording } from '@/lib/salaryWording';
 import { useContext } from 'react';
 import { displayNameForUser, shortUserId } from '@/lib/userDisplayName';
 import { NotificationContext } from '@/contexts/NotificationContext';
@@ -1159,7 +1160,7 @@ export default function ListingDetail() {
                   {(listing as any).priceType === 'discussion' && (
                     <span className="mb-0.5 flex items-center gap-1 self-center text-[#64748B]">
                       <IndianRupee className="h-[11px] w-[11px]" strokeWidth={2.4} aria-hidden="true" />
-                      <span className="text-[9px] font-bold uppercase tracking-[0.06em]">Budget</span>
+                      <span className="text-[9px] font-bold uppercase tracking-[0.06em]">{usesSalaryWording(listing.category, (listing as any).categories, (listing as any).details?.subcategory) ? 'Salary' : 'Budget'}</span>
                     </span>
                   )}
                   <p className={`${(listing as any).priceType === 'discussion' ? 'text-[15px]' : 'text-[29px]'} font-['Inter',sans-serif] font-extrabold leading-[1.05] tracking-[-0.035em] text-[#080D19]`}>

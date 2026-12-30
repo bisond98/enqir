@@ -1682,25 +1682,35 @@ function drawRegionalPoster(
   ctx.fillStyle = ink;
   ctx.font = `800 46px ${FONT}`;
   ctx.fillText('enqir.in', m, 108);
-  if (data.place) {
+  // English category, small, in the top-right corner: "Category - Food".
+  if (data.category) {
+    const catText = `Category - ${data.category}`;
+    const catSize = fitLine(ctx, catText, innerW * 0.5, 24, 800, FONT);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = muted;
+    ctx.font = `800 ${catSize}px ${FONT}`;
+    ctx.fillText(catText, CARD_W - m, 104);
+  }
+  // Top-right place name — skipped when the place goes under the title.
+  if (data.place && !data.headlineTopRight) {
     const placeSize = fitLine(ctx, data.place, innerW * 0.56, 36, 600, FONT);
     ctx.textAlign = 'right';
     ctx.font = `600 ${placeSize}px ${FONT}`;
     ctx.fillText(data.place, CARD_W - m, hasPhoto ? 178 : 330);
   }
 
-  // Regional headline ("For Sale" / "Wanted" / …).
+  // Regional headline ("For Sale" / "Wanted" / …) — big, on the left.
   ctx.textAlign = 'left';
   ctx.fillStyle = data.headlineColor || ink;
   const saleSize = fitLine(ctx, data.forSale, innerW, 108, 800, FONT);
   ctx.font = `800 ${saleSize}px ${FONT}`;
-  ctx.fillText(data.forSale, m, hasPhoto ? 288 : 450);
+  ctx.fillText(data.forSale, m, hasPhoto ? 224 : 384);
 
   if (data.brand) {
     const brandSize = fitLine(ctx, data.brand, innerW, 46, 600, FONT);
     ctx.fillStyle = muted;
     ctx.font = `600 ${brandSize}px ${FONT}`;
-    ctx.fillText(data.brand, m, hasPhoto ? 370 : 530);
+    ctx.fillText(data.brand, m, hasPhoto ? 306 : 466);
   }
 
   // Listing title. Centred when there is no image.
@@ -1710,10 +1720,18 @@ function drawRegionalPoster(
   const titleLead = Math.round(title.size * 1.12);
   ctx.textAlign = hasPhoto ? 'left' : 'center';
   const titleX = hasPhoto ? m : CARD_W / 2;
-  let y = hasPhoto ? 430 : 600;
+  let y = hasPhoto ? 366 : 536;
   for (const line of title.lines) {
     ctx.fillText(line, titleX, y + title.size);
     y += titleLead;
+  }
+  // Place under the title when the headline sits in the top-right corner.
+  if (data.headlineTopRight && data.place) {
+    const underSize = fitLine(ctx, data.place, innerW, 38, 800, FONT);
+    ctx.fillStyle = ink;
+    ctx.font = `800 ${underSize}px ${FONT}`;
+    ctx.fillText(data.place, titleX, y + 126);
+    y += 140;
   }
   ctx.textAlign = 'left';
   let priceLabelY = 1262;
@@ -1769,7 +1787,7 @@ function drawRegionalPoster(
     ctx.fillStyle = rule;
     ctx.fillRect(x, factRuleY, colW, 2);
     const labelSize = fitLine(ctx, fact.label, colW, 28, 600, FONT);
-    ctx.fillStyle = muted;
+    ctx.fillStyle = fact.red ? '#D92D20' : muted;
     ctx.font = `600 ${labelSize}px ${FONT}`;
     ctx.fillText(fact.label, x, factLabelY);
     const valueSize = fitLine(ctx, fact.value, colW, 44, 800, FONT);

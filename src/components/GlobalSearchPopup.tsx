@@ -5,6 +5,7 @@ import { Search, MapPin } from "lucide-react";
 import { db } from "@/firebase";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import { listMarketplace } from "@/modules/sell/services/sellDb";
+import { usesSalaryWording } from "@/lib/salaryWording";
 
 /**
  * Global mixed search popup opened from the mobile footer Search tab on
@@ -175,7 +176,7 @@ export default function GlobalSearchPopup({
                       ? `₹${Number(d.budgetMin).toLocaleString("en-IN")} - ₹${Number(d.budgetMax).toLocaleString("en-IN")}`
                       : d.budget
                         ? `₹${Number(d.budget).toLocaleString("en-IN")}`
-                        : "Budget —"
+                        : usesSalaryWording(d.category, (d as any).categories, (d as any).details?.subcategory) ? "Salary —" : "Budget —"
                   : d.priceType === "discussion"
                     ? "Open to discussion"
                     : d.priceType === "range"

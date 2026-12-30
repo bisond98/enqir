@@ -19,6 +19,7 @@ import { createPortal } from "react-dom";
 import { formatIndianCurrency } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { buildEnquiryShareText, buildRegionalEnquiryPoster, buildWantedCard } from "@/lib/enquiryShare";
+import { usesSalaryWording } from "@/lib/salaryWording";
 import ShareMenu from "@/components/ShareMenu";
 import heroPosterVideo from "@/assets/hero-poster.mp4";
 import heroPosterVideo5 from "@/assets/hero-poster-5.mp4";
@@ -3278,7 +3279,7 @@ const Landing = () => {
                       {enquiry.budget && (
                         <div className="w-full mb-2 sm:mb-2.5">
                           <div className="flex items-center justify-between bg-gray-200 rounded-lg border border-black w-full px-1.5 py-1 sm:px-2 sm:py-1 h-9 min-h-[36px] shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-700">
-                            <span className="text-[7px] sm:text-[8px] font-normal text-gray-500 flex-shrink-0">Budget -</span>
+                            <span className="text-[7px] sm:text-[8px] font-normal text-gray-500 flex-shrink-0">{usesSalaryWording((enquiry as any).category, (enquiry as any).categories, (enquiry as any).details?.subcategory) ? 'Salary -' : 'Budget -'}</span>
                             <div className="flex items-center gap-0.5">
                               <span className="text-xs sm:text-sm font-semibold text-gray-900 flex-shrink-0">₹</span>
                               <span className="text-[10px] sm:text-xs font-semibold text-gray-900 truncate min-w-0">{formatIndianCurrency(enquiry.budget)}</span>
@@ -4209,7 +4210,7 @@ const Landing = () => {
                     const d = hit.data;
                     const isEnquiry = hit.type === 'enquiry';
                     const priceText = isEnquiry
-                      ? (d.budgetOpenToDiscussion ? 'Open to discussion' : d.budgetMax && d.budgetMin ? `₹${Number(d.budgetMin).toLocaleString('en-IN')} - ₹${Number(d.budgetMax).toLocaleString('en-IN')}` : d.budget ? `₹${Number(d.budget).toLocaleString('en-IN')}` : 'Budget —')
+                      ? (d.budgetOpenToDiscussion ? 'Open to discussion' : d.budgetMax && d.budgetMin ? `₹${Number(d.budgetMin).toLocaleString('en-IN')} - ₹${Number(d.budgetMax).toLocaleString('en-IN')}` : d.budget ? `₹${Number(d.budget).toLocaleString('en-IN')}` : usesSalaryWording(d.category, (d as any).categories, (d as any).details?.subcategory) ? 'Salary —' : 'Budget —')
                       : (d.priceType === 'discussion' ? 'Open to discussion' : d.priceType === 'range' ? `₹${Number(d.priceMin ?? 0).toLocaleString('en-IN')} - ₹${Number(d.priceMax ?? 0).toLocaleString('en-IN')}` : d.price ? `₹${Number(d.price).toLocaleString('en-IN')}` : '₹—');
                     return (
                       <button

@@ -11,6 +11,7 @@ import CallNumberPopup from "../components/CallNumberPopup";
 import ScamAlertOverlay from "@/components/ScamAlertOverlay";
 import Layout from "@/components/Layout";
 import { useAuth } from "@/contexts/AuthContext";
+import { usesSalaryWording } from "@/lib/salaryWording";
 import { db } from "@/firebase";
 import { collection, query, where, orderBy, getDocs, doc, getDoc, onSnapshot, updateDoc, getDoc as firestoreGetDoc } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
@@ -68,6 +69,8 @@ interface Enquiry {
   title: string;
   description: string;
   category: string;
+  categories?: string[];
+  details?: { subcategory?: string } | null;
   budget: string;
   location: string;
   deadline: any;
@@ -126,7 +129,7 @@ const EnquiryResponsesPage = () => {
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
   const [responses, setResponses] = useState<Response[]>([]);
   // Jobs & services talk about salary, not offer
-  const useSalaryWording = !!enquiry && ['jobs', 'job', 'service', 'services'].some(k => enquiry.category.toLowerCase().includes(k));
+  const useSalaryWording = !!enquiry && (['jobs', 'job', 'service', 'services'].some(k => enquiry.category.toLowerCase().includes(k)) || usesSalaryWording(enquiry.category, enquiry.categories, enquiry.details?.subcategory));
   // Jobs category: responders are "Users" (not Sellers) and their quote is "User's Demand"
   const isJobCategory = !!enquiry && ['jobs', 'job'].some(k => enquiry.category.toLowerCase().includes(k));
   const responderNoun = isJobCategory ? 'User' : 'Seller';
@@ -989,7 +992,7 @@ const EnquiryResponsesPage = () => {
                             }}
                           >{responderNoun} {index + 1} {useSalaryWording ? (isJobCategory ? "User's Demand" : 'salary') : 'offer'}{response.budgetAccepted && (
                             <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[8px] sm:text-[9px] lg:text-[10px] font-bold whitespace-nowrap" style={{ transform: 'translateZ(10px)' }}>
-                              ✓ {isJobCategory ? 'Salary' : 'Budget'} Accepted
+                              ✓ {useSalaryWording ? 'Salary' : 'Budget'} Accepted
                             </span>
                           )}</span>
                           <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 lg:h-6 lg:w-6 text-gray-600 mx-2 sm:mx-3 lg:mx-4 flex-shrink-0" style={{ transform: 'translateZ(10px)' }} />

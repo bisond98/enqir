@@ -15,6 +15,7 @@ import { SELL_CATEGORIES, SELL_LOCATIONS } from '../constants';
 import { CATEGORY_TILE_IMAGES, CATEGORY_TILE_SCRIM } from '@/constants/categoryTileImages';
 import { filterCategoriesBySearch, NO_CONDITION_CATEGORIES, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, STUDY_ABROAD_COUNTRIES } from '@/constants/categories';
 import { getCountryFlag } from '@/lib/countryFlag';
+import { usesSalaryWording } from '@/lib/salaryWording';
 import { SNEAKER_SIZES_ADULTS, SNEAKER_SIZES_KIDS } from '../categoryDetails';
 import { LAPTOP_OTHER, getLaptopModels, getLaptopProcessors, getLaptopStorageOptions } from '@/constants/laptopCatalog';
 import { MOBILE_OTHER, getMobileModels, getMobileStorageOptions } from '@/constants/mobileCatalog';
@@ -437,6 +438,8 @@ export default function CreateListing() {
   // Blood listings carry no price and no condition: the price controls are
   // hidden (the photos on that tab stay) and the Condition tab is skipped.
   const isBloodListing = category === 'blood' || selectedCats.includes('blood');
+  // Food makers / specialists (Appam & Puttu Makers, ...) ask for a salary.
+  const salaryWording = usesSalaryWording(category, selectedCats, details['subcategory']);
   const skipDetailsStep = (CONDITION_SKIP_CATEGORIES.includes(category) || isBloodListing) && !isDeadlineCategory;
   // Blood also skips Price & Photos: no price, and the photos tab is hidden too.
   const isSkippedStep = (s: number) => (skipDetailsStep && s === 4) || (isBloodListing && s === 5);
@@ -1309,7 +1312,7 @@ export default function CreateListing() {
       pageBackground="bg-slate-300"
       headerTitle={
         <>
-          {STEPS[step].key === 'price' && category === 'jobs' ? 'Salary & Photos' : STEPS[step].label}
+          {STEPS[step].key === 'price' && salaryWording ? 'Salary & Photos' : STEPS[step].label}
           <span className="text-[#2f7cf6]">.</span>
         </>
       }
@@ -1385,7 +1388,7 @@ export default function CreateListing() {
                   opacity="0.45"
                 />
               </svg>
-              <h2 className="relative text-2xl sm:text-3xl font-extrabold text-gray-950 tracking-tight leading-snug whitespace-nowrap">{STEPS[step].key === 'price' && category === 'jobs' ? 'Salary & Photos' : STEPS[step].label}</h2>
+              <h2 className="relative text-2xl sm:text-3xl font-extrabold text-gray-950 tracking-tight leading-snug whitespace-nowrap">{STEPS[step].key === 'price' && salaryWording ? 'Salary & Photos' : STEPS[step].label}</h2>
           </div>
           </div>
 
@@ -3073,7 +3076,7 @@ export default function CreateListing() {
                       and everything under it stay exactly where they were. */}
                   <Label htmlFor="price-fixed" aria-hidden="true" className="invisible text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-2 ml-1">
                     <IndianRupee className="h-3.5 w-3.5" />
-                    {category === 'jobs' ? 'Salary (INR)' : 'Your price (INR)'}
+                    {salaryWording ? 'Salary (INR)' : 'Your price (INR)'}
                   </Label>
                   <div className="relative">
                     <IndianRupee aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-20 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -3084,7 +3087,7 @@ export default function CreateListing() {
                         setPrice(formatPriceInput(e.target.value));
                         if (formatPriceInput(e.target.value)) setPriceOption('');
                       }}
-                      placeholder="Your price (INR)"
+                      placeholder={salaryWording ? "Salary (INR)" : "Your price (INR)"}
                       inputMode="decimal"
                       maxLength={13}
                       className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 text-left placeholder:text-left placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
@@ -3284,7 +3287,7 @@ export default function CreateListing() {
                         </div>
                         <div className="flex flex-wrap items-start gap-1.5">
                           {!isBloodListing && (
-                            <SellPreviewChip icon={IndianRupee} label={category === 'jobs' ? 'Salary' : 'Price'} strokeWidth={2.8}>
+                            <SellPreviewChip icon={IndianRupee} label={salaryWording ? 'Salary' : 'Price'} strokeWidth={2.8}>
                               {priceOption === 'discussion' ? 'Open to discussion' : price ? '₹' + price : 'Price not set'}
                             </SellPreviewChip>
                           )}

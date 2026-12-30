@@ -66,6 +66,7 @@ import PaymentPlanSelector from '@/components/PaymentPlanSelector';
 import ImageLightbox from '@/components/ImageLightbox';
 import EnquiryLocationMap from '@/components/EnquiryLocationMap';
 import { getCountryFlag } from '@/lib/countryFlag';
+import { usesSalaryWording } from '@/lib/salaryWording';
 import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
@@ -792,7 +793,9 @@ const EnquiryDetail = () => {
       const id = String(c).toLowerCase();
       return id.includes('travel') || id.includes('transport');
     });
-  const budgetLabel = isJobCatEnquiry ? 'Salary' : isTravelCatEnquiry ? "User's budget" : 'Budget';
+  // Food maker / specialist subcategories are people too, so they use Salary.
+  const isFoodMakerCatEnquiry = usesSalaryWording(enquiry?.category, enquiry?.categories, (enquiry as any)?.details?.subcategory);
+  const budgetLabel = isJobCatEnquiry || isFoodMakerCatEnquiry ? 'Salary' : isTravelCatEnquiry ? "User's budget" : 'Budget';
   // Goods categories where the person posting is really the buyer, so their CTA
   // reads "Connect Buyer". Jobs, services, property and everything else keep the
   // plain "Connect" label. Both the stored slug (tools-equipment) and the display

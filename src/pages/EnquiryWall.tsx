@@ -37,6 +37,7 @@ import { debounce } from "@/utils/performance";
 import { MapLocationPickerLazy as MapLocationPicker } from "@/components/MapLocationPickerLazy";
 import { RotatingHint } from "@/components/RotatingHint";
 import { getEnquiryCoordinates } from "@/lib/enquiryCoordinates";
+import { usesSalaryWording } from "@/lib/salaryWording";
 import { sortByDistanceWithUnknownsAtBottom } from "@/lib/sortEnquiriesByDistance";
 import { haversineKm } from "@/lib/haversine";
 import { geocodeLocationText } from "@/lib/geocodeText";
@@ -80,7 +81,7 @@ interface Enquiry {
   state?: string | null;
   country?: string | null;
   formatted_address?: string | null;
-  details?: { jobDirection?: string } | null;
+  details?: { jobDirection?: string; subcategory?: string } | null;
 }
 
 // Rotating search-placeholder keywords — taken from the shared category list
@@ -6531,7 +6532,7 @@ export default function EnquiryWall() {
                               <div className="hidden sm:flex pt-6 sm:pt-8">
                                 {enquiry.budget && (
                                   <div className="flex items-center gap-1.5">
-                                    <span className="text-[8px] sm:text-[10px] text-white font-normal">{enquiry.details?.jobDirection === 'seeking' ? 'Salary Expected -' : enquiry.details?.jobDirection === 'hiring' ? 'Salary -' : 'Budget -'}</span>
+                                    <span className="text-[8px] sm:text-[10px] text-white font-normal">{enquiry.details?.jobDirection === 'seeking' ? 'Salary Expected -' : enquiry.details?.jobDirection === 'hiring' || usesSalaryWording(enquiry.category, enquiry.categories, enquiry.details?.subcategory) ? 'Salary -' : 'Budget -'}</span>
                                     <span className="text-lg sm:text-xl text-white font-normal">₹</span>
                                     <span className="text-lg sm:text-xl text-white font-normal whitespace-nowrap">{formatIndianCurrency(enquiry.budget)}/-</span>
                                   </div>
@@ -6556,7 +6557,7 @@ export default function EnquiryWall() {
                                       borderRadius: '8px'
                                     }}
                                   >
-                                    <span className="text-[9px] text-gray-900 font-bold">{enquiry.details?.jobDirection === 'seeking' ? 'Salary Expected:' : enquiry.details?.jobDirection === 'hiring' ? 'Salary:' : 'Budget:'}</span>
+                                    <span className="text-[9px] text-gray-900 font-bold">{enquiry.details?.jobDirection === 'seeking' ? 'Salary Expected:' : enquiry.details?.jobDirection === 'hiring' || usesSalaryWording(enquiry.category, enquiry.categories, enquiry.details?.subcategory) ? 'Salary:' : 'Budget:'}</span>
                                     <span className="text-[10px] text-gray-900 font-black">₹</span>
                                     <span className="text-[10px] text-gray-900 font-black">{formatIndianCurrency(enquiry.budget)}/-</span>
                                   </div>
