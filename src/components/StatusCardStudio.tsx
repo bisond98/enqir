@@ -11,8 +11,8 @@ type CardStyle =
   | 'photo'
   | 'paper'
   | 'regional'
-  | 'ticket'
-  | 'blueprint'
+  | 'red'
+  | 'igpost'
   | 'banner'
   | 'editorial'
   | 'poster'
@@ -85,6 +85,7 @@ interface StatusCardStudioProps {
 
 const CARD_W = 1080;
 const CARD_H = 1920;
+const POST_H = 1440;
 const PAD = 112;
 // The card is drawn in 1080 × 1920 design units but rasterised at 2× (2160 ×
 // 3840). WhatsApp and the gallery downscale on upload, so handing them a
@@ -100,8 +101,8 @@ const STYLES: { id: CardStyle; label: string }[] = [
   { id: 'regional', label: 'Regional' },
   { id: 'classic', label: 'Classic' },
   { id: 'paper', label: 'Paper' },
-  { id: 'ticket', label: 'Ticket' },
-  { id: 'blueprint', label: 'Blueprint' },
+  { id: 'red', label: 'Red' },
+  { id: 'igpost', label: 'Instagram POST' },
   { id: 'banner', label: 'Banner' },
 ];
 
@@ -176,7 +177,7 @@ function fitLine(
 ) {
   let size = startSize;
   ctx.font = `${weight} ${size}px ${family}`;
-  while (ctx.measureText(text).width > maxWidth && size > 18) {
+  while (ctx.measureText(text).width > maxWidth && size > 10) {
     size -= 2;
     ctx.font = `${weight} ${size}px ${family}`;
   }
@@ -306,79 +307,252 @@ function drawTicket(ctx: CanvasRenderingContext2D, title: string, kicker: string
   ctx.fillText(link, inset, footerTop + 186);
 }
 
-/** Navy blueprint — grid paper, blue hairline accents, mono labels. */
-function drawBlueprint(ctx: CanvasRenderingContext2D, title: string, kicker: string, details: string[], url: string) {
-  ctx.fillStyle = '#08101f';
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
-  ctx.strokeStyle = 'rgba(96,165,250,0.14)';
-  ctx.lineWidth = 2;
-  for (let x = 0; x <= CARD_W; x += 60) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CARD_H); ctx.stroke();
-  }
-  for (let y = 0; y <= CARD_H; y += 60) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CARD_W, y); ctx.stroke();
-  }
+/** Red wanted ticket — big WANTED on red with a cream ticket card of facts. */
+function drawTicketRed(
+  ctx: CanvasRenderingContext2D,
+  title: string,
+  kicker: string,
+  details: string[],
+  url: string,
+  showcase: ShowcaseData | null,
+  wanted: WantedData | null,
+  regional: RegionalPosterData | null
+) {
+  const RED = '#E4141E';
+  const CREAM = '#F5F1E6';
+  const INK = '#111111';
+  const MUTED = '#6E6E6E';
+  const BLUE = '#2F5BFF';
 
-  const m = 96;
-  const innerW = CARD_W - m * 2;
+  const { cta: plainCta, body } = ctaAndBody(details);
+  const headline = (showcase ? (showcase.dealLabel || 'For Sale') : (regional?.forSale || 'Wanted')).toUpperCase();
+  let label = (showcase ? kicker : regional ? (regional.category || kicker) : wanted ? (wanted.lead || kicker) : kicker).trim();
+  const mainTitle = plainText(regional?.title || wanted?.title || showcase?.title || title || '');
+  let place = regional?.place || wanted?.location || showcase?.location || '';
+  const isListing = !!showcase;
+
+  const rows: { label: string; value: string }[] = [];
+  let accent: { label: string; value: string } | undefined;
+  if (regional) {
+    if (regional.price && regional.price !== '—') rows.push({ label: regional.priceLabel || 'Price', value: regional.price });
+    for (const f of regional.facts || []) {
+      if (f.red) accent = { label: f.label, value: f.value };
+      else if (rows.length < 4) rows.push({ label: f.label, value: f.value });
+    }
+  } else if (wanted) {
+    if (wanted.figure) rows.push({ label: wanted.figure.label, value: wanted.figure.value });
+    for (const c of wanted.chips || []) {
+      if (/^make$/i.test(c.label || '')) continue;
+      if (rows.length < 4) rows.push({ label: c.label || '', value: c.value });
+    }
+    if (wanted.accent) accent = { label: wanted.accent.label, value: wanted.accent.value };
+  } else if (showcase) {
+    if (showcase.badge) rows.push({ label: showcase.badge.label, value: showcase.badge.value });
+    for (const c of showcase.chips || []) {
+      if (rows.length < 4) rows.push({ label: c.label || '', value: c.value });
+    }
+  } else {
+    // Plain English share text — pull budget, place, deadline and chips out of it.
+    for (const raw of body) {
+      const line = raw.trim();
+      const dm = line.replace(/^[^\w]+/, '').match(/^(Needed|Available)\s+(?:within\s+)?(.+)$/i);
+      if (dm) { accent = { label: `${dm[1]} within`, value: dm[2] }; continue; }
+      if (line.includes('|')) {
+        for (const part of line.split('|')) {
+          const t = part.trim();
+          if (!t) continue;
+          if (/📍/.test(t)) {
+            if (!place) place = plainText(t);
+          } else if (/₹|discussion/i.test(t)) {
+            if (rows.length < 4) rows.push({ label: 'Budget', value: plainText(t) });
+          } else if (rows.length < 4) {
+            rows.push({ label: '', value: plainText(t) });
+          }
+        }
+        continue;
+      }
+      const cleaned = plainText(line);
+      if (!cleaned) continue;
+      const kv = cleaned.match(/^([^:–-]{2,28})\s*[-:–]\s*(.+)$/);
+      if (kv) {
+        if (rows.length < 4) rows.push({ label: kv[1].trim(), value: kv[2].trim() });
+      } else if (rows.length < 4) {
+        rows.push({ label: '', value: cleaned });
+      }
+    }
+    label = plainText(label);
+    if (label.toUpperCase().replace(/:$/, '') === headline.replace(/:$/, '')) label = '';
+  }
+  let ctaText = (regional?.cta || (isListing ? 'Interested? Contact now →' : wanted ? 'Have one? Respond now →' : plainText(plainCta)) || 'Respond now →').trim();
+  if (!/→$/.test(ctaText)) ctaText = `${ctaText} →`;
+
+  // Red background.
+  ctx.fillStyle = RED;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
   ctx.textBaseline = 'alphabetic';
+
+  // Wordmark and strapline.
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#60a5fa';
-  ctx.font = `600 28px ${MONO}`;
-  ctx.letterSpacing = '8px';
-  ctx.fillText('ENQIR.IN', m, m + 40);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `800 62px ${FONT}`;
+  ctx.fillText('enqir.in', 64, 150);
   ctx.textAlign = 'right';
-  ctx.fillStyle = 'rgba(147,197,253,0.55)';
-  ctx.fillText('STATUS CARD', CARD_W - m, m + 40);
+  ctx.font = `700 20px ${FONT}`;
+  ctx.letterSpacing = '4px';
+  ctx.fillText('FIND · ENQUIRE · CONNECT', CARD_W - 64, 142);
   ctx.letterSpacing = '0px';
 
-  ctx.strokeStyle = '#3b82f6';
-  ctx.lineWidth = 4;
-  shieldPath(ctx, m + 42, m + 96, 84, 104);
-  ctx.stroke();
+  // Giant headline.
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#FFFFFF';
+  const headSize = fitLine(ctx, headline, CARD_W - 128, 230, 900, FONT);
+  ctx.font = `900 ${headSize}px ${FONT}`;
+  ctx.fillText(headline, CARD_W / 2, 486);
 
-  const { cta, body } = ctaAndBody(details);
-  const head = fitHeadline(ctx, (kicker || title).toUpperCase(), innerW, 88, 4);
-  let y = m + 320;
+  // Cream ticket card.
+  const cardX = 64;
+  const cardY = 548;
+  const cardW = CARD_W - cardX * 2;
+  const cardH = 1152;
+  const cardBottom = cardY + cardH;
+  roundRect(ctx, cardX, cardY, cardW, cardH, 46);
+  ctx.fillStyle = CREAM;
+  ctx.fill();
+
+  const innerX = cardX + 68;
+  const innerW = cardW - 136;
+
+  // Small blue label.
+  if (label) {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = BLUE;
+    const labelSize = fitLine(ctx, label.toUpperCase(), innerW, 26, 700, FONT);
+    ctx.font = `700 ${labelSize}px ${FONT}`;
+    ctx.letterSpacing = '5px';
+    ctx.fillText(label.toUpperCase(), innerX, cardY + 96);
+    ctx.letterSpacing = '0px';
+  }
+
+  // Title.
+  const titleHead = fitHeadline(ctx, mainTitle.toUpperCase(), innerW, 128, 2, 900);
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `700 ${head.size}px ${FONT}`;
-  for (const line of head.lines) {
-    ctx.fillText(line, m, y);
-    y += Math.round(head.size * 1.12);
+  ctx.fillStyle = INK;
+  ctx.font = `900 ${titleHead.size}px ${FONT}`;
+  const titleLead = Math.round(titleHead.size * 1.02);
+  let ty = cardY + 156 + titleHead.size;
+  for (const line of titleHead.lines) {
+    ctx.fillText(line, innerX, ty);
+    ty += titleLead;
+  }
+  const lastBaseline = ty - titleLead;
+
+  // Verified line.
+  const verifiedY = lastBaseline + 70;
+  const vCy = verifiedY - 10;
+  ctx.fillStyle = BLUE;
+  ctx.beginPath();
+  ctx.arc(innerX + 18, vCy, 18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(innerX + 10, vCy + 1);
+  ctx.lineTo(innerX + 16, vCy + 7);
+  ctx.lineTo(innerX + 26, vCy - 6);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+  const verifiedText = place
+    ? `${isListing ? 'Verified seller' : 'Verified buyer'} · ${place}`
+    : (isListing ? 'Verified seller' : 'Verified buyer');
+  const vSize = fitLine(ctx, verifiedText, innerW - 48, 30, 700, FONT);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = INK;
+  ctx.font = `700 ${vSize}px ${FONT}`;
+  ctx.fillText(verifiedText, innerX + 48, verifiedY);
+
+  // Thick rule under the verified line.
+  const ruleY = verifiedY + 58;
+  ctx.fillStyle = INK;
+  ctx.fillRect(innerX, ruleY, innerW, 4);
+
+  // Fact rows: label left, value right, hairline under each.
+  const dashedY = cardBottom - 400;
+  const n = Math.max(1, rows.length);
+  const rowsStart = ruleY + 72;
+  const step = Math.min(84, (dashedY - 24 - rowsStart) / n);
+  let ry = rowsStart;
+  for (const row of rows) {
+    if (row.label) {
+      const lSize = fitLine(ctx, row.label.toUpperCase(), innerW * 0.36, 22, 700, FONT);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = MUTED;
+      ctx.font = `700 ${lSize}px ${FONT}`;
+      ctx.letterSpacing = '3px';
+      ctx.fillText(row.label.toUpperCase(), innerX, ry);
+      ctx.letterSpacing = '0px';
+    }
+    const valSize = fitLine(ctx, row.value, innerW * 0.6, 34, 700, FONT);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = INK;
+    ctx.font = `700 ${valSize}px ${FONT}`;
+    ctx.fillText(row.value, innerX + innerW, ry + 2);
+    ctx.fillStyle = 'rgba(17,17,17,0.12)';
+    ctx.fillRect(innerX, ry + 24, innerW, 2);
+    ry += step;
   }
 
-  y += 40;
-  ctx.fillStyle = '#3b82f6';
-  ctx.fillRect(m, y, 120, 4);
-  y += 96;
-
-  ctx.fillStyle = '#a9c8ff';
-  ctx.font = `400 42px ${FONT}`;
-  const lines: string[] = [];
-  for (const d of body) lines.push(...wrap(ctx, d, innerW));
-  const room = Math.max(0, Math.floor((CARD_H - 460 - y) / 62) + 1);
-  for (const line of lines.slice(0, Math.min(9, room))) {
-    ctx.fillText(line, m, y);
-    y += 62;
-  }
-
-  ctx.fillStyle = '#ffffff';
-  drawCta(ctx, cta, m, CARD_H - 380, innerW, 46, 700, FONT);
-
-  ctx.strokeStyle = '#3b82f6';
+  // Perforation line with round notches at both edges.
+  ctx.fillStyle = RED;
+  ctx.beginPath();
+  ctx.arc(cardX, dashedY, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cardX + cardW, dashedY, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(17,17,17,0.28)';
   ctx.lineWidth = 3;
-  ctx.strokeRect(m, CARD_H - 316, innerW, 116);
-  const link = url.replace(/^https?:\/\//, '');
-  const linkSize = fitLine(ctx, link, innerW - 56, 34, 500, MONO);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `500 ${linkSize}px ${MONO}`;
-  ctx.fillText(link, m + 28, CARD_H - 316 + 70);
+  ctx.setLineDash([14, 12]);
+  ctx.beginPath();
+  ctx.moveTo(cardX + 56, dashedY);
+  ctx.lineTo(cardX + cardW - 56, dashedY);
+  ctx.stroke();
+  ctx.setLineDash([]);
 
-  ctx.textAlign = 'right';
-  ctx.fillStyle = 'rgba(147,197,253,0.7)';
-  ctx.font = `500 30px ${MONO}`;
-  ctx.fillText('enqir.in', CARD_W - m, CARD_H - 130);
+  // Big red deadline / accent block.
+  if (accent) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = RED;
+    const accLabel = (accent.label || '').toUpperCase();
+    const alSize = fitLine(ctx, accLabel, innerW, 24, 700, FONT);
+    ctx.font = `700 ${alSize}px ${FONT}`;
+    ctx.letterSpacing = '6px';
+    ctx.fillText(accLabel, CARD_W / 2, dashedY + 64);
+    ctx.letterSpacing = '0px';
+    const accValue = accent.value.toUpperCase();
+    const avSize = fitLine(ctx, accValue, innerW - 20, 106, 900, FONT);
+    ctx.font = `900 ${avSize}px ${FONT}`;
+    ctx.fillText(accValue, CARD_W / 2, dashedY + 182);
+  }
+
+  // Black pill call to action.
+  const ctaH = 96;
+  const ctaY = cardBottom - 52 - ctaH;
+  roundRect(ctx, cardX + 56, ctaY, cardW - 112, ctaH, ctaH / 2);
+  ctx.fillStyle = INK;
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  drawCta(ctx, ctaText, CARD_W / 2, ctaY + 60, cardW - 176, 36, 800, FONT);
+
+  // Link below the card.
+  const link = url.replace(/^https?:\/\//, '');
+  const linkSize = fitLine(ctx, link, CARD_W - 128, 28, 700, FONT);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `700 ${linkSize}px ${FONT}`;
+  ctx.fillText(link, CARD_W / 2, cardBottom + 86);
 }
 
 /** Split banner — giant headline up top, blue information band below. */
@@ -2082,6 +2256,406 @@ function drawPoster(
   ctx.textAlign = 'left';
 }
 
+/**
+ * Instagram POST — the portrait (1080 × 1440) sibling of the Wanted / Showcase
+ * story card: same cream page, pill, headline, description and facts row, with
+ * a full-width photo band and a footer CTA for the feed.
+ */
+function drawInstagramPost(
+  ctx: CanvasRenderingContext2D,
+  title: string,
+  kicker: string,
+  details: string[],
+  url: string,
+  photo: HTMLImageElement | null,
+  showcase: ShowcaseData | null,
+  wanted: WantedData | null
+) {
+  const W = CARD_W;
+  const H = POST_H;
+  const m = 46;
+  const innerW = W - m * 2;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = SC_CREAM;
+  ctx.fillRect(0, 0, W, H);
+
+  // Soft lifted corner at the top right, like the story card.
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(W * 0.66, 0);
+  ctx.quadraticCurveTo(W * 0.76, 190, W, 330);
+  ctx.lineTo(W, 0);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  const hasPhoto = !!(photo && photo.width && photo.height);
+  // Without a preview picture the page has extra room, so spread the content
+  // down the card instead of leaving one big empty band.
+  const Y = (y: number) => (hasPhoto ? y : Math.round(180 + (y - 166) * 1.6));
+
+  const isListing = !!showcase && !wanted;
+  const headline = plainText(wanted?.title || showcase?.title || title || '');
+  let location = (wanted?.location || showcase?.location || '').trim();
+  let lead = plainText(wanted?.lead || showcase?.lead || '');
+  let rest = plainText(wanted?.rest || showcase?.rest || '');
+  let figure = wanted?.figure || (showcase?.badge ? { label: showcase.badge.label, value: showcase.badge.value } : undefined);
+  let accent: WantedData['accent'] = wanted?.accent;
+  const chips: ShowcaseChip[] = [...(wanted?.chips || showcase?.chips || [])];
+  let pillLabel = wanted
+    ? 'WANTED'
+    : showcase
+      ? (showcase.dealLabel || 'For Sale').toUpperCase()
+      : (plainText(kicker).replace(/:.*$/, '').trim() || 'WANTED').toUpperCase();
+  let plainCta = '';
+
+  // Plain share text (no structured facts) — pull the facts out of the lines.
+  if (!wanted && !showcase) {
+    if (!lead) lead = plainText(kicker).replace(/^[^:]*:\s*/, '').trim();
+    for (const raw of details) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (line.includes('\uD83D\uDC47')) {
+        plainCta = plainText(line);
+        continue;
+      }
+      const dm = line.replace(/^[^\w]+/, '').match(/^(Needed|Available)\s+(?:within\s+)?(.+)$/i);
+      if (dm) {
+        accent = { label: `${dm[1]} within`, value: dm[2], icon: 'clock' };
+        continue;
+      }
+      if (line.includes('|')) {
+        for (const part of line.split('|')) {
+          const t = part.trim();
+          if (!t) continue;
+          if (/\uD83D\uDCCD/.test(t)) {
+            if (!location) location = plainText(t);
+          } else if (/₹|discussion/i.test(t)) {
+            if (!figure) figure = { label: 'Budget', value: plainText(t) };
+          } else if (!figure) {
+            figure = { label: '', value: plainText(t) };
+          }
+        }
+        continue;
+      }
+      const cleaned = plainText(line);
+      if (!cleaned || chips.length >= 3) continue;
+      const kv = cleaned.match(/^([^:–-]{2,24})\s*[-:–]\s*(.+)$/);
+      if (kv) chips.push({ label: kv[1].trim(), value: kv[2].trim() });
+      else chips.push({ label: '', value: cleaned });
+    }
+  }
+
+  // ---- Header: wordmark + strapline
+  ctx.font = `800 38px ${FONT}`;
+  const brandW = ctx.measureText('enqir').width;
+  ctx.fillStyle = SC_INK;
+  ctx.fillText('enqir', m, 106);
+  ctx.fillStyle = SC_BLUE;
+  ctx.fillText('.in', m + brandW, 106);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#34363A';
+  ctx.font = `700 12px ${FONT}`;
+  ctx.letterSpacing = '2.8px';
+  ctx.fillText('FIND · ENQUIRE · CONNECT', W - m, 102);
+  ctx.letterSpacing = '0px';
+  ctx.textAlign = 'left';
+
+  // ---- Deal pill
+  let pillSize = 27;
+  ctx.font = `700 ${pillSize}px ${FONT}`;
+  ctx.letterSpacing = '2.2px';
+  while (ctx.measureText(pillLabel).width + 78 > innerW && pillSize > 17) {
+    pillSize -= 1;
+    ctx.font = `700 ${pillSize}px ${FONT}`;
+  }
+  const pillW = Math.min(innerW, ctx.measureText(pillLabel).width + 78);
+  roundRect(ctx, m, Y(166), pillW, 66, 33);
+  ctx.fillStyle = SC_RED;
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.fillText(pillLabel, m + pillW / 2, Y(166) + 44);
+  ctx.letterSpacing = '0px';
+
+  // ---- Headline + verified tick
+  const headSize = fitLine(ctx, headline, innerW - 92, hasPhoto ? 106 : 118, 800, FONT);
+  ctx.font = `800 ${headSize}px ${FONT}`;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = SC_INK;
+  const headBase = Y(332);
+  ctx.fillText(headline, m, headBase);
+  const headW = ctx.measureText(headline).width;
+  const tickR = 23;
+  const tickCx = Math.min(m + headW + 30 + tickR, W - m - tickR);
+  const tickCy = headBase - Math.round(headSize * 0.32);
+  ctx.fillStyle = SC_BLUE;
+  ctx.beginPath();
+  ctx.arc(tickCx, tickCy, tickR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 4.6;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(tickCx - 8.5, tickCy + 1);
+  ctx.lineTo(tickCx - 2, tickCy + 7.5);
+  ctx.lineTo(tickCx + 9.5, tickCy - 7.5);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+
+  // ---- Location
+  let descBase: number;
+  if (location) {
+    const locBase = Y(400);
+    // Pin and place share one centre line: the pin tip sits on the text
+    // baseline and the pin body is centred on the type.
+    const px = m + 14;
+    const py = locBase - 17;
+    ctx.fillStyle = SC_INK;
+    ctx.beginPath();
+    ctx.moveTo(px, py + 18);
+    ctx.bezierCurveTo(px - 14, py + 4, px - 14, py - 11, px, py - 11);
+    ctx.bezierCurveTo(px + 14, py - 11, px + 14, py + 4, px, py + 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = SC_CREAM;
+    ctx.beginPath();
+    ctx.arc(px, py - 2, 4, 0, Math.PI * 2);
+    ctx.fill();
+    const locSize = fitLine(ctx, location, innerW - 52, 34, 800, FONT);
+    ctx.fillStyle = SC_INK;
+    ctx.font = `800 ${locSize}px ${FONT}`;
+    ctx.fillText(location, m + 42, locBase);
+    descBase = Y(486);
+  } else {
+    descBase = Y(432);
+  }
+
+  // ---- Description: blue lead, then ink continuation
+  let dy = descBase;
+  if (lead) {
+    const leadSize = fitLine(ctx, lead, innerW, 32, 800, FONT);
+    ctx.fillStyle = SC_BLUE;
+    ctx.font = `800 ${leadSize}px ${FONT}`;
+    ctx.fillText(lead, m, dy);
+    dy += 54;
+  }
+  if (rest) {
+    const restSize = fitLine(ctx, rest, innerW, 28, 600, FONT);
+    ctx.fillStyle = SC_INK;
+    ctx.font = `600 ${restSize}px ${FONT}`;
+    ctx.fillText(rest, m, dy);
+  }
+
+  // ---- Facts row: budget, year, fuel/gearbox, deadline
+  const facts: { icon: ShowcaseChip['icon']; label: string; value: string; red?: boolean }[] = [];
+  const used = new Set<number>();
+  if (figure && figure.value) facts.push({ icon: 'car', label: figure.label || 'Budget', value: figure.value });
+  const yearIdx = chips.findIndex((c, i) => !used.has(i) && (c.icon === 'calendar' || /year/i.test(c.label)));
+  if (yearIdx >= 0) {
+    used.add(yearIdx);
+    facts.push({ icon: 'calendar', label: chips[yearIdx].label || 'Model year', value: chips[yearIdx].value });
+  }
+  const fuelIdx = chips.findIndex((c, i) => !used.has(i) && (c.icon === 'fuel' || c.icon === 'gearbox' || /fuel|gearbox/i.test(c.label)));
+  if (fuelIdx >= 0) {
+    used.add(fuelIdx);
+    facts.push({ icon: chips[fuelIdx].icon || 'fuel', label: chips[fuelIdx].label || 'Fuel · Gearbox', value: chips[fuelIdx].value });
+  }
+  for (let i = 0; i < chips.length && facts.length < 3; i++) {
+    if (used.has(i)) continue;
+    used.add(i);
+    facts.push({ icon: chips[i].icon || 'category', label: chips[i].label, value: chips[i].value });
+  }
+  if (accent && accent.value) {
+    facts.push({ icon: 'calendar', label: accent.label, value: accent.value, red: true });
+  }
+  const shown = facts.slice(0, 4);
+
+  ctx.strokeStyle = SC_HAIR;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(m, Y(606));
+  ctx.lineTo(W - m, Y(606));
+  ctx.stroke();
+
+  if (shown.length) {
+    // Shrink wrapped text to fit the column in at most maxLines lines.
+    const fitWrapped = (text: string, maxWidth: number, start: number, weight: number, maxLines: number, min: number) => {
+      let size = start;
+      ctx.font = `${weight} ${size}px ${FONT}`;
+      let lines = wrap(ctx, text, maxWidth);
+      while (lines.length > maxLines && size > min) {
+        size -= 1;
+        ctx.font = `${weight} ${size}px ${FONT}`;
+        lines = wrap(ctx, text, maxWidth);
+      }
+      return { size, lines: lines.slice(0, maxLines) };
+    };
+
+    // Give each column room for its own label and value, so long values like
+    // "Open to discussion" never push into the next column.
+    const desired = shown.map((f) => {
+      ctx.font = `700 13px ${FONT}`;
+      const labelW = (f.red ? 38 : 0) + ctx.measureText(f.label.toUpperCase()).width;
+      ctx.font = `800 28px ${FONT}`;
+      const valueW = ctx.measureText(f.value).width + (f.red ? 0 : 28);
+      return Math.max(160, Math.min(400, Math.max(labelW + 22, valueW + 26)));
+    });
+    const totalDesired = desired.reduce((sum, d) => sum + d, 0);
+    const usableW = innerW;
+    let cx = m;
+    shown.forEach((f, i) => {
+      const colW = (usableW * desired[i]) / totalDesired;
+      if (i > 0) {
+        ctx.strokeStyle = 'rgba(11,15,20,0.14)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, Y(622));
+        ctx.lineTo(cx - 14, Y(802));
+        ctx.stroke();
+      }
+      const textW = colW - 34;
+      ctx.textAlign = 'left';
+      // Hard clip per column: text can never touch its neighbour.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cx - 4, Y(612), colW - 18, Y(808) - Y(612));
+      ctx.clip();
+      if (f.red) {
+        // Red clock + label, then the big red deadline.
+        const clockCx = cx + 13;
+        const clockCy = Y(664);
+        ctx.strokeStyle = SC_RED;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(clockCx, clockCy, 13, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(clockCx, clockCy - 6.5);
+        ctx.lineTo(clockCx, clockCy);
+        ctx.lineTo(clockCx + 5.5, clockCy + 3.5);
+        ctx.stroke();
+        const redLab = fitWrapped(f.label.toUpperCase(), textW - 36, 15, 700, 1, 9);
+        ctx.fillStyle = SC_RED;
+        ctx.font = `700 ${redLab.size}px ${FONT}`;
+        ctx.letterSpacing = '1.2px';
+        ctx.fillText(redLab.lines[0] || '', cx + 36, Y(668));
+        ctx.letterSpacing = '0px';
+        const redVal = fitWrapped(f.value, textW, 34, 800, 2, 15);
+        ctx.font = `800 ${redVal.size}px ${FONT}`;
+        let vy = Y(722);
+        ctx.fillStyle = SC_RED;
+        for (const line of redVal.lines) {
+          ctx.fillText(line, cx, vy);
+          vy += Math.round(redVal.size * 1.08);
+        }
+      } else {
+        const iconCx = cx + 22;
+        const iconCy = Y(664);
+        ctx.beginPath();
+        ctx.arc(iconCx, iconCy, 22, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(11,15,20,0.24)';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        chipGlyph(ctx, f.icon || 'category', iconCx, iconCy);
+        const lab = fitWrapped(f.label.toUpperCase(), textW, 13, 700, 1, 9);
+        ctx.fillStyle = '#5A6270';
+        ctx.font = `700 ${lab.size}px ${FONT}`;
+        ctx.letterSpacing = '1.1px';
+        ctx.fillText(lab.lines[0] || '', cx, Y(716));
+        ctx.letterSpacing = '0px';
+        const val = fitWrapped(f.value, textW, f.icon === 'car' ? 42 : 32, 800, 2, 14);
+        ctx.fillStyle = SC_INK;
+        ctx.font = `800 ${val.size}px ${FONT}`;
+        let vy = Y(762);
+        for (const line of val.lines) {
+          ctx.fillText(line, cx, vy);
+          vy += Math.round(val.size * 1.06);
+        }
+      }
+      ctx.restore();
+      cx += colW;
+    });
+  }
+
+  // ---- Photo band (rounded top corners) down to the footer
+  const footerTop = 1310;
+  const photoTop = 830;
+  const photoH = footerTop - photoTop;
+  const radius = 48;
+  // No preview picture — leave the cream page open and draw no image area.
+  if (photo && photo.width && photo.height) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, photoTop + radius);
+    ctx.quadraticCurveTo(0, photoTop, radius, photoTop);
+    ctx.lineTo(W - radius, photoTop);
+    ctx.quadraticCurveTo(W, photoTop, W, photoTop + radius);
+    ctx.lineTo(W, footerTop);
+    ctx.lineTo(0, footerTop);
+    ctx.closePath();
+    ctx.clip();
+    const scale = Math.max(W / photo.width, photoH / photo.height);
+    const pw = photo.width * scale;
+    const ph = photo.height * scale;
+    try {
+      ctx.filter = 'contrast(1.1) saturate(0.96) brightness(0.98)';
+    } catch {
+      /* filter unsupported — draw ungraded */
+    }
+    ctx.drawImage(photo, (W - pw) / 2, photoTop + (photoH - ph) / 2, pw, ph);
+    ctx.filter = 'none';
+    const shade = ctx.createLinearGradient(0, photoTop, 0, footerTop);
+    shade.addColorStop(0, 'rgba(247,245,240,0.16)');
+    shade.addColorStop(0.22, 'rgba(247,245,240,0)');
+    shade.addColorStop(1, 'rgba(11,15,20,0.12)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, photoTop, W, photoH);
+    ctx.restore();
+  }
+
+  // ---- Footer bar: blue tick, CTA, wordmark
+  ctx.fillStyle = SC_CREAM;
+  ctx.fillRect(0, footerTop, W, H - footerTop);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  let cta = isListing
+    ? 'INTERESTED? CONTACT NOW.'
+    : wanted
+      ? 'CAN YOU SUPPLY THIS? RESPOND HERE.'
+      : (plainText(plainCta).toUpperCase() || 'CAN YOU SUPPLY THIS? RESPOND HERE.');
+  cta = cta.replace(/[→\s]+$/g, '');
+  if (!/[.!]$/.test(cta)) cta += '.';
+
+  ctx.fillStyle = SC_BLUE;
+  ctx.fillRect(m, 1362, 6, 30);
+
+  ctx.textAlign = 'right';
+  ctx.font = `800 32px ${FONT}`;
+  const footInW = ctx.measureText('.in').width;
+  ctx.fillStyle = SC_INK;
+  ctx.fillText('enqir', W - m - footInW, 1392);
+  ctx.fillStyle = SC_BLUE;
+  ctx.fillText('.in', W - m, 1392);
+
+  ctx.textAlign = 'left';
+  const ctaMaxW = innerW - 170;
+  const ctaSize = fitLine(ctx, cta, ctaMaxW, 20, 700, FONT);
+  ctx.font = `700 ${ctaSize}px ${FONT}`;
+  ctx.letterSpacing = '0.8px';
+  ctx.fillStyle = SC_INK;
+  ctx.fillText(cta, m + 17, 1390);
+  ctx.letterSpacing = '0px';
+}
+
 export function drawCard(
   ctx: CanvasRenderingContext2D,
   style: CardStyle,
@@ -2126,12 +2700,12 @@ export function drawCard(
     drawClassic(ctx, title, kicker, details, url);
     return;
   }
-  if (style === 'ticket') {
-    drawTicket(ctx, title, kicker, details, url);
+  if (style === 'red') {
+    drawTicketRed(ctx, title, kicker, details, url, showcase, wanted, null);
     return;
   }
-  if (style === 'blueprint') {
-    drawBlueprint(ctx, title, kicker, details, url);
+  if (style === 'igpost') {
+    drawInstagramPost(ctx, title, kicker, details, url, photo, showcase, wanted);
     return;
   }
   if (style === 'banner') {
@@ -2284,13 +2858,13 @@ export async function shareStatusCard({
   try {
     const canvas = document.createElement('canvas');
     canvas.width = CARD_W * EXPORT_SCALE;
-    canvas.height = CARD_H * EXPORT_SCALE;
+    canvas.height = (style === 'igpost' ? POST_H : CARD_H) * EXPORT_SCALE;
     const ctx = canvas.getContext('2d');
     if (!ctx) return 'failed';
 
     const { kicker, details } = splitText(text, url);
     const photo =
-      (style === 'photo' || style === 'showcase' || style === 'wanted' || style === 'regional') && imageUrl
+      (style === 'photo' || style === 'showcase' || style === 'wanted' || style === 'regional' || style === 'igpost') && imageUrl
         ? await loadCardImage(imageUrl)
         : null;
     // Draw with the webfont in place, so the raster is not made from a
@@ -2504,7 +3078,11 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
         <div className="flex shrink-0 items-start justify-between gap-3 bg-white px-5 pb-1 pt-4">
           <div>
             <h3 className="text-[15px] font-semibold tracking-tight text-gray-900">Share to Status</h3>
-            <p className="mt-0.5 text-[9px] leading-tight text-gray-500">1080 × 1920 — the full-screen size WhatsApp Status &amp; Instagram use</p>
+            <p className="mt-0.5 text-[9px] leading-tight text-gray-500">
+              {style === 'igpost'
+                ? '1080 × 1440 — portrait size for an Instagram feed post'
+                : '1080 × 1920 — the full-screen size WhatsApp Status & Instagram use'}
+            </p>
           </div>
           <button
             type="button"
@@ -2519,7 +3097,12 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
         <div className="grid min-h-0 gap-5 overflow-y-auto overscroll-contain px-5 pb-5 pt-3 sm:grid-cols-[240px_1fr] sm:items-start">
           <div className="mx-auto w-full max-w-[210px] sm:max-w-none">
             <div className="overflow-hidden rounded-2xl bg-black ring-1 ring-black/10">
-              <canvas ref={canvasRef} width={CARD_W * EXPORT_SCALE} height={CARD_H * EXPORT_SCALE} className="block h-auto w-full" />
+              <canvas
+                ref={canvasRef}
+                width={CARD_W * EXPORT_SCALE}
+                height={(style === 'igpost' ? POST_H : CARD_H) * EXPORT_SCALE}
+                className="block h-auto w-full"
+              />
             </div>
             <p className="mt-2 text-center text-[10px] font-medium tracking-wide text-gray-400">Live preview</p>
           </div>

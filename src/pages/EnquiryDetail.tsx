@@ -1527,7 +1527,7 @@ const EnquiryDetail = () => {
                   <div className="relative -mx-2.5 -mt-6 rounded-[24px] bg-white px-2.5 pb-2 pt-4">
                   {/* Description */}
                   {plainLayout ? (
-                    <div className="relative mx-0 mt-0 rounded-t-[16px] rounded-b-none border-0 border-b-[0.5px] border-b-black bg-[#F7FAFC] px-4 pb-7 pt-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                    <div className="relative mx-0 mt-0 rounded-t-[16px] rounded-b-none border-0 border-b-[0.5px] border-b-black bg-white px-4 pb-7 pt-4 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
                           <FileText className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2} />
@@ -1640,14 +1640,14 @@ const EnquiryDetail = () => {
                             onClick={() => setShowLocationPopup(true)}
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                             title="Show full location"
-                            className={`${plainLayout ? 'flex cursor-pointer items-center gap-3 rounded-[32px] border-[0.5px] border-[#166534] bg-[#166534] px-3.5 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#14532D] focus:outline-none focus-visible:bg-[#14532D]' : 'flex cursor-pointer items-center gap-3 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                            className={`${plainLayout ? 'flex cursor-pointer items-center gap-3 rounded-[32px] border-[0.5px] border-gray-300 bg-white px-3.5 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#F3F4F6] focus:outline-none focus-visible:bg-[#F3F4F6]' : 'flex cursor-pointer items-center gap-3 rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                           >
                             <span className={plainLayout ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E11D2E] shadow-[0_5px_12px_-5px_rgba(225,29,46,0.55)]' : discCls}>
                               <MapPin className={`${plainLayout ? 'h-4 w-4 text-white' : `h-[18px] w-[18px] ${glyphCls}`}`} aria-hidden="true" strokeWidth={2.2} />
                             </span>
                             <div className="min-w-0 flex-1 text-left">
-                              <p className={plainLayout ? 'font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-white/80' : 'font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-white/55'}>{end.label}</p>
-                              <p className={plainLayout ? 'mt-1 min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-white antialiased' : 'mt-1 min-w-0 break-words text-[13px] font-medium leading-[1.6] text-white'}>{end.value}</p>
+                              <p className={plainLayout ? 'font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-black/60' : 'font-chip text-[9px] font-semibold uppercase leading-none tracking-[0.12em] text-white/55'}>{end.label}</p>
+                              <p className={plainLayout ? 'mt-1 min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased' : 'mt-1 min-w-0 break-words text-[13px] font-medium leading-[1.6] text-white'}>{end.value}</p>
                             </div>
                             {plainLayout && (
                               <div className="relative isolate shrink-0 self-center">
@@ -1680,7 +1680,7 @@ const EnquiryDetail = () => {
                     onClick={() => setShowLocationPopup(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLocationPopup(true); } }}
                     title="Show full location"
-                    className={`${plainLayout ? 'mx-0 mt-6 cursor-pointer rounded-[32px] border-[0.5px] border-[#166534] bg-[#166534] px-3.5 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#14532D] focus:outline-none focus-visible:bg-[#14532D]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
+                    className={`${plainLayout ? 'mx-0 mt-6 cursor-pointer rounded-[32px] border-[0.5px] border-gray-300 bg-white px-3.5 py-2 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#F3F4F6] focus:outline-none focus-visible:bg-[#F3F4F6]' : 'mt-2.5 cursor-pointer rounded-[14px] border border-black/[0.07] bg-[#0B1B3A] px-3.5 py-2.5 transition-colors hover:bg-[#12294F] focus:outline-none focus-visible:bg-[#12294F]'}`}
                   >
                     {plainLayout ? (
                       <div className="flex items-center gap-3">
@@ -1688,7 +1688,7 @@ const EnquiryDetail = () => {
                           <MapPin className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2.2} />
                         </span>
                         <div className="min-w-0 flex-1 text-left">
-                          <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-white antialiased">
+                          <p className="min-w-0 break-words font-read text-[11.5px] font-semibold leading-[1.5] tracking-[-0.004em] text-black antialiased">
                             <span className="font-bold">At</span> {locationLine}
                           </p>
                         </div>
@@ -1761,7 +1761,7 @@ const EnquiryDetail = () => {
                   {/* Reference images — card row, between Posted and Additional notes */}
                   {enquiry.referenceImages && enquiry.referenceImages.length > 0 && (
                     plainLayout ? (
-                      <div className="relative mx-0 mt-3 rounded-[16px] border-[0.5px] border-black bg-[#F7FAFC] py-3.5 pl-[11.5px] pr-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                      <div className="relative mx-0 mt-3 rounded-[16px] border-[0.5px] border-black bg-white py-3.5 pl-[11.5px] pr-3.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
                         <div className="flex items-center gap-3">
                         <div className="flex flex-col items-center justify-center self-center">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600">
@@ -1834,7 +1834,7 @@ const EnquiryDetail = () => {
                         type="button"
                         onClick={() => navigate(`/user/${enquiry.userId}`)}
                         aria-label="View poster's profile"
-                        className="relative -left-1 top-2 inline-flex box-border h-[24px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-[0.5px] border-gray-300 bg-[#E5E7EB] px-2.5 py-1 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#D1D5DB] active:scale-[0.98]"
+                        className="relative -left-1 top-2 inline-flex box-border h-[24px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-[0.5px] border-gray-300 bg-white px-2.5 py-1 shadow-[0_4px_12px_rgba(20,40,80,0.06)] transition-colors hover:bg-[#D1D5DB] active:scale-[0.98]"
                       >
                         <span className={`flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden rounded-full ${posterProfile?.profilePicture ? 'bg-neutral-100' : 'bg-black'}`}>
                           {posterProfile?.profilePicture ? (
