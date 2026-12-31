@@ -2685,6 +2685,68 @@ function drawInstagramPost(
   ctx.letterSpacing = '0px';
 }
 
+/**
+ * Poster facts for an enquiry that has no vehicle WantedData (mobiles, jobs,
+ * property…). Pulls place, budget, deadline and spec lines out of the share
+ * text so the Poster design looks the same on every enquiry.
+ */
+function posterDataFromShareText(title: string, kicker: string, details: string[]): WantedData {
+  let location: string | undefined;
+  let money: { label: string; value: string } | undefined;
+  let needed: { label: string; value: string; icon: 'clock' } | undefined;
+  const chips: ShowcaseChip[] = [];
+  const specLabels: Record<string, string> = {
+    '\u{1F697}': 'Vehicle',
+    '\u{1F4F1}': 'Mobile',
+    '\u{1F45F}': 'Sneakers',
+    '\u{1F9F0}': 'Job',
+    '\u{1F393}': 'Education',
+    '\u{1F3E0}': 'Property',
+    '\u{1F6CF}': 'Stay',
+    '\u{1F527}': 'Service',
+  };
+  for (const raw of details) {
+    for (const piece of raw.split('|')) {
+      const part = piece.trim();
+      if (!part) continue;
+      if (part.includes('\u{1F4CD}')) {
+        const place = plainText(part).replace(/^@\s*/, '');
+        if (place) location = place;
+      } else if (part.includes('\u{1F4B0}') || /\u20B9|discussion/i.test(part)) {
+        const text = plainText(part);
+        const idx = text.indexOf(':');
+        if (idx > 0) money = { label: text.slice(0, idx).trim(), value: text.slice(idx + 1).trim() };
+        else money = { label: 'Budget', value: text };
+      } else if (part.includes('\u23F0')) {
+        const text = plainText(part);
+        const m = text.match(/^(Needed|Available)\s+(.+)$/i);
+        if (m) needed = { label: m[1], value: sentenceCaseText(m[2]), icon: 'clock' };
+        else if (text) needed = { label: 'Needed', value: sentenceCaseText(text), icon: 'clock' };
+      } else {
+        const emoji = Object.keys(specLabels).find((e) => part.includes(e));
+        const value = plainText(part);
+        if (emoji && value && chips.length < 3) {
+          chips.push({ label: specLabels[emoji], value, icon: 'category' });
+        }
+      }
+    }
+  }
+  // The kicker is "WANTED: title" — the title itself is the headline.
+  const leadText = plainText(kicker).replace(/^[^:]*:\s*/, '').trim();
+  const headline = plainText(title) || leadText;
+  return {
+    title: headline,
+    location,
+    figure: money,
+    accent: needed,
+    chips,
+  };
+}
+
+function sentenceCaseText(s: string): string {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
 export function drawCard(
   ctx: CanvasRenderingContext2D,
   style: CardStyle,
@@ -2701,8 +2763,8 @@ export function drawCard(
     drawRegionalPoster(ctx, regional, url, photo);
     return;
   }
-  if (style === 'poster' && wanted) {
-    drawPoster(ctx, wanted, url, photo);
+  if (style === 'poster') {
+    drawPoster(ctx, wanted ?? posterDataFromShareText(title, kicker, details), url, photo);
     return;
   }
   if (style === 'wanted' && wanted) {
@@ -2921,7 +2983,7 @@ export async function shareStatusCard({
 
     const { kicker, details } = splitText(text, url);
     const photo =
-      (style === 'photo' || style === 'showcase' || style === 'wanted' || style === 'regional' || style === 'igpost') && imageUrl
+      (style === 'photo' || style === 'showcase' || style === 'wanted' || style === 'poster' || style === 'regional' || style === 'igpost') && imageUrl
         ? await loadCardImage(imageUrl)
         : null;
     // Draw with the webfont in place, so the raster is not made from a
