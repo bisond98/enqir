@@ -2124,9 +2124,9 @@ function drawPoster(
     ctx.arc(px, py, 3.6, 0, Math.PI * 2);
     ctx.fill();
 
-    const locSize = fitLine(ctx, data.location, innerW - 44, 32, 600, FONT);
+    const locSize = fitLine(ctx, data.location, innerW - 44, 32, 700, FONT);
     ctx.fillStyle = muted;
-    ctx.font = `600 ${locSize}px ${FONT}`;
+    ctx.font = `700 ${locSize}px ${FONT}`;
     ctx.fillText(data.location, m + 34, y);
   }
 
@@ -2139,17 +2139,6 @@ function drawPoster(
     ctx.fillText(data.lead, m, y);
     y += 62;
   }
-  if (data.location) {
-    const restLines = wrap(ctx, data.location, innerW).slice(0, 2);
-    ctx.fillStyle = ink;
-    ctx.font = `700 38px ${FONT}`;
-    for (const line of restLines) {
-      ctx.fillText(line, m, y);
-      y += 48;
-    }
-    y -= 48;
-  }
-
   // ---- Rule, then the budget / deadline pair
   y += 62;
   ctx.fillStyle = rule;
