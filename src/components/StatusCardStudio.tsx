@@ -2139,8 +2139,8 @@ function drawPoster(
     ctx.fillText(data.lead, m, y);
     y += 62;
   }
-  if (data.rest) {
-    const restLines = wrap(ctx, data.rest, innerW).slice(0, 2);
+  if (data.location) {
+    const restLines = wrap(ctx, data.location, innerW).slice(0, 2);
     ctx.fillStyle = ink;
     ctx.font = `700 38px ${FONT}`;
     for (const line of restLines) {
