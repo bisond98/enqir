@@ -103,7 +103,7 @@ export default function SellShell({
           {compactHeader && (
             <div className={enquirySizedHeader
               ? 'max-w-4xl mx-auto px-16 relative z-10 flex w-full items-center justify-center min-h-[117px] sm:min-h-[48px] pointer-events-none'
-              : `absolute inset-0 flex items-center justify-center px-16 pointer-events-none ${isShop ? 'max-sm:items-start max-sm:pt-4' : ''}`}>
+              : `absolute inset-0 flex items-center justify-center px-16 pointer-events-none ${isShop ? 'max-sm:items-start max-sm:pt-6' : ''}`}>
               {heading}
             </div>
           )}

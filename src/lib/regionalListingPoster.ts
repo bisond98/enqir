@@ -131,6 +131,9 @@ const STATES: Record<string, StateInfo> = {
   Puducherry: { lang: 'ta', native: 'புதுச்சேரி', salary: 'சம்பளம்', deadline: 'காலக்கெடு', day: 'நாள்', month: 'மாதம்' },
 };
 
+/** State and UT names, for search location parsing ("cars in kerala"). */
+export const STATE_NAMES: string[] = Object.keys(STATES);
+
 const STATE_ALIASES: Record<string, string> = {
   orissa: 'Odisha', 'nct of delhi': 'Delhi', 'new delhi': 'Delhi',
   'jammu kashmir': 'Jammu and Kashmir', 'andaman nicobar islands': 'Andaman and Nicobar Islands',
@@ -719,6 +722,33 @@ const CITY_DISTRICT: Record<string, string> = {
   Chandigarh: 'Chandigarh',
 };
 
+// Every known district name, keyed by its normalised form (state maps above
+// also hold a few city aliases such as Kochi, so only exact parts are matched).
+const DISTRICT_NAMES = new Map<string, string>();
+for (const districts of Object.values(DISTRICTS)) {
+  for (const name of Object.keys(districts)) {
+    const key = normalize(name);
+    if (key && !DISTRICT_NAMES.has(key)) DISTRICT_NAMES.set(key, name);
+  }
+}
+
+/**
+ * Label for the grid tile location: the district name when the location text
+ * holds one ("Kochi, Ernakulam, Kerala" -> "Ernakulam"); otherwise the text
+ * as it is (for example a state-only location).
+ */
+export function locationDistrictLabel(location: string): string {
+  const text = String(location || '').trim();
+  if (!text) return '';
+  const parts = text.split(',').map((p) => p.trim()).filter(Boolean);
+  for (const part of parts) {
+    if (/^\d{4,8}$/.test(part) || part.toLowerCase() === 'india') continue;
+    const hit = DISTRICT_NAMES.get(normalize(part));
+    if (hit) return hit;
+  }
+  return text;
+}
+
 /**
  * Rank a listing/enquiry location against the chosen location filter.
  * 0 = same place as chosen, 1 = chosen place's district, 2 = its state,
@@ -727,6 +757,8 @@ const CITY_DISTRICT: Record<string, string> = {
 export function locationMatchTier(locationText: string, chosen: string): number {
   const chosenNorm = normalize(chosen || '');
   if (!chosenNorm) return 3;
+  // Whole country chosen ("cars in india"): every listing ranks the same.
+  if (chosenNorm === 'india') return 0;
   const text = String(locationText || '');
   const locationNorm = normalize(text);
   const parts = text.split(',').map((p) => normalize(p)).filter(Boolean);
@@ -749,6 +781,19 @@ export function locationMatchTier(locationText: string, chosen: string): number 
   }
   if (!stateName) stateName = CITY_LOOKUP.get(chosenNorm) || null;
   if (!stateName) return 3;
+
+  // Chosen place is a whole state ("cars in kerala"): every listing inside
+  // that state ranks together, and other states fall below.
+  if (normalize(stateName) === chosenNorm) {
+    for (const p of parts) {
+      if (CITY_LOOKUP.get(p) === stateName) return 0;
+      const info = findState(p);
+      if (info && info === STATES[stateName]) return 0;
+    }
+    const districtNames = Object.keys(DISTRICTS[stateName] || {}).map(normalize).filter((d) => d.length >= 3);
+    if (districtNames.some((d) => parts.some((p) => p === d || p.includes(d)) || locationNorm.includes(d))) return 0;
+    return 3;
+  }
 
   // District of the chosen place: explicit city map, else the name itself when
   // it is a district in that state.

@@ -5,6 +5,7 @@
 // If a real LLM is wired in later, only the internals change; the return shape stays.
 
 import { SELL_CATEGORIES, SELL_LOCATIONS } from '../constants';
+import { STATE_NAMES } from '@/lib/regionalListingPoster';
 
 export interface NLFilters {
   category?: string;
@@ -59,7 +60,12 @@ const LOCATION_ALIASES: Record<string, string> = {
   'navi mumbai': 'Navi Mumbai',
   'new delhi': 'Delhi',
   ncr: 'Delhi',
+  india: 'India',
 };
+
+// ---- State names → canonical state name ("in kerala", "maharashtra") ----
+const STATE_LOCATION_ALIASES: Record<string, string> = {};
+for (const state of STATE_NAMES) STATE_LOCATION_ALIASES[state.toLowerCase()] = state;
 
 // ---- Brand triggers → canonical details.brand value ----
 const BRAND_WORDS: Record<string, string> = {
@@ -119,7 +125,7 @@ const CATEGORY_WORD_LIST: Array<{ word: string; category: string }> = (() => {
 })();
 
 const BRAND_KEYS = Object.keys(BRAND_WORDS).sort((a, b) => b.length - a.length);
-const LOCATION_ALIAS_KEYS = [...Object.keys(LOCATION_ALIASES), ...SELL_LOCATIONS.filter((l) => l !== 'Other').map((l) => l.toLowerCase())]
+const LOCATION_ALIAS_KEYS = [...Object.keys(LOCATION_ALIASES), ...Object.keys(STATE_LOCATION_ALIASES), ...SELL_LOCATIONS.filter((l) => l !== 'Other').map((l) => l.toLowerCase())]
   .sort((a, b) => b.length - a.length);
 const CONDITION_ALL = [...CONDITION_NEW.map((w) => ({ word: w, cond: 'new' as const })), ...CONDITION_USED.map((w) => ({ word: w, cond: 'used' as const }))]
   .sort((a, b) => b.word.length - a.word.length);
@@ -305,7 +311,7 @@ export function parseNLSearch(rawInput: string): NLFilters | null {
   // --- location (aliases + SELL_LOCATIONS, longest first) ---
   for (const key of LOCATION_ALIAS_KEYS) {
     if (has(text, key)) {
-      location = LOCATION_ALIASES[key] ?? (SELL_LOCATIONS.find((l) => l.toLowerCase() === key) ?? undefined);
+      location = LOCATION_ALIASES[key] ?? STATE_LOCATION_ALIASES[key] ?? (SELL_LOCATIONS.find((l) => l.toLowerCase() === key) ?? undefined);
       if (location) { chips.push(location); text = cut(text, key); }
       break;
     }

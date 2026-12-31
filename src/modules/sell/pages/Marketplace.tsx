@@ -24,7 +24,7 @@ import { doc, getDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firest
 import { fetchProfilesByUids } from '@/lib/profileCache';
 import { useAuth } from '@/contexts/AuthContext';
 import { LoadingAnimation } from '@/components/LoadingAnimation';
-import { locationMatchTier } from '@/lib/regionalListingPoster';
+import { locationDistrictLabel, locationMatchTier } from '@/lib/regionalListingPoster';
 import { keywordTitleHit } from '@/lib/keywordSearch';
 
 // Category icon mapping
@@ -1328,7 +1328,7 @@ export default function Marketplace() {
                       </span>
                     )}
                     <span className="text-[8px] font-black text-black bg-white border border-black !rounded-2xl px-1.5 py-0.5 inline-flex items-center gap-0.5 max-w-full overflow-hidden">
-                      <MapPin className="h-1.5 w-1.5 text-red-500 flex-shrink-0" /><span className="truncate">{l.location && l.location.length > 15 ? l.location.slice(0, 15) + '...' : l.location}</span>
+                      <MapPin className="h-1.5 w-1.5 text-red-500 flex-shrink-0" /><span className="truncate">{(() => { const place = locationDistrictLabel(l.location); return place.length > 15 ? place.slice(0, 15) + '...' : place; })()}</span>
                     </span>
 
                   </div>
