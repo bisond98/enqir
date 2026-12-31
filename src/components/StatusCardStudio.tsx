@@ -2695,6 +2695,7 @@ function posterDataFromShareText(title: string, kicker: string, details: string[
   let money: { label: string; value: string } | undefined;
   let needed: { label: string; value: string; icon: 'clock' } | undefined;
   const chips: ShowcaseChip[] = [];
+  let brand: string | undefined;
   const specLabels: Record<string, string> = {
     '\u{1F697}': 'Vehicle',
     '\u{1F4F1}': 'Mobile',
@@ -2727,6 +2728,7 @@ function posterDataFromShareText(title: string, kicker: string, details: string[
         const value = plainText(part);
         if (emoji && value && chips.length < 3) {
           chips.push({ label: specLabels[emoji], value, icon: 'category' });
+          if (!brand) brand = value.split('·')[0].trim() || undefined;
         }
       }
     }
@@ -2734,9 +2736,13 @@ function posterDataFromShareText(title: string, kicker: string, details: string[
   // The kicker is "WANTED: title" — the title itself is the headline.
   const leadText = plainText(kicker).replace(/^[^:]*:\s*/, '').trim();
   const headline = plainText(title) || leadText;
+  const lead = brand && brand !== headline ? brand : undefined;
+  const rest = lead && location ? `${headline} wanted in ${location}` : location ? `${headline} wanted` : undefined;
   return {
     title: headline,
     location,
+    lead,
+    rest,
     figure: money,
     accent: needed,
     chips,
