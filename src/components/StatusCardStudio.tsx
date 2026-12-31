@@ -1829,8 +1829,9 @@ function drawWanted(
 }
 
 /**
- * Regional For Sale poster — cream page, regional headline/labels, big photo,
- * price, two fact columns, dark call-to-action pill and the listing link.
+ * Regional poster — For Sale listings use the red page; regional enquiries
+ * keep the cream page. Every block is placed from the measured glyph box of
+ * the line above, so no two lines touch, even with tall regional scripts.
  */
 function drawRegionalPoster(
   ctx: CanvasRenderingContext2D,
@@ -1840,86 +1841,114 @@ function drawRegionalPoster(
 ) {
   const m = 64;
   const innerW = CARD_W - m * 2;
-  const ink = '#111111';
-  const muted = '#5F6368';
-  const rule = '#D8D2C7';
+  const red = Boolean(data.red);
+  const ink = red ? '#FFFFFF' : '#111111';
+  const muted = red ? 'rgba(255,255,255,0.82)' : '#5F6368';
+  const rule = red ? 'rgba(255,255,255,0.30)' : '#D8D2C7';
+  const page = red ? '#E4141E' : '#F5F2EC';
+  const ctaBg = red ? '#F5F1E6' : '#111111';
+  const ctaInk = red ? '#111111' : '#FFFFFF';
 
   ctx.clearRect(0, 0, CARD_W, CARD_H);
-  ctx.fillStyle = '#F5F2EC';
+  ctx.fillStyle = page;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
   ctx.textBaseline = 'alphabetic';
   const hasPhoto = Boolean(photo && photo.width && photo.height);
 
-  // Wordmark left, regional place lower on the right below it. Without an
-  // image the place, headline, brand and title sit lower on the page.
+  // Measured glyph box for one line: ascent above the baseline and descent
+  // below it. Fallback values keep layout safe if a browser has no metrics.
+  const box = (text: string, size: number, weight: number) => {
+    ctx.font = `${weight} ${size}px ${FONT}`;
+    const mt = ctx.measureText(text);
+    const asc = mt.actualBoundingBoxAscent || size * 0.8;
+    const desc = Math.max(mt.actualBoundingBoxDescent || 0, size * 0.08);
+    return { asc, desc };
+  };
+
+  // Header row: wordmark left, English category right on the same baseline.
+  // Each is capped under half the inner width, so they can never touch.
   ctx.textAlign = 'left';
   ctx.fillStyle = ink;
   ctx.font = `800 46px ${FONT}`;
   ctx.fillText('enqir.in', m, 108);
-  // English category, small, in the top-right corner: "Category - Food".
   if (data.category) {
     const catText = `Category - ${data.category}`;
-    const catSize = fitLine(ctx, catText, innerW * 0.5, 24, 800, FONT);
+    const catSize = fitLine(ctx, catText, innerW * 0.42, 24, 800, FONT);
     ctx.textAlign = 'right';
     ctx.fillStyle = muted;
     ctx.font = `800 ${catSize}px ${FONT}`;
     ctx.fillText(catText, CARD_W - m, 104);
+    ctx.textAlign = 'left';
   }
-  // Top-right place name — skipped when the place goes under the title.
-  if (data.place && !data.headlineTopRight) {
-    const placeSize = fitLine(ctx, data.place, innerW * 0.56, 36, 600, FONT);
-    ctx.textAlign = 'right';
-    ctx.font = `600 ${placeSize}px ${FONT}`;
-    ctx.fillText(data.place, CARD_W - m, hasPhoto ? 178 : 330);
-  }
+  const wordDesc = box('enqir.in', 46, 800).desc;
+  let cursor = 108 + wordDesc + 24;
 
   // Regional headline ("For Sale" / "Wanted" / …) — big, on the left.
-  ctx.textAlign = 'left';
-  ctx.fillStyle = data.headlineColor || ink;
-  const saleSize = fitLine(ctx, data.forSale, innerW, 108, 800, FONT);
+  const saleSize = fitLine(ctx, data.forSale, innerW, 112, 800, FONT);
+  const saleBox = box(data.forSale, saleSize, 800);
+  ctx.fillStyle = ink;
   ctx.font = `800 ${saleSize}px ${FONT}`;
-  ctx.fillText(data.forSale, m, hasPhoto ? 224 : 384);
+  let baseline = Math.round(cursor + saleBox.asc);
+  ctx.fillText(data.forSale, m, baseline);
+  cursor = baseline + saleBox.desc + 26;
 
   if (data.brand) {
     const brandSize = fitLine(ctx, data.brand, innerW, 46, 600, FONT);
+    const brandBox = box(data.brand, brandSize, 600);
     ctx.fillStyle = muted;
     ctx.font = `600 ${brandSize}px ${FONT}`;
-    ctx.fillText(data.brand, m, hasPhoto ? 306 : 466);
+    baseline = Math.round(cursor + brandBox.asc);
+    ctx.fillText(data.brand, m, baseline);
+    cursor = baseline + brandBox.desc + 20;
   }
 
-  // Listing title. Centred when there is no image.
-  const title = fitHeadline(ctx, data.title, innerW, 94, 2, 800);
+  // Listing title — one or two lines, left aligned under the brand.
+  const title = fitHeadline(ctx, data.title, innerW, 92, 2, 800);
   ctx.fillStyle = ink;
-  ctx.font = `800 ${title.size}px ${FONT}`;
-  const titleLead = Math.round(title.size * 1.12);
-  ctx.textAlign = hasPhoto ? 'left' : 'center';
-  const titleX = hasPhoto ? m : CARD_W / 2;
-  let y = hasPhoto ? 366 : 536;
   for (const line of title.lines) {
-    ctx.fillText(line, titleX, y + title.size);
-    y += titleLead;
+    const lineBox = box(line, title.size, 800);
+    ctx.font = `800 ${title.size}px ${FONT}`;
+    baseline = Math.round(cursor + lineBox.asc);
+    ctx.fillText(line, m, baseline);
+    cursor = baseline + lineBox.desc + 10;
   }
-  // Place under the title when the headline sits in the top-right corner.
-  if (data.headlineTopRight && data.place) {
-    const underSize = fitLine(ctx, data.place, innerW, 38, 800, FONT);
+  cursor += 14;
+
+  // Place under the title, with a pin on the same centre line as the text.
+  if (data.place) {
+    const placeSize = fitLine(ctx, data.place, innerW - 48, 36, 700, FONT);
+    const placeBox = box(data.place, placeSize, 700);
     ctx.fillStyle = ink;
-    ctx.font = `800 ${underSize}px ${FONT}`;
-    ctx.fillText(data.place, titleX, y + 126);
-    y += 140;
+    ctx.font = `700 ${placeSize}px ${FONT}`;
+    baseline = Math.round(cursor + placeBox.asc);
+    ctx.fillText(data.place, m + 42, baseline);
+    const pinCy = cursor + (placeBox.asc + placeBox.desc) / 2;
+    const px = m + 12;
+    ctx.beginPath();
+    ctx.moveTo(px, pinCy + 14);
+    ctx.bezierCurveTo(px - 12, pinCy + 1, px - 12, pinCy - 12, px, pinCy - 12);
+    ctx.bezierCurveTo(px + 12, pinCy - 12, px + 12, pinCy + 1, px, pinCy + 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = page;
+    ctx.beginPath();
+    ctx.arc(px, pinCy - 1, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    cursor = baseline + placeBox.desc + 28;
   }
-  ctx.textAlign = 'left';
+
   let priceLabelY = 1262;
   let priceY = 1370;
-  let ruleY = 1400;
-  let factRuleY = 1450;
-  let factLabelY = 1498;
-  let factValueY = 1552;
+  let ruleY = 1408;
+  let factRuleY = 1456;
+  let factLabelY = 1506;
+  let factValueY = 1558;
 
   if (hasPhoto && photo) {
-    // Main photo panel.
-    const photoTop = Math.max(552, y + 26);
+    // Main photo panel — starts below the text block, never over it.
+    const photoTop = Math.max(cursor, 500);
     const photoBottom = 1188;
-    const photoH = Math.max(260, photoBottom - photoTop);
+    const photoH = Math.max(220, photoBottom - photoTop);
     const fit = Math.max(innerW / photo.width, photoH / photo.height);
     const pw = photo.width * fit;
     const ph = photo.height * fit;
@@ -1930,14 +1959,14 @@ function drawRegionalPoster(
     ctx.restore();
   } else {
     // No uploaded image: skip the photo panel and spread the details over the
-    // whole space between the title and the call-to-action pill.
-    const span = 1620 - y;
-    priceLabelY = Math.round(y + span * 0.2);
-    priceY = Math.round(y + span * 0.4);
-    ruleY = Math.round(y + span * 0.46);
-    factRuleY = Math.round(y + span * 0.58);
-    factLabelY = Math.round(y + span * 0.66);
-    factValueY = Math.round(y + span * 0.78);
+    // whole space between the text block and the call-to-action pill.
+    const span = 1620 - cursor;
+    priceLabelY = Math.round(cursor + span * 0.22);
+    priceY = Math.round(cursor + span * 0.42);
+    ruleY = Math.round(cursor + span * 0.48);
+    factRuleY = Math.round(cursor + span * 0.60);
+    factLabelY = Math.round(cursor + span * 0.68);
+    factValueY = Math.round(cursor + span * 0.80);
   }
 
   // Price.
@@ -1961,7 +1990,7 @@ function drawRegionalPoster(
     ctx.fillStyle = rule;
     ctx.fillRect(x, factRuleY, colW, 2);
     const labelSize = fitLine(ctx, fact.label, colW, 28, 600, FONT);
-    ctx.fillStyle = fact.red ? '#D92D20' : muted;
+    ctx.fillStyle = fact.red && !red ? '#D92D20' : muted;
     ctx.font = `600 ${labelSize}px ${FONT}`;
     ctx.fillText(fact.label, x, factLabelY);
     const valueSize = fitLine(ctx, fact.value, colW, 44, 800, FONT);
@@ -1970,14 +1999,14 @@ function drawRegionalPoster(
     ctx.fillText(fact.value, x, factValueY);
   });
 
-  // Dark call-to-action pill.
+  // Call-to-action pill.
   const ctaTop = 1620;
   const ctaH = 122;
   roundRect(ctx, m, ctaTop, innerW, ctaH, ctaH / 2);
-  ctx.fillStyle = ink;
+  ctx.fillStyle = ctaBg;
   ctx.fill();
   const ctaSize = fitLine(ctx, data.cta, innerW - 96, 46, 800, FONT);
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = ctaInk;
   ctx.font = `800 ${ctaSize}px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.fillText(data.cta, CARD_W / 2, ctaTop + ctaH / 2 + ctaSize * 0.35);

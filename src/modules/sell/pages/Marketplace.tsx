@@ -24,6 +24,8 @@ import { doc, getDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firest
 import { fetchProfilesByUids } from '@/lib/profileCache';
 import { useAuth } from '@/contexts/AuthContext';
 import { LoadingAnimation } from '@/components/LoadingAnimation';
+import { locationMatchTier } from '@/lib/regionalListingPoster';
+import { keywordTitleHit } from '@/lib/keywordSearch';
 
 // Category icon mapping
 const CATEGORY_ICONS: Record<string, React.ComponentType<any>> = {
@@ -176,6 +178,12 @@ export default function Marketplace() {
   const [nlSuggestion, setNlSuggestion] = useState<NLFilters | null>(null);
   const nlSuppressRef = useRef<string | null>(null);
 
+  // Keyword add-up: plain 4+ letter search with no natural-language sentence
+  // ("car in kochi" stays on the old NL flow). It only adds brand/detail
+  // matches and the place → district → state → India order.
+  const searchTrimmed = search.trim();
+  const parsedPreview = useMemo(() => parseNLSearch(search), [search]);
+
   // Load user's saved listing IDs (profiles.savedListings - same store as the listing page save)
   useEffect(() => {
     if (!user?.uid) { setSavedListingIds(new Set()); return; }
@@ -257,6 +265,9 @@ export default function Marketplace() {
       // AI NL-search family: car ↔ vehicles share one bucket so neither hides the other
       const CATEGORY_FAMILY: Record<string, string[]> = { car: ['car', 'vehicles'], vehicles: ['car', 'vehicles'] };
       const parsed = parseNLSearch(search);
+      const q = search.trim();
+      // Plain 4+ letter keyword search (not a parsed NL sentence) — additive only.
+      const isKeywordAddUp = q.length >= 4 && !(parsed && isNLSearchQuery(q, parsed));
       const cats = CATEGORY_FAMILY[category];
       // When the dropdown is 'all' but the parser detected a category from the
       // text (e.g. searching "bike"), honor it — otherwise the stripped text
@@ -265,12 +276,17 @@ export default function Marketplace() {
       const effectiveCats = cats ?? parsedCats;
       // Text query = residual keywords only (the sentence minus what the parser
       // extracted), so "toyota car under 100000" doesn't text-match itself to zero.
-      const textQuery = parsed?.search ?? search;
+      const textQuery = isKeywordAddUp ? q : (parsed?.search ?? search);
+      // With a location filter picked and a search active, keep other places and
+      // order them place → district → state → India on the client (e.g. "car at
+      // kochi" widens to Ernakulam, then Kerala, then India).
+      const softLocation = q.length >= 4 && location !== 'all';
       const data = await listMarketplace({
         search: textQuery,
+        matchAllDetails: isKeywordAddUp,
         categories: effectiveCats,
         category: effectiveCats ? undefined : category === 'all' ? undefined : category,
-        location: location === 'all' ? undefined : location,
+        location: softLocation || location === 'all' ? undefined : location,
         // Instant first paint from the persistent local cache — re-entry and
         // slow networks show last session's results immediately, then the
         // server read below refreshes them.
@@ -546,17 +562,59 @@ export default function Marketplace() {
     return withDistance.sort((a, b) => a.dist - b.dist).map((x) => x.l);
   }, [budgetFilteredListings, nearRef, nearRadiusKm, textCoordMap]);
 
+  // When the search names "car", real Car listings come before the sibling
+  // Vehicles category, then two-wheelers, then the rest.
+  const carPriority = searchTrimmed.length > 0 && (category === 'all' || category === 'car')
+    && (parsedPreview?.category === 'car' || detectedCategory === 'car' || nlFilters?.category === 'car');
+  const carRank = (l: SellListing) => (
+    l.category === 'car' ? 0
+      : CATEGORY_SIBLINGS.car.includes(l.category) ? 1
+        : ['bike', 'motorcycle', 'motorcycles'].includes(l.category) ? 2
+          : 3
+  );
+
+  // Search + location order: chosen place first, then its district, then state,
+  // then the rest of India; inside each group title hits come before the rest.
+  // Applies to plain keywords and natural-language searches like "car at kochi".
+  const locationRankActive = searchTrimmed.length >= 4 && location !== 'all';
+  const keywordListings = useMemo(() => {
+    if (!locationRankActive) return radiusFilteredListings;
+    const q = searchTrimmed;
+    return radiusFilteredListings
+      .map((l, i) => ({ l, i }))
+      .sort((a, b) => {
+        // For a "car" search, Car listings come first, then Vehicles, then
+        // two-wheelers, then the rest; inside each, place order applies.
+        const rankDiff = (carPriority ? carRank(a.l) - carRank(b.l) : 0);
+        if (rankDiff !== 0) return rankDiff;
+        const tierDiff = locationMatchTier(String(a.l.location ?? ''), location)
+          - locationMatchTier(String(b.l.location ?? ''), location);
+        if (tierDiff !== 0) return tierDiff;
+        const titleDiff = (keywordTitleHit(a.l.title, q) ? 0 : 1) - (keywordTitleHit(b.l.title, q) ? 0 : 1);
+        if (titleDiff !== 0) return titleDiff;
+        return a.i - b.i;
+      })
+      .map((x) => x.l);
+  }, [radiusFilteredListings, locationRankActive, location, searchTrimmed, carPriority, carRank]);
+
   const displayListings = useMemo(
     () => {
-      if (!nlFilters) return radiusFilteredListings;
-      let filtered = radiusFilteredListings.filter(nlMatches);
+      const applyCar = (list: SellListing[]) => (carPriority ? [...list].sort((a, b) => carRank(a) - carRank(b)) : list);
+      const tierCmp = (a: SellListing, b: SellListing) => {
+        if (!locationRankActive) return 0;
+        return locationMatchTier(String(a.location ?? ''), location) - locationMatchTier(String(b.location ?? ''), location);
+      };
+      const strengthCmp = (a: SellListing, b: SellListing) =>
+        (carPriority ? carRank(a) - carRank(b) : 0) || tierCmp(a, b) || nlStrength(b) - nlStrength(a);
+      if (!nlFilters) return applyCar(keywordListings);
+      let filtered = keywordListings.filter(nlMatches);
       const wantCat = nlFilters.category;
       const siblings = wantCat ? (CATEGORY_SIBLINGS[wantCat] ?? []) : [];
       if (nearRef) {
         // Radius + search combined: strict — only listings matching the search
         // within the radius. No "related" non-matches from outside the radius.
         filtered = filtered.filter((l) => l.category === wantCat || siblings.includes(l.category));
-        return filtered.sort((a, b) => nlStrength(b) - nlStrength(a));
+        return applyCar(filtered.sort(strengthCmp));
       }
       const matches = filtered.filter((l) => l.category === wantCat || siblings.includes(l.category));
       if (matches.length === 0) {
@@ -567,11 +625,11 @@ export default function Marketplace() {
       // Search alone with at least one match: matches first, related below (original behavior)
       const related = filtered.filter((l) => !(l.category === wantCat || siblings.includes(l.category)));
       return [
-        ...matches.sort((a, b) => nlStrength(b) - nlStrength(a)),
-        ...related.sort((a, b) => nlStrength(b) - nlStrength(a)),
+        ...matches.sort(strengthCmp),
+        ...related.sort(strengthCmp),
       ];
     },
-    [radiusFilteredListings, nlFilters, nlMatches, nlStrength, nearRef]
+    [keywordListings, radiusFilteredListings, nlFilters, nlMatches, nlStrength, nearRef, carPriority, carRank, locationRankActive, location]
   );
   const perPage = viewMode === 'grid' ? 12 : 10;
   const totalPages = Math.ceil(displayListings.length / perPage);

@@ -17,6 +17,7 @@ import {
 } from 'firebase/firestore';
 import type { SellListing, SellListingResponse } from '../types';
 import { withTimeout } from '@/lib/firestoreSafe';
+import { listingKeywordText } from '@/lib/keywordSearch';
 
 const LISTINGS_COLLECTION = 'sell_listings';
 const RESPONSES_COLLECTION = 'sell_listing_responses';
@@ -131,6 +132,8 @@ export async function getListing(listingId: string): Promise<SellListing | null>
 
 export async function listMarketplace(params: {
   search?: string;
+  /** Add-up for plain 4+ letter keyword search: also match brand/details/chips and rank title hits first. Old callers leave it off. */
+  matchAllDetails?: boolean;
   category?: string;
   /** Category family: any of these values pass the category filter (e.g. car + vehicles). */
   categories?: string[];
@@ -210,8 +213,25 @@ export async function listMarketplace(params: {
         const hay = `${l.title ?? ''} ${l.description ?? ''} ${(l.tags ?? []).join(' ')} ${l.category ?? ''}`.toLowerCase();
         return hay.includes(s);
       };
-      const kept = listings.filter((l) => isTextHit(l) || inQueryCategory(l));
-      listings = [...kept.filter(isTextHit), ...kept.filter((l) => !isTextHit(l))];
+      if (params.matchAllDetails) {
+        // Keyword add-up: search everything the detail page shows (brand,
+        // chips, fact rows, place) and keep title hits above the other hits.
+        const tokens = s.split(/\s+/).filter(Boolean);
+        const matchTokens = (text: string) => {
+          const hay = text.toLowerCase();
+          return tokens.every((t) => hay.includes(t));
+        };
+        const wideHit = (l: SellListing): boolean =>
+          isTextHit(l) || inQueryCategory(l) || matchTokens(listingKeywordText(l));
+        const titleHit = (l: SellListing): boolean => matchTokens(String((l as any).title ?? ''));
+        const keptWide = listings.filter(wideHit);
+        const textHits = keptWide.filter((l) => isTextHit(l) || matchTokens(listingKeywordText(l)));
+        const categoryOnly = keptWide.filter((l) => !textHits.includes(l));
+        listings = [...textHits.filter(titleHit), ...textHits.filter((l) => !titleHit(l)), ...categoryOnly];
+      } else {
+        const kept = listings.filter((l) => isTextHit(l) || inQueryCategory(l));
+        listings = [...kept.filter(isTextHit), ...kept.filter((l) => !isTextHit(l))];
+      }
     }
     return listings;
   };

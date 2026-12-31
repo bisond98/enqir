@@ -9,6 +9,8 @@ export interface RegionalPosterData {
   headlineColor?: string;
   /** Show the place under the title instead of the top-right corner. */
   headlineTopRight?: boolean;
+  /** For Sale listing: draw on the red page instead of the cream page. */
+  red?: boolean;
   place: string;
   brand: string;
   /** English category shown small in the top-right corner ("Category - Food"). */
@@ -685,6 +687,7 @@ export function buildRegionalListingPoster(listing: SellListing): RegionalPoster
 
   return {
     forSale: labels.forSale,
+    red: true,
     place,
     brand,
     category: categoryLabel || undefined,
@@ -695,4 +698,79 @@ export function buildRegionalListingPoster(listing: SellListing): RegionalPoster
     cta: labels.cta,
     language: lang,
   };
+}
+
+// City -> district for the places in the location dropdown. Used only to order
+// keyword-search results: chosen place first, then its district, then state.
+const CITY_DISTRICT: Record<string, string> = {
+  Mumbai: 'Mumbai', Delhi: 'New Delhi', Bengaluru: 'Bengaluru Urban',
+  Hyderabad: 'Hyderabad', Chennai: 'Chennai', Kolkata: 'Kolkata',
+  Pune: 'Pune', Ahmedabad: 'Ahmedabad', Jaipur: 'Jaipur', Lucknow: 'Lucknow',
+  Kanpur: 'Kanpur Nagar', Nagpur: 'Nagpur', Indore: 'Indore', Thane: 'Thane',
+  Bhopal: 'Bhopal', Visakhapatnam: 'Visakhapatnam', Patna: 'Patna',
+  Vadodara: 'Vadodara', Ghaziabad: 'Ghaziabad', Ludhiana: 'Ludhiana',
+  Agra: 'Agra', Nashik: 'Nashik', Surat: 'Surat', Varanasi: 'Varanasi',
+  Srinagar: 'Srinagar', Aurangabad: 'Aurangabad', 'Navi Mumbai': 'Thane',
+  Solapur: 'Solapur', Vijayawada: 'NTR', Ranchi: 'Ranchi', Howrah: 'Howrah',
+  Coimbatore: 'Coimbatore', Kochi: 'Ernakulam', Cochin: 'Ernakulam',
+  Mysuru: 'Mysuru', Mysore: 'Mysuru', Jodhpur: 'Jodhpur',
+  Guwahati: 'Kamrup Metropolitan', Thiruvananthapuram: 'Thiruvananthapuram',
+  Trivandrum: 'Thiruvananthapuram', Dehradun: 'Dehradun',
+  Chandigarh: 'Chandigarh',
+};
+
+/**
+ * Rank a listing/enquiry location against the chosen location filter.
+ * 0 = same place as chosen, 1 = chosen place's district, 2 = its state,
+ * 3 = the rest of India. Pure ordering helper — never hides a result.
+ */
+export function locationMatchTier(locationText: string, chosen: string): number {
+  const chosenNorm = normalize(chosen || '');
+  if (!chosenNorm) return 3;
+  const text = String(locationText || '');
+  const locationNorm = normalize(text);
+  const parts = text.split(',').map((p) => normalize(p)).filter(Boolean);
+  if (parts.some((p) => p === chosenNorm || p.includes(chosenNorm)) || locationNorm.includes(chosenNorm)) {
+    return 0;
+  }
+
+  // State of the chosen place.
+  let stateName: string | null = null;
+  for (const key of Object.keys(STATES)) {
+    if (normalize(key) === chosenNorm) { stateName = key; break; }
+  }
+  if (!stateName) {
+    const info = findState(chosen);
+    if (info) {
+      for (const [key, val] of Object.entries(STATES)) {
+        if (val === info) { stateName = key; break; }
+      }
+    }
+  }
+  if (!stateName) stateName = CITY_LOOKUP.get(chosenNorm) || null;
+  if (!stateName) return 3;
+
+  // District of the chosen place: explicit city map, else the name itself when
+  // it is a district in that state.
+  const districtMap = DISTRICTS[stateName] || {};
+  const districtKeys = Object.keys(districtMap);
+  const chosenAsDistrict = districtKeys.find((k) => normalize(k) === chosenNorm)
+    || Object.keys(CITY_DISTRICT).find((k) => normalize(k) === chosenNorm && CITY_DISTRICT[k]);
+  const districtName = (Object.keys(CITY_DISTRICT).some((k) => normalize(k) === chosenNorm)
+    ? CITY_DISTRICT[Object.keys(CITY_DISTRICT).find((k) => normalize(k) === chosenNorm) as string]
+    : chosenAsDistrict) || '';
+  const districtNorm = normalize(districtName);
+  if (districtNorm && (locationNorm.includes(districtNorm) || parts.some((p) => p.includes(districtNorm)))) {
+    return 1;
+  }
+
+  // State hit (canonical name or alias).
+  const stateNorm = normalize(stateName);
+  const aliasNorm = Object.entries(STATE_ALIASES)
+    .filter(([, v]) => v === stateName)
+    .map(([k]) => normalize(k));
+  if (locationNorm.includes(stateNorm) || aliasNorm.some((a) => locationNorm.includes(a))) {
+    return 2;
+  }
+  return 3;
 }

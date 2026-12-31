@@ -42,6 +42,8 @@ import { sortByDistanceWithUnknownsAtBottom } from "@/lib/sortEnquiriesByDistanc
 import { haversineKm } from "@/lib/haversine";
 import { geocodeLocationText } from "@/lib/geocodeText";
 import { fetchProfilesByUids } from "@/lib/profileCache";
+import { enquiryKeywordText, keywordMatchesText } from "@/lib/keywordSearch";
+import { locationMatchTier } from "@/lib/regionalListingPoster";
 import {
   clearSortReferenceLocation,
   loadSortReferenceLocation,
@@ -1178,6 +1180,14 @@ export default function EnquiryWall() {
     // Expand the search term with synonyms and plural forms so "bike" also
     // matches "motorcycle" / "scooter" / "bikes" etc.
     const expandedTerms = expandSearchTerms(searchLower);
+
+    // Keyword add-up: plain 4+ letter search (not a parsed NL sentence such as
+    // "car in kochi") also matches brand, chips and fact rows shown on the
+    // detail page, at the same rank as a description match.
+    const parsedKeyword = searchLower.length >= 4 ? parseNLSearch(searchLower) : null;
+    const keywordAddUp = searchLower.length >= 4 && !(parsedKeyword && isNLSearchQuery(searchLower, parsedKeyword));
+    // When the search names "car", Car enquiries rank before automobile/vehicles.
+    const carSearch = searchLower.split(/\s+/).some(t => t === 'car' || t === 'cars');
     
     // Helper to check if enquiry is in selected category
     const isInSelectedCategory = (enquiry: Enquiry): boolean => {
@@ -1228,6 +1238,13 @@ export default function EnquiryWall() {
       if (!titleMatch && enquiry.description) {
         const descLower = enquiry.description.toLowerCase();
         if (expandedTerms.some(t => descLower.includes(t))) {
+          descriptionMatch = true;
+        }
+      }
+      // Add-up: brand, chips and fact rows on the detail page count as a
+      // second-rank (description-level) match too.
+      if (!titleMatch && !descriptionMatch && keywordAddUp) {
+        if (keywordMatchesText(enquiryKeywordText(enquiry), searchLower)) {
           descriptionMatch = true;
         }
       }
@@ -1290,6 +1307,19 @@ export default function EnquiryWall() {
         if (!aIsUserInCategory && bIsUserInCategory) return 1;
       }
       
+      // Then: "car" searches order Car, then Vehicles/automobile, then two-wheelers, then the rest.
+      if (carSearch) {
+        const rank = (cat: unknown) => {
+          const c = String(cat ?? '').toLowerCase();
+          if (c === 'car') return 0;
+          if (c === 'vehicle' || c === 'vehicles' || c === 'automobile') return 1;
+          if (c === 'bike' || c === 'motorcycle' || c === 'motorcycles') return 2;
+          return 3;
+        };
+        const ra = rank(a.enquiry.category);
+        const rb = rank(b.enquiry.category);
+        if (ra !== rb) return ra - rb;
+      }
       // Then: Sort by score (highest first)
       return b.score - a.score;
     });
@@ -1389,8 +1419,10 @@ export default function EnquiryWall() {
       if (cats.length > 0 && !cats.some((c: string) => fam.includes(c))) return false;
     }
     if (nlFilters.location) {
+      // With a search active, the parsed place widens the results (same place →
+      // district → state → India) instead of hiding other places.
       const loc = String(e.location ?? '').toLowerCase();
-      if (loc && !loc.includes(nlFilters.location.toLowerCase())) return false;
+      if (loc && searchTerm.trim().length < 4 && !loc.includes(nlFilters.location.toLowerCase())) return false;
     }
     if (nlFilters.priceMin || nlFilters.priceMax) {
       const num = parseFloat(String(e.budget ?? '').replace(/[^0-9.]/g, ''));
@@ -1411,7 +1443,7 @@ export default function EnquiryWall() {
       }
     }
     return true;
-  }, [nlFilters]);
+  }, [nlFilters, searchTerm]);
 
   // Apply the NL overlay on top of the normal filter pipeline
   const nlFilteredEnquiries = useMemo(() => {
@@ -1604,6 +1636,11 @@ export default function EnquiryWall() {
   const displayEnquiries = useMemo(() => {
     let results = nlFilteredEnquiries;
 
+    // Keyword add-up (plain 4+ letters, no NL sentence): a picked location
+    // filter orders results (chosen place → district → state → India) instead
+    // of hiding other places. NL queries keep the old hard location filter.
+    const kwQuery = searchTerm.trim();
+
     // Marketplace-style budget filter (min/max on the enquiry budget)
     const bMin = parseFloat(budgetMin.replace(/[^0-9.]/g, ''));
     const bMax = parseFloat(budgetMax.replace(/[^0-9.]/g, ''));
@@ -1617,9 +1654,12 @@ export default function EnquiryWall() {
       });
     }
 
-    // Location text filter from the sort popup's location search bar
+    // Location text filter from the sort popup's location search bar.
+    // With a 4+ letter search active it only sets the order (place → district →
+    // state → India), so "car at kochi" also shows Ernakulam / Kerala cars.
     const locQuery = locationFilterQuery.toLowerCase().trim();
-    if (locQuery) {
+    const searchWide = kwQuery.length >= 4;
+    if (locQuery && !searchWide) {
       results = results.filter(enquiry =>
         (enquiry.location || '').toLowerCase().includes(locQuery)
       );
@@ -1738,6 +1778,30 @@ export default function EnquiryWall() {
       filteredEnquiries.forEach((enquiry, index) => {
         orderMap.set(enquiry.id, index);
       });
+      // Keyword add-up: place → district → state → India first, then the
+      // existing title-before-description search order inside each group.
+      const locFilter = locationFilterQuery.trim() || (nlFilters?.location ?? '');
+      // "car" search: Car first, then Vehicles/automobile, then two-wheelers.
+      const carWide = kwQuery.toLowerCase().split(/\s+/).some(t => t === 'car' || t === 'cars');
+      const catOrder = (cat: unknown) => {
+        const c = String(cat ?? '').toLowerCase();
+        if (c === 'car') return 0;
+        if (c === 'vehicle' || c === 'vehicles' || c === 'automobile') return 1;
+        if (c === 'bike' || c === 'motorcycle' || c === 'motorcycles') return 2;
+        return 3;
+      };
+      const searchOrder = (a: Enquiry, b: Enquiry) => {
+        if (carWide) {
+          const catDiff = catOrder(a.category) - catOrder(b.category);
+          if (catDiff !== 0) return catDiff;
+        }
+        if (searchWide && locFilter) {
+          const tierDiff = locationMatchTier(String(a.location ?? ''), locFilter)
+            - locationMatchTier(String(b.location ?? ''), locFilter);
+          if (tierDiff !== 0) return tierDiff;
+        }
+        return (orderMap.get(a.id) ?? Infinity) - (orderMap.get(b.id) ?? Infinity);
+      };
       
       // Sort each group by the original order (preserving search priority)
       const sortedLiveResults =
@@ -1750,23 +1814,11 @@ export default function EnquiryWall() {
               (e) => getEnquiryCoordinates(e),
               orderMap
             )
-          : [...liveResults].sort((a, b) => {
-              const orderA = orderMap.get(a.id) ?? Infinity;
-              const orderB = orderMap.get(b.id) ?? Infinity;
-              return orderA - orderB;
-            });
+          : [...liveResults].sort(searchOrder);
       
-      const sortedExpiredResults = [...expiredResults].sort((a, b) => {
-        const orderA = orderMap.get(a.id) ?? Infinity;
-        const orderB = orderMap.get(b.id) ?? Infinity;
-        return orderA - orderB;
-      });
+      const sortedExpiredResults = [...expiredResults].sort(searchOrder);
       
-      const sortedDealClosedResults = [...dealClosedResults].sort((a, b) => {
-        const orderA = orderMap.get(a.id) ?? Infinity;
-        const orderB = orderMap.get(b.id) ?? Infinity;
-        return orderA - orderB;
-      });
+      const sortedDealClosedResults = [...dealClosedResults].sort(searchOrder);
       
       // Combine: live first, then expired, then deal closed (preserving search priority order)
       return [...sortedLiveResults, ...sortedExpiredResults, ...sortedDealClosedResults];
@@ -1871,7 +1923,7 @@ export default function EnquiryWall() {
     
     // Combine: live first, then expired, then deal closed (all sorted by date)
     return [...sortedLiveResults, ...sortedExpiredResults, ...sortedDealClosedResults];
-  }, [showCategoryFallback, enquiries, filteredEnquiries, showTrustBadgeOnly, userProfiles, shuffledLiveEnquiries, sortBy, searchTerm, sortReferenceLocation, locationFilterQuery, nearestRadiusKm, textCoordMap, budgetMin, budgetMax]);
+  }, [showCategoryFallback, enquiries, filteredEnquiries, showTrustBadgeOnly, userProfiles, shuffledLiveEnquiries, sortBy, searchTerm, sortReferenceLocation, locationFilterQuery, nearestRadiusKm, textCoordMap, budgetMin, budgetMax, nlFilters]);
 
   // Geocode text-only locations for the nearest radius filter (throttled, cached)
   useEffect(() => {
