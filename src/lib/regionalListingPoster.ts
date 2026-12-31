@@ -805,16 +805,22 @@ export function locationMatchTier(locationText: string, chosen: string): number 
     ? CITY_DISTRICT[Object.keys(CITY_DISTRICT).find((k) => normalize(k) === chosenNorm) as string]
     : chosenAsDistrict) || '';
   const districtNorm = normalize(districtName);
-  if (districtNorm && (locationNorm.includes(districtNorm) || parts.some((p) => p.includes(districtNorm)))) {
+  // A city that lies in the chosen district (e.g. Navi Mumbai -> Thane).
+  const districtCities = Object.entries(CITY_DISTRICT)
+    .filter(([, d]) => normalize(d) === districtNorm)
+    .map(([c]) => normalize(c));
+  if (districtNorm && (locationNorm.includes(districtNorm)
+    || parts.some((p) => p.includes(districtNorm) || districtCities.includes(p)))) {
     return 1;
   }
 
-  // State hit (canonical name or alias).
+  // State hit (canonical name or alias, or a city that lies in that state).
   const stateNorm = normalize(stateName);
   const aliasNorm = Object.entries(STATE_ALIASES)
     .filter(([, v]) => v === stateName)
     .map(([k]) => normalize(k));
-  if (locationNorm.includes(stateNorm) || aliasNorm.some((a) => locationNorm.includes(a))) {
+  if (locationNorm.includes(stateNorm) || aliasNorm.some((a) => locationNorm.includes(a))
+    || parts.some((p) => CITY_LOOKUP.get(p) === stateName)) {
     return 2;
   }
   return 3;

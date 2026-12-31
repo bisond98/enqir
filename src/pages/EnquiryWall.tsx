@@ -38,9 +38,9 @@ import { MapLocationPickerLazy as MapLocationPicker } from "@/components/MapLoca
 import { RotatingHint } from "@/components/RotatingHint";
 import { getEnquiryCoordinates } from "@/lib/enquiryCoordinates";
 import { usesSalaryWording } from "@/lib/salaryWording";
-import { sortByDistanceWithUnknownsAtBottom } from "@/lib/sortEnquiriesByDistance";
 import { haversineKm } from "@/lib/haversine";
 import { geocodeLocationText } from "@/lib/geocodeText";
+import { reverseGeocodeToMapLocation } from "@/lib/reverseGeocode";
 import { fetchProfilesByUids } from "@/lib/profileCache";
 import { enquiryKeywordText, keywordMatchesText } from "@/lib/keywordSearch";
 import { locationMatchTier } from "@/lib/regionalListingPoster";
@@ -132,10 +132,15 @@ export default function EnquiryWall() {
   const [locationDraft, setLocationDraft] = useState('');
   const [showLocationSuggestions, setShowLocationSuggestions] = useState(false);
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
+  const [sortPopupPos, setSortPopupPos] = useState<{ top: number; left: number; width: number } | null>(null);
   // Radius (km) used to limit results when the Nearest sort is active
   const [nearestRadiusKm, setNearestRadiusKm] = useState<number>(() => loadNearestRadiusKm());
   // Geocoded coordinates for enquiries that lack map-pin coords (keyed by location text)
   const [textCoordMap, setTextCoordMap] = useState<Record<string, { lat: number; lng: number } | null>>({});
+  // Map point of the chosen Location filter, for closest-first ordering
+  const [chosenCoords, setChosenCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [useMyLocating, setUseMyLocating] = useState(false);
+  const [useMyLocError, setUseMyLocError] = useState<string | null>(null);
 
   useEffect(() => {
     if ((sortBy === "nearest" || sortBy === "farthest") && !sortReferenceLocation) {
@@ -1183,9 +1188,11 @@ export default function EnquiryWall() {
 
     // Keyword add-up: plain 4+ letter search (not a parsed NL sentence such as
     // "car in kochi") also matches brand, chips and fact rows shown on the
-    // detail page, at the same rank as a description match.
-    const parsedKeyword = searchLower.length >= 4 ? parseNLSearch(searchLower) : null;
-    const keywordAddUp = searchLower.length >= 4 && !(parsedKeyword && isNLSearchQuery(searchLower, parsedKeyword));
+    // detail page, at the same rank as a description match. "car"/"cars" is a
+    // 3-letter keyword and gets the same path.
+    const carKeywordOnly = /^cars?$/i.test(searchLower.trim());
+    const parsedKeyword = searchLower.length >= 4 || carKeywordOnly ? parseNLSearch(searchLower) : null;
+    const keywordAddUp = (searchLower.length >= 4 || carKeywordOnly) && !(parsedKeyword && isNLSearchQuery(searchLower, parsedKeyword));
     // When the search names "car", Car enquiries rank before automobile/vehicles.
     const carSearch = searchLower.split(/\s+/).some(t => t === 'car' || t === 'cars');
     
@@ -1632,6 +1639,50 @@ export default function EnquiryWall() {
     return () => clearInterval(interval);
   }, [enquiries, searchTerm, sortBy]);
   
+  // "Use my location": ask the browser for permission and sort nearest first
+  // straight away (no radius step).
+  const handleUseMyLocation = useCallback(() => {
+    setUseMyLocError(null);
+    if (!navigator.geolocation) {
+      setUseMyLocError('Your browser does not support location.');
+      return;
+    }
+    if (window.isSecureContext === false) {
+      setUseMyLocError('Location needs a secure (https) connection.');
+      return;
+    }
+    setUseMyLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        let formatted: string | null = null;
+        try {
+          const addr = await reverseGeocodeToMapLocation(lat, lng);
+          formatted = addr.formatted_address || [addr.city, addr.state, addr.country].filter(Boolean).join(', ') || null;
+        } catch {}
+        const loc: SortReferenceLocation = { lat, lng, formatted_address: formatted };
+        saveSortReferenceLocation(loc);
+        setSortReferenceLocation(loc);
+        setLocationDraft(formatted || `${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+        setLocationFilterQuery('');
+        setShowLocationSuggestions(false);
+        setSortBy('nearest');
+        setSortDropdownOpen(false);
+        setUseMyLocating(false);
+      },
+      (err) => {
+        setUseMyLocating(false);
+        setUseMyLocError(
+          err.code === err.PERMISSION_DENIED
+            ? 'Location permission denied. Allow it in your browser settings or choose on map.'
+            : 'Could not get your location. Try again or choose on map.',
+        );
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+    );
+  }, []);
+
   // If no enquiries in selected category, show all enquiries as fallback
   const displayEnquiries = useMemo(() => {
     let results = nlFilteredEnquiries;
@@ -1658,29 +1709,33 @@ export default function EnquiryWall() {
     // With a 4+ letter search active it only sets the order (place → district →
     // state → India), so "car at kochi" also shows Ernakulam / Kerala cars.
     const locQuery = locationFilterQuery.toLowerCase().trim();
-    const searchWide = kwQuery.length >= 4;
-    if (locQuery && !searchWide) {
+    const carQueryOnly = /^cars?$/i.test(kwQuery);
+    const searchWide = kwQuery.length >= 4 || carQueryOnly;
+    // Location-only filter (no category, text, budget, trust badge or nearest):
+    // never hide other places. Order chosen place → district → state → India,
+    // closest place first inside each group.
+    const locationOnly = !!locQuery && kwQuery === '' && selectedCategory === 'all'
+      && budgetMin.trim() === '' && budgetMax.trim() === '' && !showTrustBadgeOnly
+      && !(sortBy === 'nearest' || sortBy === 'farthest') && !sortReferenceLocation;
+    if (locQuery && !searchWide && !locationOnly) {
       results = results.filter(enquiry =>
         (enquiry.location || '').toLowerCase().includes(locQuery)
       );
     }
 
-    // Radius filter: when Nearest is active with a reference point, keep only
-    // enquiries within the selected radius (haversine distance ≤ nearestRadiusKm).
-    // Enquiries without map-pin coordinates fall back to geocoded text locations
-    // (fetched async in the effect below); unknowns are hidden while a radius is on.
-    if (sortBy === 'nearest' && sortReferenceLocation) {
-      results = results.filter(enquiry => {
-        let coords = getEnquiryCoordinates(enquiry);
-        if (!coords) {
-          const key = (enquiry.location || '').trim().toLowerCase();
-          const textCoords = key ? textCoordMap[key] : null;
-          if (!textCoords) return false;
-          coords = textCoords;
-        }
-        return haversineKm(sortReferenceLocation.lat, sortReferenceLocation.lng, coords.lat, coords.lng) <= nearestRadiusKm;
-      });
-    }
+    // Nearest/farthest and location ordering never hide entries by distance;
+    // missing map points fall back to the geocoded location text below.
+    const center = sortReferenceLocation
+      ? { lat: sortReferenceLocation.lat, lng: sortReferenceLocation.lng }
+      : chosenCoords;
+    const enquiryDistance = (e: Enquiry, preferText = false) => {
+      if (!center) return Number.POSITIVE_INFINITY;
+      const saved = getEnquiryCoordinates(e);
+      const key = (e.location || '').trim().toLowerCase();
+      const textCoords = (key ? textCoordMap[key] : null) || null;
+      const coords = preferText ? (textCoords || saved) : (saved || textCoords);
+      return coords ? haversineKm(center.lat, center.lng, coords.lat, coords.lng) : Number.POSITIVE_INFINITY;
+    };
     
     // Filter by trust badge if enabled - match the exact conditions for blue tick display
     if (showTrustBadgeOnly) {
@@ -1783,6 +1838,17 @@ export default function EnquiryWall() {
       const locFilter = locationFilterQuery.trim() || (nlFilters?.location ?? '');
       // "car" search: Car first, then Vehicles/automobile, then two-wheelers.
       const carWide = kwQuery.toLowerCase().split(/\s+/).some(t => t === 'car' || t === 'cars');
+      const locCenter = sortReferenceLocation
+        ? { lat: sortReferenceLocation.lat, lng: sortReferenceLocation.lng }
+        : chosenCoords;
+      const distFromLoc = (e: Enquiry) => {
+        if (!locCenter) return Number.POSITIVE_INFINITY;
+        const saved = getEnquiryCoordinates(e);
+        const key = (e.location || '').trim().toLowerCase();
+        const textCoords = (key ? textCoordMap[key] : null) || null;
+        const coords = sortReferenceLocation ? (saved || textCoords) : (textCoords || saved);
+        return coords ? haversineKm(locCenter.lat, locCenter.lng, coords.lat, coords.lng) : Number.POSITIVE_INFINITY;
+      };
       const catOrder = (cat: unknown) => {
         const c = String(cat ?? '').toLowerCase();
         if (c === 'car') return 0;
@@ -1799,21 +1865,25 @@ export default function EnquiryWall() {
           const tierDiff = locationMatchTier(String(a.location ?? ''), locFilter)
             - locationMatchTier(String(b.location ?? ''), locFilter);
           if (tierDiff !== 0) return tierDiff;
+          const da = distFromLoc(a);
+          const db = distFromLoc(b);
+          if (da !== db) return da - db;
         }
         return (orderMap.get(a.id) ?? Infinity) - (orderMap.get(b.id) ?? Infinity);
       };
       
       // Sort each group by the original order (preserving search priority)
+      const sortLiveByDistance = (list: Enquiry[]) => [...list].sort((a, b) => {
+        const da = enquiryDistance(a);
+        const db = enquiryDistance(b);
+        if (da === db) return 0;
+        if (!Number.isFinite(da)) return 1;
+        if (!Number.isFinite(db)) return -1;
+        return sortBy === 'nearest' ? da - db : db - da;
+      });
       const sortedLiveResults =
         (sortBy === "nearest" || sortBy === "farthest") && sortReferenceLocation
-          ? sortByDistanceWithUnknownsAtBottom<Enquiry>(
-              liveResults,
-              sortReferenceLocation.lat,
-              sortReferenceLocation.lng,
-              sortBy,
-              (e) => getEnquiryCoordinates(e),
-              orderMap
-            )
+          ? sortLiveByDistance(liveResults)
           : [...liveResults].sort(searchOrder);
       
       const sortedExpiredResults = [...expiredResults].sort(searchOrder);
@@ -1828,13 +1898,31 @@ export default function EnquiryWall() {
       (sortBy === "nearest" || sortBy === "farthest") &&
       sortReferenceLocation
     ) {
-      const sortedLive = sortByDistanceWithUnknownsAtBottom<Enquiry>(
-        liveResults,
-        sortReferenceLocation.lat,
-        sortReferenceLocation.lng,
-        sortBy,
-        (e) => getEnquiryCoordinates(e)
-      );
+      const sortedLive = [...liveResults].sort((a, b) => {
+        const da = enquiryDistance(a);
+        const db = enquiryDistance(b);
+        if (da === db) return 0;
+        if (!Number.isFinite(da)) return 1;
+        if (!Number.isFinite(db)) return -1;
+        return sortBy === 'nearest' ? da - db : db - da;
+      });
+      return [...sortedLive, ...expiredResults, ...dealClosedResults];
+    }
+
+    // Location-only filter: place first, then district, then state, then the
+    // rest; inside a group the closest place comes first.
+    if (locationOnly) {
+      const order = new Map<string, number>();
+      results.forEach((e, i) => order.set(e.id, i));
+      const sortedLive = [...liveResults].sort((a, b) => {
+        const tierDiff = locationMatchTier(String(a.location ?? ''), locQuery)
+          - locationMatchTier(String(b.location ?? ''), locQuery);
+        if (tierDiff !== 0) return tierDiff;
+        const da = enquiryDistance(a, true);
+        const db = enquiryDistance(b, true);
+        if (da !== db) return da - db;
+        return (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0);
+      });
       return [...sortedLive, ...expiredResults, ...dealClosedResults];
     }
     
@@ -1923,31 +2011,44 @@ export default function EnquiryWall() {
     
     // Combine: live first, then expired, then deal closed (all sorted by date)
     return [...sortedLiveResults, ...sortedExpiredResults, ...sortedDealClosedResults];
-  }, [showCategoryFallback, enquiries, filteredEnquiries, showTrustBadgeOnly, userProfiles, shuffledLiveEnquiries, sortBy, searchTerm, sortReferenceLocation, locationFilterQuery, nearestRadiusKm, textCoordMap, budgetMin, budgetMax, nlFilters]);
+  }, [showCategoryFallback, enquiries, filteredEnquiries, showTrustBadgeOnly, userProfiles, shuffledLiveEnquiries, sortBy, searchTerm, sortReferenceLocation, locationFilterQuery, nearestRadiusKm, textCoordMap, budgetMin, budgetMax, nlFilters, chosenCoords]);
 
-  // Geocode text-only locations for the nearest radius filter (throttled, cached)
+  // Geocode the chosen Location filter text into a map point.
   useEffect(() => {
-    if (!(sortBy === 'nearest' && sortReferenceLocation)) return;
-    const missing = enquiries.filter((e) => {
-      if (getEnquiryCoordinates(e)) return false;
-      const key = (e.location || '').trim().toLowerCase();
-      return key && textCoordMap[key] === undefined;
-    });
-    if (missing.length === 0) return;
+    const loc = locationFilterQuery.trim();
+    if (!loc) { setChosenCoords(null); return; }
+    let cancelled = false;
+    geocodeLocationText(loc).then((c) => { if (!cancelled) setChosenCoords(c); });
+    return () => { cancelled = true; };
+  }, [locationFilterQuery]);
+
+  // Geocode location texts for distance ordering (throttled, cached, saved live).
+  useEffect(() => {
+    const needNearest = sortBy === 'nearest' && !!sortReferenceLocation;
+    const needLocation = !!locationFilterQuery.trim();
+    if (!needNearest && !needLocation) return;
+    const missing: Record<string, string> = {};
+    for (const e of enquiries) {
+      // Nearest uses saved map points; a chosen Location ranks by its text.
+      if (needNearest && getEnquiryCoordinates(e)) continue;
+      const raw = (e.location || '').trim();
+      const key = raw.toLowerCase();
+      if (!key || textCoordMap[key] !== undefined || Object.prototype.hasOwnProperty.call(missing, key)) continue;
+      missing[key] = raw;
+    }
+    const entries = Object.entries(missing);
+    if (entries.length === 0) return;
     let cancelled = false;
     (async () => {
-      const updates: Record<string, { lat: number; lng: number } | null> = {};
-      for (const e of missing.slice(0, 20)) {
-        const key = (e.location || '').trim().toLowerCase();
-        if (!key || updates[key] !== undefined || textCoordMap[key] !== undefined) continue;
-        updates[key] = await geocodeLocationText(e.location || '');
-      }
-      if (!cancelled && Object.keys(updates).length > 0) {
-        setTextCoordMap((prev) => ({ ...prev, ...updates }));
+      for (const [key, raw] of entries.slice(0, 40)) {
+        if (cancelled) return;
+        const coords = await geocodeLocationText(raw);
+        if (cancelled) return;
+        setTextCoordMap((prev) => (prev[key] !== undefined ? prev : { ...prev, [key]: coords }));
       }
     })();
     return () => { cancelled = true; };
-  }, [sortBy, sortReferenceLocation, enquiries, textCoordMap]);
+  }, [sortBy, sortReferenceLocation, locationFilterQuery, enquiries, textCoordMap]);
 
   // 🚀 PAGINATION: Show only current page (prev/next style)
   useEffect(() => {
@@ -5421,7 +5522,7 @@ export default function EnquiryWall() {
 
         <div className="container mx-auto px-1 sm:px-4 py-4 sm:py-8 max-sm:-mt-[280px]">
           {/* Search and Filters - marketplace layout, stays put while the grid scrolls */}
-          <div className="sticky top-14 z-0 -mx-1 space-y-3 bg-black px-1 pb-4 pt-1 sm:static sm:mx-0 sm:mb-8 sm:space-y-4 sm:bg-transparent sm:p-0">
+          <div className={`sticky top-14 ${sortDropdownOpen ? 'z-30' : 'z-0'} -mx-1 space-y-3 bg-black px-1 pb-4 pt-1 sm:static sm:mx-0 sm:mb-8 sm:space-y-4 sm:bg-transparent sm:p-0`}>
 {/* Desktop: Sell / Filter / view row — marketplace style */}
             <div className="hidden sm:flex items-center justify-end gap-2">
               <button className="px-5 h-[50px] font-black text-[15px] !rounded-2xl border-[1.5px] border-black bg-blue-600 hover:bg-blue-700 text-white !shadow-[0_2px_0_0_rgba(0,0,0,0.5),0_4px_6px_rgba(0,0,0,0.12)] active:!shadow-[0_1px_0_0_rgba(0,0,0,0.5),0_2px_3px_rgba(0,0,0,0.10)] active:!translate-y-[2px] transition-all !duration-150 touch-manipulation select-none">Sell</button>
@@ -5609,7 +5710,24 @@ export default function EnquiryWall() {
               </div>
               <div className="flex-1 relative">
                 <button
-                  onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
+                  onClick={(e) => {
+                    if (!sortDropdownOpen) {
+                      // Show the active location (typed filter or map point) in the box
+                      setLocationDraft(
+                        locationFilterQuery ||
+                        (sortReferenceLocation
+                          ? (sortReferenceLocation.formatted_address || `${sortReferenceLocation.lat.toFixed(4)}, ${sortReferenceLocation.lng.toFixed(4)}`)
+                          : '')
+                      );
+                      setShowLocationSuggestions(false);
+                      // Open exactly under the button, kept inside the screen.
+                      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                      const width = Math.min(288, window.innerWidth - 16);
+                      const left = Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8));
+                      setSortPopupPos({ top: r.bottom + 4, left, width });
+                    }
+                    setSortDropdownOpen(!sortDropdownOpen);
+                  }}
                   className="relative w-full h-[50px] sm:h-[54px] flex items-center text-sm sm:text-base !border-0 !rounded-2xl !bg-[#0055cc] !text-white !transition-all !duration-150 !transform px-3 gap-1.5 overflow-hidden touch-manipulation"
                 >
                   <MapPin className="h-3.5 w-3.5 text-white flex-shrink-0 relative z-10" />
@@ -5624,15 +5742,12 @@ export default function EnquiryWall() {
                 </button>
                 {/* Location Popup - reuses the existing location controls (same state, same logic) */}
                 {sortDropdownOpen && (
-                  <div className="absolute z-[60] top-full mt-1 right-0 w-[min(92vw,18rem)] bg-white border-[1.5px] border-black rounded-xl shadow-[0_8px_0_0_rgba(0,0,0,0.2)] overflow-hidden">
-                    <div className="p-2 space-y-2.5">
-<p className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.28em] text-center text-slate-600">
-                      Sort by location
-                    </p>
+                  <div style={{ position: 'fixed', top: sortPopupPos?.top, left: sortPopupPos?.left, width: sortPopupPos?.width, zIndex: 100 }} className="bg-white border-[1.5px] border-black rounded-xl shadow-[0_8px_0_0_rgba(0,0,0,0.2)] overflow-hidden">
+                    <div className="p-2 space-y-2">
                     <div className="relative" onPointerDown={(e) => e.stopPropagation()}>
                       <div className="flex gap-1.5">
                         <div className="relative flex-1">
-                          <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500 pointer-events-none" />
+                          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" />
                           <input
                             type="text"
                             value={locationDraft}
@@ -5660,8 +5775,9 @@ export default function EnquiryWall() {
                                 setSortDropdownOpen(false);
                               }
                             }}
-                            placeholder="Location"
-                            className="w-full h-9 rounded-lg border-[1.5px] border-black bg-white pl-8 pr-7 text-[11px] font-bold text-black placeholder:text-[9px] placeholder:text-slate-400 placeholder:font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1"
+                            placeholder="Search location…"
+                            style={{ paddingLeft: '40px', paddingRight: '36px', overflowX: 'auto' }}
+                            className="w-full h-9 text-xs bg-gray-50 border-[1.5px] border-black rounded-xl text-black whitespace-nowrap outline-none focus:outline-none focus:border-black focus:ring-0 focus:ring-offset-0"
                           />
                           {locationDraft && (
                             <button
@@ -5683,10 +5799,12 @@ export default function EnquiryWall() {
                               type="button"
                               onClick={() => {
                                 setLocationDraft(loc);
+                                setLocationFilterQuery(loc);
                                 setShowLocationSuggestions(false);
                                 // Suggestion picked for text search — clear any map-selected point
                                 setSortReferenceLocation(null);
                                 clearSortReferenceLocation();
+                                setSortDropdownOpen(false);
                               }}
                               className="w-full flex items-center gap-2 px-3 py-2 text-left text-[11px] font-bold text-black hover:bg-blue-50 transition-colors border-b last:border-b-0 border-slate-100"
                             >
@@ -5699,7 +5817,7 @@ export default function EnquiryWall() {
                     </div>
                     <button
                       type="button"
-                      className="w-full flex items-center justify-center gap-1.5 rounded-lg border-[0.5px] border-black bg-gray-300 transition-all touch-manipulation h-8 px-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                      className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-bold text-black bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors"
                       onClick={() => {
                         // Opening the map picker invalidates any typed location (mutually exclusive)
                         if (locationDraft || locationFilterQuery) {
@@ -5710,119 +5828,20 @@ export default function EnquiryWall() {
                         setRefLocationPickerOpen(true);
                       }}
                     >
-                      {sortReferenceLocation ? (
-                        <>
-                          <MapPin className="h-3.5 w-3.5 text-blue-600 flex-shrink-0" />
-                          <span className="text-[9px] font-black text-black truncate max-w-[110px]">
-                            {sortReferenceLocation.lat.toFixed(3)}, {sortReferenceLocation.lng.toFixed(3)}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <MapPin className="h-3.5 w-3.5 text-slate-700 flex-shrink-0" />
-                          <span className="text-[9px] font-black text-slate-700">Choose on map</span>
-                        </>
-                      )}
+                      <MapIcon className="h-4 w-4 text-black flex-shrink-0" />
+                      <span>Choose on map</span>
                     </button>
-                    {!(sortBy === "nearest" && sortReferenceLocation) && (
                     <button
                       type="button"
-                      onClick={() => {
-                        const text = locationDraft.trim();
-                        if (text && !sortReferenceLocation) {
-                          // Text search wins: apply it and reset the map section
-                          setLocationFilterQuery(text);
-                          setSortReferenceLocation(null);
-                          clearSortReferenceLocation();
-                        } else if (!text) {
-                          // Empty bar with no map point = clear all location filtering
-                          setLocationFilterQuery('');
-                          setSortReferenceLocation(null);
-                          clearSortReferenceLocation();
-                        }
-                        // If a map point is active and the bar still shows its address, Submit just closes
-                        setShowLocationSuggestions(false);
-                        setSortDropdownOpen(false);
-                      }}
-                      className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 border-[0.5px] border-blue-700 text-white text-[10px] font-black h-8 transition-all touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                      onClick={handleUseMyLocation}
+                      disabled={useMyLocating}
+                      className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-bold text-white bg-green-700 border border-green-800 rounded-lg hover:bg-green-800 transition-colors disabled:opacity-70"
                     >
-                      Submit
+                      <Navigation className={`h-4 w-4 text-white ${useMyLocating ? 'animate-pulse' : ''}`} />
+                      {useMyLocating ? 'Getting your location…' : 'Use my location'}
                     </button>
-                    )}
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const ref = sortReferenceLocation ?? loadSortReferenceLocation();
-                          if (ref) {
-                            setSortReferenceLocation(ref);
-                            setSortBy("nearest");
-                            return;
-                          }
-                          // No saved point yet: open the picker and auto-request the user's current location
-                          setPendingDistanceSort("nearest");
-                          setRefLocationPickerOpen(true);
-                        }}
-                        className={`cursor-pointer rounded-lg px-2 py-2 text-[9px] sm:text-[10px] font-black transition-all duration-200 min-h-[44px] relative overflow-hidden flex items-center justify-center text-center ${
-                          sortBy === "nearest"
-                            ? "bg-blue-600 border-[0.5px] border-blue-700 text-white"
-                            : "bg-white border-[0.5px] border-black"
-                        }`}
-                      >
-                        Nearest
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          // Clear every filter/sort at once
-                          setSortBy('default');
-                          setLocationFilterQuery('');
-                          setLocationDraft('');
-                          setSortReferenceLocation(null);
-                          clearSortReferenceLocation();
-                          setShowLocationSuggestions(false);
-                          setShowTrustBadgeOnly(false);
-                          setSearchTerm('');
-                          setSortDropdownOpen(false);
-                        }}
-                        className="cursor-pointer rounded-lg px-2 py-2 text-[9px] sm:text-[10px] font-black transition-all duration-200 [&>span.absolute]:hidden min-h-[44px] relative overflow-hidden flex items-center justify-center text-center bg-red-500 border-[0.5px] border-red-600 text-white"
-                      >
-                        Clear all
-                      </button>
-                    </div>
-                    {sortBy === "nearest" && sortReferenceLocation && (
-                      <>
-                      <div className="flex items-center justify-center gap-1.5">
-                        {([5, 10, 25] as const).map(km => (
-                          <button
-                            key={km}
-                            type="button"
-                            onClick={() => {
-                              setNearestRadiusKm(km);
-                              saveNearestRadiusKm(km);
-                            }}
-                            className={`px-2.5 py-1 rounded-full text-[9px] font-black transition-all ${
-                              nearestRadiusKm === km
-                                ? "bg-blue-600 text-white border-[0.5px] border-blue-700 shadow-[0_2px_0_0_rgba(37,99,235,0.35)]"
-                                : "bg-white text-slate-700 border-[0.5px] border-black shadow-[0_2px_0_0_rgba(0,0,0,0.15)]"
-                            }`}
-                          >
-                            {km} km
-                          </button>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          // Radius chosen — dismiss the popup and apply
-                          setShowLocationSuggestions(false);
-                          setSortDropdownOpen(false);
-                        }}
-                        className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 border-[0.5px] border-blue-700 text-white text-[10px] font-black h-8 transition-all touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                      >
-                        Submit
-                      </button>
-                      </>
+                    {useMyLocError && (
+                      <p className="text-[10px] font-semibold text-red-600 leading-snug">{useMyLocError}</p>
                     )}
                     </div>
                   </div>

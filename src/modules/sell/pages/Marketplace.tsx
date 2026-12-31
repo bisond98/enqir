@@ -19,6 +19,7 @@ import type { MapLocationAddress, SortReferenceLocation } from '@/types/mapLocat
 import { haversineKm } from '@/lib/haversine';
 import { loadNearestRadiusKm, saveNearestRadiusKm } from '@/lib/nearestRadiusStorage';
 import { geocodeLocationText } from '@/lib/geocodeText';
+import { reverseGeocodeToMapLocation } from '@/lib/reverseGeocode';
 import { db } from '@/firebase';
 import { doc, getDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { fetchProfilesByUids } from '@/lib/profileCache';
@@ -111,6 +112,18 @@ function ListingCategoryIcon({ listing, className }: { listing: SellListing; cla
   return <Icon className={className} strokeWidth={1.75} />;
 }
 
+// Saved map point of a listing, or null when it is missing/empty (null and
+// undefined must not turn into 0,0 through Number()).
+function listingCoords(l: SellListing): { lat: number; lng: number } | null {
+  const rawLat = (l as any).latitude;
+  const rawLng = (l as any).longitude;
+  if (rawLat === null || rawLat === undefined || rawLat === '' || rawLng === null || rawLng === undefined || rawLng === '') return null;
+  const lat = Number(rawLat);
+  const lng = Number(rawLng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return null;
+  return { lat, lng };
+}
+
 function formatPrice(l: SellListing) {
   const fmt = (n: number) => n.toLocaleString('en-IN');
   if ((l as any).priceType === 'discussion') return 'Open to discussion';
@@ -172,6 +185,9 @@ export default function Marketplace() {
   const [nearStep, setNearStep] = useState(false);
   const [nearPickerOpen, setNearPickerOpen] = useState(false);
   const [nearRadiusKm, setNearRadiusKm] = useState<number>(() => loadNearestRadiusKm());
+  const [nearLocating, setNearLocating] = useState(false);
+  const [nearGeoError, setNearGeoError] = useState<string | null>(null);
+  const [nearPlace, setNearPlace] = useState('');
 
   // Natural-language search: parsed suggestion (live) + auto-applied structured overlay
   const [nlFilters, setNlFilters] = useState<NLFilters | null>(null);
@@ -252,9 +268,19 @@ export default function Marketplace() {
 
   // Location popup
   const [locPopupOpen, setLocPopupOpen] = useState(false);
+  const [locPopupPos, setLocPopupPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const [locSearch, setLocSearch] = useState('');
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const locPopupRef = useRef<HTMLDivElement>(null);
+
+  // Location-only filter (no category, text, budget, trust badge or near-me):
+  // do not hide other places — fetch all and order chosen place → district →
+  // state → India on the client.
+  const locationOnly = location !== 'all' && category === 'all' && search.trim() === ''
+    && priceMin.trim() === '' && priceMax.trim() === '' && !trustBadgeOnly && !nearRef;
+  // "car"/"cars" is a 3-letter keyword, but it still gets the full keyword
+  // search and location widening like "car in kochi" does.
+  const carKeywordOnly = /^cars?$/i.test(search.trim());
 
   // `silent` = background refresh (focus/timer): refresh the grid in place
   // without flashing the loading spinner over results the user is reading.
@@ -267,7 +293,7 @@ export default function Marketplace() {
       const parsed = parseNLSearch(search);
       const q = search.trim();
       // Plain 4+ letter keyword search (not a parsed NL sentence) — additive only.
-      const isKeywordAddUp = q.length >= 4 && !(parsed && isNLSearchQuery(q, parsed));
+      const isKeywordAddUp = (q.length >= 4 || carKeywordOnly) && !(parsed && isNLSearchQuery(q, parsed));
       const cats = CATEGORY_FAMILY[category];
       // When the dropdown is 'all' but the parser detected a category from the
       // text (e.g. searching "bike"), honor it — otherwise the stripped text
@@ -280,7 +306,7 @@ export default function Marketplace() {
       // With a location filter picked and a search active, keep other places and
       // order them place → district → state → India on the client (e.g. "car at
       // kochi" widens to Ernakulam, then Kerala, then India).
-      const softLocation = q.length >= 4 && location !== 'all';
+      const softLocation = location !== 'all' && (locationOnly || q.length >= 4 || carKeywordOnly);
       const data = await listMarketplace({
         search: textQuery,
         matchAllDetails: isKeywordAddUp,
@@ -301,7 +327,7 @@ export default function Marketplace() {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [search, category, location]);
+  }, [search, category, location, locationOnly, carKeywordOnly]);
 
   // Silent refresh: keep listings current without the spinner/flicker of a
   // full reload — refresh when the tab regains focus/visibility and every 60s
@@ -477,6 +503,51 @@ export default function Marketplace() {
     load();
   }, [load]);
 
+  // "Use my location": ask the browser for permission, then place the radius
+  // step at the user's GPS point (reverse-geocoded for a readable address).
+  const handleUseMyLocation = useCallback(() => {
+    setNearGeoError(null);
+    if (!navigator.geolocation) {
+      setNearGeoError('Your browser does not support location.');
+      return;
+    }
+    if (window.isSecureContext === false) {
+      setNearGeoError('Location needs a secure (https) connection.');
+      return;
+    }
+    setNearLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        let formatted: string | null = null;
+        let place = '';
+        try {
+          const addr = await reverseGeocodeToMapLocation(lat, lng);
+          formatted = addr.formatted_address || [addr.city, addr.state, addr.country].filter(Boolean).join(', ') || null;
+          place = addr.city || (formatted ? formatted.split(',')[0].trim() : '');
+        } catch {}
+        setNearRef({ lat, lng, formatted_address: formatted });
+        setNearPlace(place);
+        setNearDraft(null);
+        setNearStep(false);
+        setNearLocating(false);
+        setLocPopupOpen(false);
+      },
+      (err) => {
+        setNearLocating(false);
+        setNearGeoError(
+          err.code === err.PERMISSION_DENIED
+            ? 'Location permission denied. Allow it in your browser settings or choose on map.'
+            : err.code === err.TIMEOUT
+              ? 'Could not get your location in time. Try again or choose on map.'
+              : 'Could not get your location. Try again or choose on map.',
+        );
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+    );
+  }, []);
+
   // Close popup on outside click
   useEffect(() => {
     if (!locPopupOpen) return;
@@ -495,7 +566,7 @@ export default function Marketplace() {
   }, [locSearch]);
 
   const activeLocationLabel = nearRef
-    ? `Within ${nearRadiusKm} km`
+    ? (nearPlace || 'Near me')
     : location === 'all' ? 'Locations' : location;
 
   // Apply budget (min/max) and trust-badge filters on top of the fetched results.
@@ -518,49 +589,67 @@ export default function Marketplace() {
   // Listings without map-pin coordinates fall back to geocoding their saved
   // text location (async, cached); unknowns are hidden while a radius is active.
   const [textCoordMap, setTextCoordMap] = useState<Record<string, { lat: number; lng: number } | null>>({});
+  // Coordinates of the chosen Location filter, so listings close to it come
+  // first inside the same tier (e.g. Mannarkkad -> Ernakulam before
+  // Thiruvananthapuram).
+  const [chosenCoords, setChosenCoords] = useState<{ lat: number; lng: number } | null>(null);
   useEffect(() => {
-    if (!nearRef) return;
-    const missing = budgetFilteredListings.filter((l) => {
-      const lat = Number((l as any).latitude);
-      const lng = Number((l as any).longitude);
-      if (Number.isFinite(lat) && Number.isFinite(lng)) return false;
-      const key = (l.location || '').trim().toLowerCase();
-      return key && textCoordMap[key] === undefined;
-    });
-    if (missing.length === 0) return;
+    if (location === 'all') { setChosenCoords(null); return; }
+    let cancelled = false;
+    geocodeLocationText(location).then((c) => { if (!cancelled) setChosenCoords(c); });
+    return () => { cancelled = true; };
+  }, [location]);
+  useEffect(() => {
+    if (!nearRef && !chosenCoords) return;
+    // Unique location texts that still need a map point. Keep the raw text
+    // for geocoding and a normalised key for lookups.
+    const missing: Record<string, string> = {};
+    for (const l of budgetFilteredListings) {
+      // Near me uses the saved map point; a chosen Location ranks by the
+      // place name shown on the card, so its text is geocoded too.
+      if (nearRef && listingCoords(l)) continue;
+      const raw = (l.location || '').trim();
+      const key = raw.toLowerCase();
+      if (!key || textCoordMap[key] !== undefined || Object.prototype.hasOwnProperty.call(missing, key)) continue;
+      missing[key] = raw;
+    }
+    const entries = Object.entries(missing);
+    if (entries.length === 0) return;
     let cancelled = false;
     (async () => {
-      const updates: Record<string, { lat: number; lng: number } | null> = {};
-      for (const l of missing.slice(0, 20)) {
-        const key = (l.location || '').trim().toLowerCase();
-        if (!key || updates[key] !== undefined || textCoordMap[key] !== undefined) continue;
-        updates[key] = await geocodeLocationText(l.location || '');
-      }
-      if (!cancelled && Object.keys(updates).length > 0) {
-        setTextCoordMap((prev) => ({ ...prev, ...updates }));
+      // Save each point as soon as it arrives, so the order improves live
+      // instead of waiting for every lookup to finish.
+      for (const [key, raw] of entries.slice(0, 40)) {
+        if (cancelled) return;
+        const coords = await geocodeLocationText(raw);
+        if (cancelled) return;
+        setTextCoordMap((prev) => (prev[key] !== undefined ? prev : { ...prev, [key]: coords }));
       }
     })();
     return () => { cancelled = true; };
-  }, [nearRef, budgetFilteredListings, textCoordMap]);
+  }, [nearRef, chosenCoords, budgetFilteredListings, textCoordMap]);
 
+  // Near me never hides listings: order them nearest first, then the user's
+  // district, then their state, then the rest (same tier order as keyword
+  // location ranking). Inside a tier, closer listings come first.
   const radiusFilteredListings = useMemo(() => {
     if (!nearRef) return budgetFilteredListings;
-    const withDistance: Array<{ l: SellListing; dist: number }> = [];
+    const ranked: Array<{ l: SellListing; dist: number; tier: number }> = [];
     for (const l of budgetFilteredListings) {
-      const lat = Number((l as any).latitude);
-      const lng = Number((l as any).longitude);
-      let coords = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+      let coords = listingCoords(l);
       if (!coords) {
         const key = (l.location || '').trim().toLowerCase();
         const textCoords = key ? textCoordMap[key] : null;
         if (textCoords) coords = textCoords;
       }
-      if (!coords) continue;
-      const dist = haversineKm(nearRef.lat, nearRef.lng, coords.lat, coords.lng);
-      if (dist <= nearRadiusKm) withDistance.push({ l, dist });
+      const dist = coords ? haversineKm(nearRef.lat, nearRef.lng, coords.lat, coords.lng) : Number.POSITIVE_INFINITY;
+      const tier = nearPlace
+        ? locationMatchTier(l.location || '', nearPlace)
+        : (Number.isFinite(dist) ? 0 : 3);
+      ranked.push({ l, dist, tier });
     }
-    return withDistance.sort((a, b) => a.dist - b.dist).map((x) => x.l);
-  }, [budgetFilteredListings, nearRef, nearRadiusKm, textCoordMap]);
+    return ranked.sort((a, b) => a.tier - b.tier || a.dist - b.dist).map((x) => x.l);
+  }, [budgetFilteredListings, nearRef, nearPlace, textCoordMap]);
 
   // When the search names "car", real Car listings come before the sibling
   // Vehicles category, then two-wheelers, then the rest.
@@ -576,11 +665,22 @@ export default function Marketplace() {
   // Search + location order: chosen place first, then its district, then state,
   // then the rest of India; inside each group title hits come before the rest.
   // Applies to plain keywords and natural-language searches like "car at kochi".
-  const locationRankActive = searchTrimmed.length >= 4 && location !== 'all';
+  const locationRankActive = location !== 'all' && (searchTrimmed.length >= 4 || carKeywordOnly || locationOnly);
   const keywordListings = useMemo(() => {
     if (!locationRankActive) return radiusFilteredListings;
     const q = searchTrimmed;
-    return radiusFilteredListings
+    const center = nearRef ? { lat: nearRef.lat, lng: nearRef.lng } : chosenCoords;
+    const distFromCenter = (l: SellListing) => {
+      if (!center) return Number.POSITIVE_INFINITY;
+      const saved = listingCoords(l);
+      const key = (l.location || '').trim().toLowerCase();
+      const textCoords = (key ? textCoordMap[key] : null) || null;
+      // For a chosen Location, place-name distance decides order (same as the
+      // word shown on the card); GPS "near me" uses the saved map point.
+      const coords = nearRef ? (saved || textCoords) : (textCoords || saved);
+      return coords ? haversineKm(center.lat, center.lng, coords.lat, coords.lng) : Number.POSITIVE_INFINITY;
+    };
+    const sorted = radiusFilteredListings
       .map((l, i) => ({ l, i }))
       .sort((a, b) => {
         // For a "car" search, Car listings come first, then Vehicles, then
@@ -590,22 +690,42 @@ export default function Marketplace() {
         const tierDiff = locationMatchTier(String(a.l.location ?? ''), location)
           - locationMatchTier(String(b.l.location ?? ''), location);
         if (tierDiff !== 0) return tierDiff;
+        // Inside a tier, listings nearer to the chosen location come first.
+        const da = distFromCenter(a.l);
+        const db = distFromCenter(b.l);
+        if (da !== db) return da - db;
         const titleDiff = (keywordTitleHit(a.l.title, q) ? 0 : 1) - (keywordTitleHit(b.l.title, q) ? 0 : 1);
         if (titleDiff !== 0) return titleDiff;
         return a.i - b.i;
       })
       .map((x) => x.l);
-  }, [radiusFilteredListings, locationRankActive, location, searchTrimmed, carPriority, carRank]);
+    return sorted;
+  }, [radiusFilteredListings, locationRankActive, location, locationOnly, carKeywordOnly, searchTrimmed, carPriority, carRank, nearRef, chosenCoords, textCoordMap]);
 
   const displayListings = useMemo(
     () => {
       const applyCar = (list: SellListing[]) => (carPriority ? [...list].sort((a, b) => carRank(a) - carRank(b)) : list);
+      const center = nearRef ? { lat: nearRef.lat, lng: nearRef.lng } : chosenCoords;
+      const distanceTo = (l: SellListing) => {
+        if (!center) return Number.POSITIVE_INFINITY;
+        const saved = listingCoords(l);
+        const key = (l.location || '').trim().toLowerCase();
+        const textCoords = (key ? textCoordMap[key] : null) || null;
+        const coords = nearRef ? (saved || textCoords) : (textCoords || saved);
+        return coords ? haversineKm(center.lat, center.lng, coords.lat, coords.lng) : Number.POSITIVE_INFINITY;
+      };
       const tierCmp = (a: SellListing, b: SellListing) => {
         if (!locationRankActive) return 0;
         return locationMatchTier(String(a.location ?? ''), location) - locationMatchTier(String(b.location ?? ''), location);
       };
+      const distCmp = (a: SellListing, b: SellListing) => {
+        if (!locationRankActive && !nearRef) return 0;
+        const da = distanceTo(a);
+        const db = distanceTo(b);
+        return da === db ? 0 : da - db;
+      };
       const strengthCmp = (a: SellListing, b: SellListing) =>
-        (carPriority ? carRank(a) - carRank(b) : 0) || tierCmp(a, b) || nlStrength(b) - nlStrength(a);
+        (carPriority ? carRank(a) - carRank(b) : 0) || tierCmp(a, b) || distCmp(a, b) || nlStrength(b) - nlStrength(a);
       if (!nlFilters) return applyCar(keywordListings);
       let filtered = keywordListings.filter(nlMatches);
       const wantCat = nlFilters.category;
@@ -629,7 +749,7 @@ export default function Marketplace() {
         ...related.sort(strengthCmp),
       ];
     },
-    [keywordListings, radiusFilteredListings, nlFilters, nlMatches, nlStrength, nearRef, carPriority, carRank, locationRankActive, location]
+    [keywordListings, radiusFilteredListings, nlFilters, nlMatches, nlStrength, nearRef, carPriority, carRank, locationRankActive, location, chosenCoords, textCoordMap]
   );
   const perPage = viewMode === 'grid' ? 12 : 10;
   const totalPages = Math.ceil(displayListings.length / perPage);
@@ -700,7 +820,7 @@ export default function Marketplace() {
       />
 
       {/* Search & Filters — stays put while the grid card scrolls over it */}
-      <div className="sticky top-14 z-0 -mx-2.5 space-y-3 bg-black px-2.5 pb-4 pt-2 max-sm:mb-4 sm:static sm:mx-0 sm:mb-8 sm:bg-transparent sm:p-0 sm:pt-0">
+      <div className={`sticky top-14 ${locPopupOpen ? 'z-30' : 'z-0'} -mx-2.5 space-y-3 bg-black px-2.5 pb-4 pt-2 max-sm:mb-4 sm:static sm:mx-0 sm:mb-8 sm:bg-transparent sm:p-0 sm:pt-0`}>
         {/* Filter Panel: Adjust budget + trust badge — opens from the header Filter toggle */}
         {filterOpen && (
           <div className="border-[1.5px] border-black !rounded-2xl bg-gradient-to-br from-white to-slate-50/50 !shadow-[0_8px_0_0_rgba(0,0,0,0.15)] p-4 sm:p-5 space-y-4">
@@ -872,7 +992,16 @@ export default function Marketplace() {
           </div>
           <div className="flex-1 relative">
             <button
-              onClick={() => setLocPopupOpen(!locPopupOpen)}
+              onClick={(e) => {
+                if (!locPopupOpen) {
+                  // Open exactly under the button, kept inside the screen.
+                  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                  const width = Math.min(288, window.innerWidth - 16);
+                  const left = Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8));
+                  setLocPopupPos({ top: r.bottom + 4, left, width });
+                }
+                setLocPopupOpen(!locPopupOpen);
+              }}
               className="relative w-full h-[50px] sm:h-[54px] flex items-center text-sm sm:text-base !border-0 !rounded-2xl !bg-[#0055cc] hover:!bg-[#0047ab] !text-white transition-colors duration-150 px-3 gap-1.5 overflow-hidden touch-manipulation"
             >
               <MapPin className="h-3.5 w-3.5 text-white flex-shrink-0" />
@@ -886,7 +1015,8 @@ export default function Marketplace() {
               <div
                 ref={locPopupRef}
                 onClick={(e) => e.stopPropagation()}
-                className="absolute z-50 top-full mt-1 right-0 w-72 bg-white border-[1.5px] border-black rounded-xl shadow-[0_8px_0_0_rgba(0,0,0,0.2)] overflow-hidden"
+                style={{ position: 'fixed', top: locPopupPos?.top, left: locPopupPos?.left, width: locPopupPos?.width, zIndex: 100 }}
+                className="bg-white border-[1.5px] border-black rounded-xl shadow-[0_8px_0_0_rgba(0,0,0,0.2)] overflow-hidden"
               >
                 {/* Search */}
                 <div className="p-3 border-b border-gray-100">
@@ -897,7 +1027,8 @@ export default function Marketplace() {
                       value={locSearch}
                       onChange={(e) => setLocSearch(e.target.value)}
                       placeholder="Search location…"
-                      className="w-full h-9 text-xs bg-gray-50 border-[1.5px] border-black rounded-xl pl-8 pr-3 outline-none focus:outline-none focus:border-[4px] focus:border-black focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none focus:shadow-none transition-all duration-300"
+                      style={{ paddingLeft: '40px', paddingRight: '12px', overflowX: 'auto' }}
+                      className="w-full h-9 text-xs bg-gray-50 border-[1.5px] border-black rounded-xl text-black whitespace-nowrap outline-none focus:outline-none focus:border-[4px] focus:border-black focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none focus:shadow-none transition-all duration-300"
                     />
                   </div>
                 </div>
@@ -949,12 +1080,17 @@ export default function Marketplace() {
                     Choose on map
                   </button>
                   <button
-                    onClick={() => setNearPickerOpen(true)}
-                    className="mt-2 w-full flex items-center gap-2 px-3 py-2.5 text-xs font-bold text-black bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
+                    type="button"
+                    onClick={handleUseMyLocation}
+                    disabled={nearLocating}
+                    className="mt-2 w-full flex items-center gap-2 px-3 py-2.5 text-xs font-bold text-white bg-green-700 border border-green-800 rounded-lg hover:bg-green-800 transition-colors disabled:opacity-70"
                   >
-                    <Navigation className="h-4 w-4 text-blue-600" />
-                    Near me — use my location
+                    <Navigation className={`h-4 w-4 text-white ${nearLocating ? 'animate-pulse' : ''}`} />
+                    {nearLocating ? 'Getting your location…' : 'Use my location'}
                   </button>
+                  {nearGeoError && (
+                    <p className="mt-1.5 text-[10px] font-semibold text-red-600 leading-snug">{nearGeoError}</p>
+                  )}
                 </div>
                   </>
                 )}
@@ -1296,13 +1432,14 @@ export default function Marketplace() {
                 {(l.price != null || (l as any).priceType === 'discussion') && (
                   <div className="absolute top-2 right-2 z-10" data-price-chip="">
                     {(l as any).priceType === 'discussion' ? (
-                      <span className="text-[9px] sm:text-xs font-black text-white bg-red-600 border border-black !rounded-xl px-2 py-1 max-w-[9rem] truncate inline-flex items-center gap-0.5">
-                        <IndianRupee className="h-2.5 w-2.5 sm:h-3 sm:w-3 flex-shrink-0" />
+                      <span className="text-[9px] sm:text-xs font-black text-white bg-red-600 border border-black !rounded-xl px-2 py-1 max-w-[9rem] truncate inline-flex items-center gap-1">
+                        <IndianRupee className="h-3 w-3 sm:h-3.5 sm:w-3.5 flex-shrink-0" strokeWidth={2.5} />
                         Open to discussion
                       </span>
                     ) : (
-                      <span className="text-base sm:text-lg font-black text-white bg-red-600 border border-black !rounded-2xl px-4 py-2">
-                        {formatPrice(l)}
+                      <span className="text-base sm:text-lg font-black text-white bg-red-600 border border-black !rounded-2xl px-4 py-2 inline-flex items-center gap-1 tabular-nums">
+                        <IndianRupee className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" strokeWidth={2.5} />
+                        {formatPrice(l).replace(/^₹/, '')}
                       </span>
                     )}
                   </div>
