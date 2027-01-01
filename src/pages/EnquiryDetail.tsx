@@ -1537,7 +1537,7 @@ const EnquiryDetail = () => {
                         </h3>
                       </div>
                       {(() => {
-                        const descCls = 'break-words pr-1 font-read text-[13px] font-medium leading-[1.7] tracking-[-0.003em] text-[#111827] [text-wrap:pretty]';
+                        const descCls = 'break-words pr-1 font-read text-[12px] font-semibold leading-[1.6] text-[#080D19] [text-wrap:pretty]';
                         const lines = descriptionText.split('\n');
                         const bulletRe = /^(\s*)[•●\-*]\s+(.*)$/;
                         const isNeedLabel = (line: string) => /^need\s*:?$/i.test(line.trim());
