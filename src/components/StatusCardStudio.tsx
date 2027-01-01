@@ -62,6 +62,10 @@ export interface ShowcaseData {
   badge?: { label: string; value: string; note?: string };
   /** Up to three facts in the chips row. */
   chips?: ShowcaseChip[];
+  /** Poster-only leading figure (usually the price). */
+  posterFigure?: { label: string; value: string };
+  /** Extra specs from the listing detail page, shown on the Poster design. */
+  posterDetails?: ShowcaseChip[];
 }
 
 interface StatusCardStudioProps {
@@ -2040,7 +2044,10 @@ function drawPoster(
   ctx: CanvasRenderingContext2D,
   data: WantedData,
   url: string,
-  photo: HTMLImageElement | null
+  photo: HTMLImageElement | null,
+  posterLabel = 'WANTED',
+  ctaText = 'CAN YOU SUPPLY THIS? RESPOND HERE.',
+  listingMode = false
 ) {
   const m = 72;
   const innerW = CARD_W - m * 2;
@@ -2070,11 +2077,11 @@ function drawPoster(
   ctx.fillText('FIND · ENQUIRE · CONNECT', CARD_W - m, 116);
   ctx.letterSpacing = '0px';
 
-  // ---- WANTED pill
+  // ---- Deal pill
   ctx.textAlign = 'center';
   ctx.font = `800 40px ${FONT}`;
   ctx.letterSpacing = '3px';
-  const pillW = ctx.measureText('WANTED').width + 72;
+  const pillW = ctx.measureText(posterLabel).width + 72;
   ctx.letterSpacing = '0px';
   roundRect(ctx, m, 176, pillW, 96, 48);
   ctx.fillStyle = SC_RED;
@@ -2082,7 +2089,7 @@ function drawPoster(
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `800 40px ${FONT}`;
   ctx.letterSpacing = '3px';
-  ctx.fillText('WANTED', m + pillW / 2, 238);
+  ctx.fillText(posterLabel, m + pillW / 2, 238);
   ctx.letterSpacing = '0px';
 
   // ---- Headline
@@ -2141,7 +2148,7 @@ function drawPoster(
   }
 
   // ---- Lead and continuation
-  y += 92;
+  y += listingMode ? 52 : 92;
   if (data.lead) {
     const leadSize = fitLine(ctx, data.lead, innerW, 44, 800, FONT);
     ctx.fillStyle = SC_BLUE;
@@ -2150,13 +2157,13 @@ function drawPoster(
     y += 62;
   }
   // ---- Rule, then the budget / deadline pair
-  y += 62;
+  y += listingMode ? 0 : 62;
   ctx.fillStyle = rule;
   ctx.fillRect(m, y, innerW, 2);
 
   const money = data.accent && data.accent.icon !== 'clock' ? data.accent : data.figure;
   const needed = data.accent && data.accent.icon === 'clock' ? data.accent : undefined;
-  const colTop = y + 62;
+  const colTop = y + (listingMode ? 52 : 62);
   const splitX = needed ? m + innerW * 0.52 : null;
 
   ctx.textAlign = 'left';
@@ -2202,12 +2209,12 @@ function drawPoster(
   }
 
   // ---- Rule, then the three circled facts
-  y = colTop + 132;
+  y = colTop + (listingMode ? 118 : 132);
   ctx.fillStyle = rule;
   ctx.fillRect(m, y, innerW, 2);
 
   const hasPhoto = !!(photo && photo.width && photo.height);
-  const chips = (data.chips || []).slice(0, 3);
+  const chips = (data.chips || []).slice(0, 6);
   if (!hasPhoto) {
     // No preview image — use the space for the enquiry details instead of a
     // blank photo panel. Each fact becomes a full-width row with a larger
@@ -2256,11 +2263,11 @@ function drawPoster(
       // No facts to show — place the call to action in the free space.
       let ctaSize = 76;
       ctx.font = `800 ${ctaSize}px ${FONT}`;
-      let lines = wrap(ctx, 'CAN YOU SUPPLY THIS? RESPOND HERE.', innerW);
+      let lines = wrap(ctx, ctaText, innerW);
       while (lines.length > 3 && ctaSize > 36) {
         ctaSize -= 4;
         ctx.font = `800 ${ctaSize}px ${FONT}`;
-        lines = wrap(ctx, 'CAN YOU SUPPLY THIS? RESPOND HERE.', innerW);
+        lines = wrap(ctx, ctaText, innerW);
       }
       const lh = Math.round(ctaSize * 1.12);
       const total = lh * (lines.length - 1);
@@ -2275,35 +2282,56 @@ function drawPoster(
     }
   } else {
     if (chips.length) {
-      const colW = innerW / chips.length;
-      chips.forEach((chip, i) => {
-        const x = m + i * colW;
-        if (i > 0) {
-          ctx.fillStyle = rule;
-          ctx.fillRect(x - 12, y + 42, 2, 148);
-        }
-        const cx = x + 30;
-        const cy = y + 72;
-        ctx.strokeStyle = 'rgba(18,18,18,0.28)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 27, 0, Math.PI * 2);
-        ctx.stroke();
-        chipGlyph(ctx, chip.icon || 'category', cx, cy);
+      const rows: ShowcaseChip[][] = [];
+      for (let i = 0; i < chips.length; i += 3) rows.push(chips.slice(i, i + 3));
+      const compact = chips.length > 3;
+      const rowH = compact ? 150 : 236;
+      const iconR = compact ? 22 : 27;
+      const iconOffset = compact ? 46 : 72;
+      const labelOffset = compact ? 102 : 152;
+      const valueOffset = compact ? 140 : 196;
+      const divideTop = compact ? 28 : 42;
+      const divideH = compact ? 92 : 148;
+      const colW = innerW / 3;
+      rows.forEach((rowChips, rowIdx) => {
+        const rowY = y + rowIdx * rowH;
+        rowChips.forEach((chip, i) => {
+          const x = m + i * colW;
+          if (i > 0) {
+            ctx.fillStyle = rule;
+            ctx.fillRect(x - 12, rowY + divideTop, 2, divideH);
+          }
+          const cx = x + (compact ? 26 : 30);
+          const cy = rowY + iconOffset;
+          ctx.strokeStyle = 'rgba(18,18,18,0.28)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, iconR, 0, Math.PI * 2);
+          ctx.stroke();
+          if (compact) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(0.85, 0.85);
+            chipGlyph(ctx, chip.icon || 'category', 0, 0);
+            ctx.restore();
+          } else {
+            chipGlyph(ctx, chip.icon || 'category', cx, cy);
+          }
 
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#5A5D60';
-        ctx.font = `700 17px ${FONT}`;
-        ctx.letterSpacing = '2.4px';
-        ctx.fillText(chip.label.toUpperCase(), x, y + 152);
-        ctx.letterSpacing = '0px';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#5A5D60';
+          ctx.font = `700 ${compact ? 15 : 17}px ${FONT}`;
+          ctx.letterSpacing = '2.4px';
+          ctx.fillText(chip.label.toUpperCase(), x, rowY + labelOffset);
+          ctx.letterSpacing = '0px';
 
-        const vSize = fitLine(ctx, chip.value, colW - 40, 30, 800, FONT);
-        ctx.fillStyle = ink;
-        ctx.font = `800 ${vSize}px ${FONT}`;
-        ctx.fillText(chip.value, x, y + 196);
+          const vSize = fitLine(ctx, chip.value, colW - 40, compact ? 26 : 30, 800, FONT);
+          ctx.fillStyle = ink;
+          ctx.font = `800 ${vSize}px ${FONT}`;
+          ctx.fillText(chip.value, x, rowY + valueOffset);
+        });
       });
-      y += 236;
+      y += rows.length * rowH;
     }
 
     // ---- Photograph panel
@@ -2325,7 +2353,7 @@ function drawPoster(
     ctx.fillStyle = ink;
     ctx.font = `800 22px ${FONT}`;
     ctx.letterSpacing = '2.4px';
-    ctx.fillText('CAN YOU SUPPLY THIS? RESPOND HERE.', m, 1786);
+    ctx.fillText(ctaText, m, 1786);
     ctx.letterSpacing = '0px';
   }
 
@@ -2783,6 +2811,16 @@ function drawInstagramPost(
   ctx.letterSpacing = '0px';
 }
 
+/** Listing facts mapped into the Poster layout (For Sale / For Rent / …). */
+function posterDataFromShowcase(showcase: ShowcaseData): WantedData {
+  return {
+    title: showcase.title,
+    location: showcase.location,
+    figure: showcase.posterFigure ?? showcase.badge,
+    chips: (showcase.posterDetails?.length ? showcase.posterDetails : showcase.chips || []).slice(0, 6),
+  };
+}
+
 /**
  * Poster facts for an enquiry that has no vehicle WantedData (mobiles, jobs,
  * property…). Pulls place, budget, deadline and spec lines out of the share
@@ -2868,7 +2906,19 @@ export function drawCard(
     return;
   }
   if (style === 'poster') {
-    drawPoster(ctx, wanted ?? posterDataFromShareText(title, kicker, details), url, photo);
+    if (showcase && !wanted) {
+      drawPoster(
+        ctx,
+        posterDataFromShowcase(showcase),
+        url,
+        photo,
+        (showcase.dealLabel || 'For Sale').toUpperCase(),
+        'INTERESTED? CONTACT NOW.',
+        true
+      );
+    } else {
+      drawPoster(ctx, wanted ?? posterDataFromShareText(title, kicker, details), url, photo);
+    }
     return;
   }
   if (style === 'wanted' && wanted) {

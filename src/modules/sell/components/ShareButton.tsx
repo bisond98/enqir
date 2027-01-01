@@ -50,6 +50,17 @@ function buildShowcase(listing: SellListing): ShowcaseData {
   else if (listing.priceType === 'range') badge = { label: moneyWord, value: money(listing.priceMin) + ' – ' + money(listing.priceMax) };
   else if (cond) badge = { label: 'Condition', value: cond };
 
+  // Poster always leads with the price (or open to discussion) when present.
+  const figureLabel = moneyWord === 'Salary' ? 'Salary' : 'Budget';
+  let posterFigure: { label: string; value: string } | undefined;
+  if (listing.priceType === 'fixed' && listing.price != null) {
+    posterFigure = { label: moneyWord, value: money(listing.price) };
+  } else if (listing.priceType === 'range') {
+    posterFigure = { label: moneyWord, value: money(listing.priceMin) + ' – ' + money(listing.priceMax) };
+  } else if (listing.priceType === 'discussion') {
+    posterFigure = { label: figureLabel, value: 'Open to discussion' };
+  }
+
   const categoryLabel =
     APP_CATEGORIES.find((c) => c.value === cat)?.label || capitalise(cat.replace(/[-_]/g, ' '));
   const chips: ShowcaseChip[] = [];
@@ -66,6 +77,73 @@ function buildShowcase(listing: SellListing): ShowcaseData {
     chips.push({ label: 'Owner', value: d.ownership, icon: 'owner' });
   }
 
+  // Extra specs from the listing detail page for the Poster design.
+  const detailLabels: Record<string, string> = {
+    transmission: 'Transmission', fuel: 'Fuel type', year: 'Year of manufacture', kmsDriven: 'KM driven',
+    ownership: 'Owner', accidentHistory: 'Accident history', registrationState: 'Registration',
+    vehicleType: 'Type', variant: 'Variant', brand: 'Brand', mobileBrand: 'Brand', model: 'Model',
+    processor: 'Processor', ram: 'RAM', memory: 'Memory', storage: 'Storage', warranty: 'Warranty',
+    facing: 'Facing', furnishing: 'Furnishing', sneakerBrand: 'Brand', sneakerModel: 'Model', sneakerSize: 'Size',
+    salaryPeriod: 'Salary', education: 'Education', stream: 'Stream', experience: 'Experience required',
+    cleaningTypes: 'Cleaning', bicycleFrames: 'Frames', bicycleParts: 'Parts', bicycleAccessories: 'Accessories',
+    bicycleStorage: 'Storage', bicycleRepair: 'Repair', jobType: 'Job type', workMode: 'Work mode',
+    skills: 'Skills required', serviceMode: 'Service mode', repairType: 'Service type',
+    accommodationType: 'Stay type', petFriendly: 'Pet friendly', productCondition: 'Condition',
+    visibleDamage: 'Visible damage', damageType: 'Damage', damageSeverity: 'Severity', functionalStatus: 'Working',
+    thriftGender: 'For', thriftType: 'Type', thriftItem: 'Item', thriftSize: 'Size', diecastType: 'Die-cast type',
+    houseBhk: 'BHK', houseArea: 'Area', builtUpArea: 'Area', landArea: 'Land area',
+    departureDate: 'Departure', arrivalDate: 'Return', studyAbroadCountry: 'Country preference',
+  };
+  const posterDetails: ShowcaseChip[] = [];
+  const usedDetailKeys = new Set<string>();
+  const addDetail = (label: string, value: any, icon: ShowcaseChip['icon'] = 'category') => {
+    const text = String(value ?? '').trim();
+    if (!text || posterDetails.length >= 6) return;
+    if (posterDetails.some((p) => p.label.toLowerCase() === label.toLowerCase() && p.value.toLowerCase() === text.toLowerCase())) return;
+    posterDetails.push({ label, value: text, icon });
+  };
+  if (cond) addDetail('Condition', cond, 'condition');
+  addDetail('Category', categoryLabel, 'category');
+  const overviewOrder: Array<[string, string, NonNullable<ShowcaseChip['icon']>]> = [
+    ['year', 'Year', 'calendar'],
+    ['fuel', 'Fuel type', 'fuel'],
+    ['fuelType', 'Fuel type', 'fuel'],
+    ['transmission', 'Transmission', 'gearbox'],
+    ['kmsDriven', 'KM driven', 'car'],
+    ['houseBhk', 'BHK', 'category'],
+    ['builtUpArea', 'Area', 'category'],
+    ['houseArea', 'Area', 'category'],
+    ['salaryPeriod', 'Salary', 'price'],
+    ['experience', 'Experience', 'category'],
+  ];
+  for (const [key, label, icon] of overviewOrder) {
+    if (usedDetailKeys.has(key)) continue;
+    const val = d[key];
+    if (!val) continue;
+    usedDetailKeys.add(key);
+    if (key === 'fuelType') usedDetailKeys.add('fuel');
+    addDetail(label, val, icon);
+  }
+  for (const [key, val] of Object.entries(d)) {
+    if (!val || usedDetailKeys.has(key)) continue;
+    if (key === 'listingFor' || key === 'subcategory') continue;
+    const label = detailLabels[key];
+    if (!label) continue;
+    const value =
+      key === 'departureDate' || key === 'arrivalDate'
+        ? new Date(String(val)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+        : key === 'petFriendly'
+          ? (val === true || val === 'true' ? 'Yes' : 'No')
+          : val;
+    const icon: ShowcaseChip['icon'] =
+      key === 'ownership' ? 'owner'
+        : key === 'fuel' ? 'fuel'
+          : key === 'transmission' ? 'gearbox'
+            : key === 'year' ? 'calendar'
+              : 'category';
+    addDetail(label, value, icon);
+  }
+
   const lead = isVehicle && cond ? `${cond} ${listing.title}` : listing.title;
   const rest = place ? `${dealLabel.toLowerCase()} in ${place}` : dealLabel.toLowerCase();
 
@@ -77,6 +155,8 @@ function buildShowcase(listing: SellListing): ShowcaseData {
     rest,
     badge,
     chips: chips.slice(0, 3),
+    posterFigure,
+    posterDetails,
   };
 }
 
