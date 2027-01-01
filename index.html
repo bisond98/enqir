@@ -3,6 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <script>
+      // Phones in landscape are wider than the mobile breakpoint, so Tailwind
+      // shows the desktop layout. Keep the layout viewport below 640px on
+      // phones even in landscape, so the mobile layout stays active.
+      (function () {
+        var meta = document.querySelector('meta[name="viewport"]');
+        if (!meta) return;
+        var isPhone = /Android.*Mobile|iPhone|iPod|Windows Phone|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+        var portrait = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+        var landscape = 'width=600, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+        var apply = function () {
+          if (!isPhone) return;
+          meta.setAttribute('content', window.innerWidth > window.innerHeight ? landscape : portrait);
+        };
+        apply();
+        window.addEventListener('resize', apply);
+        window.addEventListener('orientationchange', function () { setTimeout(apply, 150); });
+      })();
+    </script>
     <!-- Performance: Preconnect to critical external domains -->
     <!-- Performance: Cloudinary serves every uploaded photo, warm the connection early -->
     <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>

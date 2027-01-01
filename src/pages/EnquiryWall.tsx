@@ -43,6 +43,7 @@ import { geocodeLocationText } from "@/lib/geocodeText";
 import { reverseGeocodeToMapLocation } from "@/lib/reverseGeocode";
 import { fetchProfilesByUids } from "@/lib/profileCache";
 import { enquiryKeywordText, keywordMatchesText } from "@/lib/keywordSearch";
+import { locationDistrictLabel } from "@/lib/regionalListingPoster";
 import { locationMatchTier } from "@/lib/regionalListingPoster";
 import {
   clearSortReferenceLocation,
@@ -6533,7 +6534,7 @@ export default function EnquiryWall() {
                                                 <MapPin className="h-2.5 w-2.5 sm:h-3 sm:w-3" style={{ stroke: '#000000', fill: '#dc2626' }} strokeWidth={2} />
                                             </div>
                                               <span className="text-[7px] sm:text-sm text-white font-bold flex-shrink-0" style={{ letterSpacing: '0.05em' }}>At </span>
-                                              <span className="truncate text-[7px] sm:text-sm md:text-base text-white font-bold whitespace-nowrap overflow-hidden" style={{ letterSpacing: '0.05em' }}>{enquiry.location.length > 20 ? `${enquiry.location.slice(0, 20)}...` : enquiry.location}</span>
+                                              <span className="truncate text-[7px] sm:text-sm md:text-base text-white font-bold whitespace-nowrap overflow-hidden" style={{ letterSpacing: '0.05em' }}>{(() => { const place = locationDistrictLabel(enquiry.location); return place.length > 20 ? `${place.slice(0, 20)}...` : place; })()}</span>
                                           </div>
                                         )}
                                         {enquiry.location && !isEnquiryOutdated(enquiry) && (
@@ -6874,7 +6875,7 @@ export default function EnquiryWall() {
                             <div className="mt-4 inline-flex max-w-full self-start items-center gap-1.5 rounded-lg px-1.5 py-1">
                               <MapPin className="h-2.5 w-2.5 flex-shrink-0 text-red-600 sm:h-3 sm:w-3" fill="currentColor" stroke="currentColor" strokeWidth={1} />
                               <span className="truncate text-[9px] font-semibold leading-snug text-gray-900 sm:text-[10px]">
-                                At {enquiry.location.length > 20 ? `${enquiry.location.slice(0, 20)}...` : enquiry.location}
+                                At {(() => { const place = locationDistrictLabel(enquiry.location); return place.length > 20 ? `${place.slice(0, 20)}...` : place; })()}
                               </span>
                             </div>
                           )}

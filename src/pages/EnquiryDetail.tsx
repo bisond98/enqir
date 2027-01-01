@@ -1562,9 +1562,9 @@ const EnquiryDetail = () => {
                           i = j;
                           if (isNeedLabel(group[0]) && group.length > 1) {
                             nodes.push(
-                              <div key={`need-${j}`} className={`relative my-1 ${descCls}`}>
-                                <span className="absolute left-0 top-1/2 -translate-y-1/2 font-extrabold text-[#080D19]">{group[0]}</span>
-                                <div className="mx-auto w-fit max-w-[calc(100%-3.5rem)] space-y-0.5">
+                              <div key={`need-${j}`} className={`my-1 flex items-center gap-3 ${descCls}`}>
+                                <span className="shrink-0 rounded-md bg-red-600 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-white">{group[0]}</span>
+                                <div className="mx-auto w-fit min-w-0 max-w-full space-y-0.5">
                                   {group.slice(1).map((item, k) => (
                                     <div key={k} className="flex items-start gap-2.5">
                                       <span className="mt-[0.55em] inline-block h-2 w-2 shrink-0 rounded-full bg-current" />
@@ -1853,27 +1853,25 @@ const EnquiryDetail = () => {
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                         {enquiry.status && enquiry.status !== 'live' && <span className="scale-90">{getStatusBadge(enquiry.status)}</span>}
-                        <div className="group/share-cluster relative flex h-[58px] w-[58px] shrink-0 items-center justify-center">
-                          <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_center,rgba(15,23,42,0.08),rgba(15,23,42,0.02)_55%,transparent_72%)]" />
-                          <span aria-hidden="true" className="pointer-events-none absolute inset-[3px] rounded-full border border-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]" />
-                          <span aria-hidden="true" className="pointer-events-none absolute -left-0.5 -top-0.5 z-20 flex h-[16px] w-[16px] items-center justify-center rounded-full bg-gradient-to-br from-[#34E27A] to-[#128C7E] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)] transition-transform duration-200 group-hover/share-cluster:-translate-y-0.5">
-                            <WhatsAppIcon className="h-[8px] w-[8px] text-white" />
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <span aria-hidden="true" className="pointer-events-none flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gradient-to-br from-[#34E27A] to-[#128C7E] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)]">
+                            <WhatsAppIcon className="h-[9px] w-[9px] text-white" />
                           </span>
-                          <span aria-hidden="true" className="pointer-events-none absolute -bottom-0.5 -right-0.5 z-20 flex h-[16px] w-[16px] items-center justify-center rounded-full bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)] transition-transform duration-200 group-hover/share-cluster:translate-y-0.5">
-                            <InstagramIcon className="h-[8px] w-[8px] text-white" />
+                          <span aria-hidden="true" className="pointer-events-none flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)]">
+                            <InstagramIcon className="h-[9px] w-[9px] text-white" />
                           </span>
-                          <span aria-hidden="true" className="pointer-events-none absolute -right-0.5 -top-0.5 z-20 flex h-[16px] w-[16px] items-center justify-center rounded-full bg-gradient-to-br from-[#3B8BFF] to-[#0B5ED7] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)] transition-transform duration-200 group-hover/share-cluster:-translate-y-0.5">
-                            <FacebookIcon className="h-[8px] w-[8px] text-white" />
+                          <span aria-hidden="true" className="pointer-events-none flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gradient-to-br from-[#3B8BFF] to-[#0B5ED7] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)]">
+                            <FacebookIcon className="h-[9px] w-[9px] text-white" />
                           </span>
-                          <span aria-hidden="true" className="pointer-events-none absolute -bottom-0.5 -left-0.5 z-20 flex h-[16px] w-[16px] items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B6B] to-[#C62828] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)] transition-transform duration-200 group-hover/share-cluster:translate-y-0.5">
-                            <Mail className="h-[8px] w-[8px] text-white" strokeWidth={2.4} />
+                          <span aria-hidden="true" className="pointer-events-none flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B6B] to-[#C62828] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)]">
+                            <Mail className="h-[9px] w-[9px] text-white" strokeWidth={2.4} />
                           </span>
                           <button
                             type="button"
                             onClick={(e) => openShareMenu(e.currentTarget)}
                             aria-label="Share enquiry"
                             title="Share"
-                            className="group/share relative flex h-[48px] w-[48px] items-center justify-center rounded-full bg-black text-white shadow-[0_10px_22px_-10px_rgba(15,23,42,0.38),0_2px_0_0_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black transition-all duration-200 hover:scale-[1.05] hover:bg-black hover:shadow-[0_12px_26px_-10px_rgba(15,23,42,0.46),0_2px_0_0_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] active:scale-95 touch-manipulation"
+                            className="group/share relative flex h-[48px] w-[48px] items-center justify-center rounded-full bg-black text-white shadow-[0_10px_22px_-10px_rgba(15,23,42,0.38),0_2px_0_0_rgba(15,23,42,0.12)] ring-1 ring-black transition-all duration-200 hover:scale-[1.05] hover:bg-black hover:shadow-[0_12px_26px_-10px_rgba(15,23,42,0.46),0_2px_0_0_rgba(15,23,42,0.14)] active:scale-95 touch-manipulation"
                           >
                             <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-1 h-[38%] rounded-full bg-white/[0.08] blur-[1px]" />
                             <Share2 className="relative h-[22px] w-[22px] text-white transition-transform duration-200 group-hover/share:scale-110" strokeWidth={2} />
