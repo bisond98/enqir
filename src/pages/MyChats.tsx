@@ -694,7 +694,7 @@ export default function MyChats() {
           {loading && allChats.length === 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
               {[...Array(4)].map((_, i) => (
-                <Card key={i} className="border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 rounded-lg sm:rounded-xl p-2.5 sm:p-4 lg:p-5 animate-pulse">
+                <Card key={i} className="border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 rounded-lg sm:rounded-xl p-2.5 sm:p-4 lg:p-5">
                   <div className="flex flex-col items-center h-full">
                     <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-gray-300 mb-2 sm:mb-3 lg:mb-4"></div>
                     <div className="h-4 sm:h-5 w-3/4 bg-gray-300 rounded mb-2"></div>

@@ -632,7 +632,7 @@ export default function MyCalls() {
               {[...Array(4)].map((_, i) => (
                 <div
                   key={i}
-                  className="animate-pulse rounded-lg sm:rounded-xl border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 p-3 sm:p-4"
+                  className="rounded-lg sm:rounded-xl border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 p-3 sm:p-4"
                 >
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 rounded-full bg-gray-300"></div>

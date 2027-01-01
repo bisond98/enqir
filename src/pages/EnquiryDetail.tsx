@@ -1029,7 +1029,7 @@ const EnquiryDetail = () => {
   if (loading) {
     return (
       <Layout>
-        <div className="min-h-screen bg-[#F6F6F3] animate-pulse">
+        <div className="min-h-screen bg-[#F6F6F3]">
           <div className="sticky top-14 z-0 min-h-[300px] overflow-hidden rounded-b-[40px] bg-[#020307] pb-12 pt-[70px] sm:top-20" />
           <div className="-mt-12 px-3 sm:px-4 pb-6 space-y-4">
             <div className="rounded-3xl bg-white p-4 space-y-3 shadow-sm">

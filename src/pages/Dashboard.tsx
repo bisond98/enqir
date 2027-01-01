@@ -2104,7 +2104,7 @@ const Dashboard = () => {
   if (loading) {
     return (
       <Layout>
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 animate-pulse px-4 py-6 space-y-4">
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 px-4 py-6 space-y-4">
           <div className="h-8 w-1/3 rounded bg-gray-200" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {Array.from({ length: 4 }).map((_, i) => (

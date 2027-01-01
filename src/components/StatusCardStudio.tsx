@@ -931,13 +931,13 @@ function drawPost(
   // centred in the card with real margins on every side.
   const head = fitHeadline(ctx, plainText(kicker || title), contentW, 64, 4, 700);
   const headLead = Math.round(head.size * 1.2);
-  ctx.font = `400 40px ${FONT}`;
+  ctx.font = `500 32px ${FONT}`;
   const detailLines: string[] = [];
   for (const raw of details.filter(Boolean)) {
     detailLines.push(...wrap(ctx, plainText(raw), contentW));
   }
-  const detailSize = 40;
-  const detailLead = 60;
+  const detailSize = 32;
+  const detailLead = 48;
 
   const avatar = 108;
   const headGap = 78;
@@ -1012,8 +1012,8 @@ function drawPost(
 
   if (detailLines.length) {
     const detailTop = messageTop + head.lines.length * headLead + detailGap;
-    ctx.fillStyle = '#3f4750';
-    ctx.font = `400 ${detailSize}px ${FONT}`;
+    ctx.fillStyle = '#0f1419';
+    ctx.font = `500 ${detailSize}px ${FONT}`;
     detailLines.forEach((line, i) =>
       ctx.fillText(line, CARD_W / 2, detailTop + detailSize + i * detailLead)
     );
@@ -1883,10 +1883,15 @@ function drawRegionalPoster(
   const wordDesc = box('enqir.in', 46, 800).desc;
   let cursor = 108 + wordDesc + 24;
 
+  if (!hasPhoto) {
+    // No preview image: give the regional headline a little more breathing room.
+    cursor += 96;
+  }
+
   // Regional headline ("For Sale" / "Wanted" / …) — big, on the left.
   const saleSize = fitLine(ctx, data.forSale, innerW, 112, 800, FONT);
   const saleBox = box(data.forSale, saleSize, 800);
-  ctx.fillStyle = ink;
+  ctx.fillStyle = red ? ink : (data.headlineColor || ink);
   ctx.font = `800 ${saleSize}px ${FONT}`;
   let baseline = Math.round(cursor + saleBox.asc);
   ctx.fillText(data.forSale, m, baseline);
@@ -1900,6 +1905,11 @@ function drawRegionalPoster(
     baseline = Math.round(cursor + brandBox.asc);
     ctx.fillText(data.brand, m, baseline);
     cursor = baseline + brandBox.desc + 20;
+  }
+
+  if (!hasPhoto) {
+    // No preview image: move the title and location down to use the open space.
+    cursor = Math.max(cursor, 600);
   }
 
   // Listing title — one or two lines, left aligned under the brand.
@@ -1994,7 +2004,7 @@ function drawRegionalPoster(
     ctx.font = `600 ${labelSize}px ${FONT}`;
     ctx.fillText(fact.label, x, factLabelY);
     const valueSize = fitLine(ctx, fact.value, colW, 44, 800, FONT);
-    ctx.fillStyle = ink;
+    ctx.fillStyle = fact.red && !red ? '#D92D20' : ink;
     ctx.font = `800 ${valueSize}px ${FONT}`;
     ctx.fillText(fact.value, x, factValueY);
   });
@@ -2112,7 +2122,7 @@ function drawPoster(
   if (data.location) {
     const px = m + 12;
     const py = y - 12;
-    ctx.fillStyle = muted;
+    ctx.fillStyle = ink;
     ctx.beginPath();
     ctx.moveTo(px, py + 17);
     ctx.bezierCurveTo(px - 13, py + 3, px - 13, py - 11, px, py - 11);
@@ -2124,9 +2134,9 @@ function drawPoster(
     ctx.arc(px, py, 3.6, 0, Math.PI * 2);
     ctx.fill();
 
-    const locSize = fitLine(ctx, data.location, innerW - 44, 32, 700, FONT);
-    ctx.fillStyle = muted;
-    ctx.font = `700 ${locSize}px ${FONT}`;
+    const locSize = fitLine(ctx, data.location, innerW - 44, 32, 800, FONT);
+    ctx.fillStyle = ink;
+    ctx.font = `800 ${locSize}px ${FONT}`;
     ctx.fillText(data.location, m + 34, y);
   }
 
@@ -2196,43 +2206,109 @@ function drawPoster(
   ctx.fillStyle = rule;
   ctx.fillRect(m, y, innerW, 2);
 
+  const hasPhoto = !!(photo && photo.width && photo.height);
   const chips = (data.chips || []).slice(0, 3);
-  if (chips.length) {
-    const colW = innerW / chips.length;
-    chips.forEach((chip, i) => {
-      const x = m + i * colW;
-      if (i > 0) {
-        ctx.fillStyle = rule;
-        ctx.fillRect(x - 12, y + 42, 2, 148);
+  if (!hasPhoto) {
+    // No preview image — use the space for the enquiry details instead of a
+    // blank photo panel. Each fact becomes a full-width row with a larger
+    // icon, label and value. Only used when the enquiry has no photo.
+    const blockTop = y + 44;
+    const blockBottom = 1674;
+    if (chips.length) {
+      const rowH = (blockBottom - blockTop) / chips.length;
+      chips.forEach((chip, i) => {
+        const rowTop = blockTop + i * rowH;
+        const rowMid = rowTop + rowH / 2;
+        if (i > 0) {
+          ctx.fillStyle = rule;
+          ctx.fillRect(m, rowTop, innerW, 2);
+        }
+        const r = Math.min(46, rowH * 0.17);
+        const cx = m + r + 6;
+        ctx.strokeStyle = 'rgba(18,18,18,0.28)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, rowMid, r, 0, Math.PI * 2);
+        ctx.stroke();
+        const gScale = Math.max(1, r / 27);
+        ctx.save();
+        ctx.translate(cx, rowMid);
+        ctx.scale(gScale, gScale);
+        chipGlyph(ctx, chip.icon || 'category', 0, 0);
+        ctx.restore();
+
+        const textX = cx + r + 32;
+        const labelSize = Math.min(22, Math.max(15, rowH * 0.085));
+        const valueSize = Math.min(64, Math.max(34, rowH * 0.24));
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#5A5D60';
+        ctx.font = `700 ${labelSize}px ${FONT}`;
+        ctx.letterSpacing = '2.4px';
+        ctx.fillText(chip.label.toUpperCase(), textX, rowMid - 14);
+        ctx.letterSpacing = '0px';
+
+        const vSize = fitLine(ctx, chip.value, innerW - (textX - m), valueSize, 800, FONT);
+        ctx.fillStyle = ink;
+        ctx.font = `800 ${vSize}px ${FONT}`;
+        ctx.fillText(chip.value, textX, rowMid + vSize * 0.82);
+      });
+    } else {
+      // No facts to show — place the call to action in the free space.
+      let ctaSize = 76;
+      ctx.font = `800 ${ctaSize}px ${FONT}`;
+      let lines = wrap(ctx, 'CAN YOU SUPPLY THIS? RESPOND HERE.', innerW);
+      while (lines.length > 3 && ctaSize > 36) {
+        ctaSize -= 4;
+        ctx.font = `800 ${ctaSize}px ${FONT}`;
+        lines = wrap(ctx, 'CAN YOU SUPPLY THIS? RESPOND HERE.', innerW);
       }
-      const cx = x + 30;
-      const cy = y + 72;
-      ctx.strokeStyle = 'rgba(18,18,18,0.28)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 27, 0, Math.PI * 2);
-      ctx.stroke();
-      chipGlyph(ctx, chip.icon || 'category', cx, cy);
-
+      const lh = Math.round(ctaSize * 1.12);
+      const total = lh * (lines.length - 1);
+      let ry = Math.round((blockTop + blockBottom) / 2 - total / 2 + ctaSize * 0.35);
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#5A5D60';
-      ctx.font = `700 17px ${FONT}`;
-      ctx.letterSpacing = '2.4px';
-      ctx.fillText(chip.label.toUpperCase(), x, y + 152);
-      ctx.letterSpacing = '0px';
-
-      const vSize = fitLine(ctx, chip.value, colW - 40, 30, 800, FONT);
       ctx.fillStyle = ink;
-      ctx.font = `800 ${vSize}px ${FONT}`;
-      ctx.fillText(chip.value, x, y + 196);
-    });
-    y += 236;
-  }
+      ctx.font = `800 ${ctaSize}px ${FONT}`;
+      for (const line of lines) {
+        ctx.fillText(line, m, ry);
+        ry += lh;
+      }
+    }
+  } else {
+    if (chips.length) {
+      const colW = innerW / chips.length;
+      chips.forEach((chip, i) => {
+        const x = m + i * colW;
+        if (i > 0) {
+          ctx.fillStyle = rule;
+          ctx.fillRect(x - 12, y + 42, 2, 148);
+        }
+        const cx = x + 30;
+        const cy = y + 72;
+        ctx.strokeStyle = 'rgba(18,18,18,0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 27, 0, Math.PI * 2);
+        ctx.stroke();
+        chipGlyph(ctx, chip.icon || 'category', cx, cy);
 
-  // ---- Photograph panel
-  const photoTop = y + 26;
-  const photoH = Math.max(240, 1690 - photoTop);
-  if (photo && photo.width && photo.height) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#5A5D60';
+        ctx.font = `700 17px ${FONT}`;
+        ctx.letterSpacing = '2.4px';
+        ctx.fillText(chip.label.toUpperCase(), x, y + 152);
+        ctx.letterSpacing = '0px';
+
+        const vSize = fitLine(ctx, chip.value, colW - 40, 30, 800, FONT);
+        ctx.fillStyle = ink;
+        ctx.font = `800 ${vSize}px ${FONT}`;
+        ctx.fillText(chip.value, x, y + 196);
+      });
+      y += 236;
+    }
+
+    // ---- Photograph panel
+    const photoTop = y + 26;
+    const photoH = Math.max(240, 1690 - photoTop);
     const fit = Math.max(innerW / photo.width, photoH / photo.height);
     const pw = photo.width * fit;
     const ph = photo.height * fit;
@@ -2241,19 +2317,17 @@ function drawPoster(
     ctx.clip();
     ctx.drawImage(photo, m + (innerW - pw) / 2, photoTop + (photoH - ph) / 2, pw, ph);
     ctx.restore();
-  } else {
-    roundRect(ctx, m, photoTop, innerW, photoH, 34);
-    ctx.fillStyle = '#E7E3DA';
-    ctx.fill();
   }
 
   // ---- Foot
-  ctx.textAlign = 'left';
-  ctx.fillStyle = ink;
-  ctx.font = `800 22px ${FONT}`;
-  ctx.letterSpacing = '2.4px';
-  ctx.fillText('CAN YOU SUPPLY THIS? RESPOND HERE.', m, 1786);
-  ctx.letterSpacing = '0px';
+  if (!(!hasPhoto && !chips.length)) {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = ink;
+    ctx.font = `800 22px ${FONT}`;
+    ctx.letterSpacing = '2.4px';
+    ctx.fillText('CAN YOU SUPPLY THIS? RESPOND HERE.', m, 1786);
+    ctx.letterSpacing = '0px';
+  }
 
   ctx.fillStyle = rule;
   ctx.fillRect(m, 1814, innerW, 2);
@@ -2313,9 +2387,12 @@ function drawInstagramPost(
   ctx.textBaseline = 'alphabetic';
 
   const hasPhoto = !!(photo && photo.width && photo.height);
+  // Upward shift for the facts row and photo band on enquiry cards with a
+  // preview image (set after the title/description has been measured).
+  let factsShift = 0;
   // Without a preview picture the page has extra room, so spread the content
   // down the card instead of leaving one big empty band.
-  const Y = (y: number) => (hasPhoto ? y : Math.round(180 + (y - 166) * 1.6));
+  const Y = (y: number) => (hasPhoto ? y + (y >= 606 ? factsShift : 0) : Math.round(180 + (y - 166) * 1.6));
 
   const isListing = !!showcase && !wanted;
   const headline = plainText(wanted?.title || showcase?.title || title || '');
@@ -2403,16 +2480,28 @@ function drawInstagramPost(
   ctx.letterSpacing = '0px';
 
   // ---- Headline + verified tick
-  const headSize = fitLine(ctx, headline, innerW - 92, hasPhoto ? 106 : 118, 800, FONT);
+  // Enquiry posts with a preview image get a bigger title. Long titles wrap
+  // onto a second line so the type stays large instead of shrinking to fit.
+  const enquiryWithPhoto = !isListing && hasPhoto;
+  let head = enquiryWithPhoto
+    ? fitHeadline(ctx, headline, innerW - 96, 128, 2, 800)
+    : { size: fitLine(ctx, headline, innerW - 92, hasPhoto ? 106 : 118, 800, FONT), lines: [headline] };
+  if (enquiryWithPhoto && head.lines.length > 1 && head.size > 104) {
+    head = fitHeadline(ctx, headline, innerW - 96, 104, 2, 800);
+  }
+  const headSize = head.size;
+  const headLead = Math.round(headSize * (head.lines.length > 1 ? 1.04 : 1.06));
   ctx.font = `800 ${headSize}px ${FONT}`;
   ctx.textAlign = 'left';
   ctx.fillStyle = SC_INK;
-  const headBase = Y(332);
-  ctx.fillText(headline, m, headBase);
-  const headW = ctx.measureText(headline).width;
+  const headBase = Y(enquiryWithPhoto ? 346 : 332);
+  head.lines.forEach((line, i) => ctx.fillText(line, m, headBase + i * headLead));
+  const lastHeadLine = head.lines[head.lines.length - 1] || '';
+  const lastHeadBase = headBase + (head.lines.length - 1) * headLead;
+  const headW = ctx.measureText(lastHeadLine).width;
   const tickR = 23;
   const tickCx = Math.min(m + headW + 30 + tickR, W - m - tickR);
-  const tickCy = headBase - Math.round(headSize * 0.32);
+  const tickCy = lastHeadBase - Math.round(headSize * 0.32);
   ctx.fillStyle = SC_BLUE;
   ctx.beginPath();
   ctx.arc(tickCx, tickCy, tickR, 0, Math.PI * 2);
@@ -2429,9 +2518,10 @@ function drawInstagramPost(
   ctx.lineCap = 'butt';
 
   // ---- Location
+  let contentBottom = lastHeadBase + Math.round(headSize * 0.18);
   let descBase: number;
   if (location) {
-    const locBase = Y(400);
+    const locBase = enquiryWithPhoto ? lastHeadBase + (head.lines.length > 1 ? 44 : 62) : Y(400);
     // Pin and place share one centre line: the pin tip sits on the text
     // baseline and the pin body is centred on the type.
     const px = m + 14;
@@ -2451,25 +2541,38 @@ function drawInstagramPost(
     ctx.fillStyle = SC_INK;
     ctx.font = `800 ${locSize}px ${FONT}`;
     ctx.fillText(location, m + 42, locBase);
-    descBase = Y(486);
+    contentBottom = Math.max(contentBottom, locBase + 12);
+    descBase = enquiryWithPhoto ? locBase + (head.lines.length > 1 ? 48 : 86) : Y(486);
   } else {
-    descBase = Y(432);
+    descBase = enquiryWithPhoto ? lastHeadBase + (head.lines.length > 1 ? 90 : 80) : Y(432);
   }
 
   // ---- Description: blue lead, then ink continuation
+  // Skip the blue lead when it just repeats the headline.
+  const leadText = plainText(lead);
+  const showLead = !!lead && leadText.toLowerCase() !== headline.toLowerCase();
   let dy = descBase;
-  if (lead) {
+  if (showLead) {
     const leadSize = fitLine(ctx, lead, innerW, 32, 800, FONT);
     ctx.fillStyle = SC_BLUE;
     ctx.font = `800 ${leadSize}px ${FONT}`;
     ctx.fillText(lead, m, dy);
-    dy += 54;
+    contentBottom = Math.max(contentBottom, dy + 12);
+    dy += enquiryWithPhoto && head.lines.length > 1 ? 44 : 54;
   }
   if (rest) {
     const restSize = fitLine(ctx, rest, innerW, 28, 600, FONT);
     ctx.fillStyle = SC_INK;
     ctx.font = `600 ${restSize}px ${FONT}`;
     ctx.fillText(rest, m, dy);
+    contentBottom = Math.max(contentBottom, dy + 10);
+  }
+
+  // Enquiry cards with a preview image: lift the budget/deadline facts as high
+  // as the text allows, and give the extra height to the photo band.
+  if (enquiryWithPhoto) {
+    const desiredFactsTop = Math.round(contentBottom + 28);
+    factsShift = Math.max(-140, Math.min(0, desiredFactsTop - 606));
   }
 
   // ---- Facts row: budget, year, fuel/gearbox, deadline
@@ -2575,27 +2678,33 @@ function drawInstagramPost(
           vy += Math.round(redVal.size * 1.08);
         }
       } else {
-        const iconCx = cx + 22;
+        // Same icon size and line positions as the red deadline column, so
+        // the budget and deadline labels and values line up horizontally.
+        const iconCx = cx + 13;
         const iconCy = Y(664);
         ctx.beginPath();
-        ctx.arc(iconCx, iconCy, 22, 0, Math.PI * 2);
+        ctx.arc(iconCx, iconCy, 13, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(11,15,20,0.24)';
         ctx.lineWidth = 2.2;
         ctx.stroke();
-        chipGlyph(ctx, f.icon || 'category', iconCx, iconCy);
-        const lab = fitWrapped(f.label.toUpperCase(), textW, 13, 700, 1, 9);
+        ctx.save();
+        ctx.translate(iconCx, iconCy);
+        ctx.scale(0.58, 0.58);
+        chipGlyph(ctx, f.icon || 'category', 0, 0);
+        ctx.restore();
+        const lab = fitWrapped(f.label.toUpperCase(), textW - 36, 15, 700, 1, 9);
         ctx.fillStyle = '#5A6270';
         ctx.font = `700 ${lab.size}px ${FONT}`;
-        ctx.letterSpacing = '1.1px';
-        ctx.fillText(lab.lines[0] || '', cx, Y(716));
+        ctx.letterSpacing = '1.2px';
+        ctx.fillText(lab.lines[0] || '', cx + 36, Y(668));
         ctx.letterSpacing = '0px';
-        const val = fitWrapped(f.value, textW, f.icon === 'car' ? 42 : 32, 800, 2, 14);
+        const val = fitWrapped(f.value, textW, f.icon === 'car' ? 34 : 32, 800, 2, 14);
         ctx.fillStyle = SC_INK;
         ctx.font = `800 ${val.size}px ${FONT}`;
-        let vy = Y(762);
+        let vy = Y(722);
         for (const line of val.lines) {
           ctx.fillText(line, cx, vy);
-          vy += Math.round(val.size * 1.06);
+          vy += Math.round(val.size * 1.08);
         }
       }
       ctx.restore();
@@ -2605,7 +2714,7 @@ function drawInstagramPost(
 
   // ---- Photo band (rounded top corners) down to the footer
   const footerTop = 1310;
-  const photoTop = 830;
+  const photoTop = 830 + factsShift;
   const photoH = footerTop - photoTop;
   const radius = 48;
   // No preview picture — leave the cream page open and draw no image area.

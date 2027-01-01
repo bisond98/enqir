@@ -2846,7 +2846,7 @@ const Landing = () => {
             </div>
             {/* Recent Enquiries - Overlapped Deck Layout */}
             {!enquiriesReady ? (
-              <div className="py-8 space-y-3 animate-pulse" style={{ minHeight: '450px' }} role="status" aria-live="polite">
+              <div className="py-8 space-y-3" style={{ minHeight: '450px' }} role="status" aria-live="polite">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div key={i} className="rounded-2xl bg-gray-200 h-24" />
                 ))}
@@ -3564,7 +3564,7 @@ const Landing = () => {
                         <span className="h-px w-8 sm:w-10 bg-black/15"></span>
                       </div>
                     </div>
-                    <div className="w-full space-y-3 animate-pulse mt-4" style={{ minHeight: '410px' }}>
+                    <div className="w-full space-y-3 mt-4" style={{ minHeight: '410px' }}>
                       {Array.from({ length: 3 }).map((_, i) => (
                         <div key={i} className="rounded-2xl bg-gray-200 h-20" />
                       ))}
