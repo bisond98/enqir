@@ -129,10 +129,30 @@ export default function Layout({ children, showNavigation = true }: { children: 
   const [searchTerm, setSearchTerm] = useState("");
   const [mounted, setMounted] = useState(false);
   const [showActionMenu, setShowActionMenu] = useState(false);
+  // On first load of Live Enquiries and Marketplace, lift the footer + button
+  // and settle it down once the user starts scrolling.
+  const [footerPlusLifted, setFooterPlusLifted] = useState(() => location.pathname === '/enquiries' || location.pathname === '/browse' || location.pathname === '/sell/marketplace');
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    const liftPath = location.pathname === '/enquiries' || location.pathname === '/browse' || location.pathname === '/sell/marketplace';
+    if (!liftPath) {
+      setFooterPlusLifted(false);
+      return;
+    }
+    setFooterPlusLifted(true);
+    const onScroll = () => {
+      if (window.scrollY > 8) {
+        setFooterPlusLifted(false);
+        window.removeEventListener('scroll', onScroll);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [location.pathname]);
 
   // Count unread chat messages - Optimized version
   useEffect(() => {
@@ -1372,7 +1392,13 @@ export default function Layout({ children, showNavigation = true }: { children: 
                     }`}
                   >
                     {/* Absolutely centred so the big circled + never grows the footer bar. */}
-                    <span className="absolute left-1/2 top-1/2 flex h-[56px] w-[56px] -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-transparent">
+                    <span
+                      className={`absolute left-1/2 top-1/2 flex h-[56px] w-[56px] items-center justify-center rounded-full ${footerPlusLifted ? 'bg-white ring-1 ring-black/10 shadow-[0_10px_24px_rgba(0,0,0,0.22)]' : 'bg-transparent'}`}
+                      style={{
+                        transform: footerPlusLifted ? 'translate(-50%, calc(-50% - 64px))' : 'translate(-50%, -50%)',
+                        transition: 'transform 700ms cubic-bezier(0.22, 1, 0.36, 1), background-color 500ms ease, box-shadow 700ms ease',
+                      }}
+                    >
                       <Icon className="h-9 w-9" strokeWidth={3} />
                     </span>
                   </div>
