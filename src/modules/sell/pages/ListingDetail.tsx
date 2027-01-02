@@ -13,8 +13,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { getListing, listResponsesForListing, createListingResponse, softDeleteListing } from '../services/sellDb';
 import type { SellListing, SellListingResponse } from '../types';
-import { MapPin, Calendar, IndianRupee, MessageSquare, MessageCircle, ChevronLeft, ChevronRight, ChevronDown, X, Send, UserCircle, User, ArrowLeft, Sparkles, CheckCircle, Mic, Paperclip, Play, Pause, AlertTriangle, Bookmark, Flag, Sofa, Joystick, Fuel, Phone, BadgeCheck, Clock, MoreHorizontal, LayoutDashboard, Trash2, FileText, CalendarDays, Gauge, Car, Cog, ShieldAlert, Tag, Briefcase, Home, Smartphone, Wrench, Layers, Boxes } from 'lucide-react';
+import { MapPin, Calendar, IndianRupee, MessageSquare, MessageCircle, ChevronLeft, ChevronRight, ChevronDown, X, Send, UserCircle, User, ArrowLeft, Sparkles, CheckCircle, Mic, Paperclip, Play, Pause, AlertTriangle, Bookmark, Flag, Sofa, Joystick, Fuel, Phone, BadgeCheck, Clock, MoreHorizontal, LayoutDashboard, Trash2, FileText, CalendarDays, Gauge, Car, Cog, ShieldAlert, Tag, Briefcase, Home, Smartphone, Wrench, Layers, Boxes, Mail } from 'lucide-react';
 import ShareButton from '../components/ShareButton';
+import { WhatsAppIcon, InstagramIcon, FacebookIcon } from '@/components/BrandIcons';
 import { LoadingAnimation } from '@/components/LoadingAnimation';
 import { db } from '@/firebase';
 import { doc, getDoc, updateDoc, arrayUnion, arrayRemove, collection, query, where, getDocs } from 'firebase/firestore';
@@ -1456,10 +1457,24 @@ export default function ListingDetail() {
                 )}
                 <div className="relative w-full flex flex-row-reverse items-center justify-between gap-2.5 sm:w-auto sm:flex-col sm:items-start sm:justify-start sm:mx-0 sm:ml-auto">
                   {/* Share & more-actions sit under the posted-by row. */}
-                  <ShareButton
-                    listing={listing}
-                    className="[&>svg]:!h-[22px] [&>svg]:!w-[22px] [&>svg]:!text-white !text-white !bg-gradient-to-b !from-[#1B6B45] !to-[#0B3A25] hover:!from-[#227B51] hover:!to-[#0E4A2F] !w-14 !h-14 !p-0 !rounded-full !border !border-[#0B3A25] !shadow-[0_8px_20px_-8px_rgba(11,58,37,0.65)] active:!scale-95 !transition-all !duration-150 flex items-center justify-center touch-manipulation"
-                  />
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span aria-hidden="true" className="pointer-events-none flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gradient-to-br from-[#34E27A] to-[#128C7E] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)]">
+                      <WhatsAppIcon className="h-[9px] w-[9px] text-white" />
+                    </span>
+                    <span aria-hidden="true" className="pointer-events-none flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)]">
+                      <InstagramIcon className="h-[9px] w-[9px] text-white" />
+                    </span>
+                    <span aria-hidden="true" className="pointer-events-none flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gradient-to-br from-[#3B8BFF] to-[#0B5ED7] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)]">
+                      <FacebookIcon className="h-[9px] w-[9px] text-white" />
+                    </span>
+                    <span aria-hidden="true" className="pointer-events-none flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B6B] to-[#C62828] ring-2 ring-white shadow-[0_2px_7px_rgba(15,23,42,0.20)]">
+                      <Mail className="h-[9px] w-[9px] text-white" strokeWidth={2.4} />
+                    </span>
+                    <ShareButton
+                      listing={listing}
+                      className="[&>svg]:!h-[22px] [&>svg]:!w-[22px] [&>svg]:!text-white !text-white !bg-black hover:!bg-black !w-14 !h-14 !p-0 !rounded-full !border !border-black !shadow-[0_8px_20px_-8px_rgba(0,0,0,0.65)] active:!scale-95 !transition-all !duration-150 flex items-center justify-center touch-manipulation"
+                    />
+                  </div>
               {/* More actions — plain black dots beside the title */}
               <button
                 ref={moreBtnRef}

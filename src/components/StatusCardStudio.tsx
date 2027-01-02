@@ -426,14 +426,31 @@ function drawTicketRed(
   const innerX = cardX + 68;
   const innerW = cardW - 136;
 
-  // Small blue label.
+  // Small blue label — shrink (and clip if needed) so it stays inside the ticket.
   if (label) {
+    const labelText = label.toUpperCase();
+    let labelSize = 26;
+    let tracking = 5;
     ctx.textAlign = 'left';
     ctx.fillStyle = BLUE;
-    const labelSize = fitLine(ctx, label.toUpperCase(), innerW, 26, 700, FONT);
-    ctx.font = `700 ${labelSize}px ${FONT}`;
-    ctx.letterSpacing = '5px';
-    ctx.fillText(label.toUpperCase(), innerX, cardY + 96);
+    const setLabelFont = () => {
+      ctx.font = `700 ${labelSize}px ${FONT}`;
+      ctx.letterSpacing = `${tracking}px`;
+    };
+    const labelWidth = (t: string) => ctx.measureText(t).width + Math.max(0, t.length - 1) * tracking;
+    setLabelFont();
+    while (labelWidth(labelText) > innerW && labelSize > 14) {
+      labelSize -= 1;
+      if (labelSize <= 20) tracking = Math.max(1, tracking - 0.4);
+      setLabelFont();
+    }
+    let drawLabel = labelText;
+    if (labelWidth(drawLabel) > innerW) {
+      let clipped = labelText;
+      while (clipped.length > 1 && labelWidth(`${clipped}…`) > innerW) clipped = clipped.slice(0, -1);
+      drawLabel = `${clipped}…`;
+    }
+    ctx.fillText(drawLabel, innerX, cardY + 96);
     ctx.letterSpacing = '0px';
   }
 
