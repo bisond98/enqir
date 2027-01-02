@@ -3573,16 +3573,7 @@ const EnquiryResponses = () => {
                                 )}
                               </div>
                               
-                              {/* Sender Name - Mobile Responsive */}
-                              {message.senderId !== user?.uid && message.senderName && message.senderName !== 'User' && (
-                                <div className="mt-1.5 sm:mt-2">
-                                  <VerifiedUser 
-                                    name={profileDisplayName(userProfiles[message.senderId]) || trustedName(message.senderName) || shortUserId(message.senderId)}
-                                    isVerified={userProfiles[message.senderId]?.isProfileVerified || false}
-                                    className="text-xs sm:text-sm"
-                                  />
-                                </div>
-                              )}
+                              {/* Sender Name hidden */}
                             </div>
                           </div>
                           );
@@ -3615,7 +3606,7 @@ const EnquiryResponses = () => {
                     )}
                   </div>
 
-                  <div className="border-t border-gray-800 bg-white">
+                  <div className="border-t border-gray-800 bg-white bg-[radial-gradient(circle,rgba(0,0,0,0.06)_1px,transparent_1px)] bg-[size:14px_14px]">
                     {/* Message Input Section - Mobile Responsive */}
                     <div className="p-2.5 sm:p-2 lg:p-2.5">
                       {/* Microphone Permission Prompt - Creative Modal - Only show when user tries to use voice/call features */}
@@ -3669,18 +3660,14 @@ const EnquiryResponses = () => {
                             </button>
                             <button
                               onClick={() => setNewMessage("Can we schedule a meetup to discuss details?")}
-                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal transition-all duration-200 hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] relative overflow-hidden group/meetup"
+                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal transition-all duration-200 hover:scale-105 active:scale-95"
                             >
-                              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent rounded-xl pointer-events-none" />
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/meetup:translate-x-full transition-transform duration-700 pointer-events-none rounded-xl" />
                               <span className="relative z-10">Meetup</span>
                             </button>
                             <button
                               onClick={() => setNewMessage("I sell samples for testing")}
-                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal transition-all duration-200 hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] relative overflow-hidden group/samples"
+                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal transition-all duration-200 hover:scale-105 active:scale-95"
                             >
-                              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent rounded-xl pointer-events-none" />
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/samples:translate-x-full transition-transform duration-700 pointer-events-none rounded-xl" />
                               <span className="relative z-10">Samples</span>
                             </button>
                             {/* Spacer for mobile to balance padding */}
@@ -3692,58 +3679,44 @@ const EnquiryResponses = () => {
                           <>
                             <button
                               onClick={() => setNewMessage("Can you provide more details about pricing?")}
-                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] relative overflow-hidden group/pricing"
+                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95"
                             >
-                              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent rounded-xl pointer-events-none" />
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/pricing:translate-x-full transition-transform duration-700 pointer-events-none rounded-xl" />
                               <span className="relative z-10">Pricing</span>
                             </button>
                             <button
                               onClick={() => setNewMessage("What's the delivery timeline?")}
-                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] relative overflow-hidden group/timeline"
+                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95"
                             >
-                              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent rounded-xl pointer-events-none" />
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/timeline:translate-x-full transition-transform duration-700 pointer-events-none rounded-xl" />
                               <span className="relative z-10">Timeline</span>
                             </button>
                             <button
                               onClick={() => setNewMessage("Can you share more images?")}
-                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] relative overflow-hidden group/images"
+                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95"
                             >
-                              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent rounded-xl pointer-events-none" />
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/images:translate-x-full transition-transform duration-700 pointer-events-none rounded-xl" />
                               <span className="relative z-10">Images</span>
                             </button>
                             <button
                               onClick={() => setNewMessage("What are the payment terms?")}
-                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] relative overflow-hidden group/terms"
+                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95"
                             >
-                              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent rounded-xl pointer-events-none" />
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/terms:translate-x-full transition-transform duration-700 pointer-events-none rounded-xl" />
                               <span className="relative z-10">Terms</span>
                             </button>
                             <button
                               onClick={() => setNewMessage("Can we meet in person to discuss?")}
-                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.1)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] relative overflow-hidden group/meetup2"
+                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95"
                             >
-                              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent rounded-xl pointer-events-none" />
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/meetup2:translate-x-full transition-transform duration-700 pointer-events-none rounded-xl" />
                               <span className="relative z-10">Meetup</span>
                             </button>
                             <button
                               onClick={() => setNewMessage("Do you have samples I can check?")}
-                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-black border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.5)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.5)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] relative overflow-hidden group/samples2"
+                              className="flex-shrink-0 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95"
                             >
-                              <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent rounded-xl pointer-events-none" />
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/samples2:translate-x-full transition-transform duration-700 pointer-events-none rounded-xl" />
                               <span className="relative z-10">Samples</span>
                             </button>
                             <button
                               onClick={() => setNewMessage("What's your best price for this?")}
-                              className="flex-shrink-0 px-2 py-1 sm:px-2.5 sm:py-1.5 lg:px-3 lg:py-2 text-[8px] sm:text-[9px] lg:text-[10px] bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-black border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.5)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.5)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] relative overflow-hidden group/bestprice"
+                              className="flex-shrink-0 px-2 py-1 sm:px-2.5 sm:py-1.5 lg:px-3 lg:py-2 text-[8px] sm:text-[9px] lg:text-[10px] bg-green-950 hover:bg-green-900 text-white border-[0.5px] border-black rounded-xl font-normal min-touch transition-all duration-200 hover:scale-105 active:scale-95"
                             >
-                              <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent rounded-xl pointer-events-none" />
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/bestprice:translate-x-full transition-transform duration-700 pointer-events-none rounded-xl" />
                               <span className="relative z-10">Best Price</span>
                             </button>
                             <button
@@ -4094,7 +4067,7 @@ const EnquiryResponses = () => {
                             }}
                           />
                           {/* Character Count - Mobile Responsive */}
-                          <div className="absolute bottom-1.5 lg:bottom-2 right-1.5 lg:right-2 text-xs text-slate-400">
+                          <div className="absolute bottom-1.5 lg:bottom-2 right-1.5 lg:right-2 text-xs text-slate-400 hidden">
                             {newMessage.length}/500
                           </div>
                         </div>
@@ -4113,7 +4086,7 @@ const EnquiryResponses = () => {
                           disabled={!canUserChat(selectedResponse) || isBlocked || ((!newMessage.trim() && attachments.length === 0) || Object.values(uploadingFiles).some(uploading => uploading))}
                           className={`h-10 w-10 sm:h-11 sm:w-11 lg:h-12 lg:w-12 p-0 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed min-touch border-[0.5px] border-black relative overflow-hidden transition-all duration-200 hover:scale-105 active:scale-95 ${
                             (canUserChat(selectedResponse) && !isBlocked)
-                              ? 'bg-slate-600 hover:bg-slate-700 text-white shadow-[0_6px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.5)] hover:shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.5)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)] group/send' 
+                              ? 'bg-slate-600 hover:bg-slate-700 text-white group/send' 
                               : 'md:bg-slate-600 md:hover:bg-slate-700 md:text-white bg-slate-300 text-slate-500 border-gray-400'
                           }`}
                         >
