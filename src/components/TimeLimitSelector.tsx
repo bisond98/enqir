@@ -457,7 +457,7 @@ const TimeLimitSelector: React.FC<TimeLimitSelectorProps> = ({
       {isMobile ? (
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" className={`w-full justify-start text-left font-normal h-12 sm:h-12 text-xs sm:text-sm border-2 focus:ring-4 focus:ring-red-500/20 rounded-2xl relative overflow-hidden transition-all !duration-150 ! active:!translate-y-[4px] touch-manipulation select-none ${value ? '!border-red-800 !bg-red-700 hover:!bg-red-800 !text-white focus:!border-red-800' : '!border-red-700 !bg-red-600 hover:!bg-red-700 !text-white focus:!border-red-700'}`}>
+            <Button variant="outline" className={`w-full justify-start text-left font-normal h-20 sm:h-20 text-xs sm:text-sm border-2 focus:ring-4 focus:ring-red-500/20 rounded-2xl relative overflow-hidden transition-all !duration-150 ! active:!translate-y-[4px] touch-manipulation select-none ${value ? '!border-red-800 !bg-red-700 hover:!bg-red-800 !text-white focus:!border-red-800' : '!border-red-700 !bg-red-600 hover:!bg-red-700 !text-white focus:!border-red-700'}`}>
               <Clock className="mr-2 h-4 w-4 sm:h-4 sm:w-4 relative z-10" />
               <span className="relative z-10 flex items-center gap-1">{value ? formatDeadline(deadline) : buttonLabel}{value && (<span onClick={(e) => { e.stopPropagation(); onChange(null); }} className="ml-1 cursor-pointer"><X className="h-3 w-3" /></span>)}</span>
               <span className="absolute right-2 top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#DC2626] text-white"><ChevronDown className="h-4 w-4" strokeWidth={2.5} /></span>
@@ -476,7 +476,7 @@ const TimeLimitSelector: React.FC<TimeLimitSelectorProps> = ({
       ) : (
         <Popover open={isOpen} onOpenChange={setIsOpen}>
           <PopoverTrigger asChild>
-            <Button variant="outline" className={`w-full justify-start text-left font-normal h-12 sm:h-12 text-xs sm:text-sm border-2 focus:ring-4 focus:ring-red-500/20 rounded-2xl relative overflow-hidden transition-all !duration-150 ! active:!translate-y-[4px] touch-manipulation select-none ${value ? '!border-red-800 !bg-red-700 hover:!bg-red-800 !text-white focus:!border-red-800' : '!border-red-700 !bg-red-600 hover:!bg-red-700 !text-white focus:!border-red-700'}`}>
+            <Button variant="outline" className={`w-full justify-start text-left font-normal h-20 sm:h-20 text-xs sm:text-sm border-2 focus:ring-4 focus:ring-red-500/20 rounded-2xl relative overflow-hidden transition-all !duration-150 ! active:!translate-y-[4px] touch-manipulation select-none ${value ? '!border-red-800 !bg-red-700 hover:!bg-red-800 !text-white focus:!border-red-800' : '!border-red-700 !bg-red-600 hover:!bg-red-700 !text-white focus:!border-red-700'}`}>
               <Clock className="mr-2 h-4 w-4 sm:h-4 sm:w-4 relative z-10" />
               <span className="relative z-10 flex items-center gap-1">{value ? formatDeadline(deadline) : buttonLabel}{value && (<span onClick={(e) => { e.stopPropagation(); onChange(null); }} className="ml-1 cursor-pointer"><X className="h-3 w-3" /></span>)}</span>
               <span className="absolute right-2 top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#DC2626] text-white"><ChevronDown className="h-4 w-4" strokeWidth={2.5} /></span>

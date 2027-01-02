@@ -433,7 +433,7 @@ export default function CreateListing() {
   // The Condition step (index 4) is skipped entirely for service categories
   // — Service, Musical Services, Real Estate Services, Cleaning Services
   // (New/Used makes no sense there and the step has no other fields for them).
-  const CONDITION_SKIP_CATEGORIES = ['service', 'musical-services', 'real-estate-services', 'cleaning-services'];
+  const CONDITION_SKIP_CATEGORIES = ['service', 'musical-services', 'real-estate-services', 'cleaning-services', 'tutoring-lessons'];
   // Blood listings carry no price and no condition: the price controls are
   // hidden (the photos on that tab stay) and the Condition tab is skipped.
   const isBloodListing = category === 'blood' || selectedCats.includes('blood');
@@ -441,11 +441,11 @@ export default function CreateListing() {
   const [details, setDetails] = useState<Record<string, string>>({ listingFor: 'Sale', listingType: 'For Sale' });
   // New / Used shows for physical products only (see needsNewUsedCondition).
   // Thrift, Antiques and Vintage use their own grade tab instead.
-  const hideCondition = !needsNewUsedCondition(category, selectedCats, details['subcategory'], details) || /-services$/.test(category);
+  const hideCondition = !needsNewUsedCondition(category, selectedCats, details['subcategory'], details) || /-services$/.test(category) || category === 'tutoring-lessons';
   // Food makers / specialists (Appam & Puttu Makers, ...) ask for a salary.
   const salaryWording = usesSalaryWording(category, selectedCats, details['subcategory'], details);
   const listingAudience = listingAudienceNoun(category, selectedCats, details['subcategory'], details);
-  const skipDetailsStep = (CONDITION_SKIP_CATEGORIES.includes(category) || isBloodListing) && !isDeadlineCategory;
+  const skipDetailsStep = (CONDITION_SKIP_CATEGORIES.includes(category) || isBloodListing || (hideCondition && !['thrift', 'antiques', 'vintage'].includes(category))) && !isDeadlineCategory;
   // Blood also skips Price & Photos: no price, and the photos tab is hidden too.
   const isSkippedStep = (s: number) => (skipDetailsStep && s === 4) || (isBloodListing && s === 5);
   const [priceType, setPriceType] = useState<ListingPriceType>('fixed');
@@ -1628,7 +1628,7 @@ export default function CreateListing() {
               <div className="sell-pills no-pill-shadow relative flex flex-col space-y-2 max-w-lg mx-auto w-full">
                 {/* Quiet guidance above the pickers — the same compact card as
                     the enquiry tabs. Decorative, nothing to click. */}
-                <div className="order-first relative top-1.5 rounded-2xl border border-slate-300 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
+                <div className="order-first relative top-1.5 rounded-2xl border border-slate-300 bg-slate-400 px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                   <div className="flex items-stretch justify-between">
                     {[
                       { Icon: Type, title: 'Be specific', note: 'Brand + model' },
@@ -1639,8 +1639,8 @@ export default function CreateListing() {
                         <div className="flex min-w-0 flex-1 items-center justify-start gap-1 px-0.5">
                           <Icon aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.2} />
                           <span className="min-w-0 text-left">
-                            <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-slate-900">{title}</span>
-                            <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-slate-500">{note}</span>
+                            <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-black">{title}</span>
+                            <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-black">{note}</span>
                           </span>
                         </div>
                       </Fragment>
@@ -1813,7 +1813,7 @@ export default function CreateListing() {
                       const titleDropdowns = fieldsForCategoryStep(category, 'title')
                         .filter((field) => !isFieldHiddenForDetails(field, details))
                         .filter((field) => !field.typeable && field.type !== 'text' && field.type !== 'number').length;
-                      const hugText = isDropdown && titleDropdowns <= 1;
+                      const hugText = isDropdown && titleDropdowns <= 1 && !(category === 'tutoring-lessons' && f.key === 'subcategory');
                       // Collectibles gets a full-size picker on the Title tab: the
                       // subcategory and die-cast type read as full-width fields
                       // rather than the small hugs-text pill.
@@ -1830,8 +1830,8 @@ export default function CreateListing() {
                       // pushed to the right edge with the rest of the row.
                       // Dropdowns sit a touch lower than the field above them, moved
                       // with a transform so the rows above and below stay put.
-                      <div key={f.key} className={`relative ${isDropdown ? 'translate-y-[28px]' : ''} ${f.key === 'listingType' ? 'w-full' : bigTitleSelect ? 'w-full' : category === 'car-accessories' || category === 'motorcycle-accessories' ? 'w-full' : category === 'pets' ? (f.key === 'petBreed' ? 'w-[62%]' : 'w-[47%]') : f.key === 'subcategory' ? 'max-w-full' : 'w-[48%]'} max-w-full`} style={f.key === 'listingType' ? { width: '100%', maxWidth: '100%' } : bigTitleSelect ? { width: '100%', maxWidth: '100%', marginTop: '1rem' } : category === 'bicycles' && (f.key === 'subcategory' || f.key === 'year') ? { marginLeft: 'auto', marginRight: 'auto' } : hugText ? { width: '70%', maxWidth: '360px', marginLeft: 'auto', marginRight: 'auto', marginTop: '1rem' } : f.key === 'repairType' ? { marginLeft: 'auto' } : titleDropdowns === 3 && fieldIdx === 2 ? { marginLeft: 'auto', marginRight: 'auto' } : undefined}>
-                        {f.key !== 'brand' && f.key !== 'model' && f.key !== 'storage' && f.key !== 'subcategory' && f.key !== 'repairType' && f.key !== 'transmission' && f.key !== 'vehicleType' && f.key !== 'cleaningTypes' && f.key !== 'listingType' && category !== 'pets' && !((category === 'car' || category === 'bike') && f.key === 'year') && (
+                      <div key={f.key} className={`relative ${isDropdown ? 'translate-y-[28px]' : ''} ${f.key === 'listingType' ? 'w-full' : bigTitleSelect ? 'w-full' : category === 'car-accessories' || category === 'motorcycle-accessories' ? 'w-full' : category === 'pets' ? (f.key === 'petBreed' ? 'w-[62%]' : 'w-[47%]') : category === 'tutoring-lessons' && f.key === 'subcategory' ? 'w-[80%]' : f.key === 'subcategory' ? 'max-w-full' : 'w-[48%]'} max-w-full`} style={f.key === 'listingType' ? { width: '100%', maxWidth: '100%' } : bigTitleSelect ? { width: '100%', maxWidth: '100%', marginTop: '1rem' } : category === 'tutoring-lessons' && f.key === 'subcategory' ? { width: '80%', maxWidth: '420px', marginLeft: 'auto', marginRight: 'auto', marginTop: '1rem' } : category === 'tutoring-lessons' && f.key === 'tutoringMode' ? { marginLeft: 'auto', marginRight: 'auto', marginTop: '1rem' } : category === 'bicycles' && (f.key === 'subcategory' || f.key === 'year') ? { marginLeft: 'auto', marginRight: 'auto' } : hugText ? { width: '70%', maxWidth: '360px', marginLeft: 'auto', marginRight: 'auto', marginTop: '1rem' } : f.key === 'repairType' ? { marginLeft: 'auto' } : titleDropdowns === 3 && fieldIdx === 2 ? { marginLeft: 'auto', marginRight: 'auto' } : undefined}>
+                        {f.key !== 'brand' && f.key !== 'model' && f.key !== 'storage' && f.key !== 'subcategory' && f.key !== 'repairType' && f.key !== 'transmission' && f.key !== 'vehicleType' && f.key !== 'cleaningTypes' && f.key !== 'listingType' && f.key !== 'tutoringMode' && category !== 'pets' && !((category === 'car' || category === 'bike') && f.key === 'year') && (
                           // The bicycle year and the jobs "Listing for" pick add no
                           // label: their placeholder names them, and the node stays in
                           // place so the spacing does not move.
@@ -2106,7 +2106,23 @@ export default function CreateListing() {
                                   const br = details['brand'] ?? '';
                                   setTitle(acc && br ? `${acc} for ${br}` : acc);
                                 } else if (f.key === 'subcategory') {
-                                  setTitle(e.target.value.startsWith('Other ') ? '' : e.target.value);
+                                  if (category === 'tutoring-lessons') {
+                                    const v = e.target.value;
+                                    const mode = details['tutoringMode'] ?? '';
+                                    const modeText = mode === 'Both' ? 'Online & Offline' : mode;
+                                    setTitle(v.startsWith('Other ') ? '' : [v, modeText].filter(Boolean).join(' '));
+                                  } else {
+                                    setTitle(e.target.value.startsWith('Other ') ? '' : e.target.value);
+                                  }
+                                } else if (f.key === 'tutoringMode' && category === 'tutoring-lessons') {
+                                  const sub = details['subcategory'] ?? '';
+                                  const mode = e.target.value;
+                                  const modeText = mode === 'Both' ? 'Online & Offline' : mode;
+                                  if (sub && !sub.startsWith('Other ')) {
+                                    setTitle([sub, modeText].filter(Boolean).join(' '));
+                                  } else {
+                                    setTitle(modeText);
+                                  }
                                 }
                                 // Car Accessories: picking a brand rewrites the title as
                                 // "accessory for brand".
@@ -2188,7 +2204,7 @@ export default function CreateListing() {
               <div ref={descriptionStepRef} className="sell-pills no-pill-border space-y-2 max-w-lg mx-auto w-full">
                 {/* Quiet guidance — the same compact card as the enquiry tabs.
                     Decorative, nothing to click. */}
-                <div className="relative top-1.5 rounded-2xl border border-slate-300 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
+                <div className="relative top-1.5 rounded-2xl border border-slate-300 bg-slate-400 px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                   <div className="flex items-stretch justify-between">
                     {[
                       { Icon: FileText, title: 'Be clear', note: 'Condition + specs' },
@@ -2199,8 +2215,8 @@ export default function CreateListing() {
                         <div className="flex min-w-0 flex-1 items-center justify-start gap-1 px-0.5">
                           <Icon aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.2} />
                           <span className="min-w-0 text-left">
-                            <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-slate-900">{title}</span>
-                            <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-slate-500">{note}</span>
+                            <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-black">{title}</span>
+                            <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-black">{note}</span>
                           </span>
                         </div>
                       </Fragment>
@@ -2822,7 +2838,7 @@ export default function CreateListing() {
             {step === 3 && (
               <div className="max-w-xl mx-auto w-full space-y-3">
                 {/* Guidance card — same two-tile card as the enquiry Location tab. */}
-                <div className="relative top-1.5 grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl border border-slate-300 bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
+                <div className="relative top-1.5 grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl border border-slate-300 bg-slate-400 px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                   {[
                     { Icon: MapPin, title: 'Pin the area', note: 'Buyers gauge the distance.' },
                     { Icon: Lock, title: 'Stay private', note: 'No street address is shown.' },
@@ -2832,8 +2848,8 @@ export default function CreateListing() {
                         <Icon aria-hidden="true" className="h-3 w-3" fill="currentColor" strokeWidth={1.2} />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[10px] font-bold leading-tight text-slate-900">{title}</span>
-                        <span className="mt-0.5 block text-[9px] leading-snug text-slate-500">{note}</span>
+                        <span className="block text-[10px] font-bold leading-tight text-black">{title}</span>
+                        <span className="mt-0.5 block text-[9px] leading-snug text-black">{note}</span>
                       </span>
                     </div>
                   ))}
@@ -2910,7 +2926,7 @@ export default function CreateListing() {
             {step === 4 && (
               <div className="max-w-lg mx-auto w-full space-y-6">
                 {/* Guidance card — the same two-tile card the Location tab opens on. */}
-                <div className="relative top-1.5 grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl border border-slate-300 bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
+                <div className="relative top-1.5 grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl border border-slate-300 bg-slate-400 px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                   {[
                     { Icon: Wrench, title: 'State condition', note: 'New or used is enough.' },
                     { Icon: ShieldCheck, title: 'Be honest', note: 'Wear is easier to sell.' },
@@ -2920,8 +2936,8 @@ export default function CreateListing() {
                         <Icon aria-hidden="true" className="h-3 w-3" fill="currentColor" strokeWidth={1.2} />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[10px] font-bold leading-tight text-slate-900">{title}</span>
-                        <span className="mt-0.5 block text-[9px] leading-snug text-slate-500">{note}</span>
+                        <span className="block text-[10px] font-bold leading-tight text-black">{title}</span>
+                        <span className="mt-0.5 block text-[9px] leading-snug text-black">{note}</span>
                       </span>
                     </div>
                   ))}
@@ -3132,7 +3148,7 @@ export default function CreateListing() {
             {step === 5 && (
               <div className="price-pills max-w-md mx-auto w-full space-y-4">
                 {/* Quiet guidance — the same compact card as the other tabs. */}
-                <div className="relative top-1.5 rounded-2xl border border-slate-300 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
+                <div className="relative top-1.5 rounded-2xl border border-slate-300 bg-slate-400 px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                   <div className="flex items-stretch justify-between">
                     {[
                       { Icon: IndianRupee, title: 'Set a price', note: 'Fixed or range' },
@@ -3143,8 +3159,8 @@ export default function CreateListing() {
                         <div className="flex min-w-0 flex-1 items-center justify-start gap-1 px-0.5">
                           <Icon aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.2} />
                           <span className="min-w-0 text-left">
-                            <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-slate-900">{title}</span>
-                            <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-slate-500">{note}</span>
+                            <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-black">{title}</span>
+                            <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-black">{note}</span>
                           </span>
                         </div>
                       </Fragment>
@@ -3159,18 +3175,20 @@ export default function CreateListing() {
                     {salaryWording ? 'Salary Offered (INR)' : 'Your price (INR)'}
                   </Label>
                   <div className="relative">
-                    <IndianRupee aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-20 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <IndianRupee aria-hidden="true" className={`pointer-events-none absolute left-4 top-1/2 z-20 h-4 w-4 -translate-y-1/2 ${priceOption === 'discussion' ? 'text-white' : 'text-slate-400'}`} />
                     <Input
                       id="price-fixed"
-                      value={price}
+                      value={priceOption === 'discussion' ? 'Open to discussion' : price}
+                      readOnly={priceOption === 'discussion'}
                       onChange={(e) => {
+                        if (priceOption === 'discussion') return;
                         setPrice(formatPriceInput(e.target.value));
                         if (formatPriceInput(e.target.value)) setPriceOption('');
                       }}
                       placeholder={salaryWording ? "Salary Offered (INR)" : "Your price (INR)"}
                       inputMode="decimal"
                       maxLength={13}
-                      className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 text-left placeholder:text-left placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
+                      className={`rounded-full h-16 min-h-[48px] w-full font-bold shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 text-left placeholder:text-left placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] ${priceOption === 'discussion' ? 'border-2 !border-blue-500 !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !text-[12px]' : 'bg-white text-black border border-slate-200 !border-b !text-[17px]'}`}
                       autoFocus={canAutoFocus()}
                     />
                   </div>
@@ -3310,7 +3328,7 @@ export default function CreateListing() {
             {step === 6 && (
               <div className="max-w-7xl mx-auto w-full space-y-5">
                 {/* Quiet guidance — the same compact card the other tabs open on. */}
-                <div className="relative top-1.5 rounded-2xl border border-slate-300 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
+                <div className="relative top-1.5 rounded-2xl border border-slate-300 bg-slate-400 px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                   <div className="flex items-stretch justify-between">
                     {[
                       { Icon: BadgeCheck, title: 'Check once', note: 'Title and price' },
@@ -3321,8 +3339,8 @@ export default function CreateListing() {
                         <div className="flex min-w-0 flex-1 items-center justify-start gap-1 px-0.5">
                           <Icon aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.2} />
                           <span className="min-w-0 text-left">
-                            <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-slate-900">{title}</span>
-                            <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-slate-500">{note}</span>
+                            <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-black">{title}</span>
+                            <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-black">{note}</span>
                           </span>
                         </div>
                       </Fragment>
@@ -3465,7 +3483,7 @@ export default function CreateListing() {
             <div className="mt-6">
               <Label htmlFor="listing-mobile" className="text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
                 <Phone className="h-3.5 w-3.5 fill-black text-black" strokeWidth={2.5} />
-                <span className="text-[10px] font-normal text-slate-500">Visible only to paid {listingAudience}s</span>
+                <span className="text-[8px] font-bold text-slate-700">Visible only to paid genuine buyers</span>
               </Label>
               <div className="flex gap-1.5 mt-1.5">
                 {/* India only — the country code is fixed, not selectable */}

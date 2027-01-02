@@ -341,6 +341,7 @@ export const CATEGORY_DETAILS: CategoryDetailsConfig = {
   // Tutoring: picked on the Title tab, same 24 as post enquiry.
   'tutoring-lessons': [
     { key: 'subcategory', label: 'Subcategory', type: 'select', options: [...TUTORING_SUBCATEGORIES], placeholder: 'Select', step: 'title' },
+    { key: 'tutoringMode', label: 'Mode', type: 'select', options: ['Online', 'Offline', 'Both'], placeholder: 'Select', step: 'title' },
   ],
   // Vintage: picked on the Title tab, same 24 as post enquiry (the classic-car
   // options replaced the single cars/motorcycles/automobilia line).
@@ -646,5 +647,11 @@ export function isFieldHiddenForDetails(field: CategoryDetailField, details: Rec
   if (field.key === 'petBreed') return !details['subcategory'] || petBreedsFor(details['subcategory']).length === 0;
   // Die-cast / scale-model type only applies to its own Collectibles subcategory.
   if (field.key === 'diecastType') return details['subcategory'] !== DIECAST_MODELS_SUBCATEGORY;
+  // Tutoring: mode appears only after a subcategory is picked, and Driving
+  // Lessons are offline only.
+  if (field.key === 'tutoringMode') {
+    if (!details['subcategory']) return true;
+    if (details['subcategory'] === 'Driving Lessons & Training') return true;
+  }
   return false;
 }

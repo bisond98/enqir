@@ -146,10 +146,10 @@ const DartTargetIcon = ({ className = '' }: { className?: string }) => (
     aria-hidden="true"
     className={className}
   >
-    {/* target */}
-    <circle cx="7.8" cy="16.2" r="5.7" />
-    <circle cx="7.8" cy="16.2" r="2.5" />
-    <circle cx="7.8" cy="16.2" r="0.85" fill="currentColor" stroke="none" />
+    {/* target: red outer ring, white inner ring, red centre */}
+    <circle cx="7.8" cy="16.2" r="5.7" stroke="#000000" />
+    <circle cx="7.8" cy="16.2" r="2.5" fill="#000000" stroke="#000000" />
+    <circle cx="7.8" cy="16.2" r="0.85" fill="#000000" stroke="none" />
     {/* dart shaft running into the bullseye */}
     <path d="M22.6 1.4 9.9 14.1" />
     {/* dart flight: two pairs of feathers at the tail */}
@@ -215,9 +215,14 @@ const DESCRIPTION_EXAMPLES: Record<string, string> = {
   'vintage': 'Vintage radio, 1970s, working condition.',
   'memorabilia': 'Signed cricket bat, good condition.',
 };
-const getDescriptionExample = (cats: string[]): string => {
+const getDescriptionExample = (cats: string[], subcategory?: string): string => {
   const key = (cats || []).find((c) => c && DESCRIPTION_EXAMPLES[c]);
   if (key) return DESCRIPTION_EXAMPLES[key];
+  const isTutoring = (cats || []).some((c) => c && (c === 'tutoring-lessons' || c.toLowerCase().includes('tutoring')));
+  if (isTutoring) {
+    if (subcategory) return `${subcategory} flexible timings, with study materials.`;
+    return 'Tutoring & Lessons flexible timings, with study materials.';
+  }
   const first = (cats || []).find(Boolean) || '';
   const label = APP_CATEGORIES.find((c) => c.value === first)?.label || first || 'item';
   return `${label} item, good condition, with accessories.`;
@@ -556,6 +561,7 @@ const DEADLINE_STEP = 5;
   // Subcategory for the main categories that have their own list (Electronics,
   // Agriculture). The list follows the chosen category and a switch clears it.
   const [subcategory, setSubcategory] = useState('');
+  const [tutoringMode, setTutoringMode] = useState('');
   const [studyAbroadCountry, setStudyAbroadCountry] = useState('');
   const [carAccessoryBrand, setCarAccessoryBrand] = useState('');
   const [motorcycleAccessoryBrand, setMotorcycleAccessoryBrand] = useState('');
@@ -803,6 +809,32 @@ const DEADLINE_STEP = 5;
   const isTutoring =
     selectedCategories.includes('tutoring-lessons') ||
     (category || '').toLowerCase().includes('tutoring');
+
+  // Tutoring: when the mode is Online or Offline, show it right after "Need"
+  // (e.g. "Need ONLINE") instead of adding a separate bullet point.
+  useEffect(() => {
+    if (!isDescriptionStep || !isTutoring) return;
+    if (tutoringMode === 'Online' || tutoringMode === 'Offline') {
+      setDescription((prev) => {
+        const lines = prev.split('\n');
+        if (/^Need\s*$/i.test(lines[0].trim()) || /^Need\s+(Online|Offline)$/i.test(lines[0].trim())) {
+          lines[0] = `Need ${tutoringMode.toUpperCase()}`;
+          return lines.join('\n');
+        }
+        return prev;
+      });
+    } else {
+      setDescription((prev) => {
+        const lines = prev.split('\n');
+        if (/^Need\s+(Online|Offline)$/i.test(lines[0].trim())) {
+          lines[0] = 'Need';
+          return lines.join('\n');
+        }
+        return prev;
+      });
+    }
+  }, [isDescriptionStep, isTutoring, tutoringMode]);
+
   const isVintage =
     selectedCategories.includes('vintage') ||
     (category || '').toLowerCase() === 'vintage';
@@ -946,6 +978,7 @@ const DEADLINE_STEP = 5;
   const [petTraining, setPetTraining] = useState('');
   useEffect(() => {
     setSubcategory('');
+    setTutoringMode('');
     setStudyAbroadCountry('');
     setDiecastType('');
     setPetBreed('');
@@ -1525,6 +1558,7 @@ const DEADLINE_STEP = 5;
       const seen = new Set<string>();
       root.querySelectorAll<HTMLSelectElement>('select').forEach((sel) => {
         if (sel.id === 'enquiry-blood-group') return;
+        if (sel.id === 'enquiry-tutoring-mode') return;
         // Job direction is shown as a chip on the enquiry detail page, not as
         // a description point.
         if ((sel.getAttribute('aria-label') || '').trim() === 'Job direction') return;
@@ -2043,6 +2077,7 @@ const DEADLINE_STEP = 5;
             ...(isThriftEnquiry && thriftSize && { thriftSize }),
             ...(repairType && { repairType }),
             ...(subcategory && subcategoryOptions && { subcategory }),
+            ...(isTutoring && subcategory && subcategory !== 'Driving Lessons & Training' && tutoringMode && { tutoringMode }),
             ...(isEducation && subcategory === 'Study Abroad & International Education' && studyAbroadCountry && { studyAbroadCountry }),
           ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
@@ -2250,6 +2285,7 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+            ...(isTutoring && subcategory && subcategory !== 'Driving Lessons & Training' && tutoringMode && { tutoringMode }),
           ...(isEducation && subcategory === 'Study Abroad & International Education' && studyAbroadCountry && { studyAbroadCountry }),
           ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
@@ -2479,6 +2515,7 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+            ...(isTutoring && subcategory && subcategory !== 'Driving Lessons & Training' && tutoringMode && { tutoringMode }),
           ...(isEducation && subcategory === 'Study Abroad & International Education' && studyAbroadCountry && { studyAbroadCountry }),
           ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
@@ -3301,6 +3338,7 @@ const DEADLINE_STEP = 5;
           ...(accommodationType && accommodationPetFriendly && { petFriendly: accommodationPetFriendly === 'yes' }),
           ...(repairType && { repairType }),
           ...(subcategory && subcategoryOptions && { subcategory }),
+            ...(isTutoring && subcategory && subcategory !== 'Driving Lessons & Training' && tutoringMode && { tutoringMode }),
           ...(isEducation && subcategory === 'Study Abroad & International Education' && studyAbroadCountry && { studyAbroadCountry }),
           ...(isTravel && travelDeparture && { departureDate: travelDeparture.toISOString() }),
           ...(isTravel && travelArrival && { arrivalDate: travelArrival.toISOString() }),
@@ -4087,7 +4125,7 @@ const DEADLINE_STEP = 5;
                       {/* Writing help above the field — the title tab's trust-row
                           rhythm (three solid icons, hairlines, label + note) plus
                           one worked example. Static markup, nothing to click. */}
-                      <div className="rounded-2xl border border-slate-200 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <div className="rounded-2xl border border-slate-200 bg-slate-400 px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                         <div className="flex items-stretch justify-between">
                           {[
                             { Icon: FileText, title: 'Include', note: 'Specs, condition' },
@@ -4099,16 +4137,16 @@ const DEADLINE_STEP = 5;
                               <div className="flex min-w-0 flex-1 items-center justify-start gap-1 px-0.5">
                                 <Icon aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.2} />
                                 <span className="min-w-0 text-left">
-                                  <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-slate-900">{title}</span>
-                                  <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-slate-500">{note}</span>
+                                  <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-black">{title}</span>
+                                  <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-black">{note}</span>
                                 </span>
                               </div>
                             </Fragment>
                           ))}
                         </div>
-                        <p className="mt-2.5 border-t border-slate-100 pt-2 text-[9.5px] leading-snug text-slate-500">
-                          <span className="font-semibold text-slate-700">Example: </span>
-                          <span className="italic">“{getDescriptionExample(selectedCategories)}”</span>
+                        <p className="mt-2.5 border-t border-white/40 pt-2 text-[9.5px] leading-snug text-white">
+                          <span className="font-semibold text-white">Example: </span>
+                          <span className="italic">“{getDescriptionExample(selectedCategories, subcategory)}”</span>
                         </p>
                       </div>
 
@@ -4653,6 +4691,7 @@ const DEADLINE_STEP = 5;
                               value={subcategory}
                               onChange={(e) => {
                                 setSubcategory(e.target.value);
+                                setTutoringMode('');
                                 setStudyAbroadCountry('');
                                 // A new pet type owns a different breed list. Training
                                 // stands on its own, so it is left alone.
@@ -4700,6 +4739,33 @@ const DEADLINE_STEP = 5;
                               >
                                 <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
                               </span>
+                            </div>
+                          )}
+
+                          {isTutoring && subcategory && subcategory !== 'Driving Lessons & Training' && (
+                            <div className="mb-4 space-y-1">
+                              <div className="relative flex-1">
+                                <select
+                                  id="enquiry-tutoring-mode"
+                                  aria-label="Choose a mode"
+                                  value={tutoringMode}
+                                  onChange={(e) => setTutoringMode(e.target.value)}
+                                  className={`w-full appearance-none rounded-full h-12 sm:h-14 pl-5 pr-14 text-left border-2 transition-all duration-200 focus:outline-none ${tutoringMode
+                                    ? 'border-blue-700 bg-gradient-to-r from-blue-600 to-blue-700 text-sm sm:text-base font-bold text-white focus-visible:ring-3 focus-visible:ring-white/50'
+                                    : 'border-slate-200 bg-gradient-to-b from-white to-slate-50 text-xs sm:text-sm font-bold text-slate-900 hover:border-slate-300 hover:to-slate-100 focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15'}`}
+                                >
+                                  <option value="">Mode</option>
+                                  {['Online', 'Offline', 'Both'].map((m) => (
+                                    <option key={m} value={m} className="bg-white text-black">{m}</option>
+                                  ))}
+                                </select>
+                                <span
+                                  aria-hidden="true"
+                                  className={`pointer-events-none absolute right-2 top-1/2 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 ${tutoringMode ? 'bg-white text-black' : 'bg-black text-white'}`}
+                                >
+                                  <ChevronDown className="chev-badge h-4 w-4" strokeWidth={2.5} />
+                                </span>
+                              </div>
                             </div>
                           )}
 
@@ -5661,7 +5727,7 @@ const DEADLINE_STEP = 5;
                               }}
                               placeholder="Specifications, requirements, timeline..."
                               maxLength={MAX_DESC_CHARS}
-                              className="wizard-desc-box rounded-2xl min-h-[140px] sm:min-h-[168px] font-read !text-[14px] font-normal leading-relaxed tracking-[-0.004em] text-gray-900 bg-white border border-slate-200 !border-b-2 !border-b-slate-300 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10 transition-all duration-200 min-touch pl-4 pr-14 py-3.5 placeholder:text-gray-400 placeholder:font-normal placeholder:text-[14px] resize-y"
+                              className="wizard-desc-box rounded-2xl min-h-[140px] sm:min-h-[168px] font-read !text-[14px] font-normal leading-relaxed tracking-[-0.004em] text-gray-900 bg-white border border-slate-200 !border-b-2 !border-b-slate-300 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10 transition-all duration-200 min-touch pl-4 pr-14 py-3.5 placeholder:text-gray-500 placeholder:font-normal placeholder:text-[12px] resize-y"
                               autoFocus={canAutoFocus()}
                             />
                           </div>
@@ -5690,7 +5756,7 @@ const DEADLINE_STEP = 5;
                                   : 'Specifications, requirements, timeline...'
                               }
                               maxLength={MAX_DESC_CHARS}
-                              className={`wizard-desc-box rounded-2xl min-h-[140px] sm:min-h-[168px] font-read !text-[14px] font-normal leading-relaxed tracking-[-0.004em] text-gray-900 bg-white border border-slate-200 !border-b-2 !border-b-slate-300 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10 transition-all duration-200 min-touch pl-4 pr-14 py-3.5 placeholder:text-gray-400 placeholder:font-normal placeholder:text-[14px] resize-y`}
+                              className={`wizard-desc-box rounded-2xl min-h-[140px] sm:min-h-[168px] font-read !text-[14px] font-normal leading-relaxed tracking-[-0.004em] text-gray-900 bg-white border border-slate-200 !border-b-2 !border-b-slate-300 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10 transition-all duration-200 min-touch pl-4 pr-14 py-3.5 placeholder:text-gray-500 placeholder:font-normal placeholder:text-[12px] resize-y`}
                               autoFocus={canAutoFocus()}
                             />
                           </div>
@@ -5706,7 +5772,7 @@ const DEADLINE_STEP = 5;
                     <div ref={locationStepRef} className="max-w-xl mx-auto w-full space-y-2 pb-0">
                       {/* Quiet guidance card — same two-part rhythm as the
                           Description tab. Plain markup, nothing to click. */}
-                      <div className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl border border-slate-200 bg-slate-400 px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                         {[
                           { Icon: MapPin, title: 'Pin the area', note: 'Sellers gauge the distance.' },
                           { Icon: Lock, title: 'Stay private', note: 'No street address is shown.' },
@@ -5716,8 +5782,8 @@ const DEADLINE_STEP = 5;
                               <Icon aria-hidden="true" className="h-3 w-3" fill="currentColor" strokeWidth={1.2} />
                             </span>
                             <span className="min-w-0">
-                              <span className="block text-[10px] font-bold leading-tight text-slate-900">{title}</span>
-                              <span className="mt-0.5 block text-[9px] leading-snug text-slate-500">{note}</span>
+                              <span className="block text-[10px] font-bold leading-tight text-black">{title}</span>
+                              <span className="mt-0.5 block text-[9px] leading-snug text-black">{note}</span>
                             </span>
                           </div>
                         ))}
@@ -5810,7 +5876,7 @@ const DEADLINE_STEP = 5;
                     <div className="max-w-md mx-auto w-full space-y-4">
                       {/* Quiet guidance — the same compact card as the other tabs,
                           worded for money. Plain markup, nothing to click. */}
-                      <div className="rounded-2xl border border-slate-200 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <div className="rounded-2xl border border-slate-200 bg-slate-400 px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                         <div className="flex items-stretch justify-between">
                           {[
                             { Icon: IndianRupee, title: 'An estimate', note: 'Exact not needed' },
@@ -5821,8 +5887,8 @@ const DEADLINE_STEP = 5;
                               <div className="flex min-w-0 flex-1 items-center justify-start gap-1 px-0.5">
                                 <Icon aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.2} />
                                 <span className="min-w-0 text-left">
-                                  <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-slate-900">{title}</span>
-                                  <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-slate-500">{note}</span>
+                                  <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-black">{title}</span>
+                                  <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-black">{note}</span>
                                 </span>
                               </div>
                             </Fragment>
@@ -5837,11 +5903,13 @@ const DEADLINE_STEP = 5;
                           {budgetLabel} (INR)
                         </Label>
                         <div className="relative">
-                          <IndianRupee aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-20 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                          <IndianRupee aria-hidden="true" className={`pointer-events-none absolute left-4 top-1/2 z-20 h-4 w-4 -translate-y-1/2 ${budgetOpenToDiscussion ? 'text-white' : 'text-slate-400'}`} />
                           <Input
                             id="enquiry-budget"
-                            value={budget}
+                            value={budgetOpenToDiscussion ? 'Open to discussion' : budget}
+                            readOnly={budgetOpenToDiscussion}
                             onChange={(e) => {
+                              if (budgetOpenToDiscussion) return;
                               const value = e.target.value.replace(/[^\d,]/g, '');
                               const numericValue = value.replace(/,/g, '');
                               if (numericValue === '' || /^\d+$/.test(numericValue)) {
@@ -5852,7 +5920,7 @@ const DEADLINE_STEP = 5;
                             }}
                             placeholder={`${budgetLabel} (INR)`}
                             inputMode="decimal"
-                            className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b-2 !border-b-slate-400 hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
+                            className={`rounded-full h-16 min-h-[48px] w-full font-bold focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] ${budgetOpenToDiscussion ? 'border !border-blue-500 !bg-blue-600 !bg-gradient-to-b !from-blue-500 !to-blue-700 !text-white !text-[12px]' : 'bg-white text-black border border-slate-200 !border-b-2 !border-b-slate-400 hover:border-slate-300 !text-[17px]'}`}
                             autoFocus={canAutoFocus()}
                           />
                         </div>
@@ -5909,7 +5977,7 @@ const DEADLINE_STEP = 5;
                     <div className="max-w-lg mx-auto w-full space-y-6">
                       {/* Quiet guidance — the same compact card as the other tabs.
                           Plain markup, nothing to click. */}
-                      <div className="rounded-2xl border border-slate-200 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <div className="rounded-2xl border border-slate-200 bg-slate-400 px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                         <div className="flex items-stretch justify-between">
                           {[
                             { Icon: CalendarIcon, title: 'Be realistic', note: 'When you need it' },
@@ -5920,8 +5988,8 @@ const DEADLINE_STEP = 5;
                               <div className="flex min-w-0 flex-1 items-center justify-start gap-1 px-0.5">
                                 <Icon aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.2} />
                                 <span className="min-w-0 text-left">
-                                  <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-slate-900">{title}</span>
-                                  <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-slate-500">{note}</span>
+                                  <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-black">{title}</span>
+                                  <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-black">{note}</span>
                                 </span>
                               </div>
                             </Fragment>
@@ -5938,7 +6006,7 @@ const DEADLINE_STEP = 5;
                   {step === 6 && (
                     <div className="max-w-7xl mx-auto w-full space-y-10">
                       {/* Quiet guidance — the same compact card as the other tabs. */}
-                      <div className="rounded-2xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <div className="rounded-2xl border border-slate-200 bg-slate-400 px-2.5 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                         <div className="flex items-stretch justify-between">
                           {[
                             { Icon: Camera, title: 'Clear photos', note: 'Builds trust' },
@@ -5949,8 +6017,8 @@ const DEADLINE_STEP = 5;
                               <div className="flex min-w-0 flex-1 items-center justify-start gap-1 px-0.5">
                                 <Icon aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0 text-black" fill="currentColor" strokeWidth={1.2} />
                                 <span className="min-w-0 text-left">
-                                  <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-slate-900">{title}</span>
-                                  <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-slate-500">{note}</span>
+                                  <span className="block truncate whitespace-nowrap text-[9px] font-semibold leading-[1.15] text-black">{title}</span>
+                                  <span className="block truncate whitespace-nowrap text-[7.5px] font-normal leading-[1.15] text-black">{note}</span>
                                 </span>
                               </div>
                             </Fragment>
@@ -6243,7 +6311,7 @@ const DEADLINE_STEP = 5;
                 <div className={step === totalSteps - 1 ? 'mt-6' : 'hidden'}>
                   <Label htmlFor="enquiry-mobile" className="text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
                     <Phone className="h-3.5 w-3.5 fill-black text-black" strokeWidth={2.5} aria-label="Mobile Number" />
-                    <span className="text-[10px] font-normal text-slate-500">Visible only to {responderRole === 'applicant' ? 'applicants' : `${responderRole}s`} who unlocked your enquiry.</span>
+                    <span className="text-[8px] font-bold text-slate-700">Visible only to {responderRole === 'applicant' ? 'applicants' : `${responderRole}s`} who unlocked your enquiry.</span>
                   </Label>
                   <div className="flex gap-1.5 mt-1.5">
                     {/* India only — the country code is fixed, not selectable */}
@@ -6349,8 +6417,7 @@ const DEADLINE_STEP = 5;
                   {/* First tab: a quiet promise sits to the left of the Next circle */}
                   {step === 0 && (
                     <p className="flex flex-1 min-w-0 items-center gap-1 whitespace-nowrap text-[8.5px] sm:text-[10px] font-bold leading-none text-slate-900">
-                      <DartTargetIcon className="h-9 w-9 sm:h-10 sm:w-10 flex-shrink-0 text-black" />
-                      <span className="truncate translate-y-[3px] sm:translate-y-[4px]">Post your needs. Never compromise.</span>
+                      <span className="truncate translate-y-[3px] sm:translate-y-[4px]">Explain exactly what you need & reach those who can deliver</span>
                     </p>
                   )}
                   {/* Back circle — hidden entirely on the first tab (was a dead, disabled button there) */}
@@ -6366,7 +6433,7 @@ const DEADLINE_STEP = 5;
                     </Button>
                   )}
                   {step < totalSteps - 1 ? (
-                    <Button type="button" onClick={goNext} aria-label="Next" className="!p-0 !w-16 !h-16 sm:!w-20 sm:!h-20 !rounded-full !bg-gradient-to-r !from-pal-blue !to-blue-600 hover:!from-blue-500 hover:!to-blue-700 !text-white !border-0 relative transition-all !duration-200 hover:scale-[1.04] active:scale-[0.95] flex items-center justify-center flex-shrink-0 touch-manipulation select-none">
+                    <Button type="button" onClick={goNext} disabled={step === 0 && !title.trim()} aria-label="Next" className="!p-0 !w-16 !h-16 sm:!w-20 sm:!h-20 !rounded-full !bg-gradient-to-r !from-pal-blue !to-blue-600 hover:!from-blue-500 hover:!to-blue-700 !text-white !border-0 relative transition-all !duration-200 hover:scale-[1.04] active:scale-[0.95] flex items-center justify-center flex-shrink-0 touch-manipulation select-none disabled:!opacity-40 disabled:!cursor-not-allowed disabled:hover:!scale-100">
                       <ChevronRight className="!h-7 !w-7 sm:!h-9 sm:!w-9 relative z-10" />
                     </Button>
                   ) : (
@@ -6410,12 +6477,12 @@ const DEADLINE_STEP = 5;
               <div className="mx-auto max-w-3xl">
                 <div className="mx-auto grid max-w-xl grid-cols-3 items-center gap-x-1">
                   {[
-                    { Icon: ShieldCheck, title: 'Verified Users', note: 'Real People' },
-                    { Icon: HandHeart, title: 'Trusted Deals', note: 'Buy & Sell Safely' },
-                    { Icon: Zap, title: 'Fast Responses', note: 'Get Replies Quickly' },
-                  ].map(({ Icon, title, note }) => (
+                    { Icon: ShieldCheck, title: 'Verified Users', note: 'Real People', iconColor: 'text-blue-600' },
+                    { Icon: HandHeart, title: 'Trusted Deals', note: 'Buy & Sell Safely', iconColor: 'text-black' },
+                    { Icon: Zap, title: 'Fast Responses', note: 'Get Replies Quickly', iconColor: 'text-[#FFD700]' },
+                  ].map(({ Icon, title, note, iconColor }) => (
                     <div key={title} className="flex min-w-0 items-center justify-center gap-1">
-                      <Icon aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0 text-black sm:h-4 sm:w-4" fill="currentColor" strokeWidth={1.2} />
+                      <Icon aria-hidden="true" className={`h-3.5 w-3.5 flex-shrink-0 ${iconColor} sm:h-4 sm:w-4`} fill="currentColor" strokeWidth={1.2} />
                       <span className="min-w-0 text-left">
                         <span className="block whitespace-nowrap text-[9.5px] font-semibold leading-[1.2] text-slate-900 sm:text-[10.5px]">{title}</span>
                         <span className="block whitespace-nowrap text-[8px] font-normal leading-[1.25] text-slate-500 sm:text-[9px]">{note}</span>
