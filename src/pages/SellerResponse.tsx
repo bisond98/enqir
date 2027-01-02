@@ -243,6 +243,17 @@ const SellerResponse = () => {
   // Jobs collect a resume; goods ask for product images; services and food makers ask for images.
   const uploadKindForEnquiry = uploadKind(enquiry?.category, enquiry?.categories, moneyCtx?.subcategory, moneyCtx);
   const isResumeUpload = uploadKindForEnquiry === 'resume';
+  // Hide the image upload section entirely for blood and ambulance enquiries.
+  const hideUploadSection = (() => {
+    const cats = [enquiry?.category, ...(enquiry?.categories || [])]
+      .map((c) => String(c || '').toLowerCase());
+    const sub = String(moneyCtx?.subcategory || '').toLowerCase();
+    return (
+      cats.includes('blood') ||
+      cats.some((c) => c.includes('ambulance')) ||
+      sub.includes('ambulance')
+    );
+  })();
   const [loading, setLoading] = useState(true);
   const [isOwnEnquiry, setIsOwnEnquiry] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -2039,7 +2050,7 @@ const SellerResponse = () => {
               <Separator className="my-12 sm:my-16 bg-gray-300 h-[2px] hidden" />
 
               {/* Enhanced 5-Slot Image Upload */}
-              <div className="space-y-6">
+              <div className={hideUploadSection ? 'hidden' : 'space-y-6'}>
                 <div className="text-center flex flex-col items-center justify-center">
                   <div className="flex items-center justify-center gap-2 mb-1 sm:mb-2">
                     <h3 className="text-5xl sm:text-7xl lg:text-8xl xl:text-9xl font-black tracking-tighter leading-none font-heading drop-shadow-2xl text-black">
