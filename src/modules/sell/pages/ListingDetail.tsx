@@ -29,9 +29,8 @@ import { getMobileBrandLogoUrl } from '@/lib/mobileBrandLogos';
 import { getAudioBrandLogoUrl } from '@/lib/audioBrandLogos';
 import { getSneakerBrandLogoUrl } from '@/lib/sneakerBrandLogos';
 import { friendlyError } from '@/utils/friendlyError';
-import { NO_CONDITION_CATEGORIES } from '@/constants/categories';
 import { getCountryFlag } from '@/lib/countryFlag';
-import { usesSalaryWording } from '@/lib/salaryWording';
+import { usesSalaryWording, needsNewUsedCondition } from '@/lib/salaryWording';
 import { useContext } from 'react';
 import { displayNameForUser, shortUserId } from '@/lib/userDisplayName';
 import { NotificationContext } from '@/contexts/NotificationContext';
@@ -1324,7 +1323,8 @@ export default function ListingDetail() {
                   brandLogo,
                 };
               });
-              if (!listing.condition || NO_CONDITION_CATEGORIES.has(listing.category || '') || listing.category === 'jobs' || /-services$/.test(listing.category || '')) {
+              const conditionCtx = ((listing as any).details || {}) as Record<string, unknown>;
+              if (!listing.condition || !needsNewUsedCondition(listing.category, (listing as any).categories, conditionCtx.subcategory, conditionCtx)) {
                 // no condition card for these categories — same rule as before
               } else {
                 cards.unshift({

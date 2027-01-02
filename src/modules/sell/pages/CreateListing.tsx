@@ -13,9 +13,9 @@ import { toast } from '@/hooks/use-toast';
 import { createListing } from '../services/sellDb';
 import { SELL_CATEGORIES, SELL_LOCATIONS } from '../constants';
 import { CATEGORY_TILE_IMAGES, CATEGORY_TILE_SCRIM } from '@/constants/categoryTileImages';
-import { filterCategoriesBySearch, NO_CONDITION_CATEGORIES, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, STUDY_ABROAD_COUNTRIES } from '@/constants/categories';
+import { filterCategoriesBySearch, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, STUDY_ABROAD_COUNTRIES } from '@/constants/categories';
 import { getCountryFlag } from '@/lib/countryFlag';
-import { usesSalaryWording } from '@/lib/salaryWording';
+import { usesSalaryWording, needsNewUsedCondition } from '@/lib/salaryWording';
 import { SNEAKER_SIZES_ADULTS, SNEAKER_SIZES_KIDS } from '../categoryDetails';
 import { LAPTOP_OTHER, getLaptopModels, getLaptopProcessors, getLaptopStorageOptions } from '@/constants/laptopCatalog';
 import { MOBILE_OTHER, getMobileModels, getMobileStorageOptions } from '@/constants/mobileCatalog';
@@ -356,6 +356,8 @@ export default function CreateListing() {
   const cleaningChipsRef = useRef<HTMLDivElement>(null);
   const locationGlobeRef = useRef<HTMLButtonElement>(null);
   const autoStudyPointRef = useRef('');
+  const autoDescPointsRef = useRef<string[]>([]);
+  const descriptionStepRef = useRef<HTMLDivElement>(null);
 
   // Keep the end of a long title visible inside the input when a picker
   // writes it, but leave the scroll position alone while the seller is
@@ -416,11 +418,8 @@ export default function CreateListing() {
   const routeLocationText = [fromLocation.trim(), toLocation.trim()].filter(Boolean).join(' to ');
   const effectiveLocation = location.trim() || (isTransportation ? routeLocationText : '');
   const [condition, setCondition] = useState<ListingCondition>('used');
-  // Categories where New/Used condition makes no sense (properties, stays,
-  // services, perishables & live animals) — hides the selector and chips
-  const hideCondition = NO_CONDITION_CATEGORIES.has(category) || /-services$/.test(category);
-  // Antiques reuse the Condition step but with age/patina/restoration wording.
-  const isAntiqueCategory = category === 'antiques';
+  // Antiques and Vintage reuse the Condition step with age/patina/restoration wording.
+  const isAntiqueCategory = category === 'antiques' || category === 'vintage';
   const conditionGrades = isAntiqueCategory ? ANTIQUE_CONDITIONS : PRODUCT_CONDITIONS;
   const damageTypeOptions = isAntiqueCategory ? ANTIQUE_DAMAGE_TYPES : DAMAGE_TYPES;
   const functionalStatusOptions = isAntiqueCategory ? ANTIQUE_FUNCTIONAL_STATUSES : FUNCTIONAL_STATUSES;
@@ -440,6 +439,9 @@ export default function CreateListing() {
   const isBloodListing = category === 'blood' || selectedCats.includes('blood');
   // Real-estate deal type and the vehicle sale/rent pick both default to For Sale.
   const [details, setDetails] = useState<Record<string, string>>({ listingFor: 'Sale', listingType: 'For Sale' });
+  // New / Used shows for physical products only (see needsNewUsedCondition).
+  // Thrift, Antiques and Vintage use their own grade tab instead.
+  const hideCondition = !needsNewUsedCondition(category, selectedCats, details['subcategory'], details) || /-services$/.test(category);
   // Food makers / specialists (Appam & Puttu Makers, ...) ask for a salary.
   const salaryWording = usesSalaryWording(category, selectedCats, details['subcategory'], details);
   const skipDetailsStep = (CONDITION_SKIP_CATEGORIES.includes(category) || isBloodListing) && !isDeadlineCategory;
@@ -480,6 +482,70 @@ export default function CreateListing() {
       return withinDescLimit(next) ? next : next.slice(0, MAX_DESC_CHARS);
     });
   }, [category, details]);
+  // Description step: every dropdown pick becomes a "● Name- value" point in
+  // the Description box, the same way the Post Enquiry form does. Changing a
+  // pick replaces its point, clearing removes it, and typed text is kept.
+  useEffect(() => {
+    if (step !== 2) return;
+    const root = descriptionStepRef.current;
+    if (!root) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sync = () => {
+      const points: string[] = [];
+      const seen = new Set<string>();
+      root.querySelectorAll<HTMLSelectElement>('select').forEach((sel) => {
+        // Study Abroad has its own point wording (with the country flag).
+        if (sel.id === 'listing-study-abroad-country') return;
+        // Only dropdowns the seller actually picked from (not default values).
+        if (sel.dataset.descPoint !== '1') return;
+        const value = sel.value.trim();
+        if (!value || value === 'Other') return;
+        const placeholderName = (Array.from(sel.options).find((o) => o.value === '')?.text ?? '').trim();
+        const ariaName = (sel.getAttribute('aria-label') || '').trim();
+        const hasNoName = /^select(\s|$)/i.test(placeholderName) || (!placeholderName && ariaName === 'For sale or rent');
+        const rawName = hasNoName ? '' : (placeholderName || ariaName);
+        const name = rawName.replace(/^your\s+/i, '');
+        const label = (sel.options[sel.selectedIndex]?.text ?? '').trim();
+        if (!label) return;
+        const point = name ? `● ${name}- ${label}` : `● ${label}`;
+        if (!seen.has(point)) {
+          seen.add(point);
+          points.push(point);
+        }
+      });
+      const prev = autoDescPointsRef.current;
+      if (prev.length === points.length && prev.every((p, i) => p === points[i])) return;
+      setDescription((old) => {
+        const lines = old.split('\n');
+        for (const p of prev) {
+          const idx = lines.lastIndexOf(p);
+          if (idx !== -1) lines.splice(idx, 1);
+        }
+        while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+        const added: string[] = [];
+        for (const p of points) {
+          if (!lines.some((l) => l.trim() === p)) {
+            lines.push(p);
+            added.push(p);
+          }
+        }
+        autoDescPointsRef.current = added;
+        const next = lines.join('\n');
+        return withinDescLimit(next) ? next : next.slice(0, MAX_DESC_CHARS);
+      });
+    };
+    const onChange = (e: Event) => {
+      if (e.target instanceof HTMLSelectElement) e.target.dataset.descPoint = '1';
+      // Wait for React to finish cascading updates (a new brand clears model, …).
+      clearTimeout(timer);
+      timer = setTimeout(sync, 0);
+    };
+    root.addEventListener('change', onChange);
+    return () => {
+      root.removeEventListener('change', onChange);
+      clearTimeout(timer);
+    };
+  }, [step]);
   // Which real-estate capsule is selected (only one big capsule shows at a time)
   const [estateType, setEstateType] = useState<'' | 'land' | 'built' | 'house' | 'flat' | 'other'>('');
   const [images, setImages] = useState<string[]>([]);
@@ -1842,7 +1908,17 @@ export default function CreateListing() {
                         ) : category === 'bicycles' && f.key === 'year' ? (
                           <YearPicker
                             value={details[f.key] ?? ''}
-                            onChange={(v) => setDetail(f.key, v)}
+                            onChange={(v) => {
+                              setDetail(f.key, v);
+                              // The bicycle year also rides in the title:
+                              // "BMX Haro 2020".
+                              const bikeType = details['subcategory'] ?? '';
+                              const bikeBrand = details['brand'] ?? '';
+                              const bikeModel = details['model'] ?? '';
+                              if (bikeType && bikeBrand && bikeBrand !== 'Other' && (!bikeModel || bikeModel !== 'Other')) {
+                                setTitle([bikeType, bikeBrand, bikeModel, v].filter(Boolean).join(' '));
+                              }
+                            }}
                             wrapperClassName="relative w-full"
                             placeholder={f.placeholder ?? 'Year'}
                             ariaLabel={f.label}
@@ -1900,11 +1976,35 @@ export default function CreateListing() {
                                 // model, and the title mirrors brand + model.
                                 if (f.key === 'brand' && category === 'bike') {
                                   setDetail('model', '');
-                                  setTitle(e.target.value === BIKE_MODEL_OTHER ? '' : e.target.value);
+                                  setTitle(e.target.value === BIKE_MODEL_OTHER ? '' : [e.target.value, details['year']].filter(Boolean).join(' '));
                                 }
                                 if (f.key === 'model' && category === 'bike') {
                                   const unknownBike = e.target.value === BIKE_MODEL_OTHER || details['brand'] === BIKE_MODEL_OTHER;
-                                  setTitle(unknownBike ? '' : [details['brand'], e.target.value].filter(Boolean).join(' '));
+                                  setTitle(unknownBike ? '' : [details['brand'], e.target.value, details['year']].filter(Boolean).join(' '));
+                                }
+                                // Year joins the title after the vehicle's identity:
+                                // "Maruti Swift 2020", "Classic 350 2019", "Lorry 2018".
+                                if (f.key === 'year' && (category === 'car' || category === 'bike' || category === 'vehicles')) {
+                                  const pickedYear = e.target.value;
+                                  if (category === 'car') {
+                                    const brand = details['brand'] ?? '';
+                                    const model = details['model'] ?? '';
+                                    if (brand && brand !== CAR_MODEL_OTHER && model && model !== CAR_MODEL_OTHER) {
+                                      setTitle([brand, model, pickedYear].filter(Boolean).join(' '));
+                                    }
+                                  } else if (category === 'bike') {
+                                    const brand = details['brand'] ?? '';
+                                    const model = details['model'] ?? '';
+                                    if (brand && brand !== BIKE_MODEL_OTHER && (!model || model !== BIKE_MODEL_OTHER)) {
+                                      setTitle([brand, model, pickedYear].filter(Boolean).join(' '));
+                                    }
+                                  } else {
+                                    const brand = details['brand'] ?? '';
+                                    const vehicleType = details['vehicleType'] ?? '';
+                                    if (brand && brand !== 'Other' && vehicleType && vehicleType !== 'Other') {
+                                      setTitle([brand, vehicleType, pickedYear].filter(Boolean).join(' '));
+                                    }
+                                  }
                                 }
                                 if (f.key === 'brand' && category === 'audio-headphones') {
                                   setDetail('model', '');
@@ -2084,7 +2184,7 @@ export default function CreateListing() {
             )}
 
             {step === 2 && (
-              <div className="sell-pills no-pill-border space-y-2 max-w-lg mx-auto w-full">
+              <div ref={descriptionStepRef} className="sell-pills no-pill-border space-y-2 max-w-lg mx-auto w-full">
                 {/* Quiet guidance — the same compact card as the enquiry tabs.
                     Decorative, nothing to click. */}
                 <div className="relative top-1.5 rounded-2xl border border-slate-300 bg-white px-2.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
@@ -2695,27 +2795,6 @@ export default function CreateListing() {
                         The step stacks its blocks with space-y, so the margin has to win
                         against that rule — hence the important. */}
                     <div className="relative !mt-6">
-                      <button
-                        type="button"
-                        onClick={runDescriptionAI}
-                        disabled={aiGenerating}
-                        aria-label="AI description assistant"
-                        className="absolute right-3 bottom-3 z-10 flex items-center justify-center transition-opacity hover:opacity-80 disabled:opacity-60 touch-manipulation bg-transparent"
-                        style={{ width: 22, height: 22, minWidth: 22, minHeight: 22, padding: 0 }}
-                      >
-                        {aiGenerating ? (
-                          <Loader2 className="h-3 w-3 text-black animate-spin" />
-                        ) : (
-                          <Sparkles
-                            className="h-4 w-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
-                            style={{
-                              color: '#F5B301',
-                              fill: '#F5B301',
-                              filter: 'drop-shadow(0 0 4px rgba(245,179,1,0.55))',
-                            }}
-                          />
-                        )}
-                      </button>
                       <Textarea
                         id="listing-desc"
                         value={description}
@@ -2730,7 +2809,7 @@ export default function CreateListing() {
                           ? 'Course you need, preferred university, intake, budget, and country preference...'
                           : 'Condition, accessories, warranty, reason for selling…'}
                         maxLength={MAX_DESC_CHARS}
-                        className={`wizard-desc-box rounded-2xl min-h-[160px] sm:min-h-[180px] text-base border-[1.5px] border-slate-200 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 min-touch pl-4 pr-14 py-3 placeholder:font-medium placeholder:text-[11px] resize-y text-slate-900 transition-all duration-200 ${category === 'jobs' && (details.jobListingFor === 'To hire' || details.jobListingFor === 'To apply') ? 'placeholder:text-gray-900 placeholder:font-semibold' : 'placeholder:text-gray-400'}`}
+                        className={`wizard-desc-box rounded-2xl min-h-[160px] sm:min-h-[180px] text-base border-[1.5px] border-slate-200 bg-white focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 min-touch pl-4 pr-4 py-3 placeholder:font-medium placeholder:text-[11px] resize-y text-slate-900 transition-all duration-200 ${category === 'jobs' && (details.jobListingFor === 'To hire' || details.jobListingFor === 'To apply') ? 'placeholder:text-gray-900 placeholder:font-semibold' : 'placeholder:text-gray-400'}`}
                         autoFocus={canAutoFocus()}
                       />
                     </div>
@@ -2882,7 +2961,7 @@ export default function CreateListing() {
                     Antiques, so they show on those Condition steps only. Every
                     other category — vehicles included — keeps just its
                     New/Used chips. */}
-                {(category === 'thrift' || category === 'antiques') && (
+                {(category === 'thrift' || category === 'antiques' || category === 'vintage') && (
                   <div className="space-y-2">
                     <div className="relative">
                       <select

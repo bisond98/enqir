@@ -2087,7 +2087,7 @@ const SellerResponse = () => {
                     />
                     <label
                       htmlFor="response-images"
-                      className="block w-full text-center !rounded-xl !border-0 bg-blue-600 hover:bg-blue-700 text-white !transition-colors !duration-200 py-3 text-sm font-black cursor-pointer !shadow-none touch-manipulation select-none"
+                      className="flex min-h-[60px] w-full items-center justify-center text-center !rounded-xl !border-0 bg-blue-600 hover:bg-blue-700 text-white !transition-colors !duration-200 py-3 text-sm font-black cursor-pointer !shadow-none touch-manipulation select-none"
                     >
                       {isResumeUpload
                         ? (images.length === 0 ? 'Choose Resume' : 'Add More Files')

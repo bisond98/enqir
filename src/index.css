@@ -3179,6 +3179,12 @@ body {
 .sell-form-card textarea {
   border: 2px solid #000 !important;
 }
+/* A typed box that already holds a picked value (the year, marked by its blue
+   fill) drops the black edge and wears the same thin blue edge as the picked
+   dropdowns. */
+.sell-form-card input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"])[class*="from-blue-"] {
+  border: 1px solid #2563eb !important;
+}
 
 /* Sell listing wizard: every dropdown carries the same thick black edge as the
    typed fields — 2px at rest, 3px while open. Replaces the borderless pill. */

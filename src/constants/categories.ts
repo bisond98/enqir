@@ -319,6 +319,8 @@ export const AGRICULTURE_SUBCATEGORIES: string[] = [
   'Water Pumps & Agricultural Motors',
   'Weeding, Harvesting & Post-Harvest Equipment',
   'Other Agriculture & Specialized Equipment',
+  'Veterinary Healthcare',
+  'Agriculture & Rural Events',
 ];
 
 // Antiques subcategory — the dropdown shown in the Description step of both
@@ -412,6 +414,8 @@ export const ART_SUBCATEGORIES: string[] = [
   'Watercolour Paintings',
   'Wood & Metal Art',
   'Other Art & Specialized Creations',
+  'Art & Creative Exhibitions',
+  'Mural Artists',
 ];
 
 // Baby & Kids subcategory — the dropdown shown in the Description step of both
@@ -1007,6 +1011,8 @@ export const ENTERTAINMENT_SUBCATEGORIES: string[] = [
   'Radio & Broadcasting',
   'Entertainment Equipment & Rentals',
   'Other Entertainment & Specialized Activities',
+  'Entertainment, DJs & Live Performances',
+  'Music Production & DJ Lessons',
 ];
 
 // Events subcategory — the dropdown shown in the Description step of both forms
@@ -1054,6 +1060,14 @@ export const EVENTS_SUBCATEGORIES: string[] = [
   'Government & Public Awareness Events',
   'Virtual & Hybrid Events',
   'Other Events & Specialized Gatherings',
+  'Wedding Consultation & Planning',
+  'Reception & Wedding Event Management',
+  'Wedding Invitations & Printing',
+  'Decoration, Flowers & Mandap Design',
+  'Event & Crowd Security Management',
+  'Event & Wedding Photography',
+  'Photography & Videography',
+  'Entertainment, DJs & Live Performances',
 ];
 
 // Fashion subcategory — the dropdown shown in the Description step of both forms
@@ -1099,6 +1113,7 @@ export const FASHION_SUBCATEGORIES: string[] = [
   'Uniforms & Workwear',
   'Fashion Manufacturing & Wholesale',
   'Other Fashion & Specialized Apparel',
+  'Fashion Shows & Fashion Events',
 ];
 
 // Fitness & Gym subcategory — the dropdown shown in the Description step of both
@@ -1143,6 +1158,10 @@ export const FITNESS_SUBCATEGORIES: string[] = [
   "Women's Fitness & Training",
   'Senior Fitness & Mobility Training',
   'Other Fitness & Gym Equipment / Services',
+  'Personal Trainer',
+  'Dietitian',
+  'Nutritionist',
+  'Yoga Instructor',
 ];
 
 // Food subcategory — the dropdown shown in the Description step of both forms
@@ -1220,6 +1239,10 @@ export const FOOD_SUBCATEGORIES: string[] = [
   'Atta Chakki & Flour Mills',
   'Commercial Mixers & Grinders',
   'Other Food Products & Specialized Supplies',
+  'Food & Culinary Festivals',
+  'Catering & Wedding Food Services',
+  'Poultry Farming & Equipment',
+  'Aquaculture & Fish Farming',
 ];
 
 // Furniture subcategory — the dropdown shown in the Description step of both
@@ -1262,6 +1285,7 @@ export const FURNITURE_SUBCATEGORIES: string[] = [
   'Furniture Restoration & Repair',
   'Furniture Rental & Leasing',
   'Other Furniture & Specialized Furnishings',
+  'Wedding Rentals, Furniture & Equipment',
 ];
 
 // Gaming subcategory — the dropdown shown in the Description step of both forms
@@ -1303,6 +1327,7 @@ export const GAMING_SUBCATEGORIES: string[] = [
   'Gaming Cafés & Esports Arenas',
   'Game Rental & Equipment Leasing',
   'Other Gaming & Specialized Equipment',
+  'Gaming & Esports Events',
 ];
 
 // Garden & Outdoor subcategory — the dropdown shown in the Description step of
@@ -1341,6 +1366,9 @@ export const GARDEN_SUBCATEGORIES: string[] = [
   'Garden Maintenance & Landscaping Services',
   'Tree Care & Arboriculture',
   'Other Garden & Outdoor Products & Services',
+  'Decoration, Flowers & Mandap Design',
+  'Floriculture & Flower Farming',
+  'Floral Artists',
 ];
 
 // Government subcategory — the dropdown shown in the Description step of both
@@ -1434,6 +1462,11 @@ export const HEALTH_SUBCATEGORIES: string[] = [
   'Yoga Instructor',
   'Health Coach',
   'Other Health & Specialized Medical Services',
+  'Bridal & Groom Makeup and Styling',
+  'Makeup Artists',
+  'Mehandi Artists',
+  'Henna Artists',
+  'Tattoo Artists',
 ];
 
 // Home subcategory — the dropdown shown in the Description step of both forms
@@ -1478,6 +1511,8 @@ export const HOME_SUBCATEGORIES: string[] = [
   'Home Moving, Packing & Relocation',
   'Home Rental & Household Services',
   'Other Home Products & Specialized Supplies',
+  'Wedding Rentals, Furniture & Equipment',
+  'Mural Artists',
 ];
 
 // Industrial subcategory — the dropdown shown in the Description step of both
@@ -1655,6 +1690,7 @@ export const SPORTS_SUBCATEGORIES: string[] = [
   "Wrestling & Weightlifting",
   "Yoga & Competitive Mind-Body Sports",
   "Other Sports",
+  'Sports Events & Tournaments',
 ];
 
 // Transportation subcategory — the dropdown shown in the Description step of
@@ -1682,6 +1718,9 @@ export const TRANSPORTATION_SUBCATEGORIES: string[] = [
   "Truck & Lorry Transportation",
   "Vehicle Rental & Leasing",
   "Other Transportation Services",
+  'Wedding Transportation & Car Rental',
+  'Home Moving, Packing & Relocation',
+  'Emergency & Ambulance Services',
 ];
 
 // Travel subcategory — the dropdown shown in the Description step of both forms
@@ -1713,6 +1752,10 @@ export const TRAVEL_SUBCATEGORIES: string[] = [
   "Travel Insurance & Emergency Assistance",
   "Wildlife & Safari Tourism",
   "Other Travel Services",
+  'Honeymoon Planning & Packages',
+  'Wedding Transportation & Car Rental',
+  'Vehicle Rental & Leasing',
+  'Medical Tourism & Healthcare Travel',
 ];
 
 // Tutoring subcategory — the dropdown shown in the Description step of both
@@ -1809,6 +1852,7 @@ export const CONSULTATION_SUBCATEGORIES: string[] = [
   'Travel & Tourism Consulting',
   'Wedding Planning Consulting',
   'Others Consulting',
+  'Wedding Consultation & Planning',
 ];
 
 // Human Resources subcategory — the dropdown shown in the Description step of both
@@ -1842,6 +1886,7 @@ export const HUMAN_RESOURCES_SUBCATEGORIES: string[] = [
   'Interview & Assessment Services',
   'Background Verification',
   'Others',
+  'Career Fairs & Job Events',
 ];
 
 // Artist subcategory — the dropdown shown in the Description step of both
@@ -1902,6 +1947,8 @@ export const ARTIST_SUBCATEGORIES: string[] = [
   'Visual Artists',
   'Writers & Poets',
   'Others Artist',
+  'Bridal & Groom Makeup and Styling',
+  'Music Production & DJ Lessons',
 ];
 
 // Car Accessories subcategory — the dropdown shown in the Description step of both
@@ -1960,6 +2007,7 @@ export const CAR_ACCESSORIES_SUBCATEGORIES: string[] = [
   'Window & Glass Modifications',
   'Wipers & Washer Accessories',
   'Others',
+  'Mobile & Vehicle Security Systems',
 ];
 
 // Motorcycle Accessories subcategory — the dropdown shown in the Description step of both
@@ -2024,6 +2072,7 @@ export const MOTORCYCLE_ACCESSORIES_SUBCATEGORIES: string[] = [
   'Visors & Windshields',
   'Wheel Rims & Spokes',
   'Others',
+  'Mobile & Vehicle Security Systems',
 ];
 
 // Vintage subcategory — the dropdown shown in the Description step of both
@@ -2110,6 +2159,14 @@ export const WEDDING_SUBCATEGORIES: string[] = [
   "Wedding Venues, Halls & Resorts",
   "Wedding Rentals, Furniture & Equipment",
   "Other Wedding Services & Products",
+  'Weddings & Engagements',
+  'Event & Crowd Security Management',
+  'Event & Wedding Photography',
+  'Pre-Wedding & Engagement Photography',
+  'Floral Artists',
+  'Makeup Artists',
+  'Mehandi Artists',
+  'Henna Artists',
 ];
 
 export const SOUVENIRS_SUBCATEGORIES: string[] = [
@@ -2157,6 +2214,8 @@ export const SECURITY_SUBCATEGORIES: string[] = [
   "Security Training & Safety Personnel Certification",
   "Transport, Cash & Asset Security",
   "Other Security Products & Services",
+  'Home Security & Surveillance',
+  'Anti-Theft Devices & Security Systems',
 ];
 
 export const RENEWABLE_ENERGY_SUBCATEGORIES: string[] = [
@@ -2207,6 +2266,9 @@ export const REAL_ESTATE_SERVICES_SUBCATEGORIES: string[] = [
   "Society, Apartment & Association Management",
   "Vastu & Property Planning Consultation",
   "Other Real Estate Services",
+  'Land, Property & Real Estate Law',
+  'Legal Documentation, Affidavits & Notary',
+  'Real Estate & Property Exhibitions',
 ];
 
 export const PHOTOGRAPHY_SUBCATEGORIES: string[] = [
@@ -2235,6 +2297,8 @@ export const PHOTOGRAPHY_SUBCATEGORIES: string[] = [
   "Underwater Photography",
   "Wildlife & Bird Photography",
   "Other Photography Services",
+  'Real Estate Photography & Virtual Tours',
+  'Photography & Creative Media Lessons',
 ];
 
 export const NON_PROFIT_SUBCATEGORIES: string[] = [
@@ -2287,6 +2351,9 @@ export const MUSICAL_SERVICES_SUBCATEGORIES: string[] = [
   "Sound System Rental & Installation",
   "Voice-Over & Jingle Production",
   "Other Musical Services",
+  'Entertainment, DJs & Live Performances',
+  'Singing & Vocal Lessons',
+  'Music Production & DJ Lessons',
 ];
 
 export const MUSICAL_INSTRUMENTS_SUBCATEGORIES: string[] = [
@@ -2424,6 +2491,10 @@ export const MARKETING_SUBCATEGORIES: string[] = [
   "Website & Conversion Rate Optimisation",
   "WhatsApp & Community Marketing",
   "Other Marketing Services",
+  'Wedding Invitations & Printing',
+  'Digital Wedding Invitations & E-Invites',
+  'Real Estate Marketing & Advertising',
+  'Product & E-commerce Photography',
 ];
 
 export const LEGAL_SUBCATEGORIES: string[] = [
@@ -2455,6 +2526,9 @@ export const LEGAL_SUBCATEGORIES: string[] = [
   "Taxation, GST & Revenue Law",
   "Wills, Probate, Trusts & Estate Planning",
   "Other Legal Services",
+  'Marriage Registration & Legal Assistance',
+  'Legal & Property Documentation Assistance',
+  'Mortgage, Home Loan & Property Finance Assistance',
 ];
 
 export const KITCHEN_DINING_SUBCATEGORIES: string[] = [

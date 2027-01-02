@@ -315,6 +315,64 @@ export const moneyLabel = (
   return kind === 'user' ? "User's Budget" : "Buyer's Budget";
 };
 
+// Categories whose Condition tab uses a wear grade instead of New / Used.
+const GRADED_CONDITION_CATEGORIES = normSet(['antiques', 'vintage', 'thrift']);
+// Categories that never ask New / Used: jobs, services, property, rentals,
+// travel, live things and food (dishes and makers).
+const NEVER_NEW_USED_CATEGORIES = normSet([
+  'jobs',
+  'service',
+  'cleaning-services',
+  'real-estate',
+  'pets',
+  'blood',
+  'food-beverage',
+  'accommodations',
+  'travel-tourism',
+  'education-training',
+  'tutoring-lessons',
+  'childcare-family',
+  'transportation-logistics',
+  'events-entertainment',
+  'entertainment-media',
+  'marketing-advertising',
+  'legal-financial',
+  'insurance-services',
+  'digital-it-services',
+  'consultation',
+  'artists',
+  'photography',
+  'musical-services',
+  'government-public',
+  'non-profit-charity',
+  'human-resources',
+  'waste-management',
+  'business',
+  'personal',
+  'other',
+]);
+
+/**
+ * True when the Condition tab should show the New / Used selection.
+ * Physical products (Buyer's Budget) get it; jobs, services, property,
+ * rentals, travel, food and live things do not. Thrift, Antiques and Vintage
+ * use their own grade tab instead of New / Used.
+ */
+export const needsNewUsedCondition = (
+  category?: string | null,
+  categories?: Array<string | null | undefined> | null,
+  subcategory?: unknown,
+  details?: Record<string, unknown> | null
+): boolean => {
+  const dids = [category, ...(categories || [])]
+    .map(categorySlug)
+    .filter((id): id is string => !!id);
+  if (!dids.length) return false;
+  if (dids.some((id) => GRADED_CONDITION_CATEGORIES.has(norm(id)))) return false;
+  if (dids.some((id) => NEVER_NEW_USED_CATEGORIES.has(norm(id)))) return false;
+  return moneyKind(category, categories, subcategory, details) === 'buyer';
+};
+
 export type UploadKind = 'resume' | 'product' | 'images';
 
 /**
