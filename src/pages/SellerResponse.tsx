@@ -9,14 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, Upload, Shield, ShieldCheck, CheckCircle, Clock, AlertTriangle, Star, FileText, X, ChevronRight, Verified, Eye, Check, Lock, ImageIcon, Phone, Sparkles, Loader2 } from "lucide-react";
+import { ArrowLeft, Upload, Shield, ShieldCheck, CheckCircle, Clock, AlertTriangle, Star, FileText, X, ChevronRight, Verified, Eye, Check, Lock, ImageIcon, Phone, Sparkles, Loader2, Pen } from "lucide-react";
 import { buildResponseDescription } from "@/services/ai/descriptionAssistant";
-import { usesSalaryWording } from "@/lib/salaryWording";
+import { moneyKind, moneyLabel, uploadKind } from "@/lib/salaryWording";
 import Layout from "@/components/Layout";
 import { useAuth } from "@/contexts/AuthContext";
 import { splitE164Phone, formatNationalForInput } from "@/lib/phonePrefill";
 import { displayNameForUser } from "@/lib/userDisplayName";
-import LoadingAnimation from "@/components/LoadingAnimation";
 
 import { NotificationContext } from "@/contexts/NotificationContext";
 import { db } from "@/firebase";
@@ -237,14 +236,13 @@ const SellerResponse = () => {
 
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
-  // Job enquiries talk about salary, not budget/price
-  const isJobEnquiry = !!enquiry && (enquiry.category === 'jobs' || enquiry.category === 'job' || enquiry.category.toLowerCase().includes('job'));
-  // Food maker / specialist subcategories ask for a salary too
-  const salaryWording = isJobEnquiry || usesSalaryWording(enquiry?.category, null, enquiry?.details?.subcategory);
-  // Travel / Transportation enquiries label the budget as the user's budget
-  const isTravelEnquiry = !!enquiry && (enquiry.category?.toLowerCase().includes('travel') || enquiry.category?.toLowerCase().includes('transport'));
-  // Hiring enquiries collect a resume from respondents; other jobs keep photo wording
-  const isHiringEnquiry = isJobEnquiry && enquiry?.details?.jobDirection === 'hiring';
+  // Category / subcategory amount wording for the enquiry
+  const moneyCtx = (enquiry as any)?.details;
+  const salaryWording = moneyKind(enquiry?.category, enquiry?.categories, moneyCtx?.subcategory, moneyCtx) === 'salary';
+  const budgetLabel = moneyLabel(enquiry?.category, enquiry?.categories, moneyCtx?.subcategory, moneyCtx);
+  // Jobs collect a resume; goods ask for product images; services and food makers ask for images.
+  const uploadKindForEnquiry = uploadKind(enquiry?.category, enquiry?.categories, moneyCtx?.subcategory, moneyCtx);
+  const isResumeUpload = uploadKindForEnquiry === 'resume';
   const [loading, setLoading] = useState(true);
   const [isOwnEnquiry, setIsOwnEnquiry] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -744,7 +742,7 @@ const SellerResponse = () => {
   const onAddImages = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     if (images.length >= 5) {
-      toast({ title: isHiringEnquiry ? 'File limit reached' : 'Image limit reached', description: isHiringEnquiry ? 'You can upload up to 5 files only.' : 'You can upload up to 5 images only.', variant: 'destructive' });
+      toast({ title: isResumeUpload ? 'File limit reached' : 'Image limit reached', description: isResumeUpload ? 'You can upload up to 5 files only.' : 'You can upload up to 5 images only.', variant: 'destructive' });
       return;
     }
     setUploading(true);
@@ -771,7 +769,7 @@ const SellerResponse = () => {
         // Resume attachments (hiring enquiries) can be PDF/DOC — route them
         // through the auto uploader, which skips image compression and posts
         // to Cloudinary's /auto endpoint. Image files keep the exact existing path.
-        const isResumeFile = isHiringEnquiry && !selectedFiles[i].type.startsWith('image/');
+        const isResumeFile = isResumeUpload && !selectedFiles[i].type.startsWith('image/');
         const url = isResumeFile
           ? await uploadToCloudinaryAuto(selectedFiles[i])
           : await uploadToCloudinaryUnsigned(selectedFiles[i]);
@@ -788,13 +786,13 @@ const SellerResponse = () => {
       // so they can be stored alongside the response
       setFileNames(prev => [...prev, ...selectedFiles.filter(f => !f.type.startsWith('image/')).map(f => f.name)].slice(0, 5));
       if (files.length > selectedFiles.length) {
-        toast({ title: isHiringEnquiry ? 'Only 5 files allowed' : 'Only 5 images allowed', description: `Only ${remainingSlots} more ${isHiringEnquiry ? 'file' + (remainingSlots === 1 ? '' : 's') : 'image' + (remainingSlots === 1 ? '' : 's')} could be added — extra selected ${isHiringEnquiry ? 'files' : 'images'} were skipped.` });
+        toast({ title: isResumeUpload ? 'Only 5 files allowed' : 'Only 5 images allowed', description: `Only ${remainingSlots} more ${isResumeUpload ? 'file' + (remainingSlots === 1 ? '' : 's') : 'image' + (remainingSlots === 1 ? '' : 's')} could be added — extra selected ${isResumeUpload ? 'files' : 'images'} were skipped.` });
       }
       setImages((prev) => [...prev, ...urls].slice(0, 5));
       // Clear progress after a short delay
       setTimeout(() => setUploadProgresses([]), 1000);
     } catch {
-      toast({ title: 'Upload failed', description: isHiringEnquiry ? 'Could not upload one or more files.' : 'Could not upload one or more images.', variant: 'destructive' });
+      toast({ title: 'Upload failed', description: isResumeUpload ? 'Could not upload one or more files.' : 'Could not upload one or more images.', variant: 'destructive' });
       setUploadProgresses([]);
     } finally {
       setUploading(false);
@@ -1133,7 +1131,7 @@ const SellerResponse = () => {
         const validImageUrls = images.filter(url => url && url.trim() !== "");
         // Keep the real filename for resume attachments; fall back to the old
         // generated names for plain image responses (unchanged behaviour)
-        const validImageNames = isHiringEnquiry && fileNames.length === validImageUrls.length
+        const validImageNames = isResumeUpload && fileNames.length === validImageUrls.length
           ? fileNames
           : validImageUrls.map((_, i) => `image-${i + 1}.jpg`);
 
@@ -1261,7 +1259,52 @@ const SellerResponse = () => {
   if (isPreviewSuccess) {
     // fall through to the success screen below without any auth gating
   } else if (authLoading || loading) {
-    return <LoadingAnimation message="Loading enquiry" />;
+    return (
+      <Layout>
+        <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
+          {/* Header skeleton */}
+          <div className="bg-black text-white py-6 sm:py-12 lg:py-16 relative overflow-visible">
+            <div className="max-w-4xl mx-auto px-1 sm:px-4 lg:px-8 relative z-10">
+              <div className="mb-4 sm:mb-6 h-10" />
+              <div className="flex justify-center items-center mb-4 sm:mb-6">
+                <h1 className="text-lg sm:text-2xl lg:text-3xl xl:text-4xl font-black text-white tracking-tighter text-center drop-shadow-2xl dashboard-header-no-emoji">
+                  <span className="bg-gradient-to-r from-white via-white to-blue-300 bg-clip-text text-transparent">Sell.</span>
+                </h1>
+              </div>
+              <div className="bg-black rounded-lg p-4 sm:p-6 lg:p-8">
+                <div className="mx-auto h-3 w-52 rounded bg-white/15 skeleton-shimmer" />
+              </div>
+            </div>
+          </div>
+
+          <div className="max-w-4xl mx-auto px-1 sm:px-6 lg:px-8 py-12">
+            {/* Security badges skeleton */}
+            <div className="mb-6 sm:mb-8 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-3 w-24 rounded bg-gray-200 skeleton-shimmer sm:w-28" />
+              ))}
+            </div>
+
+            {/* Enquiry / offer form skeleton */}
+            <div className="space-y-4 sm:space-y-6">
+              <div className="rounded-2xl border border-black bg-white p-4 sm:p-6 space-y-4 shadow-sm">
+                <div className="h-4 w-2/3 rounded bg-gray-200 skeleton-shimmer" />
+                <div className="h-4 w-1/2 rounded bg-gray-200 skeleton-shimmer" />
+                <div className="h-4 w-1/3 rounded bg-gray-200 skeleton-shimmer" />
+              </div>
+              <div className="rounded-2xl border border-black bg-white p-4 sm:p-6 space-y-4 shadow-sm">
+                <div className="h-3 w-24 rounded bg-gray-200 skeleton-shimmer" />
+                <div className="h-12 w-full rounded-xl bg-gray-200 skeleton-shimmer" />
+                <div className="h-3 w-32 rounded bg-gray-200 skeleton-shimmer" />
+                <div className="h-28 w-full rounded-xl bg-gray-200 skeleton-shimmer" />
+                <div className="h-28 w-full rounded-xl bg-gray-200 skeleton-shimmer" />
+                <div className="h-14 w-full rounded-xl bg-gray-200 skeleton-shimmer" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </Layout>
+    );
   }
 
   // Redirect if own enquiry (skipped in design-preview mode)
@@ -1731,7 +1774,7 @@ const SellerResponse = () => {
                 
                   {/* Deadline */}
                   {enquiry.deadline && (
-                  <div className="flex items-center px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg border-[0.5px] shadow-[0_4px_0_0_rgba(0,0,0,0.3),inset_0_2px_4px_rgba(255,255,255,0.2)]" style={{ backgroundColor: '#800020', borderColor: '#6b0019' }}>
+                  <div className="flex items-center px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg border-[0.5px] shadow-none" style={{ backgroundColor: '#800020', borderColor: '#6b0019' }}>
                     <AlertTriangle className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-white mr-2 flex-shrink-0" />
                     <span className="text-[10px] sm:text-[11px] text-white font-bold">
                         Deadline: {formatDate(enquiry.deadline)}
@@ -1780,7 +1823,9 @@ const SellerResponse = () => {
               {/* Response Title */}
               <div className="space-y-3">
                 <Label htmlFor="title" className="text-xs sm:text-sm font-black text-black flex items-center">
-                  <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-2 sm:mr-2.5 text-black" />
+                  <span className="mr-2 sm:mr-2.5 inline-flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-red-600">
+                    <Pen className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-white" />
+                  </span>
                   <span className="text-black">
                     <span className="hidden sm:inline">Response Title *</span>
                     <span className="sm:hidden">Title *</span>
@@ -1805,7 +1850,9 @@ const SellerResponse = () => {
               {/* Enhanced Product Description */}
               <div className="space-y-3">
                 <Label htmlFor="description" className="text-xs sm:text-sm font-black text-black flex items-center whitespace-nowrap">
-                  <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-2 sm:mr-2.5 text-black flex-shrink-0" />
+                  <span className="mr-2 sm:mr-2.5 inline-flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-red-600">
+                    <FileText className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-white" />
+                  </span>
                   <span className="text-black">
                     Detailed Description *
                   </span>
@@ -1869,7 +1916,7 @@ const SellerResponse = () => {
                     <Label className="text-xs sm:text-sm font-black text-black flex items-center">
                       <span className="mr-2 sm:mr-2.5 inline-flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-[#1557D6] font-jakarta text-[11px] sm:text-[12px] font-black leading-none text-white">₹</span>
                       <span className="text-black">
-                        {salaryWording ? 'Salary Offered' : isTravelEnquiry ? "User's Budget" : "Buyer's Budget"}
+                        {budgetLabel}
                       </span>
                     </Label>
                     <div className="relative border-4 rounded-lg px-3 sm:px-4 py-3 sm:py-4 mb-3" style={{ backgroundColor: '#800020', borderColor: '#6b0019' }}>
@@ -1899,7 +1946,7 @@ const SellerResponse = () => {
                           }
                         }}
                         aria-pressed={budgetAccepted}
-                        aria-label={isTravelEnquiry ? "Accept user's budget" : "Accept buyer's budget"}
+                        aria-label={salaryWording ? 'Accept salary' : `Accept ${budgetLabel.toLowerCase()}`}
                         className={`absolute right-2 top-1/2 -translate-y-1/2 flex items-center text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full transition-all duration-150 active:translate-y-[calc(-50%+1px)] ${
                           budgetAccepted
                             ? 'bg-emerald-500 shadow-[0_2px_0_0_rgba(0,0,0,0.25)]'
@@ -1991,7 +2038,7 @@ const SellerResponse = () => {
                 <div className="text-center flex flex-col items-center justify-center">
                   <div className="flex items-center justify-center gap-2 mb-1 sm:mb-2">
                     <h3 className="text-5xl sm:text-7xl lg:text-8xl xl:text-9xl font-black tracking-tighter leading-none font-heading drop-shadow-2xl text-black">
-                      {isHiringEnquiry ? 'Upload Resume' : 'Product Images'}
+                      {isResumeUpload ? 'Upload Resume' : uploadKindForEnquiry === 'product' ? 'Product Images' : 'Images'}
                     </h3>
                     <span className="text-[8px] sm:text-[9px] text-slate-400 font-medium">(optional)</span>
                   </div>
@@ -2006,7 +2053,7 @@ const SellerResponse = () => {
                     <div className="grid grid-cols-3 gap-2 mb-3">
                       {images.map((url, i) => (
                         <div key={i} className="relative group">
-                          {isHiringEnquiry && !/\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(url) ? (
+                          {isResumeUpload && !/\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(url) ? (
                             /* Resume/document attachment — icon tile, not an <img> tag */
                             <div className="w-full h-20 rounded-lg border border-black/10 bg-slate-100 flex flex-col items-center justify-center gap-0.5">
                               <FileText className="h-6 w-6 text-slate-600" />
@@ -2033,7 +2080,7 @@ const SellerResponse = () => {
                       ref={responseImageInputRef}
                       type="file"
                       multiple={images.length < 4}
-                      accept={isHiringEnquiry ? 'image/*,.pdf,.doc,.docx' : 'image/*'}
+                      accept={isResumeUpload ? 'image/*,.pdf,.doc,.docx' : 'image/*'}
                       onChange={(e) => { onAddImages(e.target.files); if (responseImageInputRef.current) responseImageInputRef.current.value = ''; }}
                       disabled={uploading || images.length >= 5}
                       className="hidden"
@@ -2042,11 +2089,11 @@ const SellerResponse = () => {
                       htmlFor="response-images"
                       className="block w-full text-center !rounded-xl !border-0 bg-blue-600 hover:bg-blue-700 text-white !transition-colors !duration-200 py-3 text-sm font-black cursor-pointer !shadow-none touch-manipulation select-none"
                     >
-                      {isHiringEnquiry
+                      {isResumeUpload
                         ? (images.length === 0 ? 'Choose Resume' : 'Add More Files')
                         : (images.length === 0 ? 'Choose Image' : 'Add More Images')}
                     </label>
-                    <p className="text-[9px] text-slate-400 mt-2 text-right">{images.length}/5 {isHiringEnquiry ? 'files' : 'images'}</p>
+                    <p className="text-[9px] text-slate-400 mt-2 text-right">{images.length}/5 {isResumeUpload ? 'files' : 'images'}</p>
                     {uploading && uploadProgresses.length > 0 && (
                       <div className="mt-2 space-y-1">
                         {uploadProgresses.map((p, i) => (
@@ -2152,8 +2199,7 @@ const SellerResponse = () => {
               {/* Contact Mobile Number (optional) — shown only to paid buyers via the call popup */}
               <div className="mt-6">
                 <Label htmlFor="response-mobile" className="text-xs font-bold flex items-center gap-2">
-                  <Phone className="h-3.5 w-3.5" />
-                  Mobile Number <span className="text-[9px] text-slate-500 font-normal">(Optional)</span>
+                  <Phone className="h-3.5 w-3.5 fill-black text-black" strokeWidth={2.5} aria-label="Mobile Number" />
                 </Label>
                 <div className="flex gap-1.5 mt-1.5">
                   {/* India only — the country code is fixed, not selectable */}

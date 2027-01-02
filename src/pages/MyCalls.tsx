@@ -635,10 +635,10 @@ export default function MyCalls() {
                   className="rounded-lg sm:rounded-xl border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 p-3 sm:p-4"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-gray-300"></div>
+                    <div className="h-10 w-10 rounded-full bg-gray-300 skeleton-shimmer"></div>
                     <div className="flex-1">
-                      <div className="mb-2 h-4 w-2/3 rounded bg-gray-300"></div>
-                      <div className="h-3 w-1/2 rounded bg-gray-200"></div>
+                      <div className="mb-2 h-4 w-2/3 rounded bg-gray-300 skeleton-shimmer"></div>
+                      <div className="h-3 w-1/2 rounded bg-gray-200 skeleton-shimmer"></div>
                     </div>
                   </div>
                 </div>

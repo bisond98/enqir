@@ -904,16 +904,16 @@ export default function ListingDetail() {
     return (
       <SellShell title="For Sale" hidePanel compactHeader enquirySizedHeader hideQuickNav>
         <div className="w-full max-w-5xl mx-auto px-3 sm:px-4 py-6 space-y-4">
-          <div className="aspect-square sm:aspect-[4/3] rounded-2xl bg-gray-200" />
+          <div className="aspect-square sm:aspect-[4/3] rounded-2xl bg-gray-200 skeleton-shimmer" />
           <div className="space-y-2">
-            <div className="h-6 w-2/3 rounded bg-gray-200" />
-            <div className="h-4 w-1/3 rounded bg-gray-200" />
-            <div className="h-4 w-1/2 rounded bg-gray-200" />
+            <div className="h-6 w-2/3 rounded bg-gray-200 skeleton-shimmer" />
+            <div className="h-4 w-1/3 rounded bg-gray-200 skeleton-shimmer" />
+            <div className="h-4 w-1/2 rounded bg-gray-200 skeleton-shimmer" />
           </div>
           <div className="rounded-2xl bg-white p-4 space-y-2 shadow-sm">
-            <div className="h-4 w-full rounded bg-gray-200" />
-            <div className="h-4 w-5/6 rounded bg-gray-200" />
-            <div className="h-4 w-4/6 rounded bg-gray-200" />
+            <div className="h-4 w-full rounded bg-gray-200 skeleton-shimmer" />
+            <div className="h-4 w-5/6 rounded bg-gray-200 skeleton-shimmer" />
+            <div className="h-4 w-4/6 rounded bg-gray-200 skeleton-shimmer" />
           </div>
         </div>
       </SellShell>
@@ -1112,7 +1112,12 @@ export default function ListingDetail() {
             {/* Border overlay: keeps the sides and top, but hides the bottom corner border */}
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 z-20 rounded-t-[24px] border-x-[2px] border-t-[4px] transition-colors duration-200 ${cardScrolled ? 'border-black' : 'border-white'}`}
+              className={`pointer-events-none absolute inset-x-0 top-0 bottom-8 z-20 rounded-t-[24px] border-x-[2px] border-t-[4px] transition-colors duration-200 ${cardScrolled ? 'border-black' : 'border-white'}`}
+            />
+            {/* Bottom border under the share / more buttons — same soft white border and shadow as the About tile */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-8 rounded-b-[24px] border-x-[3px] border-b-[3px] border-white shadow-[0_4px_12px_rgba(20,40,80,0.06)]"
             />
             {/* Title + price */}
             <div className="relative w-full">
@@ -1165,7 +1170,7 @@ export default function ListingDetail() {
                   {(listing as any).priceType === 'discussion' && (
                     <span className="mb-0.5 flex items-center gap-1 self-center text-[#64748B]">
                       <IndianRupee className="h-[11px] w-[11px]" strokeWidth={2.4} aria-hidden="true" />
-                      <span className="text-[9px] font-bold uppercase tracking-[0.06em]">{usesSalaryWording(listing.category, (listing as any).categories, (listing as any).details?.subcategory) ? 'Salary' : 'Budget'}</span>
+                      <span className="text-[9px] font-bold uppercase tracking-[0.06em]">{usesSalaryWording(listing.category, (listing as any).categories, (listing as any).details?.subcategory, (listing as any).details) ? 'Salary Offered' : 'Price'}</span>
                     </span>
                   )}
                   <p className={`${(listing as any).priceType === 'discussion' ? 'text-[15px]' : 'text-[29px]'} font-['Inter',sans-serif] font-extrabold leading-[1.05] tracking-[-0.035em] text-[#080D19]`}>

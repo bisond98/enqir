@@ -4,7 +4,7 @@ import type { RegionalPosterData } from '@/lib/regionalListingPoster';
 import { modelImageUrl } from '@/constants/modelImages';
 import { resolveRegion, LABELS } from '@/lib/regionalListingPoster';
 import { localizePosterText } from '@/lib/indicTransliteration';
-import { usesSalaryWording } from '@/lib/salaryWording';
+import { moneyLabel as resolveMoneyLabel } from '@/lib/salaryWording';
 import type { PosterLang as LangKey } from '@/lib/indicTransliteration';
 
 interface ShareableEnquiry {
@@ -177,25 +177,13 @@ export const travelRouteShortLine = (enquiry: any): string | null => {
  *   Travel / Transport → User's budget
  *   Everything else → Buyer's budget
  */
-const moneyLabel = (enquiry: ShareableEnquiry): string => {
-  if (isJobEnquiry(enquiry)) {
-    return enquiry.details?.jobDirection === 'seeking' ? 'Expected salary' : 'Salary';
-  }
-  // Food makers / specialists (Appam & Puttu Makers, ...) also pay a salary.
-  if (usesSalaryWording(enquiry.category, enquiry.categories, enquiry.details?.subcategory)) {
-    return 'Salary';
-  }
-  if (isEstateEnquiry(enquiry)) {
-    const t = enquiry.details?.listingType;
-    if (t === 'Rent') return 'Rent budget';
-    if (t === 'Lease') return 'Lease terms';
-    return 'Budget'; // Buy and unknown → budget
-  }
-  if (isAccommodationEnquiry(enquiry)) return 'Rent budget';
-  if (isPetEnquiry(enquiry)) return 'Price range';
-  if (isTravelEnquiry(enquiry)) return "User's budget";
-  return "Buyer's budget";
-};
+const moneyLabel = (enquiry: ShareableEnquiry): string =>
+  resolveMoneyLabel(
+    enquiry.category,
+    enquiry.categories,
+    enquiry.details?.subcategory,
+    enquiry.details as Record<string, unknown> | undefined
+  );
 
 /** Rent-style labels get a per-month suffix on the amount. */
 const moneyLabelIsMonthly = (enquiry: ShareableEnquiry): boolean => {
@@ -394,7 +382,7 @@ export const buildWantedCard = (enquiry: ShareableEnquiry): WantedData | null =>
     : formatBudget(enquiry.budget) || null;
   const needed = formatDeadline(enquiry.deadline);
   const year = d.year ? String(d.year) : null;
-  const budgetLabel = isTravelEnquiry(enquiry) ? "User's budget" : "Buyer's budget";
+  const budgetLabel = moneyLabel(enquiry);
 
   // The right-hand column shows the budget, or the year when the budget takes
   // the blue tile instead.

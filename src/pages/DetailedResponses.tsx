@@ -16,7 +16,7 @@ import { LoadingAnimation } from "@/components/LoadingAnimation";
 import ImageLightbox from "@/components/ImageLightbox";
 import { withTimeout } from "@/lib/firestoreSafe";
 import { isDocumentUrl, attachmentFileName, downloadAttachment } from "@/lib/attachmentUrl";
-import { usesSalaryWording } from "@/lib/salaryWording";
+import { moneyLabel } from "@/lib/salaryWording";
 
 interface Enquiry {
   id: string;
@@ -278,7 +278,7 @@ const DetailedResponses = () => {
                   
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 pt-2 sm:pt-3 border-t border-gray-200">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] sm:text-xs text-slate-500">{usesSalaryWording(enquiry.category, (enquiry as any).categories, (enquiry as any).details?.subcategory) ? 'Salary:' : 'Budget:'}</span>
+                      <span className="text-[10px] sm:text-xs text-slate-500">{moneyLabel(enquiry.category, (enquiry as any).categories, (enquiry as any).details?.subcategory, (enquiry as any).details)}:</span>
                       <span className="text-xs sm:text-sm font-semibold text-green-600">₹{enquiry.budget.toLocaleString()}</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -354,7 +354,7 @@ const DetailedResponses = () => {
                           <div className="text-base sm:text-lg font-bold font-chip text-emerald-400">₹{response.price}</div>
                           {response.budgetAccepted ? (
                             <div className="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-[8px] sm:text-[9px] font-bold text-emerald-400 whitespace-nowrap">
-                              ✓ {usesSalaryWording(enquiry.category, (enquiry as any).categories, (enquiry as any).details?.subcategory) ? 'Salary' : 'Budget'} Accepted
+                              ✓ {moneyLabel(enquiry.category, (enquiry as any).categories, (enquiry as any).details?.subcategory, (enquiry as any).details)} Accepted
                             </div>
                           ) : (
                             <div className="text-[9px] sm:text-[10px] font-chip text-gray-400">Starting price</div>

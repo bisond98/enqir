@@ -441,7 +441,7 @@ export default function CreateListing() {
   // Real-estate deal type and the vehicle sale/rent pick both default to For Sale.
   const [details, setDetails] = useState<Record<string, string>>({ listingFor: 'Sale', listingType: 'For Sale' });
   // Food makers / specialists (Appam & Puttu Makers, ...) ask for a salary.
-  const salaryWording = usesSalaryWording(category, selectedCats, details['subcategory']);
+  const salaryWording = usesSalaryWording(category, selectedCats, details['subcategory'], details);
   const skipDetailsStep = (CONDITION_SKIP_CATEGORIES.includes(category) || isBloodListing) && !isDeadlineCategory;
   // Blood also skips Price & Photos: no price, and the photos tab is hidden too.
   const isSkippedStep = (s: number) => (skipDetailsStep && s === 4) || (isBloodListing && s === 5);
@@ -3076,7 +3076,7 @@ export default function CreateListing() {
                       and everything under it stay exactly where they were. */}
                   <Label htmlFor="price-fixed" aria-hidden="true" className="invisible text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-2 ml-1">
                     <IndianRupee className="h-3.5 w-3.5" />
-                    {salaryWording ? 'Salary (INR)' : 'Your price (INR)'}
+                    {salaryWording ? 'Salary Offered (INR)' : 'Your price (INR)'}
                   </Label>
                   <div className="relative">
                     <IndianRupee aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-20 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -3087,7 +3087,7 @@ export default function CreateListing() {
                         setPrice(formatPriceInput(e.target.value));
                         if (formatPriceInput(e.target.value)) setPriceOption('');
                       }}
-                      placeholder={salaryWording ? "Salary (INR)" : "Your price (INR)"}
+                      placeholder={salaryWording ? "Salary Offered (INR)" : "Your price (INR)"}
                       inputMode="decimal"
                       maxLength={13}
                       className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 text-left placeholder:text-left placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
@@ -3287,7 +3287,7 @@ export default function CreateListing() {
                         </div>
                         <div className="flex flex-wrap items-start gap-1.5">
                           {!isBloodListing && (
-                            <SellPreviewChip icon={IndianRupee} label={salaryWording ? 'Salary' : 'Price'} strokeWidth={2.8}>
+                            <SellPreviewChip icon={IndianRupee} label={salaryWording ? 'Salary Offered' : 'Price'} strokeWidth={2.8}>
                               {priceOption === 'discussion' ? 'Open to discussion' : price ? '₹' + price : 'Price not set'}
                             </SellPreviewChip>
                           )}

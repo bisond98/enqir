@@ -43,7 +43,8 @@ function buildShowcase(listing: SellListing): ShowcaseData {
   else if (cat === 'thrift') dealLabel = 'To Thrift';
 
   const money = (n?: number | null) => '₹' + Number(n ?? 0).toLocaleString('en-IN');
-  const moneyWord = usesSalaryWording(listing.category, listing.categories, d.subcategory) ? 'Salary' : 'Price';
+  const salaryWording = usesSalaryWording(listing.category, listing.categories, d.subcategory, d);
+  const moneyWord = salaryWording ? 'Salary Offered' : 'Price';
   let badge: ShowcaseData['badge'];
   if (d.ownership) badge = { label: 'Owner', value: d.ownership };
   else if (listing.priceType === 'fixed' && listing.price != null) badge = { label: moneyWord, value: money(listing.price) };
@@ -51,7 +52,7 @@ function buildShowcase(listing: SellListing): ShowcaseData {
   else if (cond) badge = { label: 'Condition', value: cond };
 
   // Poster always leads with the price (or open to discussion) when present.
-  const figureLabel = moneyWord === 'Salary' ? 'Salary' : 'Budget';
+  const figureLabel = salaryWording ? 'Salary Offered' : 'Price';
   let posterFigure: { label: string; value: string } | undefined;
   if (listing.priceType === 'fixed' && listing.price != null) {
     posterFigure = { label: moneyWord, value: money(listing.price) };

@@ -12,7 +12,7 @@ import Layout from "@/components/Layout";
 import { useAuth } from "@/contexts/AuthContext";
 import { displayNameForUser, profileDisplayName, trustedName, shortUserId } from "@/lib/userDisplayName";
 import { NotificationContext } from "@/contexts/NotificationContext";
-import { usesSalaryWording } from "@/lib/salaryWording";
+import { moneyKind, moneyLabel } from "@/lib/salaryWording";
 import { db } from "@/firebase";
 import { collection, query, where, doc, getDoc, addDoc, orderBy, serverTimestamp, getDocs, limit, updateDoc, onSnapshot, deleteDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
@@ -113,7 +113,9 @@ const EnquiryResponses = () => {
   const { enquiryId } = useParams();
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
   // Jobs & services talk about salary, not offer
-  const useSalaryWording = !!enquiry && (['jobs', 'job', 'service', 'services'].some(k => enquiry.category.toLowerCase().includes(k)) || usesSalaryWording(enquiry.category, enquiry.categories, enquiry.details?.subcategory));
+  const moneyCtx = (enquiry as any)?.details;
+  const useSalaryWording = !!enquiry && moneyKind(enquiry.category, enquiry.categories, moneyCtx?.subcategory, moneyCtx) === 'salary';
+  const enquiryMoneyLabel = moneyLabel(enquiry?.category, enquiry?.categories, moneyCtx?.subcategory, moneyCtx);
   const [approvedResponses, setApprovedResponses] = useState<SellerSubmission[]>([]);
   const [selectedResponse, setSelectedResponse] = useState<SellerSubmission | null>(null);
   
@@ -2594,7 +2596,7 @@ const EnquiryResponses = () => {
                         <div className="flex items-center gap-2 sm:gap-2.5">
                           <span className="text-base sm:text-lg text-black flex-shrink-0 h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center">₹</span>
                           <div className="text-left">
-                            <div className="text-[10px] sm:text-xs text-black font-medium mb-0.5 sm:mb-1">{useSalaryWording ? 'Salary' : 'Budget'}</div>
+                            <div className="text-[10px] sm:text-xs text-black font-medium mb-0.5 sm:mb-1">{enquiryMoneyLabel}</div>
                             <div className="text-sm sm:text-base font-bold text-black">{formatBudget(enquiry.budget)}</div>
                           </div>
                         </div>
@@ -2749,7 +2751,7 @@ const EnquiryResponses = () => {
                     {/* Budget Section */}
                     <div className="flex items-center gap-1 sm:gap-1.5 sm:gap-2.5 flex-1 min-w-0">
                       <div className="text-left min-w-0 flex-1">
-                        <div className="text-[8px] sm:text-[10px] text-white font-medium mb-0.5">{user && user.uid === enquiry.userId ? (useSalaryWording ? 'Your Salary' : 'Your Budget') : (useSalaryWording ? 'Salary' : 'Budget')}</div>
+                        <div className="text-[8px] sm:text-[10px] text-white font-medium mb-0.5">{enquiryMoneyLabel}</div>
                         <div className="text-[10px] sm:text-sm font-bold text-white truncate">{formatBudget(enquiry.budget)}</div>
                         </div>
                       </div>
@@ -2831,7 +2833,7 @@ const EnquiryResponses = () => {
                           </div>
                         <p className="text-white font-medium text-[8px] sm:text-[9px] lg:text-[10px] mb-2.5 sm:mb-3 lg:mb-3.5 line-clamp-2">{response.message}</p>
                         <div className="flex items-center justify-end gap-1.5 text-xs sm:text-sm lg:text-base text-white font-medium">
-                          <span className="text-[8px] sm:text-[9px] lg:text-[10px] font-semibold">{useSalaryWording ? 'Salary' : 'Offer'}</span>
+                          <span className="text-[8px] sm:text-[9px] lg:text-[10px] font-semibold">{useSalaryWording ? enquiryMoneyLabel : 'Offer'}</span>
                           <span className="font-semibold !bg-white text-black px-2 py-0.5 rounded-md border-[0.5px] border-black">{response.price?.toString().startsWith('₹') ? response.price : `₹${response.price || 'N/A'}`}</span>
                         </div>
                       </CardContent>
@@ -3169,8 +3171,8 @@ const EnquiryResponses = () => {
                           <div className="text-center flex-shrink-0">
                             <div className="text-[10px] sm:text-xs lg:text-sm font-semibold text-white">
                               {user && user.uid === enquiry?.userId 
-                                ? `${useSalaryWording ? 'Salary' : 'Offer'} - ${selectedResponse.price?.toString().startsWith('₹') ? selectedResponse.price : `₹${selectedResponse.price || 'N/A'}`}`
-                                : `${useSalaryWording ? 'Your salary' : 'Your offer'} - ${selectedResponse.price?.toString().startsWith('₹') ? selectedResponse.price : `₹${selectedResponse.price || 'N/A'}`}`
+                                ? `${enquiryMoneyLabel} - ${selectedResponse.price?.toString().startsWith('₹') ? selectedResponse.price : `₹${selectedResponse.price || 'N/A'}`}`
+                                : `${useSalaryWording ? enquiryMoneyLabel : 'Your offer'} - ${selectedResponse.price?.toString().startsWith('₹') ? selectedResponse.price : `₹${selectedResponse.price || 'N/A'}`}`
                               }
                             </div>
                           </div>

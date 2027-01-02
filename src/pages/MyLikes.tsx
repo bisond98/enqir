@@ -11,7 +11,7 @@ import { doc, getDoc, setDoc, serverTimestamp, collection, query as fsQuery, whe
 import { listMarketplace } from "@/modules/sell/services/sellDb";
 import { LoadingAnimation } from "@/components/LoadingAnimation";
 import { withTimeout } from "@/lib/firestoreSafe";
-import { usesSalaryWording } from "@/lib/salaryWording";
+import { moneyLabel } from "@/lib/salaryWording";
 import type { SellListing } from "@/modules/sell/types";
 import { APP_CATEGORIES } from "@/constants/categories";
 import { toast } from "@/hooks/use-toast";
@@ -678,7 +678,7 @@ const MyLikes = () => {
                                 <span className="min-w-0 flex-1">
                                   <span className="block text-sm font-semibold text-black truncate">{e.title}</span>
                                   <span className="block text-[10px] sm:text-xs text-muted-foreground truncate mt-0.5">
-                                    {(() => { const l = usesSalaryWording(e.category, (e as any).categories, (e as any).details?.subcategory) ? 'Salary' : 'Budget'; return e.budget ? `${l}: ${e.budget}` : `${l} not set`; })()}
+                                    {(() => { const l = moneyLabel(e.category, (e as any).categories, (e as any).details?.subcategory, (e as any).details); return e.budget ? `${l}: ${e.budget}` : `${l} not set`; })()}
                                     {e.location ? ` · ${e.location.slice(0, 15)}${e.location.length > 15 ? '…' : ''}` : ''}
                                   </span>
                                 </span>

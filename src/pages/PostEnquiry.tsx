@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { getCountryFlag } from "@/lib/countryFlag";
-import { usesSalaryWording } from "@/lib/salaryWording";
+import { moneyKind, moneyLabel } from "@/lib/salaryWording";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { TravelDateField } from "@/components/TravelDateField";
@@ -232,13 +232,13 @@ const ENQUIRY_STORAGE_KEY = 'post_enquiry_draft';
 // Every answer on the enquiry preview wears the same pill as the location and
 // description chips: white capsule, red round glyph, soft depth.
 const PreviewChip = ({ icon: Icon, children, label, multiline, strokeWidth = 2.2 }: { icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label?: string; children: React.ReactNode; multiline?: boolean; strokeWidth?: number }) => (
-  <span className="inline-flex max-w-full items-center gap-2 rounded-2xl border-2 border-black bg-[#F7FAFC] px-2 py-[5px] pr-2.5">
-    <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
+  <span className="inline-flex min-h-[56px] max-w-full items-center gap-2 rounded-[16px] border-[3px] border-white bg-[#F7FAFC] px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+    <span className="grid h-6 w-6 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white">
       <Icon className="h-3.5 w-3.5 text-white" strokeWidth={strokeWidth} />
     </span>
-    <span className="min-w-0">
-      {label && <span className="mb-[1px] block text-[8.5px] font-bold uppercase tracking-[0.09em] text-slate-400">{label}</span>}
-      <span className={`block break-words text-[12px] font-semibold leading-[1.35] tracking-[-0.005em] text-[#0B1220] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
+    <span className="min-w-0 flex-1">
+      {label && <span className="block text-[9.5px] font-semibold leading-[1.2] text-[#0B1730]">{label}</span>}
+      <span className={`block break-words text-[11.5px] font-medium leading-[1.25] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
     </span>
   </span>
 );
@@ -671,7 +671,9 @@ const DEADLINE_STEP = 5;
     selectedCategories.includes('food-beverage') || (category || '').toLowerCase() === 'food-beverage';
   // Food makers and specialists (e.g. Appam & Puttu Makers) are people, so
   // their money tab asks for a salary instead of a budget.
-  const salaryWording = usesSalaryWording(category, selectedCategories, subcategory);
+  const moneyCtx = { subcategory, jobType: jobDetails.jobType, jobDirection, listingType: estateDealType };
+  const salaryWording = moneyKind(category, selectedCategories, subcategory, moneyCtx) === 'salary';
+  const budgetLabel = moneyLabel(category, selectedCategories, subcategory, moneyCtx);
   const isFurniture = selectedCategories.includes('furniture') || (category || '').toLowerCase() === 'furniture';
   const isGaming =
     selectedCategories.includes('gaming-recreation') || (category || '').toLowerCase().startsWith('gaming');
@@ -787,7 +789,7 @@ const DEADLINE_STEP = 5;
       ? { label: STEPS[3].label, description: STEPS[3].description }
       : isTravel && step === 3
       ? { label: STEPS[2].label, description: STEPS[2].description }
-      : { label: step === 4 && salaryWording ? 'Salary' : STEPS[step].label, description: (STEPS[step] as { description?: string }).description };
+      : { label: step === 4 ? budgetLabel : STEPS[step].label, description: (STEPS[step] as { description?: string }).description };
   // The Description box opens with an editable "Need " already typed at the top.
   useEffect(() => {
     if (!isDescriptionStep) return;
@@ -1630,12 +1632,10 @@ const DEADLINE_STEP = 5;
           const jLabel = jobDirection === 'hiring' ? 'salary offered' : 'expected salary';
           const jobWording = isJobEnquiry(selectedCategories, category);
           toast({
-            title: jobWording ? `Add ${jLabel}` : salaryWording ? 'Add salary' : 'Add a budget',
+            title: jobWording ? `Add ${jLabel}` : `Add ${budgetLabel.toLowerCase()}`,
             description: jobWording
               ? `Set your ${jLabel} in INR.`
-              : salaryWording
-              ? 'Set your salary in INR, or pick "Open to discussion".'
-              : 'Set your budget in INR, or pick "Open to discussion".',
+              : `Set your ${budgetLabel.toLowerCase()} in INR, or pick "Open to discussion".`,
             variant: 'destructive' as any,
           });
           return false;
@@ -5833,7 +5833,7 @@ const DEADLINE_STEP = 5;
                             field and the picker under it stay exactly put. */}
                         <Label htmlFor="enquiry-budget" aria-hidden="true" className="invisible text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
                           <IndianRupee className="h-3.5 w-3.5" />
-                          {isJobEnquiry(selectedCategories, category) ? (jobDirection === 'hiring' ? 'Salary Offered (INR)' : 'Salary Expected (INR)') : salaryWording ? 'Salary (INR)' : 'Budget (INR)'}
+                          {budgetLabel} (INR)
                         </Label>
                         <div className="relative">
                           <IndianRupee aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-20 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -5849,7 +5849,7 @@ const DEADLINE_STEP = 5;
                                 if (formattedValue) setBudgetOpenToDiscussion(false);
                               }
                             }}
-                            placeholder={salaryWording ? "Salary (INR)" : "Budget (INR)"}
+                            placeholder={`${budgetLabel} (INR)`}
                             inputMode="decimal"
                             className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b-2 !border-b-slate-400 hover:border-slate-300 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-500/10 transition-all duration-200 min-touch pl-12 pr-5 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-black"
                             autoFocus={canAutoFocus()}
@@ -5958,14 +5958,17 @@ const DEADLINE_STEP = 5;
                       </div>
                       {/* Reference Images (matching CreateListing style) */}
                       <div className="space-y-2">
-                        <Label className="text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
-                          <Upload className="h-3 w-3" />
-                          {isJobEnquiry(selectedCategories, category) && jobDirection === 'seeking'
-                            ? 'Upload your Resume (optional)'
-                            : isJobEnquiry(selectedCategories, category) && jobDirection === 'hiring'
-                            ? 'Workspace, etc. (optional)'
-                            : 'Optional'}
-                        </Label>
+                        {isJobEnquiry(selectedCategories, category) ? (
+                          <Label className="text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
+                            <Upload className="h-3 w-3" />
+                            {jobDirection === 'seeking' ? 'Upload your Resume' : 'Workspace, etc.'}
+                          </Label>
+                        ) : (
+                          <Label className="text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
+                            <Upload className="h-3 w-3" />
+                            Do you have any pictures?
+                          </Label>
+                        )}
                         {referenceImageUrls.length > 0 && (
                           <div className="grid grid-cols-3 gap-2 mb-3">
                             {referenceImageUrls.map((url, i) => (
@@ -6157,13 +6160,13 @@ const DEADLINE_STEP = 5;
                           )}
                           {/* Tab 2 — the description box, last on that tab */}
                           {description.trim() && (
-                            <span className="inline-flex max-w-full items-start gap-2 rounded-2xl border-2 border-black bg-[#F7FAFC] px-2 py-1.5 pr-2.5">
-                              <span className="mt-[1px] grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
+                            <span className="inline-flex min-h-[56px] max-w-full items-center gap-2 rounded-[16px] border-[3px] border-white bg-[#F7FAFC] px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+                              <span className="grid h-6 w-6 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white">
                                 <FileText className="h-3.5 w-3.5 text-white" strokeWidth={2.2} />
                               </span>
-                              <span className="min-w-0">
-                                <span className="mb-[1px] block text-[8.5px] font-bold uppercase tracking-[0.09em] text-slate-400">Description</span>
-                                <span className="block whitespace-pre-wrap break-words text-left text-[12px] font-semibold leading-[1.55] text-[#0B1220]">{description}</span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-[9.5px] font-semibold leading-[1.2] text-[#0B1730]">Description</span>
+                                <span className="block whitespace-pre-wrap break-words text-left text-[11.5px] font-medium leading-[1.25] text-[#080D19]">{description}</span>
                               </span>
                             </span>
                           )}
@@ -6171,7 +6174,7 @@ const DEADLINE_STEP = 5;
                           <PreviewChip icon={MapPin}>{isRouteLocation ? (travelRouteText || '—') : (location || '—')}</PreviewChip>
                           {/* Tab 4 — Budget / Salary */}
                           {!isBloodEnquiry && (
-                            <PreviewChip icon={IndianRupee} label={salaryWording ? 'Salary' : 'Budget'} strokeWidth={3.2}>
+                            <PreviewChip icon={IndianRupee} label={budgetLabel} strokeWidth={3.2}>
                               {budget ? '₹' + budget : budgetOpenToDiscussion ? 'Open to discussion' : '—'}
                             </PreviewChip>
                           )}
@@ -6238,8 +6241,7 @@ const DEADLINE_STEP = 5;
                 {/* Contact Mobile Number (optional) — shown only to paid users via the call icon popup */}
                 <div className={step === totalSteps - 1 ? 'mt-6' : 'hidden'}>
                   <Label htmlFor="enquiry-mobile" className="text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
-                    <Phone className="h-3.5 w-3.5 fill-black text-black" strokeWidth={2.5} />
-                    <span className="text-[9px] font-medium text-slate-500">(Optional)</span>
+                    <Phone className="h-3.5 w-3.5 fill-black text-black" strokeWidth={2.5} aria-label="Mobile Number" />
                   </Label>
                   <div className="flex gap-1.5 mt-1.5">
                     {/* India only — the country code is fixed, not selectable */}

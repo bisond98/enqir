@@ -8,7 +8,6 @@
 // ⚠️ DO NOT REVERT: This fix ensures count matches Load More button and what users see
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { APP_CATEGORIES, categoryForQuery, postInCategory } from "@/constants/categories";
 import { SlidersHorizontal, IndianRupee, LayoutGrid, Map as MapIcon, Navigation } from "lucide-react";
@@ -17,7 +16,7 @@ import Layout from "@/components/Layout";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { FileText, MapPin, Clock, MessageSquare, ArrowRight, Search, Filter, X, CheckCircle, Grid3X3, List, Check, ArrowLeft, ChevronDown, ArrowUpDown, Sparkles, Loader2, WifiOff, ChevronLeft, ChevronRight } from "lucide-react";
+import { FileText, MapPin, Clock, MessageSquare, ArrowRight, Search, Filter, X, CheckCircle, Grid3X3, List, Check, ArrowLeft, ChevronDown, ArrowUpDown, Sparkles, WifiOff, ChevronLeft, ChevronRight } from "lucide-react";
 import { parseNLSearch, isNLSearchQuery, type NLFilters } from "@/modules/sell/services/nlSearch";
 import {
   DropdownMenu,
@@ -32,12 +31,11 @@ import { db } from "@/firebase";
 import CountdownTimer from "@/components/CountdownTimer";
 import { AISearchService } from "@/services/ai/aiSearchService";
 import { formatIndianCurrency } from "@/lib/utils";
-import { LoadingAnimation } from "@/components/LoadingAnimation";
 import { debounce } from "@/utils/performance";
 import { MapLocationPickerLazy as MapLocationPicker } from "@/components/MapLocationPickerLazy";
 import { RotatingHint } from "@/components/RotatingHint";
 import { getEnquiryCoordinates } from "@/lib/enquiryCoordinates";
-import { usesSalaryWording } from "@/lib/salaryWording";
+import { moneyLabel } from "@/lib/salaryWording";
 import { haversineKm } from "@/lib/haversine";
 import { geocodeLocationText } from "@/lib/geocodeText";
 import { reverseGeocodeToMapLocation } from "@/lib/reverseGeocode";
@@ -89,6 +87,16 @@ interface Enquiry {
 
 // Rotating search-placeholder keywords — taken from the shared category list
 const SEARCH_KEYWORDS: string[] = APP_CATEGORIES.map((c) => c.label);
+
+// Same complete category list and order as the Post Enquiry form:
+// Business and Service first, the rest alphabetically, then Other.
+const CATEGORY_OPTIONS = [
+  ...APP_CATEGORIES.filter((c) => ['business', 'service'].includes(c.value)),
+  ...APP_CATEGORIES
+    .filter((c) => !['business', 'service', 'other'].includes(c.value))
+    .sort((a, b) => a.label.localeCompare(b.label)),
+  ...APP_CATEGORIES.filter((c) => c.value === 'other'),
+];
 
 export default function EnquiryWall() {
   // The search section stays put while the grid card scrolls over it, so this
@@ -5401,10 +5409,6 @@ export default function EnquiryWall() {
     );
   };
 
-  if (loading) {
-    return <LoadingAnimation message="Loading enquiries" />;
-  }
-
   return (
     <Layout>
       <style>{`
@@ -5684,30 +5688,32 @@ export default function EnquiryWall() {
 
 {/* Filter Row: Categories + Location - marketplace clone, same existing logic */}
             <div className="flex gap-2">
-              <div className="flex-1">
-                <Select value={selectedCategory || 'all'} onValueChange={(v) => {
-                  handleCategorySelect(v);
-                  if (v === 'all') {
-                    setSearchTerm('');
-                    setAiSearchResults(null);
-                    setSearchSuggestions([]);
-                    const newParams = new URLSearchParams(searchParams);
-                    newParams.delete('search');
-                    setSearchParams(newParams, { replace: true });
-                    setShowSuggestions(false);
-                  }
-                }}>
-                  <SelectTrigger className="relative h-[50px] sm:h-[54px] text-sm sm:text-base !border-0 !rounded-2xl focus:!border-0 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 !bg-[#0055cc] !text-white !transition-all !duration-150 !transform overflow-hidden font-bold [&>svg]:!text-white touch-manipulation">
-                    <SlidersHorizontal className="h-3.5 w-3.5 mr-1.5 text-white" />
-                    <SelectValue placeholder="Categories" />
-                  </SelectTrigger>
-                  <SelectContent className="!rounded-2xl !border-black !shadow-[0_4px_0_0_rgba(0,0,0,0.2)] bg-white max-h-72">
-                    <SelectItem value="all" className="!rounded-xl !font-black text-black focus:bg-black/5 focus:text-black">Categories</SelectItem>
-                    {APP_CATEGORIES.map((c) => (
-                      <SelectItem key={c.value} value={c.value} className="!rounded-xl !font-black text-black focus:bg-black/5 focus:text-black">{c.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="relative flex-1">
+                <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-white" />
+                <select
+                  value={selectedCategory || 'all'}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    handleCategorySelect(v);
+                    if (v === 'all') {
+                      setSearchTerm('');
+                      setAiSearchResults(null);
+                      setSearchSuggestions([]);
+                      const newParams = new URLSearchParams(searchParams);
+                      newParams.delete('search');
+                      setSearchParams(newParams, { replace: true });
+                      setShowSuggestions(false);
+                    }
+                  }}
+                  aria-label="Categories"
+                  className="w-full h-[50px] sm:h-[54px] appearance-none rounded-2xl border-0 bg-[#0055cc] !pl-9 !pr-9 text-sm sm:text-base font-bold text-white focus:outline-none touch-manipulation cursor-pointer"
+                >
+                  <option value="all">Categories</option>
+                  {CATEGORY_OPTIONS.map((c) => (
+                    <option key={c.value} value={c.value}>{c.label}</option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white" strokeWidth={2.5} />
               </div>
               <div className="flex-1 relative">
                 <button
@@ -6604,7 +6610,7 @@ export default function EnquiryWall() {
                               <div className="hidden sm:flex pt-6 sm:pt-8">
                                 {enquiry.budget && (
                                   <div className="flex items-center gap-1.5">
-                                    <span className="text-[8px] sm:text-[10px] text-white font-normal">{enquiry.details?.jobDirection === 'seeking' ? 'Salary Expected -' : enquiry.details?.jobDirection === 'hiring' || usesSalaryWording(enquiry.category, enquiry.categories, enquiry.details?.subcategory) ? 'Salary -' : 'Budget -'}</span>
+                                    <span className="text-[8px] sm:text-[10px] text-white font-normal">{moneyLabel(enquiry.category, enquiry.categories, enquiry.details?.subcategory, enquiry.details)} -</span>
                                     <span className="text-lg sm:text-xl text-white font-normal">₹</span>
                                     <span className="text-lg sm:text-xl text-white font-normal whitespace-nowrap">{formatIndianCurrency(enquiry.budget)}/-</span>
                                   </div>
@@ -6629,7 +6635,7 @@ export default function EnquiryWall() {
                                       borderRadius: '8px'
                                     }}
                                   >
-                                    <span className="text-[9px] text-gray-900 font-bold">{enquiry.details?.jobDirection === 'seeking' ? 'Salary Expected:' : enquiry.details?.jobDirection === 'hiring' || usesSalaryWording(enquiry.category, enquiry.categories, enquiry.details?.subcategory) ? 'Salary:' : 'Budget:'}</span>
+                                    <span className="text-[9px] text-gray-900 font-bold">{moneyLabel(enquiry.category, enquiry.categories, enquiry.details?.subcategory, enquiry.details)}:</span>
                                     <span className="text-[10px] text-gray-900 font-black">₹</span>
                                     <span className="text-[10px] text-gray-900 font-black">{formatIndianCurrency(enquiry.budget)}/-</span>
                                   </div>
@@ -7012,33 +7018,57 @@ export default function EnquiryWall() {
             )}
             </>
           ) : (
-            !firstSnapshotArrived ? (
-              /* First snapshot hasn't landed yet — a truthful "still loading" /
-                 "slow connection" state instead of the fake empty the 12s
-                 watchdog used to reveal. Purely presentational. */
+            (loading || !firstSnapshotArrived) ? (
+            fetchStalled ? (
+              /* First snapshot hasn't landed yet — truthful "slow connection"
+                 state instead of the fake empty the watchdog used to reveal. */
               <div className="text-center py-16">
                 <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  {fetchStalled ? (
-                    <WifiOff className="h-8 w-8 text-gray-400" />
-                  ) : (
-                    <Loader2 className="h-8 w-8 text-gray-400 animate-spin" />
-                  )}
+                  <WifiOff className="h-8 w-8 text-gray-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground mb-2">
-                  {fetchStalled ? "Slow connection" : "Loading enquiries..."}
+                  Slow connection
                 </h3>
                 <p className="text-muted-foreground mb-6">
-                  {fetchStalled
-                    ? "Enquiries are taking longer than usual to arrive"
-                    : "Fetching the latest live enquiries"}
+                  Enquiries are taking longer than usual to arrive
                 </p>
-                {fetchStalled && (
-                  <Button variant="outline" onClick={retryEnquiriesFetch}>
-                    Try again
-                  </Button>
-                )}
+                <Button variant="outline" onClick={retryEnquiriesFetch}>
+                  Try again
+                </Button>
               </div>
             ) : (
+              /* Shimmering skeleton cards while the first snapshot loads. */
+              <div className="relative z-10 -mx-4 rounded-[24px] border border-black bg-black p-2 pb-2 sm:mx-0">
+                <div className={
+                  viewMode === 'grid'
+                    ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-3 items-stretch'
+                    : 'space-y-3 sm:space-y-4'
+                }>
+                  {Array.from({ length: viewMode === 'grid' ? 10 : 3 }).map((_, i) => (
+                    viewMode === 'grid' ? (
+                      <div key={i} className="flex min-h-[260px] flex-col overflow-hidden rounded-2xl border border-white bg-gradient-to-b from-white to-gray-50 p-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_3px_0_0_rgba(0,0,0,0.85)]">
+                        <div className="mb-3 h-5 w-24 rounded-md bg-gray-200 skeleton-shimmer" />
+                        <div className="h-4 w-4/5 rounded bg-gray-200 skeleton-shimmer" />
+                        <div className="mt-2 h-4 w-3/5 rounded bg-gray-200 skeleton-shimmer" />
+                        <div className="mt-4 h-3 w-1/2 rounded bg-gray-200 skeleton-shimmer" />
+                        <div className="mt-2 h-3 w-2/5 rounded bg-gray-200 skeleton-shimmer" />
+                        <div className="mt-auto h-9 w-full rounded-xl bg-gray-200 skeleton-shimmer" />
+                      </div>
+                    ) : (
+                      <div key={i} className="flex min-h-[400px] flex-col rounded-2xl border border-gray-300 bg-white p-4 sm:min-h-[500px] sm:p-5">
+                        <div className="mb-4 h-6 w-40 rounded-md bg-gray-200 skeleton-shimmer" />
+                        <div className="h-5 w-3/4 rounded bg-gray-200 skeleton-shimmer" />
+                        <div className="mt-2 h-5 w-1/2 rounded bg-gray-200 skeleton-shimmer" />
+                        <div className="mt-5 h-4 w-1/3 rounded bg-gray-200 skeleton-shimmer" />
+                        <div className="mt-3 h-4 w-2/5 rounded bg-gray-200 skeleton-shimmer" />
+                        <div className="mt-auto h-10 w-44 rounded-xl bg-gray-200 skeleton-shimmer" />
+                      </div>
+                    )
+                  ))}
+                </div>
+              </div>
+            )
+          ) : (
             <div className="text-center py-16">
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <FileText className="h-8 w-8 text-gray-400" />

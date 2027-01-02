@@ -368,7 +368,7 @@ function drawTicketRed(
           if (/📍/.test(t)) {
             if (!place) place = plainText(t);
           } else if (/₹|discussion/i.test(t)) {
-            if (rows.length < 4) rows.push({ label: 'Budget', value: plainText(t) });
+            if (rows.length < 4) rows.push({ label: "Buyer's Budget", value: plainText(t) });
           } else if (rows.length < 4) {
             rows.push({ label: '', value: plainText(t) });
           }
@@ -2459,7 +2459,7 @@ function drawInstagramPost(
           if (/\uD83D\uDCCD/.test(t)) {
             if (!location) location = plainText(t);
           } else if (/₹|discussion/i.test(t)) {
-            if (!figure) figure = { label: 'Budget', value: plainText(t) };
+            if (!figure) figure = { label: "Buyer's Budget", value: plainText(t) };
           } else if (!figure) {
             figure = { label: '', value: plainText(t) };
           }
@@ -2606,7 +2606,7 @@ function drawInstagramPost(
   // ---- Facts row: budget, year, fuel/gearbox, deadline
   const facts: { icon: ShowcaseChip['icon']; label: string; value: string; red?: boolean }[] = [];
   const used = new Set<number>();
-  if (figure && figure.value) facts.push({ icon: 'car', label: figure.label || 'Budget', value: figure.value });
+  if (figure && figure.value) facts.push({ icon: 'car', label: figure.label || "Buyer's Budget", value: figure.value });
   const yearIdx = chips.findIndex((c, i) => !used.has(i) && (c.icon === 'calendar' || /year/i.test(c.label)));
   if (yearIdx >= 0) {
     used.add(yearIdx);
@@ -2853,7 +2853,7 @@ function posterDataFromShareText(title: string, kicker: string, details: string[
         const text = plainText(part);
         const idx = text.indexOf(':');
         if (idx > 0) money = { label: text.slice(0, idx).trim(), value: text.slice(idx + 1).trim() };
-        else money = { label: 'Budget', value: text };
+        else money = { label: "Buyer's Budget", value: text };
       } else if (part.includes('\u23F0')) {
         const text = plainText(part);
         const m = text.match(/^(Needed|Available)\s+(.+)$/i);

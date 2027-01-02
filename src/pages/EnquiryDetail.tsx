@@ -66,7 +66,7 @@ import PaymentPlanSelector from '@/components/PaymentPlanSelector';
 import ImageLightbox from '@/components/ImageLightbox';
 import EnquiryLocationMap from '@/components/EnquiryLocationMap';
 import { getCountryFlag } from '@/lib/countryFlag';
-import { usesSalaryWording } from '@/lib/salaryWording';
+import { moneyLabel } from '@/lib/salaryWording';
 import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
@@ -783,19 +783,8 @@ const EnquiryDetail = () => {
     return formatted.replace('₹', '₹ ');
   };
 
-  // Job-category enquiries label the amount "Salary" instead of "Budget" (detail page only)
-  const isJobCatEnquiry = String(enquiry?.category || '').toLowerCase().includes('job')
-    || (enquiry?.categories || []).some(c => String(c).toLowerCase().includes('job'));
-  // Travel / Transportation enquiries label the amount "User's budget".
-  const isTravelCatEnquiry = String(enquiry?.category || '').toLowerCase().includes('travel')
-    || String(enquiry?.category || '').toLowerCase().includes('transport')
-    || (enquiry?.categories || []).some(c => {
-      const id = String(c).toLowerCase();
-      return id.includes('travel') || id.includes('transport');
-    });
-  // Food maker / specialist subcategories are people too, so they use Salary.
-  const isFoodMakerCatEnquiry = usesSalaryWording(enquiry?.category, enquiry?.categories, (enquiry as any)?.details?.subcategory);
-  const budgetLabel = isJobCatEnquiry || isFoodMakerCatEnquiry ? 'Salary' : isTravelCatEnquiry ? "User's budget" : 'Budget';
+  const moneyCtx = (enquiry as any)?.details;
+  const budgetLabel = moneyLabel(enquiry?.category, enquiry?.categories, moneyCtx?.subcategory, moneyCtx);
   // Goods categories where the person posting is really the buyer, so their CTA
   // reads "Connect Buyer". Jobs, services, property and everything else keep the
   // plain "Connect" label. Both the stored slug (tools-equipment) and the display
@@ -1033,16 +1022,16 @@ const EnquiryDetail = () => {
           <div className="sticky top-14 z-0 min-h-[300px] overflow-hidden rounded-b-[40px] bg-[#020307] pb-12 pt-[70px] sm:top-20" />
           <div className="-mt-12 px-3 sm:px-4 pb-6 space-y-4">
             <div className="rounded-3xl bg-white p-4 space-y-3 shadow-sm">
-              <div className="h-5 w-2/3 rounded bg-gray-200" />
-              <div className="h-4 w-1/3 rounded bg-gray-200" />
-              <div className="h-4 w-1/2 rounded bg-gray-200" />
+              <div className="h-5 w-2/3 rounded bg-gray-200 skeleton-shimmer" />
+              <div className="h-4 w-1/3 rounded bg-gray-200 skeleton-shimmer" />
+              <div className="h-4 w-1/2 rounded bg-gray-200 skeleton-shimmer" />
             </div>
             <div className="rounded-3xl bg-white p-4 space-y-3 shadow-sm">
-              <div className="h-4 w-full rounded bg-gray-200" />
-              <div className="h-4 w-5/6 rounded bg-gray-200" />
-              <div className="h-4 w-4/6 rounded bg-gray-200" />
+              <div className="h-4 w-full rounded bg-gray-200 skeleton-shimmer" />
+              <div className="h-4 w-5/6 rounded bg-gray-200 skeleton-shimmer" />
+              <div className="h-4 w-4/6 rounded bg-gray-200 skeleton-shimmer" />
             </div>
-            <div className="rounded-3xl bg-gray-200 aspect-video" />
+            <div className="rounded-3xl bg-gray-200 skeleton-shimmer aspect-video" />
           </div>
         </div>
       </Layout>
@@ -1484,13 +1473,13 @@ const EnquiryDetail = () => {
                   )}
                   {/* White card starts here: budget + expiry on top, all details below inside one card */}
                   {plainLayout && (
-                    <div className="relative z-10 mx-0 mb-1 mt-3 -top-8 grid grid-cols-2 gap-0 overflow-hidden rounded-[22px] border-[0.5px] border-black bg-white shadow-[0_6px_16px_rgba(20,40,80,0.08)]">
+                    <div className="relative z-10 mx-0 mb-1 mt-3 -top-8 grid grid-cols-2 gap-0 overflow-hidden rounded-[16px] border-[3px] border-white bg-[#F7FAFC] shadow-[0_4px_12px_rgba(20,40,80,0.06)] outline outline-[0.5px] outline-black">
                       <div className="flex min-w-0 flex-col gap-1 px-4 py-3.5">
                         <div className="flex items-center gap-2">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#1557D6]">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DC2626]">
                             <IndianRupee className="h-[20px] w-[20px] text-white" aria-hidden="true" strokeWidth={2.4} />
                           </span>
-                          <span className="relative -top-1 min-w-0 text-[10.5px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#6B7280]">{budgetLabel}</span>
+                          <span className="relative -top-1 min-w-0 text-[10.5px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#0B1730]">{budgetLabel}</span>
                         </div>
                         <p className={`relative -top-1 break-words pl-10 font-jakarta font-extrabold leading-[1.1] tracking-[-0.02em] text-black tabular-nums ${enquiry.budgetOpenToDiscussion ? 'whitespace-nowrap text-[15.5px]' : 'text-[20px]'}`}>
                           {enquiry.budgetOpenToDiscussion ? 'Open to discussion' : formatBudget(enquiry.budget)}
@@ -1498,10 +1487,10 @@ const EnquiryDetail = () => {
                       </div>
                       <div className="flex min-w-0 flex-col gap-1 border-l border-black/10 px-4 py-3.5">
                         <div className="flex items-center gap-2">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#C81E1E]">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DC2626]">
                             <Clock className="h-[18px] w-[18px] text-white" aria-hidden="true" strokeWidth={2.4} />
                           </span>
-                          <span className="relative -top-1 min-w-0 text-[10.5px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#6B7280]">Expires In</span>
+                          <span className="relative -top-1 min-w-0 text-[10.5px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#0B1730]">Expires In</span>
                         </div>
                         {enquiry.deadline ? (
                           <>

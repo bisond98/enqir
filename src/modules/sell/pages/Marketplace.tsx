@@ -4,14 +4,13 @@ import { Switch } from '@/components/ui/switch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SELL_CATEGORIES, SELL_LOCATIONS } from '../constants';
-import { NO_CONDITION_CATEGORIES } from '@/constants/categories';
+import { APP_CATEGORIES, NO_CONDITION_CATEGORIES } from '@/constants/categories';
 import { listMarketplace, expireOverdueListings } from '../services/sellDb';
 import { parseNLSearch, isNLSearchQuery, type NLFilters } from '../services/nlSearch';
 import type { SellListing } from '../types';
-import { MapPin, Tag, IndianRupee, ImageOff, Search, SlidersHorizontal, X, Map, Navigation, LayoutGrid, List, CheckCircle, Smartphone, Laptop, Headphones, Sofa, Home, Shirt, Car, Wrench, Sprout, Palette, Gem, Baby, Briefcase, BookOpen, Music, Gamepad2, Utensils, Dumbbell, PawPrint, Camera, Building2, Scale,  Megaphone, Recycle, Stethoscope, Shield, Gift, Zap, Package, Truck, Plane, ShoppingBag, Hammer, Sparkles, Heart, User, Bookmark, Footprints, ChevronRight } from 'lucide-react';
+import { MapPin, Tag, IndianRupee, ImageOff, Search, SlidersHorizontal, X, Map, Navigation, LayoutGrid, List, CheckCircle, Smartphone, Laptop, Headphones, Sofa, Home, Shirt, Car, Wrench, Sprout, Palette, Gem, Baby, Briefcase, BookOpen, Music, Gamepad2, Utensils, Dumbbell, PawPrint, Camera, Building2, Scale,  Megaphone, Recycle, Stethoscope, Shield, Gift, Zap, Package, Truck, Plane, ShoppingBag, Hammer, Sparkles, Heart, User, Bookmark, Footprints, ChevronRight, ChevronDown } from 'lucide-react';
 import ShareButton from '../components/ShareButton';
 import { MapLocationPickerLazy as MapLocationPicker } from '@/components/MapLocationPickerLazy';
 import { RotatingHint } from '@/components/RotatingHint';
@@ -157,6 +156,16 @@ const SEARCH_HINTS: string[] = [
   'Search listings…',
   'Search listings… or try "used car under 2 lakh"',
   ...SELL_CATEGORIES.map((c) => `Search listings… or try "${c.label.toLowerCase()}"`),
+];
+
+// Same complete category list and order as the Post Enquiry form:
+// Business and Service first, the rest alphabetically, then Other.
+const CATEGORY_OPTIONS = [
+  ...APP_CATEGORIES.filter((c) => ['business', 'service'].includes(c.value)),
+  ...APP_CATEGORIES
+    .filter((c) => !['business', 'service', 'other'].includes(c.value))
+    .sort((a, b) => a.label.localeCompare(b.label)),
+  ...APP_CATEGORIES.filter((c) => c.value === 'other'),
 ];
 
 export default function Marketplace() {
@@ -971,24 +980,20 @@ export default function Marketplace() {
 
         {/* Filter Row: Categories + Location — equal size on mobile */}
         <div className="flex gap-2">
-          <div className="flex-1">
-            <Select value={category} onValueChange={(v) => { setCategory(v); }}>
-              <SelectTrigger className="relative h-[50px] sm:h-[54px] text-sm sm:text-base !border-0 !rounded-2xl focus:!border-0 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 !bg-[#0055cc] hover:!bg-[#0047ab] !text-white !duration-150 overflow-hidden font-bold touch-manipulation transition-colors duration-150">
-                <SlidersHorizontal className="h-3.5 w-3.5 mr-1.5 text-white" />
-                <SelectValue placeholder="Categories" />
-              </SelectTrigger>
-              <SelectContent className="!rounded-2xl !border-black !shadow-[0_4px_0_0_rgba(0,0,0,0.2)] bg-white">
-                <SelectItem value="all" className="!rounded-xl !font-black text-black focus:bg-black/5 focus:text-black mb-0.5 !shadow-[0_2px_0_0_rgba(0,0,0,0.1)] hover:!shadow-[0_4px_0_0_rgba(0,0,0,0.15)] !transition-all !duration-150">Categories</SelectItem>
-                {SELL_CATEGORIES.map((c) => {
-                  const Icon = CATEGORY_ICONS[c.value] || Tag;
-                  return (
-                    <SelectItem key={c.value} value={c.value} className="!rounded-xl !font-black text-black focus:bg-black/5 focus:text-black mb-0.5 !shadow-[0_2px_0_0_rgba(0,0,0,0.1)] hover:!shadow-[0_4px_0_0_rgba(0,0,0,0.15)] !transition-all !duration-150">
-                      <span className="flex items-center gap-2"><Icon className="h-3.5 w-3.5 text-black" /> {c.label}</span>
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
+          <div className="relative flex-1">
+            <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-white" />
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              aria-label="Categories"
+              className="w-full h-[50px] sm:h-[54px] appearance-none rounded-2xl border-0 bg-[#0055cc] hover:bg-[#0047ab] !pl-9 !pr-9 text-sm sm:text-base font-bold text-white focus:outline-none touch-manipulation cursor-pointer transition-colors duration-150"
+            >
+              <option value="all">Categories</option>
+              {CATEGORY_OPTIONS.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white" strokeWidth={2.5} />
           </div>
           <div className="flex-1 relative">
             <button
@@ -1274,11 +1279,11 @@ export default function Marketplace() {
           <div className="space-y-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="flex gap-3 rounded-2xl border border-black/10 bg-white p-3">
-                <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl bg-gray-200 shrink-0" />
+                <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl bg-gray-200 skeleton-shimmer shrink-0" />
                 <div className="flex-1 space-y-2 py-1">
-                  <div className="h-3 w-2/3 rounded bg-gray-200" />
-                  <div className="h-3 w-1/2 rounded bg-gray-200" />
-                  <div className="h-3 w-1/3 rounded bg-gray-200" />
+                  <div className="h-3 w-2/3 rounded bg-gray-200 skeleton-shimmer" />
+                  <div className="h-3 w-1/2 rounded bg-gray-200 skeleton-shimmer" />
+                  <div className="h-3 w-1/3 rounded bg-gray-200 skeleton-shimmer" />
                 </div>
               </div>
             ))}

@@ -5,7 +5,7 @@ import { Search, MapPin } from "lucide-react";
 import { db } from "@/firebase";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import { listMarketplace } from "@/modules/sell/services/sellDb";
-import { usesSalaryWording } from "@/lib/salaryWording";
+import { moneyLabel } from "@/lib/salaryWording";
 
 /**
  * Global mixed search popup opened from the mobile footer Search tab on
@@ -169,14 +169,17 @@ export default function GlobalSearchPopup({
               suggestions.map((hit) => {
                 const d = hit.data;
                 const isEnquiry = hit.type === "enquiry";
+                const enquiryLabel = isEnquiry
+                  ? moneyLabel(d.category, (d as any).categories, (d as any).details?.subcategory, (d as any).details)
+                  : "";
                 const priceText = isEnquiry
                   ? d.budgetOpenToDiscussion
-                    ? "Open to discussion"
+                    ? `${enquiryLabel}: Open to discussion`
                     : d.budgetMax && d.budgetMin
-                      ? `₹${Number(d.budgetMin).toLocaleString("en-IN")} - ₹${Number(d.budgetMax).toLocaleString("en-IN")}`
+                      ? `${enquiryLabel}: ₹${Number(d.budgetMin).toLocaleString("en-IN")} - ₹${Number(d.budgetMax).toLocaleString("en-IN")}`
                       : d.budget
-                        ? `₹${Number(d.budget).toLocaleString("en-IN")}`
-                        : usesSalaryWording(d.category, (d as any).categories, (d as any).details?.subcategory) ? "Salary —" : "Budget —"
+                        ? `${enquiryLabel}: ₹${Number(d.budget).toLocaleString("en-IN")}`
+                        : `${enquiryLabel} —`
                   : d.priceType === "discussion"
                     ? "Open to discussion"
                     : d.priceType === "range"

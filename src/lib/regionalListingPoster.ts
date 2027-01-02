@@ -656,7 +656,7 @@ export function buildRegionalListingPoster(listing: SellListing): RegionalPoster
   const details = (listing.details || {}) as Record<string, string>;
   const { lang, place, salary } = resolveRegion(listing.location || '');
   const labels = LABELS[lang];
-  const salaryWording = usesSalaryWording(listing.category, listing.categories, details.subcategory);
+  const salaryWording = usesSalaryWording(listing.category, listing.categories, details.subcategory, details);
 
   const categoryLabel =
     APP_CATEGORIES.find((category) => category.value === listing.category)?.label
@@ -695,7 +695,7 @@ export function buildRegionalListingPoster(listing: SellListing): RegionalPoster
     brand,
     category: categoryLabel || undefined,
     title: listing.title || '',
-    priceLabel: salaryWording ? salary : labels.price,
+    priceLabel: salaryWording ? (lang === 'en' ? 'Salary Offered' : salary) : labels.price,
     price,
     facts: facts.slice(0, 2),
     cta: labels.cta,

@@ -2105,13 +2105,13 @@ const Dashboard = () => {
     return (
       <Layout>
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 px-4 py-6 space-y-4">
-          <div className="h-8 w-1/3 rounded bg-gray-200" />
+          <div className="h-8 w-1/3 rounded bg-gray-200 skeleton-shimmer" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="rounded-2xl bg-white p-4 space-y-2 shadow-sm">
-                <div className="h-4 w-2/3 rounded bg-gray-200" />
-                <div className="h-4 w-1/2 rounded bg-gray-200" />
-                <div className="h-4 w-1/3 rounded bg-gray-200" />
+                <div className="h-4 w-2/3 rounded bg-gray-200 skeleton-shimmer" />
+                <div className="h-4 w-1/2 rounded bg-gray-200 skeleton-shimmer" />
+                <div className="h-4 w-1/3 rounded bg-gray-200 skeleton-shimmer" />
               </div>
             ))}
           </div>

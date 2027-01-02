@@ -696,10 +696,10 @@ export default function MyChats() {
               {[...Array(4)].map((_, i) => (
                 <Card key={i} className="border-[0.5px] border-black bg-gradient-to-br from-white via-white to-gray-50 rounded-lg sm:rounded-xl p-2.5 sm:p-4 lg:p-5">
                   <div className="flex flex-col items-center h-full">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-gray-300 mb-2 sm:mb-3 lg:mb-4"></div>
-                    <div className="h-4 sm:h-5 w-3/4 bg-gray-300 rounded mb-2"></div>
-                    <div className="h-3 sm:h-4 w-full bg-gray-200 rounded mb-2"></div>
-                    <div className="h-3 sm:h-4 w-2/3 bg-gray-200 rounded"></div>
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-gray-300 skeleton-shimmer mb-2 sm:mb-3 lg:mb-4"></div>
+                    <div className="h-4 sm:h-5 w-3/4 bg-gray-300 skeleton-shimmer rounded mb-2"></div>
+                    <div className="h-3 sm:h-4 w-full bg-gray-200 skeleton-shimmer rounded mb-2"></div>
+                    <div className="h-3 sm:h-4 w-2/3 bg-gray-200 skeleton-shimmer rounded"></div>
                   </div>
                 </Card>
               ))}

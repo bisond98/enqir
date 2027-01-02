@@ -11,7 +11,7 @@ import { collection, query, where, getDocs, orderBy, limit, getDoc, doc, onSnaps
 import { toast } from "@/hooks/use-toast";
 import { LoadingAnimation } from "@/components/LoadingAnimation";
 import { withTimeout } from "@/lib/firestoreSafe";
-import { usesSalaryWording } from "@/lib/salaryWording";
+import { moneyLabel } from "@/lib/salaryWording";
 
 interface SellerSubmission {
   id: string;
@@ -607,7 +607,7 @@ const MyResponses = () => {
                               <span className="text-white font-black text-[9px] sm:text-xs">₹</span>
                             </div>
                             <div>
-                              <div className="text-[8px] sm:text-[9px] text-gray-600 font-bold">{usesSalaryWording(enquiry.category, (enquiry as any).categories, (enquiry as any).details?.subcategory) ? 'Enquiry Salary' : 'Enquiry Budget'}</div>
+                              <div className="text-[8px] sm:text-[9px] text-gray-600 font-bold">{moneyLabel(enquiry.category, (enquiry as any).categories, (enquiry as any).details?.subcategory, (enquiry as any).details)}</div>
                               <div className="text-xs sm:text-base font-black text-gray-900">{formatBudget(enquiry.budget)}</div>
                             </div>
                           </div>
