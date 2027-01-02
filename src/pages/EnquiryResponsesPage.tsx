@@ -631,7 +631,7 @@ const EnquiryResponsesPage = () => {
           </div>
         </div>
         
-      <div className="container mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-8 bg-white text-gray-900 min-h-screen">
+      <div className="w-full px-1 sm:px-4 lg:px-6 py-2 sm:py-8 bg-white text-gray-900 min-h-screen">
         {/* Sorting Controls - Simple Design */}
         {responses.length > 0 && (
           <div className="mt-4 sm:mt-6 mb-3 sm:mb-6 flex flex-row items-center justify-end gap-2 sm:gap-3">
@@ -781,10 +781,9 @@ const EnquiryResponsesPage = () => {
                   style={{ 
                     display: 'flex', 
                     flexDirection: 'column', 
-                    height: 'auto', 
-                    transformStyle: 'preserve-3d'
+                    height: 'auto'
                   }}
-                className="group/card border border-black bg-white rounded-2xl border-gray-200/80 bg-gradient-to-br from-white via-white to-gray-50/40 border-2 shadow-[0_12px_24px_rgba(0,0,0,0.15),0_6px_12px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] active:shadow-[0_4px_8px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)] active:translate-y-[2px] active:scale-[0.99] sm:transition-all sm:duration-200 sm:hover:shadow-[0_16px_32px_rgba(0,0,0,0.2),0_8px_16px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.9)] sm:hover:-translate-y-1 sm:hover:scale-[1.02] sm:active:shadow-[0_4px_8px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)] sm:active:translate-y-[2px] sm:active:scale-[0.99] overflow-hidden relative"
+                className="group/card border-[0.5px] border-black bg-white rounded-xl sm:rounded-2xl overflow-hidden relative min-h-[520px] sm:min-h-0"
               >
                 {/* Trust-Conveying Background Sketches - Covering entire card */}
                 <div className="absolute inset-0 opacity-[0.12] pointer-events-none" style={{ zIndex: 1 }}>
@@ -941,7 +940,7 @@ const EnquiryResponsesPage = () => {
                 </div>
                 
                 {/* Card Content - Mobile optimized spacing (extra bottom padding clears the fixed nav bar on mobile) */}
-                <div className="p-3 sm:p-5 lg:p-8 xl:p-10 pb-16 sm:pb-5 lg:pb-8 xl:pb-10 space-y-3 sm:space-y-4 lg:space-y-7 relative z-10 bg-white">
+                <div className="p-5 sm:p-5 lg:p-8 xl:p-10 pb-20 sm:pb-5 lg:pb-8 xl:pb-10 space-y-5 sm:space-y-4 lg:space-y-7 relative z-10 bg-white">
                 
                 {/* Seller Info & Price Group - Mobile optimized */}
                 <div className="space-y-3 sm:space-y-4 pb-3 sm:pb-5 lg:pb-6 relative">
@@ -950,7 +949,7 @@ const EnquiryResponsesPage = () => {
                     <div className="flex flex-col items-start gap-1 w-full">
                       <h4 className="font-black text-[10px] sm:text-xs lg:text-sm text-black px-0.5 py-1 inline-flex items-center gap-1 max-w-[60%]">
                       </h4>
-                      <span className="text-[12px] sm:text-sm lg:text-base font-bold text-white bg-red-600 rounded-full px-3 py-1.5 whitespace-nowrap">Response {index + 1}/{visibleResponses.length}</span>
+                      <span className="text-[15px] sm:text-base lg:text-lg font-bold text-white bg-red-600 rounded-full px-4 py-2 whitespace-nowrap">Response {index + 1}/{visibleResponses.length}</span>
                     </div>
                     
                     {/* Seller's Quote (top) — jobs/services only; other categories show the offer card at the bottom instead */}
@@ -982,20 +981,20 @@ const EnquiryResponsesPage = () => {
                       <div className="absolute inset-2 rounded-xl sm:rounded-2xl bg-gradient-to-br from-transparent via-transparent to-black/5 pointer-events-none" />
                       
                       {/* Content */}
-                      <div className="relative z-10 flex items-center min-h-full py-4 sm:py-6 lg:py-8">
-                        <div className="flex items-center justify-between w-full">
+                      <div className="relative z-10 flex items-center min-h-full py-4 sm:py-6 lg:py-8 overflow-hidden">
+                        <div className="flex items-center justify-start gap-2 sm:gap-3 w-full min-w-0">
                           <span className={`font-bold text-gray-800 tracking-tight drop-shadow-sm flex items-center ${isJobCategory ? 'text-[10px] sm:text-xs lg:text-sm' : 'text-base sm:text-lg lg:text-xl'}`}
                             style={{
                               transform: 'translateZ(10px)',
                               textShadow: '0 2px 4px rgba(0,0,0,0.1)'
                             }}
                           >{response.budgetAccepted && (
-                            <span className="ml-1.5 inline-flex items-center px-2 py-1 rounded-full bg-emerald-500 text-white text-[10px] sm:text-[12px] lg:text-[14px] font-bold whitespace-nowrap" style={{ transform: 'translateZ(10px)' }}>
-                              ✓ {enquiryMoneyLabel} Accepted
+                            <span className="-ml-1 inline-flex items-center px-2 py-1 rounded-full bg-emerald-500 text-white text-[10px] sm:text-[12px] lg:text-[14px] font-bold whitespace-nowrap" style={{ transform: 'translateZ(10px)' }}>
+                              ✓ Offer Accepted
                             </span>
                           )}</span>
-                          <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 lg:h-6 lg:w-6 text-gray-600 mx-2 sm:mx-3 lg:mx-4 flex-shrink-0" style={{ transform: 'translateZ(10px)' }} />
-                          <div className="flex items-center space-x-1 sm:space-x-1.5">
+                          <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 lg:h-6 lg:w-6 text-gray-600 mx-1 sm:mx-2 lg:mx-3 flex-shrink-0" style={{ transform: 'translateZ(10px)' }} />
+                          <div className="flex items-center space-x-1 sm:space-x-1.5 min-w-0 max-w-full">
                             <div className="relative w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 flex items-center justify-center transform group-hover/quote:scale-110 transition-transform duration-300"
                               style={{
                                 transform: 'translateZ(10px)'
@@ -1003,7 +1002,7 @@ const EnquiryResponsesPage = () => {
                             >
                               <IndianRupee className="text-gray-800 h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-5 lg:w-5" strokeWidth={2.5} />
                         </div>
-                            <p className="font-black text-3xl sm:text-5xl lg:text-7xl xl:text-8xl text-black leading-none transform group-hover/quote:scale-105 transition-transform duration-300"
+                            <p className="font-black text-[clamp(1.25rem,8vw,4.5rem)] text-black leading-none whitespace-nowrap min-w-0 max-w-full overflow-hidden text-ellipsis transform group-hover/quote:scale-105 transition-transform duration-300"
                               style={{
                                 transform: 'translateZ(15px)',
                                 textShadow: '0 4px 8px rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.15)'
