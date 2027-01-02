@@ -3486,7 +3486,7 @@ export default function CreateListing() {
                     setMobileNumber(digits.replace(/(\d{5})(?=\d)/, '$1 '));
                   }}
                   maxLength={11}
-                  placeholder="98765 43210"
+                  placeholder="Enter your mobile number"
                   className={`!h-[60px] ${showMobileVerify ? '!w-[190px]' : 'flex-1'} min-w-0 px-5 !rounded-full !border !border-slate-200 !border-b bg-white text-black !text-[15px] !font-bold placeholder:!text-gray-900 placeholder:!font-semibold placeholder:!text-[11px] focus:outline-none transition-all !duration-200 !shadow-[0_1px_2px_rgba(15,23,42,0.04)] touch-manipulation`}
                 />
                 {/* Verify only for a complete number that isn't the verified one */}
