@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Eye, Clock, Check, CheckCircle, AlertTriangle, Star, MessageSquare, Image as ImageIcon, Crown, X, ArrowUpDown, ArrowUp, ArrowDown, ChevronDown, Filter, Phone, FileText, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, Clock, Check, CheckCircle, AlertTriangle, Star, MessageSquare, Image as ImageIcon, Crown, X, ArrowUpDown, ArrowUp, ArrowDown, ChevronDown, Filter, Phone, FileText, IndianRupee, type LucideIcon } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import CallNumberPopup from "../components/CallNumberPopup";
 import ScamAlertOverlay from "@/components/ScamAlertOverlay";
@@ -902,16 +902,27 @@ const EnquiryResponsesPage = () => {
                       <div className="bg-white text-black rounded-lg sm:rounded-xl w-7 h-7 sm:w-9 sm:h-9 lg:w-12 lg:h-12 flex items-center justify-center font-black text-xs sm:text-sm lg:text-lg flex-shrink-0">
                         #{index + 1}
                       </div>
+                      <span className="text-white font-bold text-[10px] sm:text-xs lg:text-sm truncate max-w-[120px] sm:max-w-none">{getSellerCode(response.sellerId)}</span>
+                      {((userProfiles[response.sellerId]?.isProfileVerified ||
+                         userProfiles[response.sellerId]?.isVerified ||
+                         userProfiles[response.sellerId]?.trustBadge ||
+                         userProfiles[response.sellerId]?.isIdentityVerified) ||
+                        (response as any).userProfileVerified ||
+                        (response as any).isProfileVerified ||
+                        (response as any).userVerified ||
+                        response.isIdentityVerified ||
+                        (response as any).hasGovId ||
+                        (response as any).govIdUrl) && (
+                        <CheckCircle className="h-3 w-3 sm:h-3.5 sm:w-3.5 flex-shrink-0 text-blue-400" fill="currentColor" stroke="#ffffff" strokeWidth={2.5} />
+                      )}
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 sm:gap-3">
-                          <span className="text-[8px] sm:text-[9px] lg:text-[10px] text-gray-300 font-medium">
-                            {response.createdAt?.toDate ? response.createdAt.toDate().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + response.createdAt.toDate().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'N/A'}
-                          </span>
-                        </div>
                         <span className="text-[9px] sm:text-[10px] lg:text-xs text-gray-300 font-medium hidden sm:block">Response #{index + 1}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3">
+                      <span className="text-[8px] sm:text-[9px] lg:text-[10px] text-gray-300 font-medium whitespace-nowrap">
+                        {response.createdAt?.toDate ? response.createdAt.toDate().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + response.createdAt.toDate().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'N/A'}
+                      </span>
                       {/* Status badge hidden for approved — approval is implied on this page */}
                       {response.status !== 'approved' && (
                         <Badge 
@@ -936,24 +947,10 @@ const EnquiryResponsesPage = () => {
                 <div className="space-y-3 sm:space-y-4 pb-3 sm:pb-5 lg:pb-6 relative">
                   <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 sm:gap-4 lg:gap-6 relative z-10">
                     {/* Seller Info - chips row: user code chip left, Seller 1/1 chip right */}
-                    <div className="flex items-center justify-between gap-2 w-full">
+                    <div className="flex flex-col items-start gap-1 w-full">
                       <h4 className="font-black text-[10px] sm:text-xs lg:text-sm text-black px-0.5 py-1 inline-flex items-center gap-1 max-w-[60%]">
-                        <span className="truncate">{getSellerCode(response.sellerId)}</span>
-                        {/* Verification tick — moved here from the card header */}
-                        {((userProfiles[response.sellerId]?.isProfileVerified ||
-                           userProfiles[response.sellerId]?.isVerified ||
-                           userProfiles[response.sellerId]?.trustBadge ||
-                           userProfiles[response.sellerId]?.isIdentityVerified) ||
-                          (response as any).userProfileVerified ||
-                          (response as any).isProfileVerified ||
-                          (response as any).userVerified ||
-                          response.isIdentityVerified ||
-                          (response as any).hasGovId ||
-                          (response as any).govIdUrl) && (
-                          <CheckCircle className="h-2.5 w-2.5 sm:h-3 sm:w-3 flex-shrink-0 text-blue-600" fill="currentColor" stroke="#ffffff" strokeWidth={2.5} />
-                        )}
                       </h4>
-                      <span className="text-[10px] sm:text-xs lg:text-sm font-bold text-black rounded-full px-0.5 py-1 whitespace-nowrap">{responderNoun} {index + 1}/{visibleResponses.length}</span>
+                      <span className="text-[12px] sm:text-sm lg:text-base font-bold text-white bg-red-600 rounded-full px-3 py-1.5 whitespace-nowrap">Response {index + 1}/{visibleResponses.length}</span>
                     </div>
                     
                     {/* Seller's Quote (top) — jobs/services only; other categories show the offer card at the bottom instead */}
@@ -992,19 +989,19 @@ const EnquiryResponsesPage = () => {
                               transform: 'translateZ(10px)',
                               textShadow: '0 2px 4px rgba(0,0,0,0.1)'
                             }}
-                          >{responderNoun} {index + 1} {useSalaryWording ? enquiryMoneyLabel : 'offer'}{response.budgetAccepted && (
-                            <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[8px] sm:text-[9px] lg:text-[10px] font-bold whitespace-nowrap" style={{ transform: 'translateZ(10px)' }}>
+                          >{response.budgetAccepted && (
+                            <span className="ml-1.5 inline-flex items-center px-2 py-1 rounded-full bg-emerald-500 text-white text-[10px] sm:text-[12px] lg:text-[14px] font-bold whitespace-nowrap" style={{ transform: 'translateZ(10px)' }}>
                               ✓ {enquiryMoneyLabel} Accepted
                             </span>
                           )}</span>
                           <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 lg:h-6 lg:w-6 text-gray-600 mx-2 sm:mx-3 lg:mx-4 flex-shrink-0" style={{ transform: 'translateZ(10px)' }} />
                           <div className="flex items-center space-x-1 sm:space-x-1.5">
-                            <div className="relative w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 bg-gradient-to-br from-gray-200 to-gray-300 rounded-lg sm:rounded-xl flex items-center justify-center shadow-[0_4px_8px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.9)] ring-2 ring-gray-300/50 transform group-hover/quote:scale-110 transition-transform duration-300"
+                            <div className="relative w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 flex items-center justify-center transform group-hover/quote:scale-110 transition-transform duration-300"
                               style={{
                                 transform: 'translateZ(10px)'
                               }}
                             >
-                              <span className="text-gray-800 text-xs sm:text-sm lg:text-base font-black drop-shadow-sm">₹</span>
+                              <IndianRupee className="text-gray-800 h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-5 lg:w-5" strokeWidth={2.5} />
                         </div>
                             <p className="font-black text-3xl sm:text-5xl lg:text-7xl xl:text-8xl text-black leading-none transform group-hover/quote:scale-105 transition-transform duration-300"
                               style={{
@@ -1115,12 +1112,12 @@ const EnquiryResponsesPage = () => {
                         }}
                       >Seller offer</span>
                       <div className="flex items-center space-x-1 sm:space-x-1.5">
-                        <div className="relative w-5 h-5 sm:w-6 sm:h-6 bg-gradient-to-br from-gray-200 to-gray-300 rounded-lg sm:rounded-xl flex items-center justify-center shadow-[0_4px_8px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.9)] ring-2 ring-gray-300/50 transform group-hover/offer:scale-110 transition-transform duration-300"
+                        <div className="relative w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center transform group-hover/offer:scale-110 transition-transform duration-300"
                           style={{
                             transform: 'translateZ(10px)'
                           }}
                         >
-                          <span className="text-gray-800 text-xs sm:text-sm font-black drop-shadow-sm">₹</span>
+                          <IndianRupee className="text-gray-800 h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.5} />
                         </div>
                         <p className="font-black text-2xl sm:text-4xl lg:text-5xl text-black leading-none transform group-hover/offer:scale-105 transition-transform duration-300"
                           style={{

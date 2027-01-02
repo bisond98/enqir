@@ -2907,7 +2907,7 @@ const EnquiryResponses = () => {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-0 sm:gap-2 flex-nowrap">
-                            <h2 className="text-xs sm:text-sm lg:text-base font-bold text-white">Chat</h2>
+                            <h2 className="text-xs sm:text-sm lg:text-base font-bold text-white mr-2">Chat</h2>
                             {/* Selected Response Count with Navigation Arrows - Only show for buyers */}
                             {selectedResponse && user && user.uid === enquiry?.userId && (() => {
                               const visibleResponses = getVisibleResponses();
@@ -2931,7 +2931,7 @@ const EnquiryResponses = () => {
                                       <ChevronLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4 text-white" />
                                     </Button>
                                   )}
-                                  <span className="text-xs sm:text-sm !bg-white text-black font-medium px-2 py-0.5 rounded-md border-[0.5px] border-black whitespace-nowrap">#Response {responseNumber}</span>
+
                                   {showNavigation && (
                                     <Button
                                       variant="ghost"
@@ -2947,7 +2947,7 @@ const EnquiryResponses = () => {
                                 </div>
                               ) : null;
                             })()}
-                            <span className="text-xs sm:text-sm text-white font-medium whitespace-nowrap ml-0.5 sm:ml-0">with</span>
+                            <span className="text-xs sm:text-sm text-white font-medium whitespace-nowrap ml-0.5 sm:ml-0 mr-2">with</span>
                             <VerifiedUser 
                               name={user?.uid === enquiry?.userId ? 
                                 (profileDisplayName(userProfiles[selectedResponse.sellerId], 'Seller')) : 
@@ -3006,7 +3006,7 @@ const EnquiryResponses = () => {
                                 <Settings className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-white" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-40 sm:w-48 bg-white border-2 sm:border-4 border-black rounded-md sm:rounded-lg shadow-lg p-1.5 sm:p-2">
+                            <DropdownMenuContent align="start" sideOffset={4} className="w-40 sm:w-48 bg-white border-2 sm:border-4 border-black rounded-md sm:rounded-lg shadow-lg p-1.5 sm:p-2">
                               {/* Deal Closed - Only for buyers */}
                               {enquiry && user?.uid === enquiry.userId && (
                                 <>
