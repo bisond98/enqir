@@ -2242,7 +2242,7 @@ const SellerResponse = () => {
                       }
                     }}
                     maxLength={countryCode === '+91' ? 11 : 14}
-                    placeholder={countryCode === '+91' ? '98765 43210' : 'Mobile number'}
+                    placeholder="Enter mobile number"
                     className={`${showMobileVerify ? '!w-[150px]' : 'flex-1'} min-w-0 !h-[60px] px-5 !rounded-full !border-[1.5px] !border-black bg-white text-black !text-[15px] !font-bold placeholder:!text-gray-900 placeholder:!font-semibold placeholder:!text-[11px] focus:!border-black focus:outline-none !transition-all !duration-200 !shadow-[0_1px_2px_rgba(15,23,42,0.04)] touch-manipulation select-none`}
                   />
                   {/* Verify only for a complete number that isn't verified yet */}
