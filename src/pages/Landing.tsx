@@ -607,7 +607,10 @@ const Landing = () => {
       const r = frame?.getBoundingClientRect();
       const inView = !!r && r.width > 0 && r.height > 0 && r.bottom > -100 && r.top < window.innerHeight + 100;
       const anim = typeof videos[0].getAnimations === "function" ? videos[0].getAnimations()[0] : undefined;
-      const animTime = anim && typeof anim.currentTime === "number" ? anim.currentTime / 1000 : null;
+      // The CSS animation's negative delay is not part of currentTime, so add
+      // it back to get the same point in the 55s cycle the slide shows.
+      const animDelay = anim?.effect?.getTiming?.().delay ?? 0;
+      const animTime = anim && typeof anim.currentTime === "number" ? (anim.currentTime - animDelay) / 1000 : null;
       const t = animTime !== null
         ? ((animTime % CYCLE) + CYCLE) % CYCLE
         : (offsetSeconds + (performance.now() - startedAt) / 1000) % CYCLE;
