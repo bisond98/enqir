@@ -114,6 +114,14 @@ const NEED_HINTS: string[] = [
   'What do you want to find today?',
 ];
 
+// Rotating placeholder hints for the category search field.
+const CATEGORY_SEARCH_HINTS: string[] = [
+  'Search for your best-matching category',
+  'Search for what you are looking for.',
+  'Search matching keywords',
+  "Can't find it? Try another keyword.",
+];
+
 // Example needs that tick along under the title field — visual only, plain
 // pills with no click handlers.
 const EXAMPLE_CHIPS = [
@@ -2901,14 +2909,24 @@ const DEADLINE_STEP = 5;
   // Category tiles that carry a wallpaper photo behind the icon and label
   const categoryTileImages = CATEGORY_TILE_IMAGES;
 
-  // Keep Business and Service at top, sort the rest alphabetically (Personal in its own place), then add 'Other' at the end
+  // Keep Business and Service at top, then pin Car, Motorcycle, Electronics,
+  // Mobiles, Events, Real Estate, Beauty, Home, Construction and Consultation
+  // to the first slide, then sort the rest alphabetically.
+  const pinnedCategoryValues = ['car', 'bike', 'electronics', 'mobiles', 'events-entertainment', 'real-estate', 'beauty-products', 'home', 'construction-renovation', 'consultation'];
   const mainCategories = categories.filter(cat => ['business', 'service'].includes(cat.value));
   const otherCategories = categories.filter(cat => !['business', 'service', 'other'].includes(cat.value));
   const otherCategory = categories.find(cat => cat.value === 'other');
+  const pinnedCategories = pinnedCategoryValues
+    .map((v) => otherCategories.find((c) => c.value === v))
+    .filter(Boolean) as typeof categories;
+  const remainingCategories = otherCategories
+    .filter((c) => !pinnedCategoryValues.includes(c.value))
+    .sort((a, b) => a.label.localeCompare(b.label));
   categories = [
     ...mainCategories,
-    ...otherCategories.sort((a, b) => a.label.localeCompare(b.label)),
-    otherCategory
+    ...pinnedCategories,
+    ...remainingCategories,
+    otherCategory,
   ].filter(Boolean);
   
   // Debug: Verify categories are sorted correctly (v2.0)
@@ -3978,10 +3996,20 @@ const DEADLINE_STEP = 5;
                               type="text"
                               value={catSearch}
                               onChange={(e) => { setCatSearch(e.target.value); setCatPage(0); }}
-                              placeholder="Search categories..."
+                              placeholder=""
                               className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b-2 !border-b-slate-400 hover:border-slate-300 focus-visible:border-black focus-visible:border-2 focus:outline-none transition-all duration-200 min-touch pl-12 pr-10 placeholder:text-gray-400 placeholder:font-semibold placeholder:text-[11px] text-black"
                               style={{ paddingLeft: '2.75rem' }}
                             />
+                            <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none rounded-full" aria-hidden="true">
+                              <RotatingHint
+                                visible={!catSearch}
+                                hints={CATEGORY_SEARCH_HINTS}
+                                intervalMs={3000}
+                                keyPrefix="cat-search-hint"
+                                outClassName="kw-roll-out absolute inset-0 flex items-center justify-start pl-11 pr-10 leading-tight text-[11px] font-semibold text-gray-900"
+                                inClassName="kw-roll-down absolute inset-0 flex items-center justify-start pl-11 pr-10 leading-tight text-[11px] font-semibold text-gray-900"
+                              />
+                            </div>
                             {catSearch && (
                               <button
                                 type="button"
@@ -6417,7 +6445,8 @@ const DEADLINE_STEP = 5;
                   {/* First tab: a quiet promise sits to the left of the Next circle */}
                   {step === 0 && (
                     <p className="flex flex-1 min-w-0 items-center gap-1 whitespace-nowrap text-[8.5px] sm:text-[10px] font-bold leading-none text-slate-900">
-                      <span className="truncate translate-y-[3px] sm:translate-y-[4px]">Explain exactly what you need & reach those who can deliver</span>
+                      <Search className="h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0" strokeWidth={3} />
+                      <span className="truncate">Explain exactly what you're looking for</span>
                     </p>
                   )}
                   {/* Back circle — hidden entirely on the first tab (was a dead, disabled button there) */}

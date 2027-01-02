@@ -500,6 +500,9 @@ export const BEAUTY_SUBCATEGORIES: string[] = [
   'Spa & Massage Products',
   'Sun Care & Tanning',
   'Beauty Gift Sets & Kits',
+  'Bride make up',
+  'Groom make up',
+  'Bride & groom make ups',
   'Other Beauty & Personal Care Products',
 ];
 
@@ -1462,7 +1465,6 @@ export const HEALTH_SUBCATEGORIES: string[] = [
   'Yoga Instructor',
   'Health Coach',
   'Other Health & Specialized Medical Services',
-  'Bridal & Groom Makeup and Styling',
   'Makeup Artists',
   'Mehandi Artists',
   'Henna Artists',

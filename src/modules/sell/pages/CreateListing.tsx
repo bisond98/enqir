@@ -1461,14 +1461,26 @@ export default function CreateListing() {
 
           <div key={step} className="space-y-4" style={{ animation: animDir === "up" ? "stepSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1)" : "stepSlideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1)" }}>
             {step === 0 && (() => {
-              // Keep the original list order. Move Personal out of the top and into
-              // its alphabetical place (after Office Supplies, before Pets).
-              const personalCat = SELL_CATEGORIES.find((c) => c.value === 'personal');
-              const withoutPersonal = SELL_CATEGORIES.filter((c) => c.value !== 'personal');
-              const petsIndex = withoutPersonal.findIndex((c) => c.value === 'pets');
-              const orderedSellCats = personalCat && petsIndex >= 0
-                ? [...withoutPersonal.slice(0, petsIndex), personalCat, ...withoutPersonal.slice(petsIndex)]
-                : withoutPersonal;
+              // Keep Business and Service at top, then pin Car, Motorcycle,
+              // Electronics, Mobiles, Events, Real Estate, Beauty, Home,
+              // Construction and Consultation to the first slide, then sort the
+              // rest alphabetically (Personal lands in its alphabetical place).
+              const pinnedCategoryValues = ['car', 'bike', 'electronics', 'mobiles', 'events-entertainment', 'real-estate', 'beauty-products', 'home', 'construction-renovation', 'consultation'];
+              const mainCats = SELL_CATEGORIES.filter((c) => ['business', 'service'].includes(c.value));
+              const otherCats = SELL_CATEGORIES.filter((c) => !['business', 'service', 'other'].includes(c.value));
+              const otherCat = SELL_CATEGORIES.find((c) => c.value === 'other');
+              const pinnedCats = pinnedCategoryValues
+                .map((v) => otherCats.find((c) => c.value === v))
+                .filter(Boolean);
+              const remainingCats = otherCats
+                .filter((c) => !pinnedCategoryValues.includes(c.value))
+                .sort((a, b) => a.label.localeCompare(b.label));
+              const orderedSellCats = [
+                ...mainCats,
+                ...pinnedCats,
+                ...remainingCats,
+                ...(otherCat ? [otherCat] : []),
+              ];
               const filteredCats = filterCategoriesBySearch(orderedSellCats, catSearch);
               // Every category keeps its place in the grid — picking one only lights
               // it up as selected, it never jumps to the top.
@@ -1489,10 +1501,25 @@ export default function CreateListing() {
                       type="text"
                       value={catSearch}
                       onChange={(e) => { setCatSearch(e.target.value); setCatPage(0); }}
-                      placeholder="Search categories..."
+                      placeholder=""
                       className="rounded-full h-16 min-h-[48px] w-full !text-[17px] font-bold bg-white border border-slate-200 !border-b shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 focus-visible:border-black focus-visible:border-2 focus:outline-none transition-all duration-200 min-touch pl-12 pr-10 placeholder:text-gray-400 placeholder:font-semibold placeholder:text-[11px] text-black"
                       style={{ paddingLeft: '2.75rem' }}
                     />
+                    <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none rounded-full" aria-hidden="true">
+                      <RotatingHint
+                        visible={!catSearch}
+                        hints={[
+                          'Search for your best-matching category',
+                          'Search for what you are looking for.',
+                          'Search matching keywords',
+                          "Can't find it? Try another keyword.",
+                        ]}
+                        intervalMs={3000}
+                        keyPrefix="sell-cat-search-hint"
+                        outClassName="kw-roll-out absolute inset-0 flex items-center justify-start pl-11 pr-10 leading-tight text-[11px] font-semibold text-gray-900"
+                        inClassName="kw-roll-down absolute inset-0 flex items-center justify-start pl-11 pr-10 leading-tight text-[11px] font-semibold text-gray-900"
+                      />
+                    </div>
                     {catSearch && (
                       <button
                         type="button"

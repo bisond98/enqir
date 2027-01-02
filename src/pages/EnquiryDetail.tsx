@@ -1860,10 +1860,10 @@ const EnquiryDetail = () => {
                             onClick={(e) => openShareMenu(e.currentTarget)}
                             aria-label="Share enquiry"
                             title="Share"
-                            className="group/share relative flex h-[48px] w-[48px] items-center justify-center rounded-full bg-black text-white shadow-[0_10px_22px_-10px_rgba(15,23,42,0.38),0_2px_0_0_rgba(15,23,42,0.12)] ring-1 ring-black transition-all duration-200 hover:scale-[1.05] hover:bg-black hover:shadow-[0_12px_26px_-10px_rgba(15,23,42,0.46),0_2px_0_0_rgba(15,23,42,0.14)] active:scale-95 touch-manipulation"
+                            className="group/share relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-green-600 text-white shadow-[0_8px_20px_-12px_rgba(22,163,74,0.9)] ring-1 ring-green-600 transition-all duration-200 hover:scale-[1.05] hover:bg-green-700 hover:shadow-[0_10px_24px_-14px_rgba(22,163,74,0.9)] active:scale-95 touch-manipulation"
                           >
                             <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-1 h-[38%] rounded-full bg-white/[0.08] blur-[1px]" />
-                            <Share2 className="relative h-[22px] w-[22px] text-white transition-transform duration-200 group-hover/share:scale-110" strokeWidth={2} />
+                            <Share2 className="relative h-6 w-6 sm:h-7 sm:w-7 text-white transition-transform duration-200 group-hover/share:scale-110" strokeWidth={2} />
                           </button>
                         </div>
                       </div>

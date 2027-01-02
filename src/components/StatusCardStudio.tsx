@@ -94,7 +94,7 @@ const PAD = 112;
 // The card is drawn in 1080 × 1920 design units but rasterised at 2× (2160 ×
 // 3840). WhatsApp and the gallery downscale on upload, so handing them a
 // double-size PNG keeps the type and the shield mark crisp instead of soft.
-const EXPORT_SCALE = 2;
+const EXPORT_SCALE = 3;
 
 const STYLES: { id: CardStyle; label: string }[] = [
   { id: 'wanted', label: 'Story' },

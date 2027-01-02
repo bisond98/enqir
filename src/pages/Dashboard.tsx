@@ -2621,7 +2621,7 @@ const Dashboard = () => {
                                       onPointerDown={(e) => e.stopPropagation()}
                                       aria-label="Share enquiry"
                                       title="Share"
-                                      className="flex h-14 w-14 sm:h-16 sm:w-16 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-white ring-[6px] ring-green-100 transition-colors hover:bg-green-700 active:scale-95 touch-manipulation shadow-[0_8px_20px_-12px_rgba(22,163,74,0.9)]"
+                                      className="flex h-14 w-14 sm:h-16 sm:w-16 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-white transition-colors hover:bg-green-700 active:scale-95 touch-manipulation shadow-[0_8px_20px_-12px_rgba(22,163,74,0.9)]"
                                     >
                                       <Share2 className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.8} />
                                     </button>
@@ -2687,7 +2687,7 @@ const Dashboard = () => {
                                     onPointerDown={(e) => e.stopPropagation()}
                                     aria-label="Share enquiry"
                                     title="Share"
-                                    className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-white ring-[6px] ring-green-100 transition-colors hover:bg-green-700 active:scale-95 touch-manipulation shadow-[0_8px_20px_-12px_rgba(22,163,74,0.9)]"
+                                    className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-white transition-colors hover:bg-green-700 active:scale-95 touch-manipulation shadow-[0_8px_20px_-12px_rgba(22,163,74,0.9)]"
                                   >
                                     <Share2 className="h-6 w-6" strokeWidth={1.8} />
                                   </button>
@@ -2849,7 +2849,7 @@ const Dashboard = () => {
                                   to={`/sell/listing/${listing.id}/chat/${user?.uid}`}
                                   aria-label="Chat with Seller"
                                   title="Chat with Seller"
-                                  className="group/chat flex h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 items-center justify-center !rounded-full !border-0 !bg-emerald-600 hover:!bg-emerald-700 !text-white ring-[8px] ring-emerald-100 !shadow-[0_10px_24px_-14px_rgba(22,163,74,0.9)] active:!shadow-[0_10px_24px_-14px_rgba(22,163,74,0.9)] !transition-colors !duration-150 touch-manipulation select-none"
+                                  className="group/chat flex h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 items-center justify-center !rounded-full !border-0 !bg-emerald-600 hover:!bg-emerald-700 !text-white !shadow-[0_10px_24px_-14px_rgba(22,163,74,0.9)] active:!shadow-[0_10px_24px_-14px_rgba(22,163,74,0.9)] !transition-colors !duration-150 touch-manipulation select-none"
                                 >
                                   <MessageSquare className="h-9 w-9 sm:h-10 sm:w-10 group-hover/chat:scale-110 transition-transform" />
                                 </Link>
@@ -3318,7 +3318,7 @@ const Dashboard = () => {
                                   }}
                                   aria-label="Chat"
                                   title="Chat"
-                                  className="flex-shrink-0 !border-0 !bg-emerald-600 hover:!bg-emerald-700 !text-white !p-0 !h-20 !w-20 !min-h-20 !min-w-20 sm:!h-24 sm:!w-24 sm:!min-h-24 sm:!min-w-24 !rounded-full ring-[8px] ring-emerald-100 !shadow-[0_10px_24px_-14px_rgba(22,163,74,0.9)] active:!shadow-[0_10px_24px_-14px_rgba(22,163,74,0.9)] active:scale-95 !transition-transform !duration-150 group/chat flex items-center justify-center touch-manipulation select-none"
+                                  className="flex-shrink-0 !border-0 !bg-emerald-600 hover:!bg-emerald-700 !text-white !p-0 !h-20 !w-20 !min-h-20 !min-w-20 sm:!h-24 sm:!w-24 sm:!min-h-24 sm:!min-w-24 !rounded-full !shadow-[0_10px_24px_-14px_rgba(22,163,74,0.9)] active:!shadow-[0_10px_24px_-14px_rgba(22,163,74,0.9)] active:scale-95 !transition-transform !duration-150 group/chat flex items-center justify-center touch-manipulation select-none"
                                 >
                                   <MessageSquare className="!h-9 !w-9 sm:!h-10 sm:!w-10 relative z-10 group-hover/chat:scale-110 transition-transform" />
                                 </Button>
