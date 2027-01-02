@@ -321,6 +321,8 @@ export const buildEnquiryShareText = (enquiry: ShareableEnquiry, url: string): s
   } else if (isThriftEnquiry(enquiry)) {
     // Thrift wants read as a hunt for a second-hand find, not a plain WANTED ad
     parts.push(`${urgent ? '⚡ URGENT — ' : ''}LOOKING TO THRIFT: ${enquiry.title}`);
+  } else if (isBloodEnquiry(enquiry)) {
+    parts.push(`${urgent ? '⚡ URGENT — ' : ''}🔎 NEED: ${enquiry.title}${estateDealSuffix(enquiry)}`);
   } else {
     parts.push(`${urgent ? '⚡ URGENT — ' : ''}🔎 WANTED: ${enquiry.title}${estateDealSuffix(enquiry)}`);
   }
@@ -361,6 +363,24 @@ export const buildEnquiryShareText = (enquiry: ShareableEnquiry, url: string): s
   parts.push(url);
 
   return parts.join('\n');
+};
+
+/** Delivery-mode text for a tutoring enquiry, or '' when not applicable. */
+export const enquiryTutoringModeText = (enquiry: ShareableEnquiry): string => {
+  const isTutoring = [enquiry.category, ...(enquiry.categories || [])].some(
+    (c) => c && (c === 'tutoring-lessons' || String(c).toLowerCase().includes('tutoring'))
+  );
+  if (!isTutoring) return '';
+  const mode = (enquiry.details || {}).tutoringMode;
+  if (!mode) return '';
+  return mode === 'Both' ? 'Online & Offline' : String(mode);
+};
+
+/** Status-card title for an enquiry: tutoring mode before the title. */
+export const buildEnquiryStatusTitle = (enquiry: ShareableEnquiry): string => {
+  const modeText = enquiryTutoringModeText(enquiry);
+  const title = enquiry.title || '';
+  return modeText ? `${modeText} ${title}`.trim() : title;
 };
 
 /** "within 21 days" → "Within 21 days". */
@@ -410,7 +430,7 @@ export const buildWantedCard = (enquiry: ShareableEnquiry): WantedData | null =>
   const model = d.variant || enquiry.title;
 
   return {
-    title: enquiry.title,
+    title: buildEnquiryStatusTitle(enquiry),
     location: place,
     lead: d.brand,
     rest: place ? `${model} wanted in ${place}` : `${model} wanted`,
@@ -548,11 +568,13 @@ export const buildRegionalEnquiryPoster = (enquiry: ShareableEnquiry): RegionalP
   const job = isJobEnquiry(enquiry);
   const seeking = job && details.jobDirection === 'seeking';
   const thrift = isThriftEnquiry(enquiry);
+  const blood = isBloodEnquiry(enquiry);
   let headlineEn = 'Wanted';
   if (seeking) headlineEn = 'Seeking work';
   else if (job) headlineEn = 'Hiring';
   else if (thrift) headlineEn = 'Looking to thrift';
-  const headline = seeking || job || thrift
+  else if (blood) headlineEn = 'Need';
+  const headline = seeking || job || thrift || blood
     ? localizePosterText(headlineEn, lang)
     : (ENQUIRY_HEADLINE[lang] || ENQUIRY_HEADLINE.en);
 
@@ -606,7 +628,7 @@ export const buildRegionalEnquiryPoster = (enquiry: ShareableEnquiry): RegionalP
     place,
     brand,
     category: categoryLabel || undefined,
-    title: enquiry.title || '',
+    title: buildEnquiryStatusTitle(enquiry),
     priceLabel: /salary/i.test(moneyLabelEn) ? salary : moneyLabelEn,
     price: money,
     facts: facts.slice(0, 2),

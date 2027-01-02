@@ -148,8 +148,20 @@ function buildShowcase(listing: SellListing): ShowcaseData {
   const lead = isVehicle && cond ? `${cond} ${listing.title}` : listing.title;
   const rest = place ? `${dealLabel.toLowerCase()} in ${place}` : dealLabel.toLowerCase();
 
+  // Tutoring & Lessons: show the delivery mode before the title in status designs.
+  const isTutoringListing = [listing.category, ...(listing.categories || [])].some(
+    (c) => c && (c === 'tutoring-lessons' || String(c).toLowerCase().includes('tutoring'))
+  );
+  const modeRaw = isTutoringListing ? (d.tutoringMode || '') : '';
+  const modeText = modeRaw ? (modeRaw === 'Both' ? 'Online & Offline' : modeRaw) : '';
+  let baseTitle = listing.title || '';
+  if (modeText && baseTitle.toLowerCase().endsWith(modeText.toLowerCase())) {
+    baseTitle = baseTitle.slice(0, baseTitle.length - modeText.length).trim();
+  }
+  const statusTitle = modeText ? `${modeText} ${baseTitle}`.trim() : (listing.title || '');
+
   return {
-    title: listing.title || '',
+    title: statusTitle,
     location: place,
     dealLabel,
     lead,
@@ -423,7 +435,7 @@ export default function ShareButton({ listing, variant = 'icon', className = '' 
         <StatusCardStudio
           open={studioOpen}
           onClose={() => setStudioOpen(false)}
-          title={listing.title}
+          title={showcase.title || listing.title}
           text={generateShareMessage(listing)}
           url={getListingUrl(listing.id)}
           imageUrl={listing.images?.[0]}

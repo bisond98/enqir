@@ -1838,8 +1838,8 @@ const SellerResponse = () => {
                   value={title}
                   readOnly
                   disabled
-                    className="rounded-[12px] h-11 sm:h-12 min-h-[44px] w-full text-sm text-center font-semibold bg-white border-[1.5px] border-black transition-colors duration-200 min-touch pl-4 pr-4 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900 cursor-not-allowed"
-                    style={{ fontSize: '15px' }}
+                    className="rounded-[12px] h-11 sm:h-12 min-h-[44px] w-full text-xs text-center font-semibold bg-white border-[1.5px] border-black transition-colors duration-200 min-touch pl-4 pr-4 placeholder:text-gray-900 placeholder:font-semibold placeholder:text-[11px] text-slate-900 cursor-not-allowed"
+                    style={{ fontSize: '12px' }}
                   required
                 />
                   {/* Physical button depth effect */}
@@ -1872,8 +1872,8 @@ const SellerResponse = () => {
                     }
                   }}
                   maxLength={500}
-                    className={`min-h-[140px] text-base rounded-[12px] w-full font-medium bg-white border-[1.5px] border-black hover:border-black focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-colors duration-200 min-touch pl-4 pr-4 placeholder:text-gray-400 placeholder:font-medium placeholder:text-[11px] text-slate-900 touch-manipulation ${errors.description ? '!border-red-500 focus-visible:!border-red-500' : ''}`}
-                    style={{ fontSize: '16px' }}
+                    className={`text-base rounded-[12px] w-full font-medium bg-white border-[1.5px] border-black hover:border-black focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-colors duration-200 min-touch pl-4 pr-4 placeholder:text-gray-400 placeholder:font-medium placeholder:text-[11px] text-slate-900 touch-manipulation ${errors.description ? '!border-red-500 focus-visible:!border-red-500' : ''}`}
+                    style={{ minHeight: '220px', fontSize: '16px' }}
                 />
                   {/* AI golden-sparkle icon — tap to generate (empty) or grammar-correct (typed). No background. */}
                   <button
@@ -1931,32 +1931,34 @@ const SellerResponse = () => {
                           </p>
                         </div>
                       </div>
-                      {/* Accept button — fills the price with the buyer's exact budget,
-                          pinned to the true vertical centre of the card */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!budgetAccepted) {
-                            setBudgetAccepted(true);
-                            setPrice('₹' + enquiry.budget.toLocaleString('en-IN'));
-                            setErrors((prev) => ({ ...prev, price: undefined }));
-                          } else {
-                            setBudgetAccepted(false);
-                            setPrice('');
-                          }
-                        }}
-                        aria-pressed={budgetAccepted}
-                        aria-label={salaryWording ? 'Accept salary' : `Accept ${budgetLabel.toLowerCase()}`}
-                        className={`absolute right-2 top-1/2 -translate-y-1/2 flex items-center text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full transition-all duration-150 active:translate-y-[calc(-50%+1px)] ${
-                          budgetAccepted
-                            ? 'bg-emerald-500 shadow-[0_2px_0_0_rgba(0,0,0,0.25)]'
-                            : 'bg-white hover:bg-gray-100 shadow-[0_2px_0_0_rgba(0,0,0,0.3)]'
-                        }`}
-                      >
-                        <span className={`text-[10px] sm:text-xs font-bold ${budgetAccepted ? 'text-white' : 'text-black'}`}>
-                          {budgetAccepted ? 'Accepted' : 'Accept'}
-                        </span>
-                      </button>
+                      {/* Accept button — only when the buyer set a specific budget.
+                          Hidden for "Open to discussion" enquiries. */}
+                      {typeof enquiry.budget === 'number' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!budgetAccepted) {
+                              setBudgetAccepted(true);
+                              setPrice(enquiry.budget.toLocaleString('en-IN'));
+                              setErrors((prev) => ({ ...prev, price: undefined }));
+                            } else {
+                              setBudgetAccepted(false);
+                              setPrice('');
+                            }
+                          }}
+                          aria-pressed={budgetAccepted}
+                          aria-label={salaryWording ? 'Accept salary' : `Accept ${budgetLabel.toLowerCase()}`}
+                          className={`absolute right-2 top-1/2 -translate-y-1/2 flex items-center text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full transition-all duration-150 active:translate-y-[calc(-50%+1px)] ${
+                            budgetAccepted
+                              ? 'bg-emerald-700 shadow-[0_2px_0_0_rgba(0,0,0,0.25)]'
+                              : 'bg-white hover:bg-gray-100 shadow-[0_2px_0_0_rgba(0,0,0,0.3)]'
+                          }`}
+                        >
+                          <span className={`text-[10px] sm:text-xs font-bold ${budgetAccepted ? 'text-white' : 'text-black'}`}>
+                            {budgetAccepted ? 'Accepted' : 'Accept'}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   </>
                 )}
@@ -1987,19 +1989,22 @@ const SellerResponse = () => {
                   }}
                   onBlur={(e) => {
                     // Add ₹ symbol when leaving the field
-                    if (e.target.value && !e.target.value.startsWith('₹')) {
-                      setPrice('₹' + e.target.value);
+                    // Keep the value numeric; the ₹ icon is shown separately
+                    if (e.target.value) {
+                      setPrice(e.target.value.replace(/^₹\s*/, ''));
                     }
                   }}
-                    className={`h-12 sm:h-14 text-base rounded-[12px] w-full font-medium bg-white border-[1.5px] border-black hover:border-black focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-colors duration-200 min-touch pl-4 pr-14 placeholder:text-gray-400 placeholder:font-medium placeholder:text-[11px] text-slate-900 text-lg font-semibold touch-manipulation ${errors.price ? '!border-red-500 focus-visible:!border-red-500' : ''}`}
+                    className={`h-12 sm:h-14 text-base rounded-[12px] w-full font-medium bg-white border-[1.5px] border-black hover:border-black focus-visible:border-black focus-visible:ring-3 focus-visible:ring-black/15 transition-colors duration-200 min-touch pl-10 pr-4 placeholder:text-gray-400 placeholder:font-medium placeholder:text-[11px] text-slate-900 text-lg font-bold touch-manipulation ${errors.price ? '!border-red-500 focus-visible:!border-red-500' : ''}`}
                     style={{ fontSize: '16px' }}
                   required
                 />
                   {/* Physical button depth effect */}
                   <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent rounded-none pointer-events-none z-0" />
-                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                    <span className="text-sm text-black">INR</span>
-                  </div>
+                  {price && (
+                    <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
+                      <span className="text-base font-medium text-gray-800" style={{ fontFamily: 'Segoe UI, Arial, sans-serif' }}>₹</span>
+                    </div>
+                  )}
                 </div>
                 <div className="flex justify-between items-center">
                   {errors.price && (

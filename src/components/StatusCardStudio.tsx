@@ -3192,7 +3192,7 @@ export async function shareStatusCard({
 export default function StatusCardStudio({ open, onClose, title, text, url, imageUrl, showcase, wanted, regional }: StatusCardStudioProps) {
   // Enquiries open on the Poster design; other flows keep their existing
   // Story / Classic defaults.
-  const [style, setStyle] = useState<CardStyle>(wanted || imageUrl ? 'poster' : showcase ? 'showcase' : 'classic');
+  const [style, setStyle] = useState<CardStyle>(showcase ? 'showcase' : 'poster');
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
@@ -3242,7 +3242,7 @@ export default function StatusCardStudio({ open, onClose, title, text, url, imag
     if (!open) return;
     // Every time the sheet opens, land on the default again rather than
     // whatever was picked last time.
-    setStyle(wanted || imageUrl ? 'poster' : showcase ? 'showcase' : 'classic');
+    setStyle(showcase ? 'showcase' : 'poster');
     if (!justOpenedRef.current) justOpenedRef.current = Date.now();
     // The first tap that opened the sheet must not immediately close it.
     const closeGuard = setTimeout(() => {

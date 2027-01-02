@@ -663,6 +663,17 @@ export function buildRegionalListingPoster(listing: SellListing): RegionalPoster
     || capitalise((listing.category || '').replace(/[-_]/g, ' '));
   const brand = details.brand?.trim() ? details.brand.trim() : '';
 
+  const isTutoringListing = [listing.category, ...(listing.categories || [])].some(
+    (c) => c && (c === 'tutoring-lessons' || String(c).toLowerCase().includes('tutoring'))
+  );
+  const modeRaw = isTutoringListing ? (details.tutoringMode || '') : '';
+  const modeText = modeRaw ? (modeRaw === 'Both' ? 'Online & Offline' : modeRaw) : '';
+  let baseTitle = listing.title || '';
+  if (modeText && baseTitle.toLowerCase().endsWith(modeText.toLowerCase())) {
+    baseTitle = baseTitle.slice(0, baseTitle.length - modeText.length).trim();
+  }
+  const statusTitle = modeText ? `${modeText} ${baseTitle}`.trim() : (listing.title || '');
+
   const conditionKey = (listing.condition || '').toLowerCase();
   const conditionValue = conditionKey === 'new'
     ? labels.new
@@ -694,7 +705,7 @@ export function buildRegionalListingPoster(listing: SellListing): RegionalPoster
     place,
     brand,
     category: categoryLabel || undefined,
-    title: listing.title || '',
+    title: statusTitle,
     priceLabel: salaryWording ? (lang === 'en' ? 'Salary Offered' : salary) : labels.price,
     price,
     facts: facts.slice(0, 2),

@@ -70,7 +70,7 @@ import { moneyLabel } from '@/lib/salaryWording';
 import { CATEGORY_TILE_IMAGES } from '@/constants/categoryTileImages';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PAYMENT_PLANS, getUpgradeOptions } from '@/config/paymentPlans';
-import { buildEnquiryShareText, buildWantedCard, buildRegionalEnquiryPoster, wantedPhoto, travelRouteEnds } from '@/lib/enquiryShare';
+import { buildEnquiryShareText, buildWantedCard, buildRegionalEnquiryPoster, wantedPhoto, travelRouteEnds, buildEnquiryStatusTitle } from '@/lib/enquiryShare';
 import { format } from 'date-fns';
 import { isDefaultPinAddress, searchPlaces } from '@/lib/reverseGeocode';
 
@@ -1877,7 +1877,7 @@ const EnquiryDetail = () => {
                       open={shareMenuOpen}
                       onClose={() => setShareMenuOpen(false)}
                       anchorRef={shareBtnRef}
-                      title={enquiry.title}
+                      title={buildEnquiryStatusTitle(enquiry)}
                       text={buildEnquiryShareText(enquiry, `${window.location.origin}/enquiry/${enquiry.id}`)}
                       url={`${window.location.origin}/enquiry/${enquiry.id}`}
                       imageUrl={wantedPhoto(enquiry)}

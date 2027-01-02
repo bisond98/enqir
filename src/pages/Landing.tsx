@@ -18,7 +18,7 @@ import { collection, query, where, orderBy, limit, doc, updateDoc, setDoc, array
 import { createPortal } from "react-dom";
 import { formatIndianCurrency } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
-import { buildEnquiryShareText, buildRegionalEnquiryPoster, buildWantedCard } from "@/lib/enquiryShare";
+import { buildEnquiryShareText, buildRegionalEnquiryPoster, buildWantedCard, buildEnquiryStatusTitle } from "@/lib/enquiryShare";
 import { moneyLabel } from "@/lib/salaryWording";
 import ShareMenu from "@/components/ShareMenu";
 import heroPosterVideo from "@/assets/hero-poster.mp4";
@@ -4222,7 +4222,7 @@ const Landing = () => {
           open={true}
           onClose={() => setShareMenuEnquiry(null)}
           anchorRef={{ current: shareTriggerRefs.current.get(shareMenuEnquiry.id) || null }}
-          title={shareMenuEnquiry.title}
+          title={buildEnquiryStatusTitle(shareMenuEnquiry)}
           text={buildEnquiryShareText(shareMenuEnquiry, `${window.location.origin}/respond/${shareMenuEnquiry.id}`)}
           url={`${window.location.origin}/respond/${shareMenuEnquiry.id}`}
           imageUrl={(shareMenuEnquiry.referenceImages || shareMenuEnquiry.imageUrls || [])[0]}

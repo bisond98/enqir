@@ -17,7 +17,7 @@ import { db } from "../firebase";
 import { collection, query, where, doc, updateDoc, deleteDoc, orderBy, getDocs, getDoc, onSnapshot, limit, serverTimestamp, arrayRemove, documentId } from "firebase/firestore";
 import VerifiedUser from "../components/VerifiedUser";
 import ShareMenu from "../components/ShareMenu";
-import { buildEnquiryShareText, buildRegionalEnquiryPoster, buildWantedCard } from "../lib/enquiryShare";
+import { buildEnquiryShareText, buildRegionalEnquiryPoster, buildWantedCard, buildEnquiryStatusTitle } from "../lib/enquiryShare";
 import { toast } from "../hooks/use-toast";
 import { useUsage } from "../contexts/UsageContext";
 import { Crown } from "lucide-react";
@@ -2707,7 +2707,7 @@ const Dashboard = () => {
                           // status-card studio inside ShareMenu, and unmounting it would drop it.
                           onClose={() => setShareMenuOpen(false)}
                           anchorRef={shareAnchorRef}
-                          title={shareEnquiry.title}
+                          title={buildEnquiryStatusTitle(shareEnquiry)}
                           text={buildEnquiryShareText(shareEnquiry, `${window.location.origin}/enquiry/${shareEnquiry.id}`)}
                           url={`${window.location.origin}/enquiry/${shareEnquiry.id}`}
                           imageUrl={(shareEnquiry as any).referenceImages?.[0]}
