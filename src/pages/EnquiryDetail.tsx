@@ -576,14 +576,15 @@ const EnquiryDetail = () => {
     // The tile's share button anchors the same menu, so it opens under whichever
     // button was tapped instead of jumping back to the header's icon.
     if (anchor) shareBtnRef.current = anchor as HTMLButtonElement;
-    // Keep the existing share-count behavior from the old direct-share flow
+    // Open the menu immediately; bump the share count in the background so the
+    // popup does not wait on the network round-trip.
+    setShareMenuOpen(true);
     try {
       await updateDoc(doc(db, 'enquiries', enquiry.id), { shares: increment(1) });
       setEnquiry(prev => prev ? { ...prev, shares: (prev.shares || 0) + 1 } : null);
     } catch (err) {
       console.error('Error updating share count:', err);
     }
-    setShareMenuOpen(true);
   };
 
   const handleShare = async () => {
