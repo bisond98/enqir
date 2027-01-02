@@ -373,6 +373,63 @@ export const needsNewUsedCondition = (
   return moneyKind(category, categories, subcategory, details) === 'buyer';
 };
 
+export type ResponderRole = 'seller' | 'provider' | 'applicant';
+
+/**
+ * Who responds to an enquiry, by category:
+ *   goods (Buyer's Budget) → seller
+ *   services, work, rentals, travel, property rent → provider
+ *   jobs → applicant
+ */
+export const responderNoun = (
+  category?: string | null,
+  categories?: Array<string | null | undefined> | null,
+  subcategory?: unknown,
+  details?: Record<string, unknown> | null
+): ResponderRole => {
+  const d = (details || {}) as Record<string, unknown>;
+  const dids = [category, ...(categories || [])]
+    .map(categorySlug)
+    .filter((id): id is string => !!id);
+  if (dids.includes('jobs')) return 'applicant';
+  const sub = norm(subcategory ?? d.subcategory);
+  if (
+    (dids.includes('human-resources') || dids.includes('government-public')) &&
+    /\b(jobs?|recruit\w*|hiring|careers?|placement\w*|vacanc\w*|employment)\b/.test(sub)
+  ) {
+    return 'applicant';
+  }
+  // Service-style subcategory names inside product categories (for example
+  // Agriculture → Agricultural Consultancy & Services) are answered by providers.
+  if (sub && /\b(consult\w*|services?|repair|rental|leasing|installation|maintenance|training|coaching|tutoring|photography|videography)\b/.test(sub)) {
+    return 'provider';
+  }
+  return moneyKind(category, categories, subcategory, details) === 'buyer' ? 'seller' : 'provider';
+};
+
+export type ListingAudience = 'buyer' | 'provider' | 'applicant';
+
+/**
+ * Who can act on a listing, by category:
+ *   goods → buyer, services / work / rentals → provider, jobs → applicant.
+ */
+export const listingAudienceNoun = (
+  category?: string | null,
+  categories?: Array<string | null | undefined> | null,
+  subcategory?: unknown,
+  details?: Record<string, unknown> | null
+): ListingAudience => {
+  const d = (details || {}) as Record<string, unknown>;
+  const dids = [category, ...(categories || [])]
+    .map(categorySlug)
+    .filter((id): id is string => !!id);
+  // A property for Sale is answered by buyers; Rent / Lease by providers.
+  const deal = norm(d.listingType ?? d.listingFor ?? d.dealType);
+  if (dids.includes('real-estate') && /^(sale|sell|buy|buying|sold|purchase)\b/.test(deal)) return 'buyer';
+  const role = responderNoun(category, categories, subcategory, details);
+  return role === 'seller' ? 'buyer' : role;
+};
+
 export type UploadKind = 'resume' | 'product' | 'images';
 
 /**

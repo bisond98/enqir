@@ -15,7 +15,7 @@ import { SELL_CATEGORIES, SELL_LOCATIONS } from '../constants';
 import { CATEGORY_TILE_IMAGES, CATEGORY_TILE_SCRIM } from '@/constants/categoryTileImages';
 import { filterCategoriesBySearch, REPAIR_SERVICE_TYPES, CLEANING_SERVICE_TYPES, STUDY_ABROAD_COUNTRIES } from '@/constants/categories';
 import { getCountryFlag } from '@/lib/countryFlag';
-import { usesSalaryWording, needsNewUsedCondition } from '@/lib/salaryWording';
+import { usesSalaryWording, needsNewUsedCondition, listingAudienceNoun } from '@/lib/salaryWording';
 import { SNEAKER_SIZES_ADULTS, SNEAKER_SIZES_KIDS } from '../categoryDetails';
 import { LAPTOP_OTHER, getLaptopModels, getLaptopProcessors, getLaptopStorageOptions } from '@/constants/laptopCatalog';
 import { MOBILE_OTHER, getMobileModels, getMobileStorageOptions } from '@/constants/mobileCatalog';
@@ -244,13 +244,13 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
 // The listing preview's chips wear the same white card, red round glyph and
 // soft depth as the enquiry form's preview, so both forms end on the same note.
 const SellPreviewChip = ({ icon: Icon, children, label, multiline, strokeWidth = 2.2 }: { icon: LucideIcon; label?: string; children: ReactNode; multiline?: boolean; strokeWidth?: number }) => (
-  <span className="inline-flex max-w-full items-center gap-2 rounded-2xl border-2 border-black bg-[#F7FAFC] px-2 py-[5px] pr-2.5">
-    <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-[#A3121F] text-white">
+  <span className="inline-flex min-h-[56px] max-w-full items-center gap-2 rounded-[16px] border-[3px] border-white bg-[#F7FAFC] px-2.5 py-1.5 shadow-[0_4px_12px_rgba(20,40,80,0.06)]">
+    <span className="grid h-6 w-6 flex-shrink-0 place-items-center rounded-full bg-[#DC2626] text-white">
       <Icon className="h-3.5 w-3.5 text-white" strokeWidth={strokeWidth} />
     </span>
-    <span className="min-w-0">
-      {label && <span className="mb-[1px] block text-[8.5px] font-bold uppercase tracking-[0.09em] text-slate-400">{label}</span>}
-      <span className={`block break-words text-[12px] font-semibold leading-[1.35] tracking-[-0.005em] text-[#0B1220] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
+    <span className="min-w-0 flex-1">
+      {label && <span className="block text-[9.5px] font-semibold leading-[1.2] text-[#0B1730]">{label}</span>}
+      <span className={`block break-words text-[11.5px] font-medium leading-[1.25] text-[#080D19] ${multiline ? 'whitespace-pre-wrap leading-relaxed' : ''}`}>{children}</span>
     </span>
   </span>
 );
@@ -444,6 +444,7 @@ export default function CreateListing() {
   const hideCondition = !needsNewUsedCondition(category, selectedCats, details['subcategory'], details) || /-services$/.test(category);
   // Food makers / specialists (Appam & Puttu Makers, ...) ask for a salary.
   const salaryWording = usesSalaryWording(category, selectedCats, details['subcategory'], details);
+  const listingAudience = listingAudienceNoun(category, selectedCats, details['subcategory'], details);
   const skipDetailsStep = (CONDITION_SKIP_CATEGORIES.includes(category) || isBloodListing) && !isDeadlineCategory;
   // Blood also skips Price & Photos: no price, and the photos tab is hidden too.
   const isSkippedStep = (s: number) => (skipDetailsStep && s === 4) || (isBloodListing && s === 5);
@@ -3464,7 +3465,7 @@ export default function CreateListing() {
             <div className="mt-6">
               <Label htmlFor="listing-mobile" className="text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
                 <Phone className="h-3.5 w-3.5 fill-black text-black" strokeWidth={2.5} />
-                <span className="text-[9px] font-medium text-slate-500">(Optional)</span>
+                <span className="text-[10px] font-normal text-slate-500">Visible only to paid {listingAudience}s</span>
               </Label>
               <div className="flex gap-1.5 mt-1.5">
                 {/* India only — the country code is fixed, not selectable */}

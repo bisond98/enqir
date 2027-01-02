@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { getCountryFlag } from "@/lib/countryFlag";
-import { moneyKind, moneyLabel } from "@/lib/salaryWording";
+import { moneyKind, moneyLabel, responderNoun } from "@/lib/salaryWording";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { TravelDateField } from "@/components/TravelDateField";
@@ -674,6 +674,7 @@ const DEADLINE_STEP = 5;
   const moneyCtx = { subcategory, jobType: jobDetails.jobType, jobDirection, listingType: estateDealType };
   const salaryWording = moneyKind(category, selectedCategories, subcategory, moneyCtx) === 'salary';
   const budgetLabel = moneyLabel(category, selectedCategories, subcategory, moneyCtx);
+  const responderRole = responderNoun(category, selectedCategories, subcategory, moneyCtx);
   const isFurniture = selectedCategories.includes('furniture') || (category || '').toLowerCase() === 'furniture';
   const isGaming =
     selectedCategories.includes('gaming-recreation') || (category || '').toLowerCase().startsWith('gaming');
@@ -6242,6 +6243,7 @@ const DEADLINE_STEP = 5;
                 <div className={step === totalSteps - 1 ? 'mt-6' : 'hidden'}>
                   <Label htmlFor="enquiry-mobile" className="text-[9px] sm:text-[10px] font-bold text-black flex items-center gap-1.5">
                     <Phone className="h-3.5 w-3.5 fill-black text-black" strokeWidth={2.5} aria-label="Mobile Number" />
+                    <span className="text-[10px] font-normal text-slate-500">Visible only to {responderRole === 'applicant' ? 'applicants' : `${responderRole}s`} who unlocked your enquiry.</span>
                   </Label>
                   <div className="flex gap-1.5 mt-1.5">
                     {/* India only — the country code is fixed, not selectable */}
