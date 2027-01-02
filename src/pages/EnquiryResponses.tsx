@@ -126,6 +126,7 @@ const EnquiryResponses = () => {
   const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [isTyping, setIsTyping] = useState(false);
+  const [otherUserTyping, setOtherUserTyping] = useState(false);
   const [chatConnected, setChatConnected] = useState(false);
   const [attachments, setAttachments] = useState<File[]>([]);
   const [showAttachmentOptions, setShowAttachmentOptions] = useState(false);
@@ -432,6 +433,28 @@ const EnquiryResponses = () => {
       setChatConnected(false);
     };
   }, [selectedResponse, enquiryId, blockedUsers]);
+
+  // Real-time typing status for both users
+  useEffect(() => {
+    if (!selectedResponse || !enquiryId || !user) return;
+    const typingDocRef = doc(db, 'typingStatus', `${enquiryId}_${selectedResponse.sellerId}`);
+    setDoc(typingDocRef, { typing: {} }, { merge: true }).catch(() => {});
+    const unsubscribeTyping = onSnapshot(typingDocRef, (snap) => {
+      const data = snap.data() || {};
+      const typing = data.typing || {};
+      const now = Date.now();
+      const othersTyping = Object.entries(typing).some(([uid, ts]: any) => {
+        if (uid === user.uid) return false;
+        const time = ts?.toDate ? ts.toDate().getTime() : 0;
+        return time > 0 && now - time < 5000;
+      });
+      setOtherUserTyping(othersTyping);
+      if (othersTyping) {
+        setTimeout(() => setOtherUserTyping(false), 5000);
+      }
+    });
+    return () => unsubscribeTyping();
+  }, [selectedResponse, enquiryId, user]);
 
   // Mark chat as read when chat is opened
   useEffect(() => {
@@ -1012,6 +1035,12 @@ const EnquiryResponses = () => {
   // Function to handle typing indicator
   const handleTyping = () => {
     setIsTyping(true);
+    if (selectedResponse && enquiryId && user) {
+      const typingDocRef = doc(db, 'typingStatus', `${enquiryId}_${selectedResponse.sellerId}`);
+      setDoc(typingDocRef, { typing: {} }, { merge: true })
+        .then(() => updateDoc(typingDocRef, { [`typing.${user.uid}`]: serverTimestamp() }))
+        .catch((error) => console.error('Typing status update failed:', error));
+    }
     setTimeout(() => setIsTyping(false), 3000); // Hide after 3 seconds
   };
 
@@ -3223,8 +3252,8 @@ const EnquiryResponses = () => {
                               <div
                                 className={`max-w-[75%] sm:max-w-[70%] lg:max-w-[65%] px-3 sm:px-3.5 lg:px-4 py-2 sm:py-2.5 lg:py-3 rounded-lg sm:rounded-xl relative border-[0.5px] border-black ${
                                   message.senderId === user?.uid
-                                    ? 'bg-white text-black'
-                                    : 'bg-white text-black'
+                                    ? 'bg-gray-300 text-black'
+                                    : 'bg-gray-300 text-black'
                                 }`}
                               >
                                 {/* Message Content */}
@@ -3580,8 +3609,8 @@ const EnquiryResponses = () => {
                         })}
                         
                         {/* Typing Indicator - Mobile Responsive */}
-                        {isTyping && (
-                          <div className="flex justify-start">
+                        {(isTyping || otherUserTyping) && (
+                          <div className="flex justify-end">
                             <div className="px-2.5 lg:px-3 py-1.5 lg:py-2 rounded-lg bg-white border border-slate-200">
                               <div className="flex items-center space-x-1">
                                 <div className="flex space-x-1">
@@ -3606,7 +3635,7 @@ const EnquiryResponses = () => {
                     )}
                   </div>
 
-                  <div className="border-t border-gray-800 bg-white bg-[radial-gradient(circle,rgba(0,0,0,0.06)_1px,transparent_1px)] bg-[size:14px_14px]">
+                  <div className="border-t border-gray-800 bg-white">
                     {/* Message Input Section - Mobile Responsive */}
                     <div className="p-2.5 sm:p-2 lg:p-2.5">
                       {/* Microphone Permission Prompt - Creative Modal - Only show when user tries to use voice/call features */}
